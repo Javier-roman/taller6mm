@@ -702,9 +702,21 @@ def renderizar(it):
         bpy.ops.render.render(write_still=True)
 
 
+def _absolutizar(valor, base):
+    """Rutas relativas de un lote portátil (glb/, salida/, materiales-cc0/) → absolutas respecto a la carpeta de la lista."""
+    if isinstance(valor, dict):
+        return {k: _absolutizar(v, base) for k, v in valor.items()}
+    if isinstance(valor, list):
+        return [_absolutizar(v, base) for v in valor]
+    if isinstance(valor, str) and valor.startswith(("glb/", "salida/", "materiales-cc0/")):
+        return str((base / valor).resolve())
+    return valor
+
+
 def main():
     a = argumentos()
-    for it in json.loads(Path(a["lista"]).read_text(encoding="utf-8")):
+    ruta = Path(a["lista"]).resolve()
+    for it in _absolutizar(json.loads(ruta.read_text(encoding="utf-8")), ruta.parent):
         renderizar(it)
         print("HECHO", it["id"], flush=True)
 
