@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -428,6 +429,17 @@ def configurar_motor(muestras, res, denoise, ruido_fijo=True):
     e = bpy.context.scene
     e.render.engine = "CYCLES"
     e.cycles.device = "CPU"
+    if os.environ.get("T6MM_DISPOSITIVO", "").upper() == "OPTIX":
+        # Solo en los PC con RTX (lote de oficina): activa únicamente los dispositivos OptiX; sin ellos, sigue en CPU.
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "OPTIX"
+        prefs.refresh_devices()
+        usados = 0
+        for d in prefs.devices:
+            d.use = d.type == "OPTIX"
+            usados += d.use
+        if usados:
+            e.cycles.device = "GPU"
     e.cycles.samples = muestras
     e.cycles.seed = SEMILLA_CYCLES
     e.cycles.use_animated_seed = False
