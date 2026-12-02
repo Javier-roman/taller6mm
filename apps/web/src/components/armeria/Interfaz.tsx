@@ -4,22 +4,11 @@
 // ← → ↑ ↓ Inicio y Fin entre zonas, Intro para entrar y Esc para cerrar la hoja.
 import { BRAND } from '@taller6mm/ui/brand';
 import { Boton } from '@taller6mm/ui/componentes';
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  type ReactNode,
-  type Ref,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { transformacionPoster } from './apertura.ts';
+import { type KeyboardEvent, type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
 import { Demo } from './Demo.tsx';
-import { INTRO } from './director.ts';
 import { type EstadoArmeria, zonaActiva } from './estado.ts';
 import { Hoja } from './Hoja.tsx';
-import { enIntro, VISTA_INICIO_INTRO } from './intro.ts';
+import { enIntro } from './intro.ts';
 import { VARIANTES_LUZ } from './luz.ts';
 import { TEXTO_ALTERNATIVO } from './Poster.tsx';
 import type { Acciones } from './useArmeria.ts';
@@ -37,8 +26,6 @@ function IconoLuz() {
     </svg>
   );
 }
-
-const camaraInicial = transformacionPoster(VISTA_INICIO_INTRO);
 
 /** Linterna de mano: cuerpo, cabeza y botón. */
 function IconoLinterna() {
@@ -121,22 +108,10 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
     enlaces.current[z.id]?.focus();
   };
 
-  // Momentos de la intro (director.ts) para la versión CSS del póster: una sola fuente para B y para el póster.
-  const tiempos = {
-    '--intro-duracion': `${INTRO.fin}s`,
-    '--intro-izquierda': `${INTRO.inicioTubos}s`,
-    '--intro-centro': `${INTRO.inicioTubos + INTRO.separacion}s`,
-    '--intro-derecha': `${INTRO.inicioTubos + 2 * INTRO.separacion}s`,
-    '--intro-escala': camaraInicial.escala.toFixed(4),
-    '--intro-dx': camaraInicial.dx.toFixed(4),
-    '--intro-dy': camaraInicial.dy.toFixed(4),
-  } as CSSProperties;
-
   return (
     <div
       ref={raizRef}
       className="armeria"
-      style={tiempos}
       data-hidratado={estado.hidratado}
       data-abierta={Boolean(abierta)}
       data-luz={estado.luz}

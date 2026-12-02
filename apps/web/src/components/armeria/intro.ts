@@ -56,6 +56,26 @@ export function quiereIntro({ parametro, reducido, almacen }: DecisionIntro): bo
   return leer(almacen, CLAVES.intro) !== INTRO_VISTA;
 }
 
+/**
+ * Guion en línea que index.astro ejecuta antes del primer pintado: misma regla que `quiereIntro`, en ES2019 sin
+ * dependencias. Si toca intro, marca `<html data-armeria-intro="telon">` y el CSS pone el telón sobre la sala.
+ * Un test lo ejecuta contra `quiereIntro` para que no se separen.
+ */
+export function guionTelon(): string {
+  const clave = JSON.stringify(CLAVES.intro);
+  const prueba = JSON.stringify(`${CLAVES.intro}:prueba`);
+  const vista = JSON.stringify(INTRO_VISTA);
+  return [
+    '(function(){try{',
+    "var p=new URLSearchParams(location.search).get('intro');",
+    "var r=matchMedia('(prefers-reduced-motion: reduce)').matches;",
+    'var puede=false,ya=false;',
+    `try{localStorage.setItem(${prueba},'1');puede=localStorage.getItem(${prueba})==='1';localStorage.removeItem(${prueba});ya=localStorage.getItem(${clave})===${vista};}catch(e){}`,
+    "if(!r&&p!=='0'&&(p==='1'||(puede&&!ya)))document.documentElement.setAttribute('data-armeria-intro','telon');",
+    '}catch(e){}})();',
+  ].join('');
+}
+
 export const marcarIntroVista = (almacen: Almacen | null) => guardar(almacen, CLAVES.intro, INTRO_VISTA);
 
 /**

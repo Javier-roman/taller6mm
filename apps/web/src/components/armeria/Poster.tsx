@@ -5,7 +5,7 @@
 // - Linterna: un círculo de luz cálida en modo de fusión «overlay»: aclara las superficies y deja negro lo negro, así que no\n//   se ve un haz en el aire (ADR-0002). Sin descargas: es un degradado CSS que sigue al puntero o al dedo.
 // - Apertura: la lámina entera (imagen, zonas y huecos) se acerca a la zona abierta con una transformación CSS
 //   (misma vista que el nivel B, apertura.ts), así que zonas y sockets siguen en su sitio.
-import { type CSSProperties, type PointerEvent, useEffect, useRef } from 'react';
+import { type PointerEvent, useEffect, useRef } from 'react';
 import { transformacionPoster, type Vista } from './apertura.ts';
 import type { Luz } from './estado.ts';
 import {
@@ -100,12 +100,17 @@ export function Poster({
     linterna.enviar(evento);
   };
 
-  const t = transformacionPoster(apertura && !oculto ? apertura : { centro: [0.5, 0.5], zoom: 1 });
-  const estilo = {
-    '--apertura-escala': t.escala.toFixed(4),
-    '--apertura-dx': t.dx.toFixed(4),
-    '--apertura-dy': t.dy.toFixed(4),
-  } as CSSProperties;
+  // Variables de la apertura por CSSOM, no con el atributo `style`: la CSP de la portada (hashes, sin
+  // 'unsafe-inline') bloquea los atributos de estilo que llegan en el HTML.
+  const vista = apertura && !oculto ? apertura : null;
+  useEffect(() => {
+    const el = lienzo.current;
+    if (!el) return;
+    const t = transformacionPoster(vista ?? { centro: [0.5, 0.5], zoom: 1 });
+    el.style.setProperty('--apertura-escala', t.escala.toFixed(4));
+    el.style.setProperty('--apertura-dx', t.dx.toFixed(4));
+    el.style.setProperty('--apertura-dy', t.dy.toFixed(4));
+  }, [vista]);
 
   return (
     <div
@@ -117,7 +122,6 @@ export function Poster({
       <div
         ref={lienzo}
         className="armeria-poster__lienzo"
-        style={estilo}
         data-abierta={Boolean(apertura) && !oculto}
         onPointerMove={(e) => enviar(e, 'mover')}
         onPointerDown={(e) => enviar(e, 'bajar')}

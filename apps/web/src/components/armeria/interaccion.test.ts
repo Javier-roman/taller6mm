@@ -1,4 +1,4 @@
-// S3 · Interacción: lógica pura de la intro, la linterna, la apertura (cámara 2D) y el vigía de rendimiento.
+﻿// S3 · Interacción: lógica pura de la intro, la linterna, la apertura (cámara 2D) y el vigía de rendimiento.
 import { DURATIONS, EASINGS } from '@taller6mm/ui/tokens';
 import { describe, expect, it } from 'vitest';
 import {
@@ -19,7 +19,15 @@ import {
 import { ASPECTO_POSTER, ENCUADRE_POSTER, rectZona, ventanaVisible } from './camara.ts';
 import { Director, INTRO } from './director.ts';
 import { type Almacen, CLAVES } from './estado.ts';
-import { camaraIntro, enIntro, marcarIntroVista, puedeRecordar, quiereIntro, VISTA_INICIO_INTRO } from './intro.ts';
+import {
+  camaraIntro,
+  enIntro,
+  guionTelon,
+  marcarIntroVista,
+  puedeRecordar,
+  quiereIntro,
+  VISTA_INICIO_INTRO,
+} from './intro.ts';
 import {
   alumbra,
   crearControlLinterna,
@@ -89,6 +97,38 @@ describe('intro de primera visita', () => {
     marcarIntroVista(vista);
     expect(quiereIntro({ parametro: '1', reducido: false, almacen: vista })).toBe(true);
     expect(quiereIntro({ parametro: '0', reducido: false, almacen: memoria() })).toBe(false);
+  });
+
+  it('el guion previo al pintado decide igual que quiereIntro', () => {
+    const guion = guionTelon();
+    const casos = [
+      { parametro: null, reducido: false, vista: false, almacen: true },
+      { parametro: null, reducido: false, vista: true, almacen: true },
+      { parametro: '1', reducido: false, vista: true, almacen: true },
+      { parametro: '0', reducido: false, vista: false, almacen: true },
+      { parametro: null, reducido: true, vista: false, almacen: true },
+      { parametro: '1', reducido: true, vista: false, almacen: true },
+      { parametro: null, reducido: false, vista: false, almacen: false },
+    ];
+    for (const c of casos) {
+      const a = memoria();
+      if (c.vista) marcarIntroVista(a);
+      const atributos = new Map<string, string>();
+      const entorno = {
+        location: { search: c.parametro === null ? '' : `?intro=${c.parametro}` },
+        URLSearchParams,
+        matchMedia: () => ({ matches: c.reducido }),
+        localStorage: c.almacen ? a : bloqueado,
+        document: { documentElement: { setAttribute: (k: string, v: string) => atributos.set(k, v) } },
+      };
+      new Function(...Object.keys(entorno), guion)(...Object.values(entorno));
+      const esperado = quiereIntro({
+        parametro: c.parametro,
+        reducido: c.reducido,
+        almacen: c.almacen ? a : bloqueado,
+      });
+      expect(atributos.get('data-armeria-intro') === 'telon', JSON.stringify(c)).toBe(esperado);
+    }
   });
 
   it('las fases que tapan la sala son las de la intro', () => {
