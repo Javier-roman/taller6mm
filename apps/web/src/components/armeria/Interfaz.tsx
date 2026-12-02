@@ -4,15 +4,17 @@
 // ← → ↑ ↓ Inicio y Fin entre zonas, Intro para entrar y Esc para cerrar la hoja.
 import { BRAND } from '@taller6mm/ui/brand';
 import { Boton } from '@taller6mm/ui/componentes';
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Demo } from './Demo.tsx';
 import { type EstadoArmeria, zonaActiva } from './estado.ts';
-import { Hoja } from './Hoja.tsx';
 import { VARIANTES_LUZ } from './luz.ts';
 import { TEXTO_ALTERNATIVO } from './Poster.tsx';
 import type { Acciones } from './useArmeria.ts';
 import { ESTANTERIAS, ORDEN_ESTANTERIAS, ZONAS, zonaPorId, zonasDe } from './zonas.ts';
 import './armeria.css';
+
+// La hoja (y su CSS) solo se descarga al abrir un módulo: presupuesto de CSS de la portada (docs/02 §3.6).
+const Hoja = lazy(() => import('./Hoja.tsx').then((m) => ({ default: m.Hoja })));
 
 /** Bombilla: «Más luz». */
 function IconoLuz() {
@@ -183,7 +185,11 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
         </nav>
       </div>
 
-      {abierta ? <Hoja zona={abierta} onCerrar={cerrar} panelRef={panel} /> : null}
+      {abierta ? (
+        <Suspense fallback={null}>
+          <Hoja zona={abierta} onCerrar={cerrar} panelRef={panel} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

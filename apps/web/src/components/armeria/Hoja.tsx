@@ -38,6 +38,7 @@ import {
 import { Demo } from './Demo.tsx';
 import { socketsDe } from './sockets.ts';
 import type { Zona } from './zonas.ts';
+import './hoja.css';
 
 /** Última fase del roadmap que está construida: una sección con `fase` mayor aún no existe (docs/10). */
 export const FASE_ACTUAL = 1;

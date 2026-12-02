@@ -4,7 +4,6 @@
  * estrechas la interfaz solo se adapta para no romperse (la versión móvil queda aparcada).
  */
 @import "./zonas-poster.css";
-@import "./hoja.css";
 
 .armeria {
   position: relative;
