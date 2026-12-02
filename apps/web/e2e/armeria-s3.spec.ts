@@ -40,6 +40,28 @@ test.describe('La Armería · intro de primera visita', () => {
     await expect(page.locator('.armeria__telon')).toBeHidden();
   });
 
+  test('antes de hidratar el telón ya tapa la sala (guion con hash en la CSP) y se retira solo', async ({ page }) => {
+    const errores: string[] = [];
+    page.on(
+      'console',
+      (m) => m.type() === 'error' && /Content Security Policy/.test(m.text()) && errores.push(m.text()),
+    );
+    // Sin el JS de la isla: solo cuenta el guion en línea y el CSS.
+    await page.route('**/_astro/**/*.js', (ruta) => ruta.abort());
+    await page.goto('/?intro=1');
+    await expect(page.locator('html')).toHaveAttribute('data-armeria-intro', 'telon');
+    await expect(page.locator('.armeria__telon')).toBeVisible();
+    // La interfaz sigue a la vista sobre el telón.
+    await expect(nav(page)).toBeVisible();
+    // Salvaguarda: a los 4 s se desvanece aunque la isla no llegue.
+    await expect
+      .poll(() => page.locator('.armeria__telon').evaluate((el) => Number(getComputedStyle(el).opacity)), {
+        timeout: 7000,
+      })
+      .toBe(0);
+    expect(errores).toEqual([]);
+  });
+
   test('«Saltar intro» y un clic en la sala también la saltan', async ({ page }) => {
     await ir(page, '/?nivel=poster&intro=1');
     await page.getByRole('button', { name: 'Saltar intro' }).click();

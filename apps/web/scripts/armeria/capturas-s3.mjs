@@ -36,7 +36,9 @@ async function pagina({ reducido = false, intro = false, almacen = {} } = {}) {
   page.on('pageerror', (e) => errores.push(e.message));
   const url = `${base}/?nivel=${nivel}&luz=${args.luz}&intro=${intro ? 1 : 0}`;
   await page.goto(url, { waitUntil: intro ? 'commit' : 'networkidle' });
-  await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' }).catch(() => undefined);
+  // Solo con `astro dev`: en la build, la CSP bloquearía el <style> en línea y ensuciaría la consola.
+  if (await page.locator('astro-dev-toolbar').count())
+    await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' }).catch(() => undefined);
   return { page, context, errores };
 }
 
