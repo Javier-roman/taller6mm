@@ -35,7 +35,33 @@ Rebanada C3 de la Fase 2 (`docs/10-roadmap.md`), sobre el esquema de C2 (ADR-001
 - Límite de ritmo: ventana fija en memoria del isolate, 60 consultas por minuto y cliente (clave: hash de `cf-connecting-ip`, nunca guardada ni registrada). **Es un freno de mejor esfuerzo, no un límite global**; el definitivo (regla de ritmo de Cloudflare o Durable Object) llega con el lanzamiento. El binding de Rate Limiting de Workers se descartó por ahora porque exige tocar los cuatro bloques de `wrangler.jsonc` y la validación de Previews, y también es aproximado y por ubicación.
 - Respuestas de error sin detalles internos; sin datos personales en las respuestas ni en los logs.
 
-## Pendiente
-- Revisión de `revisor-seguridad` y `critico-diseno` (no se han lanzado: el encargo no los autorizaba).
-- Nombres de pieza: `parts.name` viene como slug del generador; `nombrePieza` los hace legibles (sin acentos ni decimales dudosos). Falta una pasada editorial en el catálogo.
+## Revisiones posteriores y estado de sus arreglos (cierre pedido por Javi, 02-12-2026)
+Las dos revisiones ya están hechas: `docs/informes/seguridad-c3-fichas-busqueda.md` (sin críticos; 1 alta, 2 medias, 3 bajas) y `docs/informes/critica-c3-fichas-busqueda.md` (diseño, 5/10). **Ninguno de sus arreglos se ha aplicado todavía**: Javi pidió guardar y cerrar antes de empezar con ellos. El código de esta rama es el de C3 original (commit `47089c2`) más los dos informes.
+
+### Seguridad (orden pedido por el coordinador)
+| Id | Arreglo | Estado |
+|---|---|---|
+| M2 | Filtrar assets por `publishable`/`license_status` en SQL y texto genérico de procedencia, con test | Pendiente |
+| B1 | Validar `source_url` con `HttpsUrlSchema` al leer | Pendiente |
+| A1 | Paginar en SQL, cachear `opcionesFiltros`, acotar sitemap y fichas, límite de ritmo también en fichas y sitemap | Pendiente (medido: p95 56 ms en local, pero el coste en filas leídas de D1 sin medir) |
+| M1 | IPv6 por /64 y expulsar las entradas más antiguas en vez de vaciar el mapa | Pendiente |
+| B2 | Hash de IP con HMAC y sal diaria | Pendiente |
+| B3 | `SITE_ORIGIN` por entorno para canonical, sitemap, JSON-LD y robots | Pendiente |
+| I1 | `HEAD /api/buscar` y `.catch(undefined)` de marca/plataforma | Pendiente |
+
+### Diseño
+| Id | Arreglo | Estado |
+|---|---|---|
+| B1 | Interfaces: chip «Relación sin fuente», no «Con fuente» | Pendiente |
+| B2 | Cotas de la norma (Picatinny…) dentro de su interfaz, con la precisión original | Pendiente |
+| B3 | Relevancia con bm25 ponderado y test (M4 → Colt M4A1, AK-74, Glock, Hi-Capa) | Pendiente |
+| B4 | `display_name` es-ES (migración aditiva con test) y una ficha por pieza (poses agrupadas) | Pendiente (lista de las 140 piezas ya volcada; la pasada editorial no se hizo) |
+| B5 | «Réplicas» del menú: un único destino coherente | Pendiente (propuesta: «Plataformas y réplicas» → `/buscar?tipo=platform`, igual que `/replicas`) |
+| I1–I12 y pulido | Visor con plano de interfaces, vocabulario T0 único, plantilla de cotas esperadas, grupos de interfaces, ficha 8/4, DEMO dosificado, filas de búsqueda, 404 con alto completo, marca única, panel del Armero | Pendiente |
+
+### Otros pendientes
+- Fallo `SQLITE_IOERR_TRUNCATE` de `scripts/serve-web.mjs` al sembrar en la D1 local del worktree del crítico: sin investigar. En mi worktree la semilla funcionó en todas las ejecuciones.
+- Capturas repetidas sobre la build sin barra de Astro y con el póster cargado: sin repetir (las de `capturas/fase-2-c3/` salen de `astro dev` o de `serve-web` sin póster horneado).
+- `pnpm verify` completo sobre el estado final: sin repetir (el último completo, en verde, fue sobre `d722cb3`).
+- Nombres de pieza: `nombrePieza` es una heurística; hace falta la pasada editorial (B4).
 - Dominio de producción: canonical y sitemap usan el origen de la petición hasta que exista.
