@@ -1,19 +1,40 @@
-﻿// Interfaz HTML de La Armería, común a los tres niveles (póster, B y A): cabecera, navegación de zonas y
+// Interfaz HTML de La Armería, común a los tres niveles (póster, B y A): cabecera, navegación de zonas y
 // hoja de la zona abierta. La navegación real es siempre HTML semántico (docs/02 §3.4): la escena es una
 // mejora progresiva por encima. Teclado: un solo tabulador para toda la navegación (roving tabindex), con
 // ← → ↑ ↓ Inicio y Fin entre zonas, Intro para entrar y Esc para cerrar la hoja.
 import { BRAND } from '@taller6mm/ui/brand';
 import { Boton } from '@taller6mm/ui/componentes';
-import { type KeyboardEvent, type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  type ReactNode,
+  type Ref,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { DURACION_VIAJE_MS, milisegundos } from './apertura.ts';
 import { Demo } from './Demo.tsx';
 import { type EstadoArmeria, zonaActiva } from './estado.ts';
-import { Hoja } from './Hoja.tsx';
+import { cargarEstilosHoja } from './estilos-hoja.ts';
 import { enIntro } from './intro.ts';
 import { VARIANTES_LUZ } from './luz.ts';
 import { TEXTO_ALTERNATIVO } from './Poster.tsx';
 import type { Acciones } from './useArmeria.ts';
 import { ESTANTERIAS, ORDEN_ESTANTERIAS, ZONAS, zonaPorId, zonasDe } from './zonas.ts';
 import './armeria.css';
+import { DURATIONS } from '@taller6mm/ui/tokens';
+
+// La hoja (con su CSS y el del sistema de diseño) se carga a demanda: no hace falta en el primer pintado (auditoría de
+// rendimiento de la S3). Se precarga en reposo y al apuntar o enfocar la barra de zonas.
+const cargarHoja = () => Promise.all([import('./Hoja.tsx'), cargarEstilosHoja()]).then(([m]) => m);
+const Hoja = lazy(() => cargarHoja().then((m) => ({ default: m.Hoja })));
+
+/** La hoja entra al 60 % del viaje de la cámara (crítica S3, I3) y el foco llega cuando termina de entrar. */
+export const ENTRADA_HOJA_MS = Math.round(DURACION_VIAJE_MS * 0.6);
+const FIN_ENTRADA_HOJA_MS = ENTRADA_HOJA_MS + milisegundos(DURATIONS.panel);
 
 // La hoja (y su CSS) solo se descarga al abrir un módulo: presupuesto de CSS de la portada (docs/02 §3.6).
 const Hoja = lazy(() => import('./Hoja.tsx').then((m) => ({ default: m.Hoja })));
@@ -46,9 +67,18 @@ export interface InterfazProps {
   escenaActiva?: boolean;
   /** Raíz de la sala, para medir el hueco que deja la hoja (apertura). */
   raizRef?: Ref<HTMLDivElement>;
+  /** La cámara viaja hasta la zona abierta: la hoja espera al 60 % del viaje. */
+  viaje?: boolean;
 }
 
-export function InterfazArmeria({ estado, acciones, children, escenaActiva = false, raizRef }: InterfazProps) {
+export function InterfazArmeria({
+  estado,
+  acciones,
+  children,
+  escenaActiva = false,
+  raizRef,
+  viaje = false,
+}: InterfazProps) {
   const enlaces = useRef<Record<string, HTMLAnchorElement | null>>({});
   const panel = useRef<HTMLDivElement>(null);
   // A dónde vuelve el foco al cerrar la hoja: quien la abrió (una zona de la barra o «Monta tu réplica»); si la abrió
@@ -89,10 +119,28 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
     return () => removeEventListener('keydown', tecla);
   }, [estado.abierta, cerrar]);
 
-  // Al abrir una zona, el foco va a su hoja y el lector oye su nombre.
+  // Precarga de la hoja en reposo, para que el primer clic no espere a la red.
   useEffect(() => {
-    if (estado.abierta) panel.current?.focus();
-  }, [estado.abierta]);
+    const id = typeof requestIdleCallback === 'function' ? requestIdleCallback(() => void cargarHoja()) : 0;
+    return () => {
+      if (id) cancelIdleCallback(id);
+    };
+  }, []);
+
+  // Al abrir una zona, el foco va a su hoja (y el lector oye su nombre) cuando la hoja ya está montada y ha terminado de
+  // entrar. Si mientras tanto el foco se ha movido a otro sitio (Tab), no se le roba.
+  const viajeRef = useRef(viaje);
+  viajeRef.current = viaje;
+  const enfocarHoja = useCallback((el: HTMLDivElement | null) => {
+    panel.current = el;
+    if (!el) return;
+    const desde = document.activeElement;
+    const espera = viajeRef.current ? FIN_ENTRADA_HOJA_MS : 0;
+    window.setTimeout(() => {
+      const ahora = document.activeElement;
+      if (el.isConnected && (ahora === desde || ahora === document.body || ahora === null)) el.focus();
+    }, espera);
+  }, []);
 
   const teclaZona = (e: KeyboardEvent<HTMLAnchorElement>, id: string) => {
     const i = ZONAS.findIndex((z) => z.id === id);
@@ -117,6 +165,7 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
       data-luz={estado.luz}
       data-nivel={estado.hidratado ? estado.nivel : undefined}
       data-intro={estado.hidratado ? estado.intro : undefined}
+      data-viaje={viaje}
     >
       <div className="armeria__escena">
         {children}
@@ -199,11 +248,15 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
                       data-activa={z.id === activa}
                       tabIndex={z.id === foco ? 0 : -1}
                       onFocus={() => {
+                        void cargarHoja();
                         setFoco(z.id);
                         acciones.enfocar(z.id);
                       }}
                       onBlur={() => acciones.enfocar(null)}
-                      onPointerEnter={() => acciones.apuntar(z.id)}
+                      onPointerEnter={() => {
+                        void cargarHoja();
+                        acciones.apuntar(z.id);
+                      }}
                       onPointerLeave={() => acciones.apuntar(null)}
                       onKeyDown={(ev) => teclaZona(ev, z.id)}
                       onClick={(ev) => {
@@ -231,7 +284,7 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
 
       {abierta ? (
         <Suspense fallback={null}>
-          <Hoja zona={abierta} onCerrar={cerrar} panelRef={panel} />
+          <Hoja zona={abierta} onCerrar={cerrar} panelRef={enfocarHoja} />
         </Suspense>
       ) : null}
     </div>

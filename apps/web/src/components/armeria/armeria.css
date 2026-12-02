@@ -1,4 +1,4 @@
-﻿/*
+/*
  * La Armería (inicio, Fase 1). Solo tokens de @taller6mm/ui. La capa de interfaz deja pasar el puntero a la
  * escena (pointer-events: none) salvo en sus controles. Prioridad: escritorio (Javi, 22-11-2026); en pantallas
  * estrechas la interfaz solo se adapta para no romperse (la versión móvil queda aparcada).

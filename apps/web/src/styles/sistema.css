@@ -1,0 +1,10 @@
+/*
+ * Resto del sistema de diseño (placas, controles y datos de @taller6mm/ui). No va en la hoja global: lo importan /sistema y
+ * las hojas de La Armería (estilos-hoja.css, cargada a demanda). El orden de capas lo fija global.css.
+ */
+@import "@taller6mm/ui/estilos/componentes.css";
+@import "@taller6mm/ui/estilos/controles.css";
+@import "@taller6mm/ui/estilos/datos.css";
+
+/* El tema (puntos de corte para @variant) sin volver a emitirlo. */
+@reference "@taller6mm/ui/estilos/theme.css";

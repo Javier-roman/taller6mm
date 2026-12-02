@@ -1,13 +1,25 @@
 [
   {
-    "name": "JS de cliente (todas las islas)",
-    "path": "dist/client/_astro/*.js",
+    "name": "JS de cliente (todas las islas, sin el chunk 3D del nivel A: EscenaA*)",
+    "path": ["dist/client/_astro/*.js", "!dist/client/_astro/EscenaA*.js"],
     "limit": "120 kB",
     "gzip": true
   },
   {
-    "name": "CSS de la portada (tokens, base, componentes y utilidades; la hoja de módulo es un chunk perezoso aparte)",
-    "path": ["dist/client/_astro/*.css", "!dist/client/_astro/Hoja.*.css"],
+    "name": "CSS global (Base: tokens, base, núcleo de componentes y utilidades)",
+    "path": "dist/client/_astro/Base.*.css",
+    "limit": "12 kB",
+    "gzip": true
+  },
+  {
+    "name": "CSS del primer pintado de la portada (Base + La Armería)",
+    "path": ["dist/client/_astro/Base.*.css", "dist/client/_astro/index.*.css"],
+    "limit": "15 kB",
+    "gzip": true
+  },
+  {
+    "name": "CSS de /sistema (Base + sistema de diseño)",
+    "path": ["dist/client/_astro/Base.*.css", "dist/client/_astro/sistema.*.css"],
     "limit": "15 kB",
     "gzip": true
   },
