@@ -190,6 +190,8 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
     for (const id of ['accesorios', 'comunidad', 'mercado']) {
       await nav.locator(`a[href="/${id}"]`).click();
       const hoja = page.locator('.armeria__hoja');
+      // La hoja se carga de forma perezosa: se espera a que aparezca antes de contar.
+      await expect(hoja).toBeVisible();
       const precios = await hoja.locator('.t6-precio').count();
       expect(precios, id).toBeGreaterThan(0);
       for (let i = 0; i < precios; i++) await expect(hoja.locator('.t6-precio').nth(i)).toContainText(/Comprobado/);
