@@ -1,4 +1,4 @@
-﻿// Nivel B en vivo (escritorio): la sala 2,5D re-iluminable sobre los pases horneados con Cycles, con el compositor
+// Nivel B en vivo (escritorio): la sala 2,5D re-iluminable sobre los pases horneados con Cycles, con el compositor
 // WebGL2 propio (nivel-b/compositor.ts, sin three.js). Se carga con import() después de hidratar; mientras tanto, y
 // si algo falla (sin WebGL2, faltan vistas, contexto perdido o menos de 30 FPS), se queda el póster (ADR-0002).
 //
@@ -27,8 +27,8 @@ import { alumbra, type ControlLinterna, origenDe, puntoLinterna, seguir } from '
 import { VARIANTES_LUZ } from './luz.ts';
 import { crearCompositor, descargarPase, srgb } from './nivel-b/compositor.ts';
 import { tinteDe } from './nivel-b/reposo.ts';
-import { archivoPase, PASES_DATOS, PASES_LUZ, type Pase } from './pases.ts';
-import { crearVigia } from './vigia.ts';
+import { archivoPase, PASES_DATOS, PASES_LUZ, type Pase, tamanoSubida } from './pases.ts';
+import { crearVigia, crearVigiaRapido } from './vigia.ts';
 import { urlVista } from './vistas.ts';
 import { ORDEN_ESTANTERIAS, ZONAS, zonaPorId } from './zonas.ts';
 
@@ -93,6 +93,7 @@ export default function EscenaB(props: EscenaBProps) {
     let introAvisada = false;
     const fotogramas: number[] = [];
     const vigia = crearVigia(30);
+    const vigiaRapido = crearVigiaRapido();
     const s = {
       vista: VISTA_SALA as Vista,
       destino: VISTA_SALA as Vista,
@@ -247,7 +248,10 @@ export default function EscenaB(props: EscenaBProps) {
         introAvisada = true;
         ultimas.current.onIntroFin();
       }
-      if (p.vigilar && vigia(fotogramas, !d.enIntro && p.visible, ahora)) {
+      if (
+        p.vigilar &&
+        (vigiaRapido(fotogramas, p.visible, ahora) || vigia(fotogramas, !d.enIntro && p.visible, ahora))
+      ) {
         ultimas.current.onFallo('lento');
         return;
       }
@@ -320,7 +324,9 @@ export default function EscenaB(props: EscenaBProps) {
     const quitarLinterna = ultimas.current.linterna.suscribir(solicitar);
 
     // ── Pases horneados ──────────────────────────────────────────────────────────────────────────────────
-    Promise.all(UNIDADES.map((pase) => descargarPase(urlVista(archivoPase(pase)))))
+    // Se suben al tamaño que pide la pantalla (pases.ts): 1920 en DPR 1, 2560 en DPR 2 y los ligeros a la mitad.
+    const anchoFisico = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, DPR_MAXIMO);
+    Promise.all(UNIDADES.map((pase) => descargarPase(urlVista(archivoPase(pase)), tamanoSubida(pase, anchoFisico))))
       .then((imagenes) => {
         if (!vivo) {
           for (const i of imagenes) i.close();

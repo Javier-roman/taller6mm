@@ -1,4 +1,4 @@
-﻿// Hook de La Armería: une el estado puro (estado.ts, intro.ts, linterna.ts) con el navegador (matchMedia, URL,
+// Hook de La Armería: une el estado puro (estado.ts, intro.ts, linterna.ts) con el navegador (matchMedia, URL,
 // localStorage, teclado). Las acciones son estables (no cambian entre renders) para no volver a renderizar la
 // escena sin motivo; la linterna, que cambia con cada movimiento del puntero, vive fuera de React (`linterna`).
 import { useEffect, useMemo, useState } from 'react';
@@ -17,6 +17,7 @@ import {
 } from './estado.ts';
 import { ESPERA_ESCENA_MS, enIntro, marcarIntroVista, quiereIntro } from './intro.ts';
 import { crearControlLinterna } from './linterna.ts';
+import { esRenderizadorSoftware } from './vigia.ts';
 import { zonaPorId } from './zonas.ts';
 
 export interface Acciones {
@@ -39,18 +40,20 @@ const escribiendo = (objetivo: EventTarget | null) =>
   objetivo instanceof HTMLElement &&
   (objetivo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(objetivo.tagName));
 
-function detectarWebgl2(): boolean {
+/** ¿Hay WebGL2 y es por hardware? El contexto de prueba se suelta enseguida (el navegador limita cuántos hay a la vez). */
+function detectarWebgl2(): { webgl2: boolean; software: boolean } {
   try {
-    if (typeof WebGL2RenderingContext === 'undefined') return false;
+    if (typeof WebGL2RenderingContext === 'undefined') return { webgl2: false, software: false };
     const gl = document.createElement('canvas').getContext('webgl2');
-    // La prueba no debe quedarse un contexto: el navegador limita cuántos hay a la vez.
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(gl);
+    if (!gl) return { webgl2: false, software: false };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const nombre = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return { webgl2: true, software: esRenderizadorSoftware(nombre) };
   } catch {
-    return false;
+    return { webgl2: false, software: false };
   }
 }
-
 export function useArmeria() {
   const [estado, setEstado] = useState<EstadoArmeria>(ESTADO_INICIAL);
   const linterna = useMemo(() => crearControlLinterna(), []);
@@ -71,7 +74,7 @@ export function useArmeria() {
     movimiento.addEventListener('change', actualizar);
     const conexion = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const nivel = nivelInicial(parametros.get('nivel'), {
-      webgl2: parametros.get('nivel') === 'poster' ? false : detectarWebgl2(),
+      ...(parametros.get('nivel') === 'poster' ? { webgl2: false, software: false } : detectarWebgl2()),
       escritorio: matchMedia('(pointer: fine) and (min-width: 64rem)').matches,
       ahorroDatos: Boolean(conexion?.saveData),
     });

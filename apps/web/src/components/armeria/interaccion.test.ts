@@ -1,4 +1,4 @@
-﻿// S3 · Interacción: lógica pura de la intro, la linterna, la apertura (cámara 2D) y el vigía de rendimiento.
+// S3 · Interacción: lógica pura de la intro, la linterna, la apertura (cámara 2D) y el vigía de rendimiento.
 import { DURATIONS, EASINGS } from '@taller6mm/ui/tokens';
 import { describe, expect, it } from 'vitest';
 import {
@@ -18,7 +18,7 @@ import {
 } from './apertura.ts';
 import { ASPECTO_POSTER, ENCUADRE_POSTER, rectZona, ventanaVisible } from './camara.ts';
 import { Director, INTRO } from './director.ts';
-import { type Almacen, CLAVES } from './estado.ts';
+import { type Almacen, CLAVES, nivelInicial } from './estado.ts';
 import {
   camaraIntro,
   enIntro,
@@ -38,7 +38,8 @@ import {
   reducirLinterna,
   seguir,
 } from './linterna.ts';
-import { crearVigia } from './vigia.ts';
+import { tamanoSubida } from './pases.ts';
+import { crearVigia, crearVigiaRapido, esRenderizadorSoftware } from './vigia.ts';
 import { zonaPorId } from './zonas.ts';
 
 const memoria = (): Almacen & { datos: Map<string, string> } => {
@@ -365,5 +366,42 @@ describe('vigía de rendimiento', () => {
     const vigia = crearVigia(30);
     expect(vigia(fotogramas(10, 3), false, 0)).toBe(false);
     expect(vigia([...fotogramas(60, 1), 5, 1 / 60], true, 3000)).toBe(false);
+  });
+});
+
+describe('rendimiento del nivel B (auditoría S3)', () => {
+  it('sube los pases al tamaño que pide la pantalla y los ligeros a la mitad', () => {
+    expect(tamanoSubida('albedo', 1440)).toEqual({ ancho: 1920, alto: 1080 });
+    expect(tamanoSubida('albedo', 2880)).toEqual({ ancho: 2560, alto: 1440 });
+    expect(tamanoSubida('base', 1440)).toEqual({ ancho: 960, alto: 540 });
+    expect(tamanoSubida('profundidad', 2880)).toEqual({ ancho: 1280, alto: 720 });
+  });
+
+  it('reconoce los renderizadores por software y sin GPU se queda el póster (salvo que se fuerce B)', () => {
+    expect(
+      esRenderizadorSoftware('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'),
+    ).toBe(true);
+    expect(esRenderizadorSoftware('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
+    expect(esRenderizadorSoftware('ANGLE (Intel, Intel(R) Arc(TM) Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)')).toBe(
+      false,
+    );
+    const entorno = { webgl2: true, software: true, escritorio: true, ahorroDatos: false };
+    expect(nivelInicial(null, entorno)).toBe('poster');
+    expect(nivelInicial('b', entorno)).toBe('b');
+    expect(nivelInicial(null, { ...entorno, software: false })).toBe('b');
+  });
+
+  it('el vigía rápido cae en el primer segundo si la escena no llega a 15 FPS', () => {
+    const vigia = crearVigiaRapido();
+    const lentos = Array.from({ length: 8 }, () => 0.125);
+    expect(vigia(lentos, true, 1000)).toBe(true);
+    const otro = crearVigiaRapido();
+    expect(
+      otro(
+        Array.from({ length: 60 }, () => 1 / 60),
+        true,
+        1000,
+      ),
+    ).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-﻿// Compositor del nivel B (2,5D re-iluminable): WebGL2 a pelo, sin three.js, sobre los pases horneados de la
+// Compositor del nivel B (2,5D re-iluminable): WebGL2 a pelo, sin three.js, sobre los pases horneados de la
 // sala. Un único shader suma los pases de luz con el nivel de cada grupo (lo decide el director), re-ilumina
 // la zona activa, aplica la linterna sobre las normales y la profundidad, mueve la imagen con un parallax leve
 // y termina con AgX, viñeta y grano. No sabe nada de React ni del DOM salvo el contexto que se le da: lo usan
@@ -256,8 +256,12 @@ export function crearCompositor(gl: WebGL2RenderingContext, fondo: V3): Composit
 }
 
 /** Descarga un pase como ImageBitmap sin tocar su color (la conversión la hace la textura sRGB). */
-export async function descargarPase(url: string): Promise<ImageBitmap> {
+export async function descargarPase(url: string, tamano?: { ancho: number; alto: number }): Promise<ImageBitmap> {
   const respuesta = await fetch(url);
   if (!respuesta.ok) throw new Error(`Falta la vista ${url} (${respuesta.status})`);
-  return createImageBitmap(await respuesta.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  return createImageBitmap(await respuesta.blob(), {
+    colorSpaceConversion: 'none',
+    premultiplyAlpha: 'none',
+    ...(tamano ? { resizeWidth: tamano.ancho, resizeHeight: tamano.alto, resizeQuality: 'high' as const } : {}),
+  });
 }

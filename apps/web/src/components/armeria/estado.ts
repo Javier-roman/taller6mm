@@ -60,11 +60,12 @@ export type Nivel = 'poster' | 'b';
 /** `?nivel=poster|b` fuerza un nivel (capturas y pruebas); si no, B solo en escritorio con puntero fino y sin ahorro de datos. */
 export function nivelInicial(
   parametro: string | null,
-  entorno: { webgl2: boolean; escritorio: boolean; ahorroDatos: boolean },
+  entorno: { webgl2: boolean; software?: boolean; escritorio: boolean; ahorroDatos: boolean },
 ): Nivel {
   if (parametro === 'poster' || !entorno.webgl2) return 'poster';
   if (parametro === 'b') return 'b';
-  return entorno.escritorio && !entorno.ahorroDatos ? 'b' : 'poster';
+  // Sin GPU (renderizador por software) el nivel B iría a 8 FPS y atascaría la página: póster (auditoría S3).
+  return entorno.escritorio && !entorno.ahorroDatos && !entorno.software ? 'b' : 'poster';
 }
 
 /** Interruptor de la linterna: encendida salvo que el visitante la apague (se recuerda). */
