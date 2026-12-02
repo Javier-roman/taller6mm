@@ -423,24 +423,24 @@
 }
 
 /*
- * Linterna del póster: el póster horneado con «Más luz» a través de un círculo de borde muy suave. Es luz real de
- * la sala (Cycles), no un brillo pintado, y no hay haz en el aire (ADR-0002).
+ * Linterna del póster (sin WebGL): un círculo de luz cálida en fusión «overlay». Aclara las superficies según su
+ * tono y deja el negro casi negro, así que el aire no se ilumina (sin haz visible, ADR-0002). Sin descargas.
  */
 .armeria-poster__linterna {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  mask-image: radial-gradient(
-    circle 18cqmin at var(--linterna-x, 50%) var(--linterna-y, 50%),
-    var(--negro-pavonado) 0%,
-    color-mix(in srgb, var(--negro-pavonado) 70%, transparent) 35%,
-    color-mix(in srgb, var(--negro-pavonado) 25%, transparent) 70%,
+  mix-blend-mode: overlay;
+  background: radial-gradient(
+    circle 16cqmin at var(--linterna-x, 50%) var(--linterna-y, 50%),
+    color-mix(in srgb, var(--hueso) 80%, transparent) 0%,
+    color-mix(in srgb, var(--hueso) 55%, transparent) 30%,
+    color-mix(in srgb, var(--hueso) 18%, transparent) 65%,
     transparent 100%
   );
   transition: opacity var(--duracion-panel) var(--curva-mecanica);
 }
-
 .armeria-poster__linterna[data-encendida="true"] {
   opacity: 1;
 }
@@ -542,11 +542,12 @@
   }
 }
 
+/* En el centro de la cabecera (hueco libre entre la nota y las acciones): nunca tapa los rótulos de la sala. */
 .armeria__saltar-intro {
   position: absolute;
   z-index: 2;
   left: 50%;
-  bottom: calc(var(--espacio-24) + var(--espacio-24));
+  top: var(--espacio-4);
   translate: -50% 0;
   display: inline-flex;
   flex-direction: column;

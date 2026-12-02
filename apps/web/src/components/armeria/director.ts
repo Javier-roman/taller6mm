@@ -137,7 +137,9 @@ export class Director {
       });
       luz.ambiente = v.ambiente * suave((t - INTRO.inicioTubos) / (INTRO.calidas - INTRO.inicioTubos));
       luz.calidas = v.calidas * suave((t - INTRO.calidas) / 0.3);
-      luz.rotulos = suave((t - INTRO.rotulos) / 0.25);
+      // Los rótulos van retroiluminados: se encienden con el primer tubo (a 0,85) y llegan a 1 al final. Apagados,
+      // con solo la luz de los tubos, su tinta se veía rojiza en las capturas de la S3.
+      luz.rotulos = Math.max(0.85 * suave((t - INTRO.inicioTubos) / 0.5), suave((t - INTRO.rotulos) / 0.25));
       // El estampado del logo: un solo golpe de luz que se asienta (1 destello).
       const m = t - INTRO.marca;
       luz.marca = m < 0 ? 0 : m < 0.08 ? 1.8 : 1 + 0.8 * Math.max(0, 1 - (m - 0.08) / 0.25);
