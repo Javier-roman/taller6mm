@@ -1,0 +1,71 @@
+// Intro de primera visita de La Armería (docs/02 §3.2), en TS puro: cuándo se reproduce, cómo se recuerda y qué
+// hace la cámara. Las luces (tubos fila a fila, flexo, rótulos y marca) las decide el director (director.ts).
+//
+// - Una sola vez por visitante: se recuerda en localStorage; sin él (navegación privada, bloqueado) la intro se
+//   vería en cada visita, así que solo se reproduce si se puede recordar que ya se vio.
+// - Con movimiento reducido no hay intro: la sala aparece directamente.
+// - Se salta con cualquier tecla, clic, toque o rueda, y nunca bloquea la navegación ni el teclado.
+// - `?intro=1` la fuerza y `?intro=0` la quita (capturas y pruebas).
+import { CURVA_PESADA, mezclarVista, type V2, VISTA_SALA, type Vista } from './apertura.ts';
+import { INTRO } from './director.ts';
+import { type Almacen, CLAVES, guardar, leer } from './estado.ts';
+
+/**
+ * Estado de la intro en la interfaz:
+ * - `ninguna`: no toca (ya vista, movimiento reducido o sin almacenamiento);
+ * - `esperando`: telón negro mientras se prepara el nivel B (como mucho ESPERA_ESCENA_MS);
+ * - `escena`: la reproduce el nivel B (tubos reales, cámara 2,5D);
+ * - `poster`: la reproduce el póster (alternativa ligera: telón que se levanta por cuerpos y cámara en CSS);
+ * - `hecha`: terminada o saltada.
+ */
+export type FaseIntro = 'ninguna' | 'esperando' | 'escena' | 'poster' | 'hecha';
+
+export const enIntro = (fase: FaseIntro) => fase === 'esperando' || fase === 'escena' || fase === 'poster';
+
+/** Lo que se espera al nivel B antes de hacer la intro con el póster. */
+export const ESPERA_ESCENA_MS = 1200;
+
+/** Valor guardado cuando la intro ya se vio. */
+export const INTRO_VISTA = '1';
+
+/** ¿Se puede guardar algo? Prueba de escritura y lectura (Safari privado lanza o no guarda). */
+export function puedeRecordar(almacen: Almacen | null): boolean {
+  if (!almacen) return false;
+  const prueba = `${CLAVES.intro}:prueba`;
+  guardar(almacen, prueba, '1');
+  const ok = leer(almacen, prueba) === '1';
+  try {
+    almacen.removeItem?.(prueba);
+  } catch {
+    // Sin removeItem o bloqueado: la clave de prueba no molesta.
+  }
+  return ok;
+}
+
+export interface DecisionIntro {
+  /** `?intro=` de la URL. */
+  parametro: string | null;
+  reducido: boolean;
+  almacen: Almacen | null;
+}
+
+export function quiereIntro({ parametro, reducido, almacen }: DecisionIntro): boolean {
+  if (reducido || parametro === '0') return false;
+  if (parametro === '1') return true;
+  if (!puedeRecordar(almacen)) return false;
+  return leer(almacen, CLAVES.intro) !== INTRO_VISTA;
+}
+
+export const marcarIntroVista = (almacen: Almacen | null) => guardar(almacen, CLAVES.intro, INTRO_VISTA);
+
+/**
+ * La cámara de la intro: empieza más cerca y algo más baja, sobre el banco, y se retira hasta el plano general
+ * mientras se encienden los tubos, como quien entra y se para a mirar la sala. Con la profundidad de los pases,
+ * el nivel B añade un parallax que separa lo cercano de lo lejano (sensación de 2,5D, no de zoom plano).
+ */
+export const VISTA_INICIO_INTRO: Vista = { centro: [0.5, 0.57], zoom: 1.14 };
+
+export function camaraIntro(t: number): { vista: Vista; parallax: V2 } {
+  const p = CURVA_PESADA((t - INTRO.inicioTubos) / (INTRO.fin - INTRO.inicioTubos));
+  return { vista: mezclarVista(VISTA_INICIO_INTRO, VISTA_SALA, p), parallax: [0, 0.006 * (1 - p)] };
+}

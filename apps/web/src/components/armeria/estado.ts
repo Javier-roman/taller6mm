@@ -16,6 +16,7 @@ export const esLuz = (valor: unknown): valor is Luz => valor === 'penumbra' || v
 export interface Almacen {
   getItem(clave: string): string | null;
   setItem(clave: string, valor: string): void;
+  removeItem?(clave: string): void;
 }
 
 /** `localStorage` o nada: acceder a él puede lanzar (cookies bloqueadas). */

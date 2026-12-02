@@ -3,7 +3,7 @@
 // la zona activa, aplica la linterna sobre las normales y la profundidad, mueve la imagen con un parallax leve
 // y termina con AgX, viñeta y grano. No sabe nada de React ni del DOM salvo el contexto que se le da: lo usan
 // EscenaB (la escena interactiva) y el script del póster, que componen exactamente lo mismo.
-import { ANCHO_MINIMO_VISIBLE, ASPECTO_POSTER, ENCUADRE_POSTER, segmentoTubo } from '../camara.ts';
+import { ASPECTO_POSTER, ENCUADRE_POSTER, segmentoTubo } from '../camara.ts';
 import { compilar, GLSL_COMUN } from '../glsl.ts';
 import { GANANCIA_BASE, PASES_DATOS, PASES_LUZ, type Pase, PROFUNDIDAD } from '../pases.ts';
 import { ESTANTERIAS, ORDEN_ESTANTERIAS } from '../zonas.ts';
@@ -147,16 +147,8 @@ export function razonDeColor(destino: string, base: string): V3 {
   return [b[0] / (a[0] || 1), b[1] / (a[1] || 1), b[2] / (a[2] || 1)];
 }
 
-/**
- * Ventana visible de la imagen (uv) para el aspecto de la pantalla y un zoom: llena la pantalla (como
- * `cover`), pero nunca recorta más que el margen de los lados, así que en 4:3 se ven los tres cuerpos
- * enteros y la ventana se sale de la imagen por arriba y por abajo.
- */
-export function ventanaVisible(ancho: number, alto: number, zoom = 1): V2 {
-  const aspecto = ancho / Math.max(1, alto);
-  const w = Math.max(Math.min(1, aspecto / ASPECTO_POSTER), ANCHO_MINIMO_VISIBLE);
-  return [w / zoom, (w * ASPECTO_POSTER) / aspecto / zoom];
-}
+/** La ventana visible vive en camara.ts (la comparten el póster, la apertura y este compositor). */
+export { ventanaVisible } from '../camara.ts';
 
 const TAN_FOV = Math.tan((ENCUADRE_POSTER.fov * Math.PI) / 360);
 const SEGMENTOS = ORDEN_ESTANTERIAS.map((e) => segmentoTubo(ESTANTERIAS[e].x));

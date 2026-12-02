@@ -79,6 +79,18 @@ export function proyectar(p: V3, encuadre: Encuadre, aspecto: number): [number, 
   return [(nx + 1) / 2, (1 - ny) / 2];
 }
 
+/**
+ * Ventana visible de la imagen (uv) para el aspecto de la pantalla y un zoom: llena la pantalla (como
+ * `cover`), pero nunca recorta más que el margen de los lados, así que en 4:3 se ven los tres cuerpos
+ * enteros y la ventana se sale de la imagen por arriba y por abajo. Es la misma regla que el CSS del póster
+ * (`.armeria-poster__lienzo`), así que póster y nivel B encuadran igual.
+ */
+export function ventanaVisible(ancho: number, alto: number, zoom = 1): readonly [number, number] {
+  const aspecto = ancho / Math.max(1, alto);
+  const w = Math.max(Math.min(1, aspecto / ASPECTO_POSTER), ANCHO_MINIMO_VISIBLE);
+  return [w / zoom, (w * ASPECTO_POSTER) / aspecto / zoom];
+}
+
 /** Rectángulo en pantalla (0–1) de la cara frontal de una caja (centro y tamaño en metros). */
 export function rectCaja(
   centro: V3,
