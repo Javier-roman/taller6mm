@@ -1,79 +1,77 @@
-# Fase 1 · S3 «Interacción»: estado (02-12-2026)
+# Fase 1 · S3 «Interacción»: estado tras la crítica y la auditoría (02-12-2026)
 
-Rama `feat/armeria-s3-interaccion`, creada desde `origin/feat/armeria-s2-modulos`. La rama está **lista para que la revisen `critico-diseno` y
-`auditor-rendimiento`**. Todavía no tiene el OK visual de Javi. Solo escritorio a 1440 px (el móvil está aparcado).
+Rama `feat/armeria-s3-interaccion`, creada desde `origin/feat/armeria-s2-modulos`. Ya aplica todo lo bloqueante e importante
+de `critica-s3-armeria.md` (nota de partida 6,5/10) y de `auditoria-rendimiento-s3.md`. Solo escritorio a 1440 px.
 
-## Decisión de alcance
-En esta rama solo el póster estaba vivo en la web. Los niveles B y A existían únicamente para hornear.
+Está pendiente de una segunda revisión de `critico-diseno` y `auditor-rendimiento` y del OK visual de Javi.
 
-La S3 pone en marcha el **nivel B** en escritorio (`EscenaB.tsx`: 2,5D, WebGL2 sin three.js, cargado con `import()`).
-Va encima del póster y vuelve a él solo si:
-- no hay WebGL2;
-- faltan las vistas;
-- se pierde el contexto;
-- la escena va a menos de 30 FPS.
+**Rebase pendiente.** El PR #81 (S2 sobre main) ya hace la hoja perezosa y el presupuesto de CSS sin `Hoja.*.css`. Esta rama
+también lo hace, con otro método:
+- la hoja se carga con `lazy`;
+- sus estilos se piden con `?url`, porque con un `import './hoja.css'` Astro los subía al `<head>` de la portada aunque la hoja fuera perezosa;
+- los presupuestos son por ruta.
 
-Fuera de escritorio (menos de 64 rem o sin puntero fino) y con ahorro de datos se queda el póster. El nivel A sigue sin estar vivo.
-La lógica es común (`intro.ts`, `linterna.ts`, `apertura.ts`, `director.ts`, `vigia.ts`), así que A podrá usarla tal cual.
+Cuando se fusione el #81, se rebasa esta rama sobre main. Habrá conflictos en `Interfaz.tsx`, `Hoja.tsx`, `armeria.css`,
+`hoja.css` y `.size-limit.json`. Se quedará la versión del #81 donde coincidan y se conservará la división de CSS
+núcleo/sistema.
 
-No hacen falta GSAP ni nanostores. Hay una sola isla, y los viajes de cámara usan la curva «pesada» y la duración «escena» de los tokens.
+## Crítica de diseño: antes y después
 
-## Qué hace cada parte
-- **Intro**:
-  - Un guion en línea, con su hash en la CSP mediante `Astro.csp.insertScriptHash`, pone el telón antes del primer pintado. Lo genera `guionTelon()` y un test comprueba que decide igual que `quiereIntro`.
-  - En B, los tubos se encienden fila a fila, los rótulos retroiluminados se encienden con el primer tubo y la cámara se retira desde un plano cercano. Dura 2,9 s.
-  - En el póster, el telón se levanta por cuerpos (`@property`) y la lámina se retira.
-  - Se salta con cualquier tecla, clic, toque o rueda, sin cancelar el evento, o con «Saltar intro» en la cabecera. Solo se reproduce una vez por visitante.
-  - No hay intro con movimiento reducido ni sin almacenamiento. Si la isla no hidrata, el telón se retira solo a los 4 s.
-- **Linterna** (una abstracción para ratón, lápiz, dedo y teclado):
-  - En B es luz sobre normales y profundidad (`LINTERNA` en `nivel-b/compositor.ts`).
-  - En el póster es un degradado cálido con fusión «overlay», sin descargas.
-  - Hay un botón «Linterna» (`aria-pressed`, `aria-keyshortcuts="L"`) y la tecla L. Con el teclado alumbra la zona enfocada. La preferencia se recuerda.
-- **Apertura**:
-  - La cámara avanza hacia la zona abierta y la deja en el hueco libre que dejan la hoja, la cabecera y la barra. Se acerca como mucho ×1,6 y tarda 700 ms.
-  - En el póster es una transformación CSS de toda la lámina, así que zonas y sockets se mueven con ella.
-  - Con movimiento reducido no hay viaje de cámara.
-- **CSP**: las variables CSS se ponen por CSSOM. Los atributos `style` del HTML los bloqueaba la CSP de la portada.
+| # | Antes | Ahora |
+|---|---|---|
+| B1 | La intro esperaba al nivel B: sala visible a ~4,1 s. En la primera visita real la hacía el póster con un barrido de un degradado negro. | **Un solo reloj** desde el primer pintado. El póster la hace en CSS antes de hidratar: la «sala apagada» horneada (16 KB) se retira cuerpo a cuerpo con la curva de arranque de un tubo. B se incorpora en el mismo instante del guion. Dura 2,45 s. La marca `armeria:sala-visible` cae a **2,53 s desde la navegación** (B) y **2,53 s** (póster); presupuesto 3 s. La intro se marca como vista solo al terminarla o saltarla. |
+| B2 | Cabecera con degradado: los rótulos asomaban bajo su texto al acercarse. | Cabecera **opaca** (`--negro-pavonado`) con 8 px de desvanecido. Con una hoja abierta, en B el resto de la sala baja al 50 % y los rótulos ajenos al 35 %; en el póster, sombra del 35 %. |
+| I1 | Apertura = zoom. | Coreografía más rica sin capas nuevas, porque los cuerpos en capas exigen rehornear con Cycles. La cámara avanza 700 ms, la fila de su tubo sube, el resto baja, los rótulos ajenos se apagan y la hoja entra después. **Los cuerpos rodando sobre sus raíles siguen sin hacerse** (rehorneado por cuerpo o nivel A). |
+| I2 | Zoom ×1,6: rótulos más grandes que el título de la hoja y cortados. | **Zoom máximo ×1,3** y rótulos ajenos atenuados. |
+| I3 | La hoja entraba a la vez que la cámara. | La hoja entra al **60 % del viaje** (420 ms); el foco llega al terminar de entrar y no se roba si ya se ha movido. Con movimiento reducido, fundido de 120 ms. |
+| I4 | Linterna casi invisible: en B solo difuso, en el póster `overlay`. | En **B**, brillo especular (Blinn-Phong con Fresnel, F0 = 0,04), cono de 0,14 rad y tinte cálido; el plástico negro ya se lee. En el **póster**, el «Más luz» horneado enmascarado. Con **teclado**, el cono abarca la zona enfocada y alumbra ×1,5. |
+| I5 | Los rótulos se encendían antes que la sala y el logotipo no se «estampaba». | Los rótulos de **cada cuerpo** siguen a su tubo (B y póster). El logotipo de la cabecera se **estampa** a los 2,05 s (aparece de izquierda a derecha en 120 ms y da un solo golpe de resplandor de rótulo). |
+| I6 | «Saltar intro» en la cabecera, de dos líneas, a 14 px de la nota. | En la **esquina inferior derecha** del escenario, en una línea y con borde `--trazo-fuerte`; aparece a los 300 ms. |
+| I7 | Linterna pulsada en latón, con un color sacado de `color-mix`. | Pulsada en `--grafito`, `--trazo-fuerte` y `--hueso`, y el icono cambia (con haz o sin él). |
+| I8 | El póster ponía un recuadro discontinuo y B solo oscurecía un poco. | **Un mismo lenguaje**: al señalar, el resto baja de luz (B: resto 0,12 y relleno al 85 %; póster: sombra del 35 %). El recuadro de cota es **solo para el foco de teclado**, en los dos niveles (en B lo pinta la capa de zonas por encima del lienzo) y nunca con una hoja abierta. |
+| I9 | Sin capturas en DPR 2. | Capturas de la apertura en DPR 2 (`*-dpr2.png`). Con ×1,3 y pases de 2560 en DPR 2 se ven nítidas. El póster en DPR 2 se ablanda algo al acercarse (sale de 2560 px). |
+| P1 | La intro se marcaba como vista al hidratar. | Se marca al terminarla o saltarla. |
+| P6 | Losa negra a los 250 ms. | Sala apagada con carcasas de los tubos y formas tenues. |
+| P7 | Disco frío de borde duro. | Borde de 0,14 rad y tinte (1; 0,95; 0,88). |
+
+## Auditoría de rendimiento: antes y después
+
+| Causa | Antes | Ahora |
+|---|---|---|
+| CSS de la portada | 16,4 KB gz (todo el sistema de diseño en `Base`) | **10,58 KB gz** en el primer pintado: `Base` (núcleo) 7,31 + La Armería 3,27. `@taller6mm/ui/estilos/nucleo.css` va en la hoja global; `componentes`, `controles` y `datos` van en `styles/sistema.css`, que solo importan `/sistema` (12,8 KB) y la hoja de módulo a demanda. |
+| Hoja de módulo | Estática en `Interfaz.tsx` | Con `lazy` y precarga en reposo, al apuntar o al enfocar. Sus estilos se cargan con `<link>` a demanda (`estilos-hoja.ts`). |
+| `.size-limit.json` | Una suma global de CSS | Presupuestos **por ruta**: `Base` ≤ 12 KB, portada ≤ 15 KB y `/sistema` ≤ 15 KB. El JS va sin el chunk 3D (`!EscenaA*.js`). Todo en verde: JS 101,3 / 120 KB. |
+| Texturas de B | 9 × 2560 × 1440 (~168 MB de GPU) | Se suben a **1920 × 1080** en DPR 1 (2560 en DPR 2) y los pases ligeros (`base`, `rotulos`, `profundidad`) a la mitad. Se reescalan al decodificar, sin tocar los archivos. Memoria estimada: ~75 MB en DPR 1. La transferencia no cambia (1,13 MB). |
+| Sin GPU | B se descargaba y atascaba ~4 s | Se detecta el **renderizador por software** (SwiftShader, llvmpipe…) y se queda el póster sin pedir nada. Hay además un **vigía rápido**: menos de 15 FPS en 0,75 s, y al póster. |
 
 ## Comprobado
-- **`pnpm verify`**: en verde. Unit tests de web: 101, entre ellos 29 de la S3 en `interaccion.test.ts`.
-- **e2e completo**: 126 superados y 18 omitidos (las pruebas de la S3 en 390 px). `armeria-s3.spec.ts` (19 pruebas a 1440 px) cubre:
-  - telón antes de hidratar bajo la CSP;
-  - saltar la intro con tecla, botón o clic;
-  - Tab durante la intro;
-  - final solo en 3 s o menos;
-  - movimiento reducido;
-  - almacenamiento bloqueado;
-  - linterna con puntero, teclado y L, y su persistencia;
-  - apertura por teclado con vuelta del foco;
-  - zonas y sockets intactos al acercarse;
-  - nivel B con clic sobre una zona.
-- **axe** (WCAG 2.2 AA): sin infracciones durante la intro, con la sala acercada y con el nivel B y una hoja abierta.
-- Las pruebas de la S1 y la S2 fijan `?nivel=poster&intro=0`, porque en el navegador de pruebas B pinta por software.
-- **Rendimiento** (build en workerd, Edge desde Node con la Intel Arc):
+- **`pnpm verify`** en verde: 106 tests de web (más de 30 de la S3), 134 de `ui` y typecheck sin errores.
+- **e2e completo**: 129 superados y 21 omitidos (S3 a 390 px).
+- **axe** (WCAG 2.2 AA) sin infracciones:
+  - durante la intro;
+  - con la sala acercada (después de que la hoja termine de entrar);
+  - con el nivel B y una hoja abierta;
+  - en las ocho hojas de la S2.
+- **`pnpm size`** en verde.
+- **FPS** (build en workerd, Edge desde Node con la Intel Arc):
 
-  | Medida | Nivel B | Póster |
+  | Nivel | Linterna (FPS, p95) | Apertura (FPS, p95) |
   |---|---|---|
-  | Linterna (FPS, p95) | 60 · 16,8 ms | 60 |
-  | Apertura (FPS, p95) | 59 · 16,7 ms | 59 |
-  | Peso de las vistas | 1.133 KB (presupuesto: 4 MB) | 178 KB |
+  | B | 60 · 16,8 ms | 60 · 16,9 ms |
+  | Póster | 59 · 16,9 ms | 60 · 16,9 ms |
 
-  JS de todas las islas: 99 KB gz (presupuesto: 120). Lighthouse móvil de `/`: rendimiento 99, LCP 1,8 s, CLS 0, accesibilidad 100 y buenas prácticas 100.
-- **Capturas** a 1440 px en `docs/informes/capturas/fase-1-s3/`:
-  - `b-*`: nivel B;
-  - `poster-*`: póster;
-  - intro a 250, 900, 1.700 y 2.500 ms;
-  - linterna, apertura (viaje y final) y movimiento reducido.
+  Sala visible a 2,53 s desde la navegación.
+- **Capturas** (54) en `docs/informes/capturas/fase-1-s3/`:
+  - `b-*` (nivel B) y `poster-*` (póster);
+  - intro a 250, 900, 1.700 y 2.500 ms y al final;
+  - linterna con puntero y con teclado;
+  - apertura (viaje y final);
+  - movimiento reducido;
+  - apertura en DPR 2.
 
 ## Pendiente o abierto
-- **Presupuesto de CSS** (`pnpm size`, que no está en `verify`): 16,33 KB gz frente a 15 KB. **Ya fallaba en la S2** (15,66 KB medido hoy); la S3 añade 0,67 KB. Hay que decidir con `auditor-rendimiento` si se separa el CSS global del de la portada en el presupuesto o si se recorta.
-- **Botón «Saltar intro»**: está en el hueco de la cabecera y queda a unos 15 px de la nota «Réplicas reales: próximamente». Se lee, pero va justo.
-- **Linterna del póster sobre zonas oscuras** (maletines negros): es sutil. La de B se lee mucho mejor.
-- **Raíles del compactus**: que los cuerpos rueden solo será posible en el nivel A.
-- **Intro de B en un equipo lento**: si B no está listo en 1,2 s, la intro la hace el póster y B entra después, sin intro.
-- **Revisión**: faltan `critico-diseno` y `auditor-rendimiento` (no los lanza este agente) y el OK visual de Javi.
-
-## Para retomar
-1. `pnpm --filter @taller6mm/web vistas:local`. El conjunto `7a608ca82ff0` coincide con el manifiesto.
-2. Construye con `pnpm --filter @taller6mm/web build` y sirve con `node scripts/serve-web.mjs <puerto>`.
-3. Haz las capturas con `node apps/web/scripts/armeria/capturas-s3.mjs http://127.0.0.1:<puerto> reposo,linterna,apertura,intro,reducido,linterna-teclado,fps [--nivel poster]`.
+- **Vistas en R2**: el conjunto de vistas cambia de hash (`67ce0c7c7df2`, con `poster-apagada-1920.webp`). Hay que subirlo al bucket de preview con los comandos de `pnpm --filter @taller6mm/web vistas:r2`. Lo ejecuta Javi.
+- **Compactus que rueda**: hace falta rehornear cada cuerpo como capa RGBA, con profundidad y un fondo sin cuerpos (I1), o el nivel A.
+- **Margen de la intro**: en el e2e, con muchas pruebas en paralelo, la intro se mide desde el primer pintado (≤ 2,5 s). Desde la navegación se mide en solitario (≈ 2,5 s); con el navegador muy cargado puede pasar de 3 s, por el CSS y las fuentes que bloquean.
+- **Póster en DPR 2**: se ablanda algo con la sala acercada (póster de 2560 px). Pósters de 3840 px solo en DPR ≥ 2 entrarían en el presupuesto.
+- **Revisión**: segunda pasada de `critico-diseno` y `auditor-rendimiento` (no las lanza este agente) y OK de Javi.
