@@ -31,6 +31,13 @@ const NAMES = {
 const PAGES = [
   { path: '/sistema', min: { performance: 0.95, accessibility: 0.95, 'best-practices': 0.95, seo: 0.95 } },
   { path: '/', min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.95 } },
+  // Fase 2 (C3): fichas y búsqueda, con el catálogo de demostración sembrado (serve-web.mjs lo siembra).
+  { path: '/plataformas/m4a1', min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 } },
+  {
+    path: '/accesorios/acc-bipode-desplegado',
+    min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 },
+  },
+  { path: '/buscar?q=m4', min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 } },
 ];
 
 const { values } = parseArgs({

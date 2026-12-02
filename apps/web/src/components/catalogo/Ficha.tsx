@@ -42,8 +42,8 @@ const Desconocido = ({ children = 'Desconocido' }: { children?: ReactNode }) => 
 
 function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 border-b border-acero py-3 tablet:flex-row tablet:gap-6">
-      <dt className="w-44 shrink-0 text-s text-niebla">{etiqueta}</dt>
+    <div className="grid gap-1 border-b border-acero py-3 tablet:grid-cols-[1fr_3fr] tablet:gap-6">
+      <dt className="text-s text-niebla">{etiqueta}</dt>
       <dd className="min-w-0 text-hueso">{children}</dd>
     </div>
   );
@@ -152,7 +152,7 @@ function Visor({ ficha }: { ficha: Ficha }) {
         </Rotulo>
         <p className="max-w-entradilla text-s text-niebla">
           {activo
-            ? `Hay un modelo ${activo.vista.toUpperCase()} interno (${activo.textoLicencia ?? activo.licencia}), pero todavía no se publica.`
+            ? `Existe un modelo ${activo.vista.toUpperCase()} interno, de origen «${activo.textoLicencia ?? activo.licencia}». Todavía no se publica.`
             : 'Todavía no hay un modelo de esta pieza. No mostramos una forma genérica haciéndola pasar por la real.'}
         </p>
       </div>

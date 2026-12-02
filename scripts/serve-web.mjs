@@ -4,13 +4,15 @@
 // Requiere `pnpm build` antes. Uso: node scripts/serve-web.mjs [puerto]
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { migrate, persistTo } from './db.mjs';
+import { migrate, persistTo, seed } from './db.mjs';
 import { bin, quietEnv, root } from './run.mjs';
 
 const port = process.argv[2] ?? '4321';
 const webDir = path.join(root, 'apps', 'web');
 
-if (migrate() !== 0) process.exit(1);
+// Las fichas y la búsqueda (C3) necesitan el catálogo de demostración (is_demo): se siembra tras migrar.
+// La semilla borra y reinserta solo lo is_demo, así que repetirla es inocuo.
+if (migrate() !== 0 || seed() !== 0) process.exit(1);
 
 const child = spawn(
   process.execPath,

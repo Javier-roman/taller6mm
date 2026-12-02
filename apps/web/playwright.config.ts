@@ -25,9 +25,22 @@ export default defineConfig({
   projects: [
     {
       name: 'movil-390',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: false },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        isMobile: false,
+        // IP propia por proyecto: el límite de ritmo de /buscar cuenta por cliente (en Cloudflare la fija el borde).
+        extraHTTPHeaders: { 'cf-connecting-ip': '198.51.100.1' },
+      },
     },
-    { name: 'escritorio-1440', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'escritorio-1440',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        extraHTTPHeaders: { 'cf-connecting-ip': '198.51.100.2' },
+      },
+    },
   ],
   webServer: {
     command: `node ../../scripts/serve-web.mjs ${PORT}`,

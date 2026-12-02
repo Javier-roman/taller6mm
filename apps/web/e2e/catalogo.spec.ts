@@ -1,0 +1,258 @@
+// Fichas, búsqueda, API, sitemap y robots (Fase 2, C3) contra la build en workerd con el catálogo de demo
+// sembrado. Escritorio (1440 px) como referencia; el móvil (390 px) solo comprueba que no se rompe.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** Registra errores de consola y de página para comprobar que no hay ninguno. */
+function vigilar(page: Page) {
+  const errores: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errores.push(m.text());
+  });
+  page.on('pageerror', (e) => errores.push(e.message));
+  return errores;
+}
+
+async function sinInfracciones(page: Page) {
+  const r = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  expect(r.violations).toEqual([]);
+}
+
+test.describe('ficha de plataforma', () => {
+  test('SSR con DEMO, visor honesto, compatibilidad desconocida y JSON-LD mínimo', async ({ page, request }) => {
+    const errores = vigilar(page);
+    const res = await page.goto('/plataformas/m4a1');
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Colt M4A1 / M4 CQB');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.getByText('Demo', { exact: true }).first()).toBeVisible();
+    await expect(page.locator('[data-visor="proximamente"]')).toContainText('Modelo 3D próximamente');
+    await expect(page.getByText('Sin datos suficientes')).toBeVisible();
+    await expect(page.locator('[data-nivel="ninguno"]')).toBeVisible();
+
+    // El HTML llega completo del servidor (no depende de JS): se comprueba con una petición directa.
+    const html = await (await request.get('/plataformas/m4a1')).text();
+    expect(html).toContain('Colt M4A1 / M4 CQB');
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? 'null');
+    expect(ld).toMatchObject({ '@type': 'Product', name: 'Colt M4A1 / M4 CQB' });
+    expect(ld).not.toHaveProperty('offers');
+    expect(ld).not.toHaveProperty('brand');
+    expect(ld.url).toBe(`${new URL(page.url()).origin}/plataformas/m4a1`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', ld.url);
+    expect(errores).toEqual([]);
+  });
+
+  test('accesibilidad WCAG 2.2 AA', async ({ page }) => {
+    await page.goto('/plataformas/m4a1');
+    await sinInfracciones(page);
+  });
+});
+
+test.describe('ficha de accesorio', () => {
+  test('nivel visible, marca desconocida con bandera y cotas con fuente', async ({ page }) => {
+    const errores = vigilar(page);
+    const res = await page.goto('/accesorios/acc-bipode-desplegado');
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bipode de patas abatibles');
+    await expect(page.locator('[data-nivel="T0"]')).toBeVisible();
+    await expect(page.locator('[data-etiqueta-nivel="ilustrativa"]')).toBeVisible();
+    await expect(page.getByText('Marca desconocida')).toBeVisible();
+    await expect(page.locator('[data-visor="proximamente"]')).toBeVisible();
+    const filas = page.locator('tr', { has: page.locator('[data-cota="conocida"]') });
+    expect(await filas.count()).toBeGreaterThan(0);
+    for (const fila of await filas.all()) await expect(fila.locator('a[href^="https://"]')).toHaveCount(1);
+    expect(errores).toEqual([]);
+  });
+
+  test('una cota pendiente se ve como desconocida, sin número', async ({ page }) => {
+    await page.goto('/accesorios/bloque-gas-bajo-perfil');
+    const fila = page.locator('tr', { has: page.locator('[data-cota="desconocida"]') }).first();
+    await expect(fila).toContainText('Desconocida');
+    await expect(fila).not.toContainText(/\d+\s*mm/);
+  });
+
+  test('accesibilidad WCAG 2.2 AA', async ({ page }) => {
+    await page.goto('/accesorios/acc-bipode-desplegado');
+    await sinInfracciones(page);
+  });
+});
+
+test.describe('404', () => {
+  for (const ruta of [
+    '/plataformas/no-existe',
+    '/accesorios/no-existe',
+    '/replicas/no-existe',
+    '/accesorios/A%20B',
+    '/replicas/%27%3B--',
+  ]) {
+    test(`${ruta} devuelve 404 con página útil`, async ({ page }) => {
+      const res = await page.goto(ruta);
+      expect(res?.status()).toBe(404);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('No hemos encontrado');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    });
+  }
+});
+
+test.describe('búsqueda', () => {
+  test('buscar por texto desde el formulario lleva a fichas reales', async ({ page }) => {
+    const errores = vigilar(page);
+    await page.goto('/buscar');
+    await page.getByLabel('Qué buscas').fill('m4a1');
+    await page.getByRole('button', { name: 'Buscar' }).first().click();
+    await expect(page).toHaveURL(/\/buscar\?q=m4a1/);
+    const enlace = page.getByRole('link', { name: 'Colt M4A1 / M4 CQB' });
+    await expect(enlace).toBeVisible();
+    await enlace.click();
+    await expect(page).toHaveURL(/\/plataformas\/m4a1$/);
+    expect(errores).toEqual([]);
+  });
+
+  test('filtros por tipo y marca, paginación y noindex', async ({ page }) => {
+    await page.goto('/buscar?tipo=part');
+    await expect(page.getByRole('status')).toContainText('140 resultados');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+    await page.getByRole('link', { name: 'Siguiente' }).click();
+    await expect(page).toHaveURL(/pagina=2/);
+    await page.goto('/buscar?tipo=platform&marca=specna-arms');
+    const n = Number((await page.getByRole('status').textContent())?.match(/^(\d+)/)?.[1]);
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(101);
+  });
+
+  test('estado vacío honesto y parámetros inválidos con aviso', async ({ page }) => {
+    await page.goto('/buscar?q=zzzzzqx');
+    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('No hay resultados');
+    await page.goto('/buscar?tipo=replica');
+    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('Todavía no hay modelos concretos');
+    await page.goto('/buscar?pagina=999');
+    await expect(page.getByText('Algún filtro no era válido')).toBeVisible();
+  });
+
+  test('teclado: Tab llega al campo, a los filtros y al botón; Intro envía', async ({ page }) => {
+    await page.goto('/buscar');
+    await page.getByLabel('Qué buscas').focus();
+    await page.keyboard.type('ak74');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/q=ak74/);
+    await expect(page.getByRole('link', { name: /AK-74/ }).first()).toBeVisible();
+  });
+
+  test('accesibilidad WCAG 2.2 AA (vacía y con resultados)', async ({ page }) => {
+    await page.goto('/buscar?q=m4');
+    await sinInfracciones(page);
+    await page.goto('/buscar?q=zzzzzqx');
+    await sinInfracciones(page);
+  });
+});
+
+test.describe('API /api/buscar', () => {
+  test('responde JSON acotado y validado', async ({ request }) => {
+    const r = await request.get('/api/buscar?q=m4&tipo=platform');
+    expect(r.status()).toBe(200);
+    expect(r.headers()['content-type']).toContain('application/json');
+    const j = await r.json();
+    expect(j.resultados.length).toBeLessThanOrEqual(20);
+    expect(j.resultados[0]).toHaveProperty('href');
+    expect(Object.keys(j).sort()).toEqual(['pagina', 'paginas', 'resultados', 'total', 'truncada']);
+  });
+
+  test('rechaza entradas inválidas con 400 y sin detalles internos', async ({ request }) => {
+    for (const q of ['tipo=brand', 'pagina=0', 'pagina=abc', `q=${'a'.repeat(200)}`]) {
+      const r = await request.get(`/api/buscar?${q}`);
+      expect(r.status(), q).toBe(400);
+      expect(JSON.stringify(await r.json())).not.toMatch(/sql|stack|at /i);
+    }
+  });
+
+  test('entradas hostiles no dan 500', async ({ request }) => {
+    for (const q of ['"', '-', '*', 'NEAR(', 'a OR', "';DROP TABLE x;--", '%00', '{name}:x']) {
+      const r = await request.get(`/api/buscar?q=${encodeURIComponent(q)}`);
+      expect(r.status(), q).toBe(200);
+    }
+  });
+
+  test('solo GET: otros métodos dan 405', async ({ request }) => {
+    const r = await request.delete('/api/buscar');
+    expect(r.status()).toBe(405);
+    expect(r.headers()['allow']).toBe('GET');
+  });
+
+  test('límite de ritmo: tras 60 consultas por minuto llega un 429 con Retry-After', async ({ request }) => {
+    // IP propia para no gastar el cupo de las demás pruebas (en Cloudflare esta cabecera la fija el borde).
+    const headers = { 'cf-connecting-ip': '198.51.100.77' };
+    let ultimo = 200;
+    for (let i = 0; i < 70 && ultimo === 200; i++)
+      ultimo = (await request.get(`/api/buscar?q=m${i}`, { headers })).status();
+    expect(ultimo).toBe(429);
+    const r = await request.get('/api/buscar?q=m4', { headers });
+    expect(r.status()).toBe(429);
+    expect(Number(r.headers()['retry-after'])).toBeGreaterThan(0);
+  });
+});
+
+test.describe('sitemap y robots', () => {
+  test('robots.txt cierra todo fuera de producción', async ({ request }) => {
+    const r = await request.get('/robots.txt');
+    expect(r.status()).toBe(200);
+    expect(await r.text()).toBe('User-agent: *\nDisallow: /\n');
+  });
+
+  test('sitemap.xml lista fichas con URL absoluta y todas responden 200 con cotas con fuente', async ({
+    request,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'escritorio-1440', 'Recorrido completo solo en escritorio');
+    test.setTimeout(180_000);
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? '');
+    expect(urls.length).toBeGreaterThan(200);
+    expect(urls.some((u) => u.endsWith('/buscar'))).toBe(false);
+    let conCotas = 0;
+    for (const u of urls) {
+      const ruta = new URL(u).pathname;
+      const res = await request.get(ruta);
+      expect(res.status(), ruta).toBe(200);
+      if (ruta === '/') continue;
+      const html = await res.text();
+      // Cada fila con una cota conocida lleva su fuente https; ninguna cota sale sin fuente.
+      for (const fila of html.split('<tr>').slice(1)) {
+        if (!fila.includes('data-cota="conocida"')) continue;
+        conCotas++;
+        expect(fila, ruta).toMatch(/href="https:\/\/[^"]+"/);
+        expect(fila, ruta).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}"/);
+      }
+      expect(html, ruta).toContain('<link rel="canonical"');
+    }
+    expect(conCotas).toBeGreaterThan(50);
+  });
+});
+
+test.describe('La Armería enlaza al catálogo', () => {
+  test('las zonas Armero y Accesorios sin JS llevan a listados y las fichas de ejemplo existen', async ({
+    page,
+    request,
+  }) => {
+    for (const [ruta, destino] of [
+      ['/replicas', /\/buscar\?tipo=platform$/],
+      ['/accesorios', /\/buscar\?tipo=part$/],
+    ] as const) {
+      await page.goto(ruta);
+      await expect(page).toHaveURL(destino);
+    }
+    await page.goto('/');
+    await expect(page.locator('.armeria')).toHaveAttribute('data-hidratado', 'true');
+    await page.locator('nav a[href="/replicas"]').click();
+    const panel = page.getByRole('dialog', { name: 'Armero de réplicas' });
+    await expect(panel.getByRole('link', { name: 'Ver las plataformas' })).toHaveAttribute('href', '/replicas');
+    const hrefs = await panel.locator('ul a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect((await request.get(h)).status(), h).toBe(200);
+    await page.keyboard.press('Escape');
+    await page.locator('nav a[href="/accesorios"]').click();
+    const panel2 = page.getByRole('dialog', { name: 'Almacén de accesorios' });
+    for (const h of await panel2.locator('ul a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))
+      expect((await request.get(h)).status(), h).toBe(200);
+  });
+});
