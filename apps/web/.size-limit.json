@@ -6,8 +6,8 @@
     "gzip": true
   },
   {
-    "name": "CSS global (tokens, base, componentes y utilidades)",
-    "path": "dist/client/_astro/*.css",
+    "name": "CSS de la portada (tokens, base, componentes y utilidades; la hoja de módulo es un chunk perezoso aparte)",
+    "path": ["dist/client/_astro/*.css", "!dist/client/_astro/Hoja.*.css"],
     "limit": "15 kB",
     "gzip": true
   },
