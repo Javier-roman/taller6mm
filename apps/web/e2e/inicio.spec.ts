@@ -1,4 +1,4 @@
-// La Armería (inicio) en su primer nivel: póster y navegación HTML. Escritorio (1440 px) y, por la
+﻿// La Armería (inicio) en su primer nivel: póster y navegación HTML. Escritorio (1440 px) y, por la
 // responsividad básica, también un viewport estrecho (el móvil está aparcado: solo se comprueba que no se rompe).
 import { existsSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
@@ -20,9 +20,13 @@ const ZONAS = [
   ['taquilla', '/taquilla'],
 ] as const;
 
-/** Va a la portada y espera a que la isla esté hidratada (`client:idle`): antes de eso un clic no hace nada. */
+/**
+ * Va a la portada y espera a que la isla esté hidratada (`client:idle`): antes de eso un clic no hace nada. Estas pruebas son
+ * de la interfaz HTML (S1 y S2): fijan el póster y quitan la intro para no depender del nivel B, que en el navegador de pruebas
+ * pinta por software y compite por la CPU con las pruebas en paralelo. La escena y la intro tienen las suyas (armeria-s3.spec.ts).
+ */
 async function irAlInicio(page: Page) {
-  await page.goto('/');
+  await page.goto('/?nivel=poster&intro=0');
   await expect(page.locator('.armeria')).toHaveAttribute('data-hidratado', 'true');
 }
 
