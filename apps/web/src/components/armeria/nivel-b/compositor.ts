@@ -88,7 +88,8 @@ void main() {
   vec3 rot = texture(uRotulos, uv).rgb
     * mix(mix(uRotulosCuerpo.x, uRotulosCuerpo.y, smoothstep(0.27, 0.39, uv.x)), uRotulosCuerpo.z, smoothstep(0.61, 0.73, uv.x));
   float m = uRectActivo.z > 0.0 ? rect(uv, uRectActivo, 0.012) : 0.0;
-  rot *= mix(1.0, m, uSoloActivo);
+  // Los rótulos ajenos bajan, sin apagarse del todo: apagados, su tinta se ve rojiza con la luz de los tubos.
+  rot *= mix(1.0, mix(0.35, 1.0, m), uSoloActivo);
   vec3 c = texture(uBase, uv).rgb * uAmbiente * GANANCIA_BASE
     + (tI * uTubos.x + tC * uTubos.y + tD * uTubos.z) * uTinte
     + texture(uCalidas, uv).rgb * uCalidasN
