@@ -18,7 +18,7 @@ import {
   Tabla,
   Valoracion,
 } from '@taller6mm/ui/componentes';
-import { type ReactNode, type Ref, useId } from 'react';
+import { type ReactNode, type RefObject, useEffect, useId } from 'react';
 import {
   ACCESORIOS_MUESTRA,
   ACCESORIOS_TOTAL,
@@ -319,11 +319,16 @@ const CUERPOS: Readonly<Record<string, () => ReactNode>> = {
 export interface HojaProps {
   zona: Zona;
   onCerrar: () => void;
-  panelRef: Ref<HTMLDivElement>;
+  panelRef: RefObject<HTMLDivElement | null>;
 }
 
 export function Hoja({ zona, onCerrar, panelRef }: HojaProps) {
   const notaId = useId();
+  // La hoja se carga de forma perezosa: el efecto de Interfaz corre antes de que exista, así que se enfoca ella.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: solo al montar; el cambio de zona lo gestiona Interfaz.
+  useEffect(() => {
+    panelRef.current?.focus();
+  }, []);
   const Cuerpo = CUERPOS[zona.id];
   const resumen = resumenDe(zona.id);
   const disponible = zona.fase <= FASE_ACTUAL;
