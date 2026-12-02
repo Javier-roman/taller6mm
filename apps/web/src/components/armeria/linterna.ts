@@ -25,7 +25,7 @@ export type EventoLinterna =
   /** El puntero sale de la sala. */
   | { readonly tipo: 'salir'; readonly origen: OrigenPuntero; readonly t: number }
   /** Punto que pide el teclado (centro de la zona enfocada) o null si no hay ninguna. */
-  | { readonly tipo: 'guiar'; readonly punto: V2 | null }
+  | { readonly tipo: 'guiar'; readonly punto: V2 | null; readonly radio?: number }
   /** Interruptor del usuario (botón «Linterna» o tecla L). */
   | { readonly tipo: 'activar'; readonly activa: boolean };
 
@@ -39,8 +39,9 @@ export interface EstadoLinterna {
   readonly dentro: boolean;
   /** Cuándo se levantó el dedo (ms), para mantener la luz un momento. */
   readonly soltadoEn: number | null;
-  /** Punto que pide el teclado. */
+  /** Punto que pide el teclado y el radio de su zona (media diagonal, en fracción del ancho de la imagen). */
   readonly guia: V2 | null;
+  readonly guiaRadio: number | null;
 }
 
 export const LINTERNA_INICIAL: EstadoLinterna = {
@@ -50,6 +51,7 @@ export const LINTERNA_INICIAL: EstadoLinterna = {
   dentro: false,
   soltadoEn: null,
   guia: null,
+  guiaRadio: null,
 };
 
 /** Con el dedo no hay «encima»: la luz se queda un momento tras soltar para ver lo que se ha alumbrado. */
@@ -60,7 +62,7 @@ export function reducirLinterna(e: EstadoLinterna, ev: EventoLinterna): EstadoLi
     case 'activar':
       return e.activa === ev.activa ? e : { ...e, activa: ev.activa };
     case 'guiar':
-      return { ...e, guia: ev.punto };
+      return { ...e, guia: ev.punto, guiaRadio: ev.punto ? (ev.radio ?? null) : null };
     case 'bajar':
       return { ...e, punto: ev.punto, origen: ev.origen, dentro: true, soltadoEn: null };
     case 'mover':
@@ -91,6 +93,15 @@ export function alumbra(e: EstadoLinterna, t: number): boolean {
 export function puntoLinterna(e: EstadoLinterna, t: number): V2 {
   if (e.dentro || sigueTrasSoltar(e, t)) return e.punto;
   return e.guia ?? e.punto;
+}
+
+/**
+ * Radio de la zona enfocada mientras manda el teclado (null si manda el puntero): la linterna se abre a la zona entera
+ * y alumbra algo más, para que se note sin ratón (crítica S3, I4).
+ */
+export function radioGuia(e: EstadoLinterna, t: number): number | null {
+  if (e.dentro || sigueTrasSoltar(e, t) || e.guia === null) return null;
+  return e.guiaRadio;
 }
 
 /** Contenedor con suscripción: el estado cambia en cada movimiento del puntero y no debe pasar por React. */

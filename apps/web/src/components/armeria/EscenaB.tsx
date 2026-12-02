@@ -23,9 +23,9 @@ import { ASPECTO_POSTER, ENCUADRE_POSTER, type Rect, rectZona, ventanaVisible } 
 import { Director, INTRO } from './director.ts';
 import type { Luz } from './estado.ts';
 import { camaraIntro } from './intro.ts';
-import { alumbra, type ControlLinterna, origenDe, puntoLinterna, seguir } from './linterna.ts';
+import { alumbra, type ControlLinterna, origenDe, puntoLinterna, radioGuia, seguir } from './linterna.ts';
 import { VARIANTES_LUZ } from './luz.ts';
-import { crearCompositor, descargarPase, srgb } from './nivel-b/compositor.ts';
+import { crearCompositor, descargarPase, LINTERNA, srgb } from './nivel-b/compositor.ts';
 import { tinteDe } from './nivel-b/reposo.ts';
 import { archivoPase, PASES_DATOS, PASES_LUZ, type Pase, tamanoSubida } from './pases.ts';
 import { crearVigia, crearVigiaRapido } from './vigia.ts';
@@ -40,8 +40,10 @@ export interface EscenaBProps {
   abierta: string | null;
   /** Vista de la zona abierta, calculada por la interfaz con el hueco que deja la hoja. */
   vistaAbierta: Vista | null;
-  /** Al estar lista, ¿empieza con la intro? Si pasa a false durante la intro, se salta. */
+  /** ¿Hay intro en curso? Si pasa a false durante la intro, se salta. */
   intro: boolean;
+  /** Instante (`performance.now`) en que empezó la intro en el primer pintado: B se incorpora en ese punto del guion. */
+  introDesde: number | null;
   linterna: ControlLinterna;
   /** Vigilar los FPS y caer al póster si no llega a 30 (no con `?nivel=b`, que fuerza este nivel). */
   vigilar: boolean;
@@ -63,6 +65,16 @@ const UNIDADES: readonly Pase[] = [...PASES_LUZ, ...PASES_DATOS];
 /** Densidad máxima: más allá, el pase de 2560 px ya no da más detalle. */
 const DPR_MAXIMO = 2;
 const FONDO = srgb(colors['negro-pavonado']);
+const TAN_FOV = Math.tan((ENCUADRE_POSTER.fov * Math.PI) / 360);
+
+/**
+ * Cono de la linterna guiada por teclado: abarca la zona enfocada (su media diagonal, en fracción del ancho de la imagen)
+ * y alumbra 1,5 veces más, para que se note sin ratón (crítica S3, I4).
+ */
+function conoDeZona(radio: number): { cono: readonly [number, number]; fuerza: number } {
+  const borde = Math.atan(2 * radio * TAN_FOV * ASPECTO_POSTER);
+  return { cono: [borde * 0.6, borde], fuerza: LINTERNA.fuerza * 1.5 };
+}
 
 export default function EscenaB(props: EscenaBProps) {
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -105,6 +117,8 @@ export default function EscenaB(props: EscenaBProps) {
       /** Última zona activa: su luz se apaga suave al salir, sin saltar. */
       iluminada: null as string | null,
       ultimoPuntero: 0,
+      /** 0–1: rótulos ajenos apagados con una hoja abierta (fundido de la duración «panel»). */
+      solo: 0,
     };
 
     let compositor: ReturnType<typeof crearCompositor>;
@@ -200,6 +214,12 @@ export default function EscenaB(props: EscenaBProps) {
         ? metaPar
         : [s.parallax[0] + (metaPar[0] - s.parallax[0]) * k, s.parallax[1] + (metaPar[1] - s.parallax[1]) * k];
 
+      // Rótulos ajenos: se apagan al abrir y vuelven al cerrar (instantáneo con movimiento reducido).
+      const metaSolo = abierta ? 1 : 0;
+      const movSolo = Math.abs(metaSolo - s.solo);
+      s.solo = p.reducido ? metaSolo : s.solo + (metaSolo - s.solo) * (1 - Math.exp(-9 * dt));
+      if (movSolo > 1e-3) moviendo = true;
+
       // Linterna: sigue a su objetivo con un retardo corto (instantánea con movimiento reducido).
       const metaLinterna = puntoLinterna(l, ahora);
       const movLinterna = Math.abs(metaLinterna[0] - s.linterna[0]) + Math.abs(metaLinterna[1] - s.linterna[1]);
@@ -210,6 +230,7 @@ export default function EscenaB(props: EscenaBProps) {
       if (activa) s.iluminada = activa.id;
       const iluminada = zonaPorId(s.iluminada);
       const tope = VARIANTES_LUZ[d.variante].reposo;
+      const cuerpo = (nivel: number) => Math.min(1, Math.max(0, nivel / tope));
       const niveles = ORDEN_ESTANTERIAS.map((e) => luz.tubos[e]);
       const fila = iluminada && !d.enIntro ? ORDEN_ESTANTERIAS.indexOf(iluminada.estanteria) : -1;
       const extra = fila >= 0 ? Math.max(0, (niveles[fila] ?? 0) - tope) : 0;
@@ -223,18 +244,30 @@ export default function EscenaB(props: EscenaBProps) {
         parallax: s.parallax,
         linterna: s.linterna,
         linternaNivel: luz.linterna,
+        ...(() => {
+          const radio = radioGuia(l, ahora);
+          const guiada = radio === null ? null : conoDeZona(radio);
+          return {
+            linternaCono: guiada?.cono ?? ([LINTERNA.nucleo, LINTERNA.borde] as const),
+            linternaFuerza: guiada?.fuerza ?? LINTERNA.fuerza,
+          };
+        })(),
         resolucion: [canvas.width, canvas.height],
         tubos: [niveles[0] ?? 0, niveles[1] ?? 0, niveles[2] ?? 0],
         tubosResplandor: [luz.tubos.izquierda, luz.tubos.centro, luz.tubos.derecha],
         tinte: tinteDe(d.variante),
         ambiente: luz.ambiente,
         calidas: luz.calidas,
-        // Los rótulos de zona y la marca comparten pase: la marca manda durante la intro.
-        rotulos: d.enIntro ? Math.max(luz.rotulos, luz.marca * 0.8) : luz.rotulos,
+        rotulos: luz.rotulos,
+        // En la intro, cada cuerpo enciende sus rótulos con su fila de tubos (nunca antes que la sala, I5).
+        rotulosCuerpo: d.enIntro
+          ? [cuerpo(luz.tubos.izquierda), cuerpo(luz.tubos.centro), cuerpo(luz.tubos.derecha)]
+          : [1, 1, 1],
         rectActivo: [r?.x ?? 0, r?.y ?? 0, r?.ancho ?? 0, r?.alto ?? 0],
         filaActiva: fila,
         extra,
         acento: luz.acento,
+        soloRotuloActivo: s.solo,
         tiempo: (ahora / 1000) % 100,
       });
 
@@ -334,7 +367,13 @@ export default function EscenaB(props: EscenaBProps) {
         }
         compositor.subir(Object.fromEntries(UNIDADES.map((pase, i) => [pase, imagenes[i] ?? null])));
         const p = ultimas.current;
-        director.current = new Director({ intro: p.intro, reducido: p.reducido, variante: p.luz });
+        // Un solo reloj: si la intro del póster ya va por t, el director empieza en t (y sin intro si ya acabó).
+        const transcurrido =
+          p.introDesde === null ? Number.POSITIVE_INFINITY : (performance.now() - p.introDesde) / 1000;
+        const conIntro = p.intro && transcurrido < INTRO.fin;
+        const d = new Director({ intro: conIntro, reducido: p.reducido, variante: p.luz });
+        if (conIntro) d.adelantar(transcurrido);
+        director.current = d;
         anterior = performance.now();
         solicitar();
       })

@@ -105,6 +105,11 @@ export class Director {
 
   private convergido = false;
 
+  /** Adelanta el reloj: el nivel B llega a mitad de la intro del póster y la sigue en el mismo instante (B1). */
+  adelantar(segundos: number) {
+    if (segundos > 0) this.t += segundos;
+  }
+
   saltarIntro() {
     if (!this.enIntro) return;
     this.introHasta = 0;
@@ -137,9 +142,9 @@ export class Director {
       });
       luz.ambiente = v.ambiente * suave((t - INTRO.inicioTubos) / (INTRO.calidas - INTRO.inicioTubos));
       luz.calidas = v.calidas * suave((t - INTRO.calidas) / 0.3);
-      // Los rótulos van retroiluminados: se encienden con el primer tubo (a 0,85) y llegan a 1 al final. Apagados,
-      // con solo la luz de los tubos, su tinta se veía rojiza en las capturas de la S3.
-      luz.rotulos = Math.max(0.85 * suave((t - INTRO.inicioTubos) / 0.5), suave((t - INTRO.rotulos) / 0.25));
+      // Los rótulos se encienden con el tubo de su cuerpo (EscenaB los pondera por cuerpo con el nivel de cada fila):
+      // nunca antes que la sala (crítica S3, I5).
+      luz.rotulos = 1;
       // El estampado del logo: un solo golpe de luz que se asienta (1 destello).
       const m = t - INTRO.marca;
       luz.marca = m < 0 ? 0 : m < 0.08 ? 1.8 : 1 + 0.8 * Math.max(0, 1 - (m - 0.08) / 0.25);
@@ -177,7 +182,8 @@ export class Director {
       return nuevo;
     };
     luz.calidas = acercar(luz.calidas, v.calidas);
-    luz.ambiente = acercar(luz.ambiente, v.ambiente);
+    // Con un módulo señalado, el relleno de la sala baja al 85 % (I8).
+    luz.ambiente = acercar(luz.ambiente, v.ambiente * (entrada.zonaActiva ? 0.85 : 1));
     luz.rotulos = acercar(luz.rotulos, 1);
     luz.marca = acercar(luz.marca, 1);
     luz.acento = acercar(luz.acento, entrada.zonaActiva ? 1 : 0);

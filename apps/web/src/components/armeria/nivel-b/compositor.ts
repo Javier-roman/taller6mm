@@ -21,6 +21,9 @@ export interface ParametrosPintado {
   /** Punto de la linterna sobre la imagen (uv) y su nivel (0 = apagada). */
   linterna: V2;
   linternaNivel: number;
+  /** Cono de la linterna (rad: núcleo y borde) y su fuerza; con teclado se ajustan a la zona enfocada. */
+  linternaCono: V2;
+  linternaFuerza: number;
   /** Tamaño del lienzo en píxeles (para la viñeta). */
   resolucion: V2;
   /** Nivel con el que se suma cada fila de tubos (izquierda, centro, derecha) y su resplandor. */
@@ -31,20 +34,24 @@ export interface ParametrosPintado {
   ambiente: number;
   calidas: number;
   rotulos: number;
+  /** Nivel de los rótulos de cada cuerpo (izquierda, centro, derecha): en la intro siguen a su fila de tubos (I5). */
+  rotulosCuerpo: V3;
   /** Zona activa: su rectángulo (uv), su fila de tubos (−1 = ninguna) y cuánto sube su fila y su rótulo. */
   rectActivo: V4;
   filaActiva: number;
   extra: number;
   acento: number;
+  /** 0–1: con una hoja abierta, solo luce el rótulo del módulo abierto; los demás se apagan (crítica S3, B2 e I2). */
+  soloRotuloActivo: number;
   tiempo: number;
 }
 
 /**
- * Linterna de mano (S3): ángulos del núcleo y del borde del cono (rad) y potencia relativa. Con la del prototipo
- * (120, 0,08–0,22 rad) apenas se distinguía del relleno a 1440 px; esta deja un círculo de luz que se lee sin
- * quemar el papel ni los rótulos (AgX recoge los altos).
+ * Linterna de mano (S3, segunda pasada tras la crítica I4): núcleo y borde del cono (rad), fuerza y tinte cálido como el
+ * flexo. Además del difuso lleva brillo especular (Blinn-Phong con Fresnel de Schlick, F0 = 0,04 de plástico y pintura):
+ * el plástico negro se lee por sus brillos, no por su difuso (albedo ≈ 0,03).
  */
-export const LINTERNA = { nucleo: 0.025, borde: 0.09, fuerza: 1000 } as const;
+export const LINTERNA = { nucleo: 0.03, borde: 0.14, fuerza: 1000, brillo: 36 } as const;
 
 const FRAGMENTOS = `#version 300 es
 precision highp float;
@@ -52,13 +59,14 @@ in vec2 vUv;
 out vec4 salida;
 uniform sampler2D uBase, uTuboI, uTuboC, uTuboD, uCalidas, uRotulos, uAlbedo, uNormal, uProf;
 uniform vec2 uCentro, uVisible, uParallax, uLinterna, uResolucion;
-uniform vec3 uTubos, uTubosLuz, uTinte, uFondo;
-uniform float uAmbiente, uCalidasN, uRotulosN, uAcento, uExtra, uLinternaN, uTiempo, uTanFov, uAspecto;
+uniform vec3 uTubos, uTubosLuz, uTinte, uFondo, uRotulosCuerpo;
+uniform float uAmbiente, uCalidasN, uRotulosN, uAcento, uExtra, uLinternaN, uTiempo, uTanFov, uAspecto, uFuerzaLinterna;
+uniform vec2 uConoLinterna;
+uniform float uSoloActivo;
 uniform vec4 uRectActivo;
 uniform int uFilaActiva;
 uniform vec4 uSegmentos[3];
-const vec2 CONO_LINTERNA = vec2(${LINTERNA.nucleo.toFixed(4)}, ${LINTERNA.borde.toFixed(4)});
-const float FUERZA_LINTERNA = ${LINTERNA.fuerza.toFixed(1)};
+const float BRILLO_LINTERNA = ${LINTERNA.brillo.toFixed(1)};
 
 const float CERCA = ${PROFUNDIDAD.cerca.toFixed(4)};
 const float LEJOS = ${PROFUNDIDAD.lejos.toFixed(4)};
@@ -76,7 +84,11 @@ void main() {
   vec3 tI = texture(uTuboI, uv).rgb;
   vec3 tC = texture(uTuboC, uv).rgb;
   vec3 tD = texture(uTuboD, uv).rgb;
-  vec3 rot = texture(uRotulos, uv).rgb;
+  // Rótulos ponderados por cuerpo, con transiciones suaves entre cuerpos (las mismas que la intro del póster).
+  vec3 rot = texture(uRotulos, uv).rgb
+    * mix(mix(uRotulosCuerpo.x, uRotulosCuerpo.y, smoothstep(0.27, 0.39, uv.x)), uRotulosCuerpo.z, smoothstep(0.61, 0.73, uv.x));
+  float m = uRectActivo.z > 0.0 ? rect(uv, uRectActivo, 0.012) : 0.0;
+  rot *= mix(1.0, m, uSoloActivo);
   vec3 c = texture(uBase, uv).rgb * uAmbiente * GANANCIA_BASE
     + (tI * uTubos.x + tC * uTubos.y + tD * uTubos.z) * uTinte
     + texture(uCalidas, uv).rgb * uCalidasN
@@ -84,7 +96,6 @@ void main() {
   if (uRectActivo.z > 0.0) {
     // Zona activa: lo que su fila de tubos sube sobre el reposo se aplica solo dentro de la zona (el cono
     // de luz de encima no se toca, que lavaba los rótulos) y su rótulo se enciende (critico-diseno).
-    float m = rect(uv, uRectActivo, 0.012);
     vec3 fila = uFilaActiva == 0 ? tI : (uFilaActiva == 1 ? tC : tD);
     c += fila * uTinte * m * uExtra + rot * m * uAcento * 1.76;
   }
@@ -93,11 +104,15 @@ void main() {
     float d = mix(CERCA, LEJOS, texture(uProf, uv).r);
     vec3 p = posVista(uv, d);
     vec3 n = normalize(texture(uNormal, uv).xyz * 2.0 - 1.0);
-    // Linterna de mano desde la cámara: núcleo de ~6° y borde suave hasta ~12° (S3). Luz sobre superficies con su
-    // caída por distancia: el aire no se ilumina (sin haz visible, ADR-0002).
-    float cono = smoothstep(cos(CONO_LINTERNA.y), cos(CONO_LINTERNA.x), dot(normalize(p), normalize(posVista(uLinterna, 1.0))));
-    float lambert = max(dot(n, normalize(-p)), 0.0);
-    c += texture(uAlbedo, uv).rgb * lambert * cono * uLinternaN * FUERZA_LINTERNA / (3.14159 * d * d) * vec3(1.0, 0.97, 0.92);
+    // Linterna de mano desde la cámara. Luz sobre superficies con su caída por distancia: el aire no se ilumina (sin
+    // haz visible, ADR-0002). Luz y vista salen del mismo punto, así que el medio vector es la propia vista.
+    float cono = smoothstep(cos(uConoLinterna.y), cos(uConoLinterna.x), dot(normalize(p), normalize(posVista(uLinterna, 1.0))));
+    vec3 v = normalize(-p);
+    float nv = max(dot(n, v), 0.0);
+    float fresnel = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
+    float especular = fresnel * pow(nv, BRILLO_LINTERNA) * (BRILLO_LINTERNA + 8.0) / 25.13;
+    float e = cono * uLinternaN * uFuerzaLinterna / (3.14159 * d * d);
+    c += (texture(uAlbedo, uv).rgb * nv + especular) * e * vec3(1.0, 0.95, 0.88);
   }
   // Resplandor de los tubos (sustituye al bloom del nivel A).
   vec2 q = uv * vec2(uAspecto, 1.0);
@@ -237,12 +252,16 @@ export function crearCompositor(gl: WebGL2RenderingContext, fondo: V3): Composit
       gl.uniform1f(u('uAmbiente'), p.ambiente);
       gl.uniform1f(u('uCalidasN'), p.calidas);
       gl.uniform1f(u('uRotulosN'), p.rotulos);
+      gl.uniform3f(u('uRotulosCuerpo'), ...p.rotulosCuerpo);
       gl.uniform4f(u('uRectActivo'), ...p.rectActivo);
       gl.uniform1i(u('uFilaActiva'), p.filaActiva);
       gl.uniform1f(u('uExtra'), p.extra);
       gl.uniform1f(u('uAcento'), p.acento);
+      gl.uniform1f(u('uSoloActivo'), p.soloRotuloActivo);
       gl.uniform2f(u('uLinterna'), ...p.linterna);
       gl.uniform1f(u('uLinternaN'), p.linternaNivel);
+      gl.uniform2f(u('uConoLinterna'), ...p.linternaCono);
+      gl.uniform1f(u('uFuerzaLinterna'), p.linternaFuerza);
       gl.uniform1f(u('uTiempo'), p.tiempo);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

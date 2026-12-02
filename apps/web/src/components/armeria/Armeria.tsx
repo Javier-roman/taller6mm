@@ -1,14 +1,13 @@
-﻿// La Armería (inicio). Isla de Astro: el servidor pinta el póster y la navegación en el HTML inicial; el
+// La Armería (inicio). Isla de Astro: el servidor pinta el póster y la navegación en el HTML inicial; el
 // navegador la hidrata en reposo (`client:idle`). En escritorio con WebGL2, el nivel B (2,5D re-iluminable) se
 // carga con import() por encima del póster y cae a él si algo falla (ADR-0002). El nivel A (3D) llegará después
 // con la misma interfaz: intro, linterna y apertura ya hablan en términos de vista, director y linterna comunes.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { type Hueco, transformacionPoster, type Vista, vistaApertura } from './apertura.ts';
+import { type Hueco, type Vista, vistaApertura } from './apertura.ts';
 import { ASPECTO_POSTER, ENCUADRE_POSTER, rectZona } from './camara.ts';
-import { INTRO } from './director.ts';
 import { zonaActiva } from './estado.ts';
 import { InterfazArmeria } from './Interfaz.tsx';
-import { enIntro, VISTA_INICIO_INTRO } from './intro.ts';
+import { enIntro } from './intro.ts';
 import { Poster } from './Poster.tsx';
 import { useArmeria } from './useArmeria.ts';
 import { zonaPorId } from './zonas.ts';
@@ -69,29 +68,17 @@ export default function Armeria() {
     return () => removeEventListener('resize', calcular);
   }, [estado.abierta, estado.reducido]);
 
-  // Momentos y cámara de la intro para su versión CSS (póster): una sola fuente (director.ts e intro.ts). Por CSSOM: la
-  // CSP de la portada bloquea los atributos `style` del HTML.
-  useEffect(() => {
-    const el = raiz.current;
-    if (!el) return;
-    const camara = transformacionPoster(VISTA_INICIO_INTRO);
-    const variables: Record<string, string> = {
-      '--intro-duracion': `${INTRO.fin}s`,
-      '--intro-izquierda': `${INTRO.inicioTubos}s`,
-      '--intro-centro': `${INTRO.inicioTubos + INTRO.separacion}s`,
-      '--intro-derecha': `${INTRO.inicioTubos + 2 * INTRO.separacion}s`,
-      '--intro-escala': camara.escala.toFixed(4),
-      '--intro-dx': camara.dx.toFixed(4),
-      '--intro-dy': camara.dy.toFixed(4),
-    };
-    for (const [nombre, valor] of Object.entries(variables)) el.style.setProperty(nombre, valor);
-  }, []);
-
   const conB = estado.nivel === 'b';
-  // Durante la intro del póster, el nivel B (si llega tarde) espera oculto para no taparla.
-  const bVisible = conB && estado.escenaLista && estado.intro !== 'poster';
+  // B se pone encima en cuanto pinta, también a mitad de la intro: sigue el mismo guion en el mismo instante.
+  const bVisible = conB && estado.escenaLista;
   return (
-    <InterfazArmeria estado={estado} acciones={acciones} escenaActiva={bVisible} raizRef={raiz}>
+    <InterfazArmeria
+      estado={estado}
+      acciones={acciones}
+      escenaActiva={bVisible}
+      raizRef={raiz}
+      viaje={vistaAbierta !== null && vistaAbierta.zoom > 1.01}
+    >
       <Poster
         acciones={acciones}
         luz={estado.luz}
@@ -100,6 +87,7 @@ export default function Armeria() {
         linterna={linterna}
         apertura={vistaAbierta}
         abierta={estado.abierta !== null}
+        foco={estado.apuntada === null ? estado.enfocada : null}
       />
       {conB ? (
         <Suspense fallback={null}>
@@ -109,7 +97,8 @@ export default function Armeria() {
             activa={activa}
             abierta={estado.abierta}
             vistaAbierta={vistaAbierta}
-            intro={estado.intro === 'esperando' || estado.intro === 'escena'}
+            intro={enIntro(estado.intro)}
+            introDesde={estado.introDesde}
             linterna={linterna}
             vigilar={!new URLSearchParams(location.search).has('nivel')}
             visible={bVisible}
@@ -121,8 +110,6 @@ export default function Armeria() {
           />
         </Suspense>
       ) : null}
-      {/* Telón de la intro: negro hasta que se encienden los tubos. Solo decorado: no tapa la interfaz ni el foco. */}
-      <div className="armeria__telon" aria-hidden="true" data-activo={enIntro(estado.intro)} />
     </InterfazArmeria>
   );
 }

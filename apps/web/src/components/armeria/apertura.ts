@@ -30,8 +30,11 @@ export interface Hueco {
 
 export const SIN_HUECO: Hueco = { izquierda: 0, derecha: 0, arriba: 0, abajo: 0 };
 
-/** Acercamiento máximo: más allá, los 2560 px de los pases se ablandan a 1440 px de pantalla. */
-export const ZOOM_MAXIMO = 1.6;
+/**
+ * Acercamiento máximo. Con 1,6 los rótulos crecían por encima del título de la hoja y se veían blandos en DPR 2 (crítica
+ * S3, I2 e I9): 1,3 deja el módulo protagonista sin que la imagen se ablande.
+ */
+export const ZOOM_MAXIMO = 1.3;
 /** El módulo ocupa como mucho esta fracción del hueco libre: aire alrededor, como en un plano. */
 const LLENADO = 0.8;
 

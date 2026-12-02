@@ -8,7 +8,7 @@ import {
   PASES_NEUTRALIZABLES,
   srgb,
 } from '../../../src/components/armeria/nivel-b/compositor.ts';
-import { parametrosReposo } from '../../../src/components/armeria/nivel-b/reposo.ts';
+import { parametrosApagada, parametrosReposo } from '../../../src/components/armeria/nivel-b/reposo.ts';
 import { archivoPase, PASES_LUZ } from '../../../src/components/armeria/pases.ts';
 
 const lienzo = document.getElementById('lienzo');
@@ -19,7 +19,7 @@ const compositor = crearCompositor(gl, srgb(colors['negro-pavonado']));
 
 interface Poster {
   listo: boolean;
-  componer: (luz: Luz, calidad: number) => Promise<{ ancho: number; base64: string }[]>;
+  componer: (luz: Luz | 'apagada', calidad: number) => Promise<{ ancho: number; base64: string }[]>;
 }
 declare global {
   interface Window {
@@ -45,7 +45,8 @@ cargar().then(() => {
       // Se compone una sola vez a 2560 × 1440 y se reduce a 1920 y 960 (escritorio con escala del 125–150 %
       // necesita más de 1920 px físicos; el 960 es para anchos pequeños).
       gl.viewport(0, 0, lienzo.width, lienzo.height);
-      compositor.pintar(parametrosReposo(luz, [lienzo.width, lienzo.height]));
+      const tamano = [lienzo.width, lienzo.height] as const;
+      compositor.pintar(luz === 'apagada' ? parametrosApagada(tamano) : parametrosReposo(luz, tamano));
       const salidas = [{ ancho: 2560, base64: aWebp(lienzo, calidad) }];
       for (const ancho of [1920, 960]) {
         const reducido = document.createElement('canvas');

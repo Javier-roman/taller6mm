@@ -1,4 +1,6 @@
 // S3 · Interacción: lógica pura de la intro, la linterna, la apertura (cámara 2D) y el vigía de rendimiento.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { DURATIONS, EASINGS } from '@taller6mm/ui/tokens';
 import { describe, expect, it } from 'vitest';
 import {
@@ -23,6 +25,7 @@ import {
   camaraIntro,
   enIntro,
   guionTelon,
+  introAlHidratar,
   marcarIntroVista,
   puedeRecordar,
   quiereIntro,
@@ -101,7 +104,7 @@ describe('intro de primera visita', () => {
   });
 
   it('el guion previo al pintado decide igual que quiereIntro', () => {
-    const guion = guionTelon();
+    const guion = guionTelon('/assets/armeria/abc/poster-apagada-1920.webp');
     const casos = [
       { parametro: null, reducido: false, vista: false, almacen: true },
       { parametro: null, reducido: false, vista: true, almacen: true },
@@ -120,7 +123,13 @@ describe('intro de primera visita', () => {
         URLSearchParams,
         matchMedia: () => ({ matches: c.reducido }),
         localStorage: c.almacen ? a : bloqueado,
-        document: { documentElement: { setAttribute: (k: string, v: string) => atributos.set(k, v) } },
+        performance: { now: () => 123 },
+        document: {
+          documentElement: {
+            setAttribute: (k: string, v: string) => atributos.set(k, v),
+            style: { setProperty: (k: string, v: string) => atributos.set(k, v) },
+          },
+        },
       };
       new Function(...Object.keys(entorno), guion)(...Object.values(entorno));
       const esperado = quiereIntro({
@@ -129,11 +138,38 @@ describe('intro de primera visita', () => {
         almacen: c.almacen ? a : bloqueado,
       });
       expect(atributos.get('data-armeria-intro') === 'telon', JSON.stringify(c)).toBe(esperado);
+      if (esperado) {
+        expect(atributos.get('data-armeria-intro-t0')).toBe('123');
+        expect(atributos.get('--armeria-sala-apagada')).toBe('url("/assets/armeria/abc/poster-apagada-1920.webp")');
+      }
     }
   });
 
+  it('un solo reloj: al hidratar, la intro sigue donde va o ya ha terminado', () => {
+    expect(introAlHidratar(null, 500)).toEqual({ fase: 'ninguna', restanteMs: 0 });
+    const enCurso = introAlHidratar(100, 1100);
+    expect(enCurso.fase).toBe('poster');
+    expect(enCurso.restanteMs).toBeCloseTo(INTRO.fin * 1000 - 1000);
+    expect(introAlHidratar(100, 100 + INTRO.fin * 1000 + 1).fase).toBe('hecha');
+  });
+
+  it('los tiempos y la cámara de la intro del póster (armeria.css) son los de director.ts e intro.ts', () => {
+    const css = readFileSync(fileURLToPath(new URL('./armeria.css', import.meta.url)), 'utf8');
+    const valor = (nombre: string) =>
+      Number.parseFloat(new RegExp(`--${nombre}:\\s*([-\\d.]+)`).exec(css)?.[1] ?? 'NaN');
+    expect(valor('intro-izquierda')).toBeCloseTo(INTRO.inicioTubos);
+    expect(valor('intro-centro')).toBeCloseTo(INTRO.inicioTubos + INTRO.separacion);
+    expect(valor('intro-derecha')).toBeCloseTo(INTRO.inicioTubos + 2 * INTRO.separacion);
+    expect(valor('intro-camara')).toBeCloseTo(INTRO.fin - INTRO.inicioTubos);
+    expect(valor('intro-marca')).toBeCloseTo(INTRO.marca);
+    const camara = transformacionPoster(VISTA_INICIO_INTRO);
+    expect(valor('intro-escala')).toBeCloseTo(camara.escala, 3);
+    expect(valor('intro-dy')).toBeCloseTo(camara.dy, 3);
+    expect(camara.dx).toBeCloseTo(0);
+  });
+
   it('las fases que tapan la sala son las de la intro', () => {
-    expect(['esperando', 'escena', 'poster'].every((f) => enIntro(f as never))).toBe(true);
+    expect(['escena', 'poster'].every((f) => enIntro(f as never))).toBe(true);
     expect(enIntro('ninguna')).toBe(false);
     expect(enIntro('hecha')).toBe(false);
   });

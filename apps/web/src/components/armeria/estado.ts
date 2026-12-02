@@ -77,8 +77,9 @@ export interface EstadoArmeria {
   /** Nivel elegido y si ya pinta (hasta entonces se ve el póster). */
   nivel: Nivel;
   escenaLista: boolean;
-  /** Intro de primera visita (intro.ts). */
+  /** Intro de primera visita (intro.ts) y su instante de inicio (`performance.now` del primer pintado). */
   intro: FaseIntro;
+  introDesde: number | null;
   /** Interruptor de la linterna (botón «Linterna» o tecla L). */
   linterna: boolean;
   /** `prefers-reduced-motion: reduce`: escena estática re-iluminable, sin viaje de cámara ni parallax. */
@@ -96,6 +97,7 @@ export const ESTADO_INICIAL: EstadoArmeria = {
   nivel: 'poster',
   escenaLista: false,
   intro: 'ninguna',
+  introDesde: null,
   linterna: true,
   reducido: false,
   luz: 'penumbra',

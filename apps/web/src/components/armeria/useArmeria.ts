@@ -15,7 +15,7 @@ import {
   luzInicial,
   nivelInicial,
 } from './estado.ts';
-import { ESPERA_ESCENA_MS, enIntro, marcarIntroVista, quiereIntro } from './intro.ts';
+import { enIntro, introAlHidratar, MARCA_SALA_VISIBLE, marcarIntroVista } from './intro.ts';
 import { crearControlLinterna } from './linterna.ts';
 import { esRenderizadorSoftware } from './vigia.ts';
 import { zonaPorId } from './zonas.ts';
@@ -78,8 +78,12 @@ export function useArmeria() {
       escritorio: matchMedia('(pointer: fine) and (min-width: 64rem)').matches,
       ahorroDatos: Boolean(conexion?.saveData),
     });
-    const intro = quiereIntro({ parametro: parametros.get('intro'), reducido: movimiento.matches, almacen });
-    if (intro) marcarIntroVista(almacen);
+    // La intro la decide el guion en línea antes del primer pintado (index.astro) y su reloj empieza ahí: la isla solo
+    // la continúa (o la da por terminada si hidrata tarde). Un solo reloj para póster y B (crítica S3, B1).
+    const raiz = document.documentElement;
+    const t0 =
+      raiz.dataset['armeriaIntro'] === 'telon' && !movimiento.matches ? Number(raiz.dataset['armeriaIntroT0']) : null;
+    const { fase, restanteMs } = introAlHidratar(Number.isFinite(t0) ? t0 : null, performance.now());
     const encendida = linternaInicial(almacen);
     linterna.enviar({ tipo: 'activar', activa: encendida });
     setEstado((e) => ({
@@ -89,32 +93,33 @@ export function useArmeria() {
       luz: luzInicial(parametros.get('luz'), almacen),
       nivel,
       linterna: encendida,
-      intro: intro ? (nivel === 'b' ? 'esperando' : 'poster') : 'ninguna',
+      intro: fase,
+      introDesde: fase === 'ninguna' ? null : t0,
     }));
-    // El telón que pinta el HTML antes de hidratar (index.astro) ya lo controla la isla.
-    delete document.documentElement.dataset['armeriaIntro'];
-    return () => movimiento.removeEventListener('change', actualizar);
+    const fin =
+      restanteMs > 0
+        ? window.setTimeout(() => setEstado((e) => (enIntro(e.intro) ? { ...e, intro: 'hecha' } : e)), restanteMs)
+        : 0;
+    return () => {
+      movimiento.removeEventListener('change', actualizar);
+      clearTimeout(fin);
+    };
   }, [linterna]);
 
-  // Intro: si el nivel B no está listo a tiempo, la hace el póster; la del póster acaba sola.
+  // Intro terminada o saltada: se recuerda (solo ahora, cuando se ha visto; crítica S3, P1) y se apunta la marca de
+  // rendimiento «sala visible» en el instante en que la sala quedó entera a la vista.
+  const fase = estado.intro;
+  const desde = estado.introDesde;
   useEffect(() => {
-    if (estado.intro === 'esperando') {
-      const id = setTimeout(
-        () => setEstado((e) => (e.intro === 'esperando' ? { ...e, intro: 'poster' } : e)),
-        ESPERA_ESCENA_MS,
-      );
-      return () => clearTimeout(id);
+    if (fase !== 'hecha' || desde === null) return;
+    marcarIntroVista(almacenLocal());
+    const instante = Math.min(performance.now(), desde + INTRO.fin * 1000);
+    try {
+      performance.mark(MARCA_SALA_VISIBLE, { startTime: instante });
+    } catch {
+      // Navegadores sin marcas con startTime: la medida es opcional.
     }
-    if (estado.intro === 'poster') {
-      const id = setTimeout(
-        () => setEstado((e) => (e.intro === 'poster' ? { ...e, intro: 'hecha' } : e)),
-        INTRO.fin * 1000,
-      );
-      return () => clearTimeout(id);
-    }
-    return undefined;
-  }, [estado.intro]);
-
+  }, [fase, desde]);
   // Durante la intro, cualquier tecla, clic, toque o rueda la salta. No se cancela el evento: la tecla (Tab,
   // flechas, Intro) hace además lo suyo, así que la intro nunca bloquea el teclado.
   const introEnCurso = enIntro(estado.intro);
@@ -138,7 +143,9 @@ export function useArmeria() {
       return;
     }
     const r = rectZona(zona, ENCUADRE_POSTER, ASPECTO_POSTER);
-    linterna.enviar({ tipo: 'guiar', punto: [r.x + r.ancho / 2, r.y + r.alto / 2] });
+    // Media diagonal de la zona en fracción del ancho de la imagen (16:9): la linterna la cubre entera.
+    const radio = 0.5 * Math.hypot(r.ancho, r.alto / ASPECTO_POSTER);
+    linterna.enviar({ tipo: 'guiar', punto: [r.x + r.ancho / 2, r.y + r.alto / 2], radio });
   }, [estado.enfocada, linterna]);
 
   const acciones = useMemo<Acciones>(
@@ -157,15 +164,16 @@ export function useArmeria() {
         guardar(almacenLocal(), CLAVES.linterna, encendida ? 'encendida' : 'apagada');
       },
       saltarIntro: () => setEstado((e) => (enIntro(e.intro) ? { ...e, intro: 'hecha' } : e)),
+      // B llega durante la intro del póster: la sigue en el mismo instante del guion (EscenaB adelanta su director).
       escenaLista: () =>
-        setEstado((e) => ({ ...e, escenaLista: true, intro: e.intro === 'esperando' ? 'escena' : e.intro })),
+        setEstado((e) => ({ ...e, escenaLista: true, intro: e.intro === 'poster' ? 'escena' : e.intro })),
       escenaFallo: () =>
         setEstado((e) => ({
           ...e,
           nivel: 'poster',
           escenaLista: false,
-          // Si falla durante su intro, la sala aparece sin más (no se repite con el póster).
-          intro: e.intro === 'esperando' ? 'poster' : e.intro === 'escena' ? 'hecha' : e.intro,
+          // Si falla durante la intro, la del póster sigue debajo con el mismo reloj.
+          intro: e.intro === 'escena' ? 'poster' : e.intro,
         })),
       introTerminada: () => setEstado((e) => (e.intro === 'escena' ? { ...e, intro: 'hecha' } : e)),
     }),

@@ -1,11 +1,12 @@
-﻿// Póster de La Armería: la composición en reposo de la sala (Cycles) como <img> en el HTML inicial, con las
+// Póster de La Armería: la composición en reposo de la sala (Cycles) como <img> en el HTML inicial, con las
 // zonas clicables encima. Es el primer pintado (LCP), la vista ligera y la caída de los niveles B y A.
 //
 // Alternativas ligeras de la S3 (sin WebGL):
-// - Linterna: un círculo de luz cálida en modo de fusión «overlay»: aclara las superficies y deja negro lo negro, así que no\n//   se ve un haz en el aire (ADR-0002). Sin descargas: es un degradado CSS que sigue al puntero o al dedo.
+// - Linterna: el póster horneado con «Más luz» a través de un círculo suave (luz real de la sala, sin haz en el aire,
+//   ADR-0002). Se descarga la primera vez que se enciende; con teclado, el círculo cubre la zona enfocada.
 // - Apertura: la lámina entera (imagen, zonas y huecos) se acerca a la zona abierta con una transformación CSS
 //   (misma vista que el nivel B, apertura.ts), así que zonas y sockets siguen en su sitio.
-import { type PointerEvent, useEffect, useRef } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { transformacionPoster, type Vista } from './apertura.ts';
 import type { Luz } from './estado.ts';
 import {
@@ -15,6 +16,7 @@ import {
   MANTENER_TACTIL_MS,
   origenDe,
   puntoLinterna,
+  radioGuia,
 } from './linterna.ts';
 import { SOCKETS } from './sockets.ts';
 import type { Acciones } from './useArmeria.ts';
@@ -38,6 +40,8 @@ export interface PosterProps {
   apertura?: Vista | null;
   /** Hay una hoja abierta (con o sin acercamiento). */
   abierta?: boolean;
+  /** Zona con el foco del teclado en la barra: solo ella lleva el recuadro de cota (crítica S3, I8). */
+  foco?: string | null;
 }
 
 export function Poster({
@@ -48,12 +52,16 @@ export function Poster({
   linterna,
   apertura = null,
   abierta = false,
+  foco = null,
 }: PosterProps) {
   const poster = posterDe(luz);
+  const masLuz = posterDe('mas-luz');
+  // El póster con «Más luz» solo se pide cuando la linterna se enciende por primera vez (no pesa en el LCP).
+  const [pedirMasLuz, setPedirMasLuz] = useState(false);
   const lienzo = useRef<HTMLDivElement>(null);
   const capa = useRef<HTMLDivElement>(null);
-  // Con una hoja abierta la linterna se apaga (como en B).
-  const linternaUtil = Boolean(linterna) && !oculto;
+  // Con «Más luz» no hay nada más claro que descubrir, y con una hoja abierta la linterna se apaga (como en B).
+  const linternaUtil = Boolean(linterna) && luz === 'penumbra' && !oculto;
   const linternaPosible = linternaUtil && !abierta;
 
   useEffect(() => {
@@ -71,7 +79,12 @@ export function Poster({
       const [x, y] = puntoLinterna(e, ahora);
       el.style.setProperty('--linterna-x', `${(x * 100).toFixed(2)}%`);
       el.style.setProperty('--linterna-y', `${(y * 100).toFixed(2)}%`);
+      const radio = radioGuia(e, ahora);
+      if (radio !== null && lienzo.current)
+        el.style.setProperty('--linterna-radio', `${(radio * lienzo.current.clientWidth).toFixed(0)}px`);
+      else el.style.removeProperty('--linterna-radio');
       el.setAttribute('data-encendida', String(encendida));
+      if (encendida) setPedirMasLuz(true);
       // Con el dedo recién levantado, otra comprobación cuando acabe el tiempo de cortesía.
       clearTimeout(reloj);
       if (e.origen === 'tactil' && e.soltadoEn !== null)
@@ -140,8 +153,23 @@ export function Poster({
           fetchPriority="high"
           decoding="async"
         />
-        {/* Linterna del póster: luz cálida en «overlay» sobre las superficies (armeria.css). */}
-        <div ref={capa} className="armeria-poster__linterna" data-encendida="false" aria-hidden="true" />
+        {/* Sala apagada de la intro de primera visita (solo con `data-armeria-intro`): se enciende cuerpo a cuerpo. */}
+        <div className="armeria-poster__apagada" aria-hidden="true" />
+        {/* Linterna del póster: la misma sala horneada con más luz, vista a través de un círculo suave. */}
+        <div ref={capa} className="armeria-poster__linterna" data-encendida="false" aria-hidden="true">
+          {pedirMasLuz ? (
+            <img
+              className="armeria-poster__imagen"
+              src={masLuz.src}
+              srcSet={masLuz.srcSet}
+              sizes="100vw"
+              width={masLuz.ancho}
+              height={masLuz.alto}
+              alt=""
+              decoding="async"
+            />
+          ) : null}
+        </div>
         {/* Zonas clicables para ratón: fuera del árbol de accesibilidad y del tabulador. El teclado y los
             lectores de pantalla usan los mismos enlaces, con su nombre, en la navegación. */}
         <div className="armeria-poster__zonas" aria-hidden="true">
@@ -152,6 +180,7 @@ export function Poster({
               className="armeria-poster__zona"
               data-zona={zona.id}
               data-activa={zona.id === activa}
+              data-foco={zona.id === foco && !abierta}
               tabIndex={-1}
               onPointerEnter={() => acciones.apuntar(zona.id)}
               onPointerLeave={() => acciones.apuntar(null)}

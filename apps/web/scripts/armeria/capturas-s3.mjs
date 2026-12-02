@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // Capturas y medidas de la S3 de La Armería (intro, linterna, apertura) a 1440 × 900 contra un servidor ya en marcha
 // (`astro dev` o la build). Usa Edge lanzado desde Node (comun.mjs): el navegador del MCP de Playwright puede ir a
 // ~2 FPS de requestAnimationFrame y no sirve para animaciones ni para medir (memoria «medir-escena-en-local»).
@@ -12,7 +12,7 @@ import { argumentos, navegador, raiz } from './comun.mjs';
 
 const salida = path.join(raiz, 'docs', 'informes', 'capturas', 'fase-1-s3');
 const [base, lista = 'reposo'] = process.argv.slice(2);
-const args = argumentos({ nivel: 'b', luz: 'penumbra', ancho: '1440', alto: '900' });
+const args = argumentos({ nivel: 'b', luz: 'penumbra', ancho: '1440', alto: '900', dpr: '1' });
 const ancho = Number(args.ancho);
 const alto = Number(args.alto);
 const nivel = String(args.nivel);
@@ -23,6 +23,7 @@ const browser = await navegador();
 async function pagina({ reducido = false, intro = false, almacen = {} } = {}) {
   const context = await browser.newContext({
     viewport: { width: ancho, height: alto },
+    deviceScaleFactor: Number(args.dpr),
     reducedMotion: reducido ? 'reduce' : 'no-preference',
     colorScheme: 'dark',
   });
@@ -50,7 +51,8 @@ async function esperarEscena(page) {
 }
 
 const guardar = async (page, nombre, errores) => {
-  const archivo = path.join(salida, `${nivel}-${nombre}.png`);
+  const sufijo = Number(args.dpr) > 1 ? `-dpr${args.dpr}` : '';
+  const archivo = path.join(salida, `${nivel}-${nombre}${sufijo}.png`);
   await page.screenshot({ path: archivo });
   console.log('%s %s', archivo, errores.length ? `ERRORES: ${errores.join(' | ')}` : 'sin errores de consola');
 };
@@ -134,21 +136,16 @@ const escenarios = {
     await context.close();
   },
   async intro() {
+    // Un solo reloj desde la navegación: los fotogramas se toman a t ms del inicio de la página (performance.now).
     const { page, context, errores } = await pagina({ intro: true });
-    const inicio = Date.now();
-    await page.waitForSelector('.armeria[data-hidratado="true"]');
-    const fase = await page.locator('.armeria').getAttribute('data-intro');
-    console.log('fase al hidratar: %s', fase);
-    // Momento en que empieza la intro (escena: lienzo visible; póster: animación CSS).
-    if (nivel === 'b') await page.waitForSelector('.armeria[data-intro="escena"]', { timeout: 5000 });
-    const t0 = Date.now();
     for (const t of [250, 900, 1700, 2500]) {
-      const espera = t0 + t - Date.now();
-      if (espera > 0) await page.waitForTimeout(espera);
+      await page.waitForFunction((ms) => performance.now() >= ms, t);
       await guardar(page, `intro-${String(t).padStart(4, '0')}ms`, errores);
     }
     await page.waitForSelector('.armeria[data-intro="hecha"]', { timeout: 6000 });
-    console.log('intro: %d ms desde la navegación hasta empezar; fase final %s', t0 - inicio, 'hecha');
+    const marca = await page.evaluate(() => performance.getEntriesByName('armeria:sala-visible')[0]?.startTime ?? null);
+    const fase = await page.locator('.armeria').getAttribute('data-nivel');
+    console.log('sala visible a %s ms de la navegación (nivel %s)', marca === null ? '—' : Math.round(marca), fase);
     await page.waitForTimeout(400);
     await guardar(page, 'intro-fin', errores);
     await context.close();

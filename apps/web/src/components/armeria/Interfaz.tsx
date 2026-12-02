@@ -48,12 +48,13 @@ function IconoLuz() {
   );
 }
 
-/** Linterna de mano: cuerpo, cabeza y botón. */
-function IconoLinterna() {
+/** Linterna de mano; encendida, con su haz (el estado no depende solo del color, crítica S3 I7). */
+function IconoLinterna({ encendida }: { encendida: boolean }) {
   return (
     <svg className="armeria__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M9 3h6v4l-1.5 3v10a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V10L9 7Z" />
-      <path d="M9 7h6M12 13v2" />
+      <path d="M9 9h6v4l-1.5 3v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-5L9 13Z" />
+      <path d="M9 13h6" />
+      {encendida ? <path d="M12 2v3M7 4l1.5 2.5M17 4l-1.5 2.5" /> : null}
     </svg>
   );
 }
@@ -177,7 +178,7 @@ export function InterfazArmeria({
         <button type="button" className="armeria__saltar-intro" onClick={acciones.saltarIntro}>
           Saltar intro
           <span className="armeria__saltar-pista" aria-hidden="true">
-            o pulsa cualquier tecla
+            · cualquier tecla
           </span>
         </button>
       ) : null}
@@ -215,13 +216,13 @@ export function InterfazArmeria({
             {/* Linterna: sigue al puntero o al dedo y, con teclado, alumbra la zona enfocada. Se apaga aquí o con L. */}
             <button
               type="button"
-              className="armeria__ajuste"
+              className="armeria__ajuste armeria__ajuste--interruptor"
               aria-pressed={estado.linterna}
               aria-keyshortcuts="L"
               title="Linterna (tecla L): alumbra lo que señalas"
               onClick={() => acciones.cambiarLinterna(!estado.linterna)}
             >
-              <IconoLinterna />
+              <IconoLinterna encendida={estado.linterna} />
               Linterna
             </button>
           </fieldset>
