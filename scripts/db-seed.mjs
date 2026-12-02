@@ -19,7 +19,7 @@ export function generateSeeds() {
     mkdirSync(dir, { recursive: true });
     const header = `-- Generado por scripts/db-seed.mjs desde catalogo/*.json. Todo is_demo = 1. No editar ni versionar.\n`;
     writeFileSync(path.join(dir, '0001_catalogo.sql'), `${header}${seed.statements.join(';\n')};\n`);
-    console.log(`Semilla ${base}:`, JSON.stringify(seed.report));
+    console.log('Semilla %s: %s', base, JSON.stringify(seed.report));
   }
 }
 
