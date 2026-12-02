@@ -142,7 +142,7 @@ try {
     );
     // Informe HTML de la ejecución con el rendimiento mediano.
     const mid = results.find((r) => r.lhr.categories.performance?.score === scores.performance) ?? results[0];
-    const slug = page.path === '/' ? 'inicio' : page.path.replaceAll('/', '');
+    const slug = page.path === '/' ? 'inicio' : page.path.replace(/[^a-z0-9-]+/gi, '-').replace(/^-+|-+$/g, '');
     writeFileSync(path.join(outDir, `${slug}.html`), mid.report);
 
     console.log(`\n${url} (mediana de ${runs})`);
