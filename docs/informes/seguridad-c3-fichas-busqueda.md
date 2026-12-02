@@ -31,7 +31,7 @@ El riesgo principal es de **disponibilidad y coste**. Una sola IP puede agotar e
 - **Dónde**:
   - `apps/web/src/pages/buscar.astro:15-24`
   - `apps/web/src/pages/api/buscar.ts:17-33`
-  - `packages/db/src/consultas.ts:219-260` (`buscar`) y `:268-284` (`opcionesFiltros`)
+  - `packages/db/src/consultas.ts:205-249` (`buscar`) y `:257-273` (`opcionesFiltros`)
   - `apps/web/src/pages/{plataformas,accesorios,replicas}/[slug].astro`
   - `apps/web/src/pages/sitemap.xml.ts`
 - **Problema**: el plan gratuito permite 5 M filas leídas al día y, según `.claude/rules/datos.md`, desde septiembre de 2026 las consultas fallan al superarlo. Cálculo con los tamaños del catálogo de demostración (457 filas FTS, 578 de `platform_brands`, 127 marcas, 101 plataformas y 140 piezas):
@@ -56,7 +56,7 @@ El riesgo principal es de **disponibilidad y coste**. Una sola IP puede agotar e
 - **ASVS 5.0**: V2.4.1 (antiautomatización frente al agotamiento de cuotas y los recursos costosos), L2.
 
 ### M1 · Media: el límite de ritmo se evade y se reinicia
-- **Dónde**: `apps/web/src/lib/ritmo.ts:30-36`, `:47-51` y `:55-59`.
+- **Dónde**: `apps/web/src/lib/ritmo.ts:29-43`, `:45-50` y `:53-58`.
 - **Problema**:
   1. **IPv6**: la clave es la IP completa, y un cliente con un /64 tiene 2^64 direcciones, así que cada petición puede ser una clave nueva.
   2. **Reinicio por vaciado**: `#purgar` hace `clear()` cuando las 5.000 claves siguen vigentes. Con 5.000 IPs distintas, que sobran en un /64, el atacante borra todos los contadores, incluido el de su IP principal y los de quien sea.
@@ -72,7 +72,7 @@ El riesgo principal es de **disponibilidad y coste**. Una sola IP puede agotar e
 - **ASVS 5.0**: V2.4.1.
 
 ### M2 · Media: la ficha revela el origen del asset interno no publicable
-- **Dónde**: `packages/db/src/consultas.ts:395-421` (`activoDe`) y `apps/web/src/components/catalogo/Ficha.tsx:154-156`.
+- **Dónde**: `packages/db/src/consultas.ts:345-369` (`activoDe`) y `apps/web/src/components/catalogo/Ficha.tsx:154-156`.
 - **Problema**:
   - `activoDe` elige el asset de mayor nivel sin filtrar por `publishable` ni por `license_status`, y la ficha imprime «Existe un modelo 3D interno, de origen «(license_text o license_status)»».
   - Hoy todos dicen «propia (generador paramétrico)» (comprobado en la base local). Pero el esquema admite `third-party-reference` (`packages/domain/src/catalog.ts`, CHECK `assets_publishable_ck`). En cuanto exista un asset de referencia, que además será el de nivel más alto, la ficha pública dirá `third-party-reference` o el texto interno de la licencia: la tienda, el autor de las fotos o el acuerdo.
@@ -96,7 +96,7 @@ El riesgo principal es de **disponibilidad y coste**. Una sola IP puede agotar e
 - **ASVS 5.0**: V1.2.2 (solo esquemas de URL seguros).
 
 ### B2 · Baja: hash de IP sin sal
-- **Dónde**: `apps/web/src/lib/ritmo.ts:55-59`.
+- **Dónde**: `apps/web/src/lib/ritmo.ts:53-58`.
 - **Problema**: es un SHA-256 truncado a 64 bits sin sal, y el espacio IPv4 (2^32) se invierte por fuerza bruta en segundos. Hoy solo vive en memoria y no se registra, así que el impacto práctico es bajo. Aun así, docs/08 §6.3 pide «hash con sal diaria rotatoria», y esta misma clave se reutilizará en un Durable Object o en logs.
 - **Arreglo**: un HMAC-SHA-256 con un secreto (`wrangler secret`) más el día UTC (`AAAA-MM-DD`) como sal, o una sal aleatoria por isolate si la clave nunca sale de memoria.
 - **ASVS 5.0**: V14.2 y V11 (uso de primitivas criptográficas).
