@@ -8,14 +8,14 @@ let pendiente: Promise<void> | null = null;
 function enlace(href: string): Promise<void> {
   const existente = document.querySelector<HTMLLinkElement>(`link[rel="stylesheet"][href="${href}"]`);
   if (existente) return Promise.resolve();
-  return new Promise((resolver) => {
+  return new Promise<void>((resolver) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
     // Si falla, la hoja se abre igual (sin estilos es fea, no inaccesible): nunca se bloquea.
     link.onload = () => resolver();
     link.onerror = () => resolver();
-    document.head.append(link);
+    document.head.appendChild(link);
   });
 }
 
