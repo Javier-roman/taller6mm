@@ -1,0 +1,20 @@
+---
+// Ficha de réplica de un fabricante: SSR. Hoy la tabla `replicas` está vacía (ADR-0012: no se inventan
+// modelos), así que toda ruta da 404 hasta que haya modelos con fuente. Slug inválido o inexistente: 404.
+import { env } from 'cloudflare:workers';
+import { cargarReplica } from '@taller6mm/db/consultas';
+import FichaPagina from '../../components/catalogo/FichaPagina.astro';
+import { CACHE_FICHA } from '../../lib/catalogo';
+
+export const prerender = false;
+
+const ficha = await cargarReplica(env.CORE, Astro.params['slug'] ?? '');
+if (!ficha) return Astro.rewrite('/404');
+Astro.response.headers.set('cache-control', CACHE_FICHA);
+---
+
+<FichaPagina
+  ficha={ficha}
+  ruta={`/replicas/${ficha.id}`}
+  descripcion={`${ficha.nombre}: réplica de airsoft sobre ${ficha.plataforma.nombre}. Cotas con fuente y lo desconocido, marcado como tal.`}
+/>

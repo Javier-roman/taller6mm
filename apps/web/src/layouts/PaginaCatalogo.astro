@@ -1,0 +1,66 @@
+---
+// Marco de las páginas del catálogo (fichas, búsqueda, 404): cabecera con navegación y buscador, contenido
+// principal y pie. Todo HTML estático; la búsqueda es un formulario GET nativo.
+import { BRAND } from '@taller6mm/ui/brand';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  noindex?: boolean;
+}
+
+const props = Astro.props;
+const actual = Astro.url.pathname;
+const enlaces = [
+  { href: '/', texto: 'La Armería', activo: actual === '/' },
+  { href: '/buscar?tipo=platform', texto: 'Plataformas', activo: actual.startsWith('/plataformas') },
+  { href: '/buscar?tipo=part', texto: 'Accesorios', activo: actual.startsWith('/accesorios') },
+  { href: '/buscar?tipo=replica', texto: 'Réplicas', activo: actual.startsWith('/replicas') },
+];
+---
+
+<Base {...props}>
+  <slot name="head" slot="head" />
+  <header class="border-b border-acero bg-carbon">
+    <div class="mx-auto flex max-w-pagina flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 tablet:px-8">
+      <a href="/" class="font-grabado text-xl tracking-grabado text-hueso no-underline">{BRAND.name}</a>
+      <nav aria-label="Principal" class="flex flex-wrap gap-x-6">
+        {
+          enlaces.map((e) => (
+            <a
+              href={e.href}
+              class="inline-flex min-h-tactil items-center text-niebla hover:text-hueso"
+              aria-current={e.activo ? 'page' : undefined}
+            >
+              {e.texto}
+            </a>
+          ))
+        }
+      </nav>
+      <form method="get" action="/buscar" class="ml-auto flex items-center gap-2">
+        <label for="buscar-cabecera" class="t6-sr">Buscar en el catálogo</label>
+        <input
+          id="buscar-cabecera"
+          name="q"
+          type="search"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="Buscar: M4, mira, silenciador…"
+          class="t6-campo__control min-h-tactil w-56"
+        />
+        <button type="submit" class="t6-boton t6-boton--acero"><span>Buscar</span></button>
+      </form>
+    </div>
+  </header>
+  <main id="contenido">
+    <slot />
+  </main>
+  <footer class="mt-16 border-t border-acero bg-carbon">
+    <p class="mx-auto max-w-pagina px-4 py-6 text-s text-niebla tablet:px-8">
+      {BRAND.name} es un proyecto sobre airsoft. El catálogo actual es de demostración: cada medida lleva su fuente y
+      lo que no sabemos se marca como desconocido.
+    </p>
+  </footer>
+</Base>

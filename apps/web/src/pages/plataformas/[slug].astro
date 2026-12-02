@@ -1,0 +1,19 @@
+---
+// Ficha de plataforma (M4A1, AK-74…): SSR con datos del catálogo. Slug inválido o inexistente: 404.
+import { env } from 'cloudflare:workers';
+import { cargarPlataforma } from '@taller6mm/db/consultas';
+import FichaPagina from '../../components/catalogo/FichaPagina.astro';
+import { CACHE_FICHA } from '../../lib/catalogo';
+
+export const prerender = false;
+
+const ficha = await cargarPlataforma(env.CORE, Astro.params['slug'] ?? '');
+if (!ficha) return Astro.rewrite('/404');
+Astro.response.headers.set('cache-control', CACHE_FICHA);
+---
+
+<FichaPagina
+  ficha={ficha}
+  ruta={`/plataformas/${ficha.id}`}
+  descripcion={`${ficha.nombre}: plataforma de réplicas de airsoft (${ficha.familia}). Cotas con fuente y lo desconocido, marcado como tal.`}
+/>

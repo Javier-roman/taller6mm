@@ -1,0 +1,18 @@
+---
+// 404 con el marco del catálogo. Lo usan las fichas con `Astro.rewrite('/404')`, que conserva el estado 404.
+import PaginaCatalogo from '../layouts/PaginaCatalogo.astro';
+
+export const prerender = false;
+Astro.response.status = 404;
+Astro.response.headers.set('cache-control', 'no-store');
+---
+
+<PaginaCatalogo title="No encontrado" description="Esta página no existe en el catálogo." noindex>
+  <div class="mx-auto flex max-w-lectura flex-col gap-4 px-4 py-16 tablet:px-8">
+    <h1 class="font-grabado text-4xl tracking-grabado text-hueso">No hemos encontrado esto</h1>
+    <p class="text-niebla">
+      La ficha no existe o todavía no está en el catálogo. Prueba con el buscador o vuelve a La Armería.
+    </p>
+    <p><a href="/buscar">Buscar en el catálogo</a> · <a href="/">Volver a La Armería</a></p>
+  </div>
+</PaginaCatalogo>
