@@ -125,9 +125,9 @@
   padding: var(--espacio-4) var(--espacio-6);
   /*
    * Opaca en toda su altura (crítica S3, B2): al acercarse a un módulo, los rótulos de la sala suben hasta aquí y no
-   * pueden pintarse encima del texto. Debajo, un desvanecido corto de 8 px.
+   * pueden pintarse encima del texto (ni siquiera traslucirse). Debajo, un desvanecido corto de 8 px.
    */
-  background: color-mix(in srgb, var(--negro-pavonado) 94%, transparent);
+  background: var(--negro-pavonado);
 }
 
 .armeria__cabecera::after {
@@ -137,7 +137,7 @@
   height: var(--espacio-2);
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--negro-pavonado) 94%, transparent),
+    var(--negro-pavonado),
     color-mix(in srgb, var(--negro-pavonado) 0%, transparent)
   );
   content: "";
@@ -417,11 +417,11 @@
  * estos valores coinciden con los de TS.
  */
 .armeria {
-  --intro-izquierda: 0.35s;
-  --intro-centro: 1.15s;
-  --intro-derecha: 1.95s;
-  --intro-camara: 2.55s;
-  --intro-marca: 2.5s;
+  --intro-izquierda: 0.2s;
+  --intro-centro: 0.9s;
+  --intro-derecha: 1.6s;
+  --intro-camara: 2.25s;
+  --intro-marca: 2.05s;
   --intro-escala: 1.14;
   --intro-dy: -0.0798;
 }

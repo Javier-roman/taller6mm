@@ -100,6 +100,8 @@ void main() {
     c += fila * uTinte * m * uExtra + rot * m * uAcento * 1.76;
   }
   c /= EXPO;
+  // Con una hoja abierta, el resto de la sala baja de luz (como el póster): los rótulos ajenos no compiten con la hoja.
+  c *= mix(1.0, mix(0.5, 1.0, m), uSoloActivo);
   if (uLinternaN > 0.001) {
     float d = mix(CERCA, LEJOS, texture(uProf, uv).r);
     vec3 p = posVista(uv, d);

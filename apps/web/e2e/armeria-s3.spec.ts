@@ -1,8 +1,14 @@
-﻿// La Armería · S3 «Interacción»: intro de primera visita, linterna y apertura de los módulos. Solo escritorio (1440 px):
+// La Armería · S3 «Interacción»: intro de primera visita, linterna y apertura de los módulos. Solo escritorio (1440 px):
 // el móvil está aparcado. El póster (`?nivel=poster`) es determinista; el nivel B se comprueba aparte y solo si el
 // navegador de pruebas tiene WebGL2.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+
+/** Espera a que la hoja termine de entrar (entra al 60 % del viaje de la cámara): axe mide el contraste final. */
+const hojaQuieta = (page: Page) =>
+  page
+    .locator('.armeria__hoja')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))));
 
 const CLAVE_INTRO = 'taller6mm:armeria:intro-vista';
 const CLAVE_LINTERNA = 'taller6mm:armeria:linterna';
@@ -25,43 +31,46 @@ const escalaPoster = (page: Page) =>
 test.describe('La Armería · intro de primera visita', () => {
   test('la primera visita la reproduce, una tecla la salta y no vuelve a salir', async ({ page }) => {
     await ir(page, '/?nivel=poster');
-    await expect(armeria(page)).toHaveAttribute('data-intro', /^(poster|esperando|escena)$/);
-    const saltar = page.getByRole('button', { name: 'Saltar intro' });
-    await expect(saltar).toBeVisible();
+    // La intro la decide el guion antes del primer pintado (no depende de cuándo hidrate la isla).
+    await expect(page.locator('html')).toHaveAttribute('data-armeria-intro', 'telon');
     // La interfaz no queda tapada: la barra de zonas se ve y responde durante la intro.
     await expect(nav(page)).toBeVisible();
     await page.keyboard.press('Shift');
     await expect(armeria(page)).toHaveAttribute('data-intro', 'hecha');
-    await expect(saltar).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Saltar intro' })).toHaveCount(0);
     expect(await page.evaluate((k) => localStorage.getItem(k), CLAVE_INTRO)).toBe('1');
     await page.reload();
     await expect(armeria(page)).toHaveAttribute('data-hidratado', 'true');
     await expect(armeria(page)).toHaveAttribute('data-intro', 'ninguna');
-    await expect(page.locator('.armeria__telon')).toBeHidden();
+    await expect(page.locator('.armeria-poster__apagada')).toBeHidden();
   });
 
-  test('antes de hidratar el telón ya tapa la sala (guion con hash en la CSP) y se retira solo', async ({ page }) => {
+  test('antes de hidratar la sala ya empieza apagada (guion con hash en la CSP) y se enciende sola', async ({
+    page,
+  }) => {
     const errores: string[] = [];
     page.on(
       'console',
       (m) => m.type() === 'error' && /Content Security Policy/.test(m.text()) && errores.push(m.text()),
     );
-    // Sin el JS de la isla: solo cuenta el guion en línea y el CSS.
+    // Sin el JS de la isla: solo cuenta el guion en línea y el CSS (la intro del póster corre desde el primer pintado).
     await page.route('**/_astro/**/*.js', (ruta) => ruta.abort());
     await page.goto('/?intro=1');
     await expect(page.locator('html')).toHaveAttribute('data-armeria-intro', 'telon');
-    await expect(page.locator('.armeria__telon')).toBeVisible();
-    // La interfaz sigue a la vista sobre el telón.
+    const apagada = page.locator('.armeria-poster__apagada');
+    await expect(apagada).toBeVisible();
+    // La imagen de la sala apagada llega por CSSOM (no por un atributo style, que la CSP bloquearía).
+    expect(await apagada.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/poster-apagada-1920\.webp/);
+    // La interfaz sigue a la vista y operable encima.
     await expect(nav(page)).toBeVisible();
-    // Salvaguarda: a los 4 s se desvanece aunque la isla no llegue.
-    await expect
-      .poll(() => page.locator('.armeria__telon').evaluate((el) => Number(getComputedStyle(el).opacity)), {
-        timeout: 7000,
-      })
-      .toBe(0);
+    // Cuerpo a cuerpo, la sala apagada se retira del todo antes de los 3 s.
+    const cuerpos = () =>
+      apagada.evaluate((el) =>
+        ['izquierda', 'centro', 'derecha'].map((c) => Number(getComputedStyle(el).getPropertyValue(`--cuerpo-${c}`))),
+      );
+    await expect.poll(cuerpos, { timeout: 3500 }).toEqual([0, 0, 0]);
     expect(errores).toEqual([]);
   });
-
   test('«Saltar intro» y un clic en la sala también la saltan', async ({ page }) => {
     await ir(page, '/?nivel=poster&intro=1');
     await page.getByRole('button', { name: 'Saltar intro' }).click();
@@ -79,10 +88,22 @@ test.describe('La Armería · intro de primera visita', () => {
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('A');
   });
 
-  test('acaba sola en 3 s como máximo', async ({ page }) => {
+  test('la sala queda entera a la vista en 3 s o menos desde la navegación (marca armeria:sala-visible)', async ({
+    page,
+  }) => {
     await ir(page, '/?nivel=poster&intro=1');
-    await expect(armeria(page)).toHaveAttribute('data-intro', 'hecha', { timeout: 3500 });
-    await expect(page.locator('.armeria__telon')).toBeHidden();
+    await expect(armeria(page)).toHaveAttribute('data-intro', 'hecha', { timeout: 4000 });
+    // Desde que llega la respuesta (el tiempo de servidor no es de la intro; en paralelo, el de pruebas va cargado).
+    const { marca, respuesta } = await page.evaluate(() => ({
+      marca: performance.getEntriesByName('armeria:sala-visible')[0]?.startTime ?? null,
+      respuesta:
+        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.responseStart ?? 0,
+    }));
+    expect(marca).not.toBeNull();
+    expect((marca ?? Number.POSITIVE_INFINITY) - respuesta).toBeLessThanOrEqual(3000);
+    await expect(page.locator('.armeria-poster__apagada')).toBeHidden();
+    // Se recuerda solo después de verla.
+    expect(await page.evaluate((k) => localStorage.getItem(k), CLAVE_INTRO)).toBe('1');
   });
 
   test('con movimiento reducido no hay intro, ni forzándola', async ({ browser }) => {
@@ -90,7 +111,7 @@ test.describe('La Armería · intro de primera visita', () => {
     const page = await context.newPage();
     await ir(page, '/?nivel=poster&intro=1');
     await expect(armeria(page)).toHaveAttribute('data-intro', 'ninguna');
-    await expect(page.locator('.armeria__telon')).toBeHidden();
+    await expect(page.locator('.armeria-poster__apagada')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Saltar intro' })).toHaveCount(0);
     await context.close();
   });
@@ -156,6 +177,23 @@ test.describe('La Armería · linterna', () => {
     await expect(page.getByRole('button', { name: 'Linterna' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('con teclado, el círculo abarca la zona enfocada; el botón pulsado no usa latón', async ({ page }) => {
+    await ir(page, '/?nivel=poster&intro=0');
+    await nav(page).locator('a[href="/banco"]').focus();
+    const capa = page.locator('.armeria-poster__linterna');
+    await expect(capa).toHaveAttribute('data-encendida', 'true');
+    const radio = await capa.evaluate((el) => Number.parseFloat(el.style.getPropertyValue('--linterna-radio')));
+    // Media diagonal del banco (38 % × 40 % de la lámina de 1.591 px): unos 340 px.
+    expect(radio).toBeGreaterThan(250);
+    const boton = page.getByRole('button', { name: 'Linterna' });
+    const fondo = await boton.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const laton = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--laton').trim(),
+    );
+    expect(fondo).toBe('rgb(31, 48, 59)'); // --grafito
+    expect(laton).not.toBe('');
+  });
+
   test('con una hoja abierta la linterna se apaga', async ({ page }) => {
     await ir(page, '/?nivel=poster&intro=0');
     await nav(page).locator('a[href="/guias"]').focus();
@@ -192,6 +230,12 @@ test.describe('La Armería · apertura de los módulos', () => {
     await page.keyboard.press('Escape');
     await expect(enlace).toBeFocused();
     await expect.poll(() => escalaPoster(page)).toBeCloseTo(1, 3);
+  });
+
+  test('la cabecera es opaca: al acercarse, los rótulos de la sala no asoman bajo su texto', async ({ page }) => {
+    await ir(page, '/?nivel=poster&intro=0');
+    const fondo = await page.locator('.armeria__cabecera').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(fondo).toBe('rgb(8, 12, 15)'); // --negro-pavonado, sin transparencia
   });
 
   test('las zonas clicables y los huecos de réplica siguen en su sitio al acercarse', async ({ page }) => {
@@ -236,6 +280,7 @@ test.describe('La Armería · apertura de los módulos', () => {
       await ir(page, '/?nivel=poster&intro=0');
       await nav(page).locator(`a[href="/${id}"]`).click();
       await expect.poll(() => escalaPoster(page)).toBeGreaterThan(1.1);
+      await hojaQuieta(page);
       const resultados = await new AxeBuilder({ page }).withTags(ETIQUETAS_AXE).analyze();
       expect(resultados.violations).toEqual([]);
     });
@@ -272,6 +317,7 @@ test.describe('La Armería · nivel B (2,5D)', () => {
     await expect(page.locator('canvas.armeria-b')).toHaveAttribute('data-visible', 'true', { timeout: 15000 });
     await nav(page).locator('a[href="/mercado"]').click();
     await expect(page.getByRole('dialog', { name: 'Tablón de mercado' })).toBeVisible();
+    await hojaQuieta(page);
     const resultados = await new AxeBuilder({ page }).withTags(ETIQUETAS_AXE).analyze();
     expect(resultados.violations).toEqual([]);
   });

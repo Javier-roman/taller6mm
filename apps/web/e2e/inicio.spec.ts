@@ -1,4 +1,4 @@
-﻿// La Armería (inicio) en su primer nivel: póster y navegación HTML. Escritorio (1440 px) y, por la
+// La Armería (inicio) en su primer nivel: póster y navegación HTML. Escritorio (1440 px) y, por la
 // responsividad básica, también un viewport estrecho (el móvil está aparcado: solo se comprueba que no se rompe).
 import { existsSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
@@ -7,6 +7,13 @@ import { expect, type Page, test } from '@playwright/test';
 // Los WebP horneados no están en git (viven en R2; `pnpm --filter @taller6mm/web vistas:local` los copia a
 // public/assets/armeria/). En el CI no existen: el póster da 404 y el navegador lo registra como error de
 // consola. Solo ese 404 se tolera, y solo cuando la copia local falta.
+
+/** Espera a que la hoja termine de entrar (entra al 60 % del viaje de la cámara): axe mide el contraste final. */
+const hojaQuieta = (page: Page) =>
+  page
+    .locator('.armeria__hoja')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))));
+
 const HAY_VISTAS_LOCALES = existsSync(new URL('../public/assets/armeria', import.meta.url));
 
 const ZONAS = [
@@ -236,6 +243,7 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
       await irAlInicio(page);
       await page.getByRole('navigation', { name: 'Zonas de La Armería' }).locator(`a[href="/${id}"]`).click();
       await expect(page.getByRole('dialog', { name: nombre })).toBeVisible();
+      await hojaQuieta(page);
       const resultados = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();

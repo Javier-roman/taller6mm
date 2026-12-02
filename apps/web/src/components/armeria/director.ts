@@ -4,7 +4,7 @@
 //
 // Seguridad ante destellos (WCAG 2.3.1): nunca más de 3 destellos por segundo. Cada tubo solo hace
 // un parpadeo (subida, bajada y subida = 1,5 destellos), los tubos de la intro van separados
-// 0,8 s y el parpadeo al pasar el ratón se limita a uno cada 1,2 s; el resto son rampas suaves.
+// 0,7 s y el parpadeo al pasar el ratón se limita a uno cada 1,2 s; el resto son rampas suaves.
 // Con movimiento reducido no hay intro ni parpadeos.
 import type { Luz } from './estado.ts';
 import { VARIANTES_LUZ } from './luz.ts';
@@ -35,14 +35,17 @@ export const crearIluminacion = (nivel = 1): Iluminacion => ({
   linterna: 0,
 });
 
-/** Momentos de la intro (s). Dura 2,9 s: el máximo de docs/02 §3.2 es 3 s. */
+/**
+ * Momentos de la intro (s). Dura 2,45 s desde el primer pintado, así que la sala queda entera a la vista antes de los 3 s
+ * desde la navegación (docs/02 §3.2; marca `armeria:sala-visible`). Tubos separados 0,7 s: un destello cada uno (como mucho 2 en cualquier segundo).
+ */
 export const INTRO = {
-  inicioTubos: 0.35,
-  separacion: 0.8,
-  calidas: 2.3,
-  rotulos: 2.35,
-  marca: 2.5,
-  fin: 2.9,
+  inicioTubos: 0.2,
+  separacion: 0.7,
+  calidas: 1.85,
+  rotulos: 1.9,
+  marca: 2.05,
+  fin: 2.45,
 } as const;
 
 const suave = (x: number) => {
