@@ -1,4 +1,4 @@
-// Compositor del nivel B (2,5D re-iluminable): WebGL2 a pelo, sin three.js, sobre los pases horneados de la
+﻿// Compositor del nivel B (2,5D re-iluminable): WebGL2 a pelo, sin three.js, sobre los pases horneados de la
 // sala. Un único shader suma los pases de luz con el nivel de cada grupo (lo decide el director), re-ilumina
 // la zona activa, aplica la linterna sobre las normales y la profundidad, mueve la imagen con un parallax leve
 // y termina con AgX, viñeta y grano. No sabe nada de React ni del DOM salvo el contexto que se le da: lo usan
@@ -39,6 +39,13 @@ export interface ParametrosPintado {
   tiempo: number;
 }
 
+/**
+ * Linterna de mano (S3): ángulos del núcleo y del borde del cono (rad) y potencia relativa. Con la del prototipo
+ * (120, 0,08–0,22 rad) apenas se distinguía del relleno a 1440 px; esta deja un círculo de luz que se lee sin
+ * quemar el papel ni los rótulos (AgX recoge los altos).
+ */
+export const LINTERNA = { nucleo: 0.025, borde: 0.09, fuerza: 1000 } as const;
+
 const FRAGMENTOS = `#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -50,6 +57,8 @@ uniform float uAmbiente, uCalidasN, uRotulosN, uAcento, uExtra, uLinternaN, uTie
 uniform vec4 uRectActivo;
 uniform int uFilaActiva;
 uniform vec4 uSegmentos[3];
+const vec2 CONO_LINTERNA = vec2(${LINTERNA.nucleo.toFixed(4)}, ${LINTERNA.borde.toFixed(4)});
+const float FUERZA_LINTERNA = ${LINTERNA.fuerza.toFixed(1)};
 
 const float CERCA = ${PROFUNDIDAD.cerca.toFixed(4)};
 const float LEJOS = ${PROFUNDIDAD.lejos.toFixed(4)};
@@ -84,9 +93,11 @@ void main() {
     float d = mix(CERCA, LEJOS, texture(uProf, uv).r);
     vec3 p = posVista(uv, d);
     vec3 n = normalize(texture(uNormal, uv).xyz * 2.0 - 1.0);
-    float cono = smoothstep(cos(0.22), cos(0.08), dot(normalize(p), normalize(posVista(uLinterna, 1.0))));
+    // Linterna de mano desde la cámara: núcleo de ~6° y borde suave hasta ~12° (S3). Luz sobre superficies con su
+    // caída por distancia: el aire no se ilumina (sin haz visible, ADR-0002).
+    float cono = smoothstep(cos(CONO_LINTERNA.y), cos(CONO_LINTERNA.x), dot(normalize(p), normalize(posVista(uLinterna, 1.0))));
     float lambert = max(dot(n, normalize(-p)), 0.0);
-    c += texture(uAlbedo, uv).rgb * lambert * cono * uLinternaN * 120.0 / (3.14159 * d * d) * vec3(1.0, 0.97, 0.92);
+    c += texture(uAlbedo, uv).rgb * lambert * cono * uLinternaN * FUERZA_LINTERNA / (3.14159 * d * d) * vec3(1.0, 0.97, 0.92);
   }
   // Resplandor de los tubos (sustituye al bloom del nivel A).
   vec2 q = uv * vec2(uAspecto, 1.0);

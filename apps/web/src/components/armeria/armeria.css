@@ -1,4 +1,4 @@
-/*
+﻿/*
  * La Armería (inicio, Fase 1). Solo tokens de @taller6mm/ui. La capa de interfaz deja pasar el puntero a la
  * escena (pointer-events: none) salvo en sus controles. Prioridad: escritorio (Javi, 22-11-2026); en pantallas
  * estrechas la interfaz solo se adapta para no romperse (la versión móvil queda aparcada).
@@ -380,10 +380,212 @@
   }
 }
 
+/*
+ * ── S3 · Interacción ─────────────────────────────────────────────────────────────────────────────────
+ * Nivel B en vivo, linterna y apertura del póster, telón de la intro y su botón de saltar.
+ */
+
+/* Nivel B: encima del póster, invisible hasta su primer fotograma (el póster se queda debajo como respaldo). */
+.armeria-b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* El dedo mueve la linterna: el navegador no debe desplazar ni ampliar la sala con ese gesto. */
+  touch-action: none;
+  transition: opacity var(--duracion-componente) var(--curva-mecanica);
+}
+
+.armeria-b[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Durante la intro el lienzo ya está a oscuras: aparece sin fundido, justo cuando se retira el telón. */
+.armeria[data-intro="escena"] .armeria-b {
+  transition: none;
+}
+
+/* Con B pintando encima, el póster no recibe el puntero ni pinta efectos. */
+.armeria-poster[data-oculto="true"] :is(.armeria-poster__zonas, .armeria-poster__linterna) {
+  display: none;
+}
+
+/*
+ * Apertura en el póster: la lámina entera (imagen, linterna, zonas y huecos) se acerca a la zona abierta. Los
+ * valores salen de apertura.ts (la misma vista que el nivel B); la duración y la curva, de los tokens de escena.
+ */
+.armeria-poster__lienzo {
+  transform: translate(calc(var(--apertura-dx, 0) * 100%), calc(var(--apertura-dy, 0) * 100%))
+    scale(var(--apertura-escala, 1));
+  transition: transform var(--duracion-escena) var(--curva-pesada);
+}
+
+/*
+ * Linterna del póster: el póster horneado con «Más luz» a través de un círculo de borde muy suave. Es luz real de
+ * la sala (Cycles), no un brillo pintado, y no hay haz en el aire (ADR-0002).
+ */
+.armeria-poster__linterna {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: radial-gradient(
+    circle 18cqmin at var(--linterna-x, 50%) var(--linterna-y, 50%),
+    var(--negro-pavonado) 0%,
+    color-mix(in srgb, var(--negro-pavonado) 70%, transparent) 35%,
+    color-mix(in srgb, var(--negro-pavonado) 25%, transparent) 70%,
+    transparent 100%
+  );
+  transition: opacity var(--duracion-panel) var(--curva-mecanica);
+}
+
+.armeria-poster__linterna[data-encendida="true"] {
+  opacity: 1;
+}
+
+/* ── Intro de primera visita ─────────────────────────────────────────────────────────────────────────── */
+@property --telon-izquierda {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --telon-centro {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --telon-derecha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/*
+ * El telón tapa solo la sala (nunca la cabecera ni la barra de zonas, que están encima y siguen operables). Antes
+ * de hidratar lo enciende un guion en línea de index.astro (primera visita sin movimiento reducido) y, si la isla
+ * no llegara a tomar el control, se retira solo a los 4 s.
+ */
+.armeria__telon {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  background: var(--negro-pavonado);
+}
+
+:root[data-armeria-intro="telon"] .armeria:not([data-intro]) .armeria__telon {
+  display: block;
+  animation: armeria-telon-seguro var(--duracion-panel) var(--curva-mecanica) 4s both;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: el telón por fase va después del de antes de hidratar a propósito. */
+.armeria[data-intro="esperando"] .armeria__telon {
+  display: block;
+}
+
+/*
+ * Intro del póster (sin nivel B): el telón se levanta por cuerpos, a la vez que se encenderían sus tubos (los
+ * tiempos salen de director.ts), y la lámina se retira desde un plano más cercano (camaraIntro, intro.ts).
+ */
+/* biome-ignore lint/style/noDescendingSpecificity: ídem, fase «poster». */
+.armeria[data-intro="poster"] .armeria__telon {
+  display: block;
+  background: none;
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--negro-pavonado) calc(var(--telon-izquierda) * 100%), transparent) 0% 27%,
+    color-mix(in srgb, var(--negro-pavonado) calc(var(--telon-centro) * 100%), transparent) 39% 61%,
+    color-mix(in srgb, var(--negro-pavonado) calc(var(--telon-derecha) * 100%), transparent) 73% 100%
+  );
+  animation:
+    armeria-telon-izquierda var(--duracion-escena) var(--curva-mecanica) var(--intro-izquierda) both,
+    armeria-telon-centro var(--duracion-escena) var(--curva-mecanica) var(--intro-centro) both,
+    armeria-telon-derecha var(--duracion-escena) var(--curva-mecanica) var(--intro-derecha) both;
+}
+
+.armeria[data-intro="poster"] .armeria-poster__lienzo {
+  animation: armeria-intro-camara var(--intro-duracion) var(--curva-pesada) backwards;
+}
+
+@keyframes armeria-telon-seguro {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes armeria-telon-izquierda {
+  to {
+    --telon-izquierda: 0;
+  }
+}
+
+@keyframes armeria-telon-centro {
+  to {
+    --telon-centro: 0;
+  }
+}
+
+@keyframes armeria-telon-derecha {
+  to {
+    --telon-derecha: 0;
+  }
+}
+
+/* Desde VISTA_INICIO_INTRO (intro.ts): Interfaz.tsx pasa su escala y su desplazamiento. */
+@keyframes armeria-intro-camara {
+  from {
+    transform: translate(calc(var(--intro-dx) * 100%), calc(var(--intro-dy) * 100%)) scale(var(--intro-escala));
+  }
+}
+
+.armeria__saltar-intro {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--espacio-24) + var(--espacio-24));
+  translate: -50% 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-height: var(--objetivo-tactil);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: var(--trazo-fino) solid var(--acero);
+  border-radius: var(--radio-m);
+  background: color-mix(in srgb, var(--carbon) 85%, transparent);
+  color: var(--hueso);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.armeria__saltar-intro:hover {
+  border-color: var(--niebla);
+}
+
+.armeria__saltar-pista {
+  color: var(--niebla);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .armeria__hoja,
-  .armeria-poster__zona {
+  .armeria-poster__zona,
+  .armeria-poster__lienzo,
+  .armeria-poster__linterna,
+  .armeria-b {
     animation: none;
     transition: none;
+  }
+
+  .armeria__telon {
+    display: none;
   }
 }

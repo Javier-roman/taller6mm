@@ -1,12 +1,25 @@
-// Interfaz HTML de La Armería, común a los tres niveles (póster, B y A): cabecera, navegación de zonas y
+﻿// Interfaz HTML de La Armería, común a los tres niveles (póster, B y A): cabecera, navegación de zonas y
 // hoja de la zona abierta. La navegación real es siempre HTML semántico (docs/02 §3.4): la escena es una
 // mejora progresiva por encima. Teclado: un solo tabulador para toda la navegación (roving tabindex), con
 // ← → ↑ ↓ Inicio y Fin entre zonas, Intro para entrar y Esc para cerrar la hoja.
 import { BRAND } from '@taller6mm/ui/brand';
 import { Boton } from '@taller6mm/ui/componentes';
-import { type KeyboardEvent, lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { transformacionPoster } from './apertura.ts';
 import { Demo } from './Demo.tsx';
+import { INTRO } from './director.ts';
 import { type EstadoArmeria, zonaActiva } from './estado.ts';
+import { Hoja } from './Hoja.tsx';
+import { enIntro, VISTA_INICIO_INTRO } from './intro.ts';
 import { VARIANTES_LUZ } from './luz.ts';
 import { TEXTO_ALTERNATIVO } from './Poster.tsx';
 import type { Acciones } from './useArmeria.ts';
@@ -25,6 +38,18 @@ function IconoLuz() {
   );
 }
 
+const camaraInicial = transformacionPoster(VISTA_INICIO_INTRO);
+
+/** Linterna de mano: cuerpo, cabeza y botón. */
+function IconoLinterna() {
+  return (
+    <svg className="armeria__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 3h6v4l-1.5 3v10a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V10L9 7Z" />
+      <path d="M9 7h6M12 13v2" />
+    </svg>
+  );
+}
+
 export interface InterfazProps {
   estado: EstadoArmeria;
   acciones: Acciones;
@@ -32,9 +57,11 @@ export interface InterfazProps {
   children: ReactNode;
   /** Con la escena pintando, el póster (y su texto alternativo) se oculta: el lector oye lo mismo una vez. */
   escenaActiva?: boolean;
+  /** Raíz de la sala, para medir el hueco que deja la hoja (apertura). */
+  raizRef?: Ref<HTMLDivElement>;
 }
 
-export function InterfazArmeria({ estado, acciones, children, escenaActiva = false }: InterfazProps) {
+export function InterfazArmeria({ estado, acciones, children, escenaActiva = false, raizRef }: InterfazProps) {
   const enlaces = useRef<Record<string, HTMLAnchorElement | null>>({});
   const panel = useRef<HTMLDivElement>(null);
   // A dónde vuelve el foco al cerrar la hoja: quien la abrió (una zona de la barra o «Monta tu réplica»); si la abrió
@@ -94,12 +121,42 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
     enlaces.current[z.id]?.focus();
   };
 
+  // Momentos de la intro (director.ts) para la versión CSS del póster: una sola fuente para B y para el póster.
+  const tiempos = {
+    '--intro-duracion': `${INTRO.fin}s`,
+    '--intro-izquierda': `${INTRO.inicioTubos}s`,
+    '--intro-centro': `${INTRO.inicioTubos + INTRO.separacion}s`,
+    '--intro-derecha': `${INTRO.inicioTubos + 2 * INTRO.separacion}s`,
+    '--intro-escala': camaraInicial.escala.toFixed(4),
+    '--intro-dx': camaraInicial.dx.toFixed(4),
+    '--intro-dy': camaraInicial.dy.toFixed(4),
+  } as CSSProperties;
+
   return (
-    <div className="armeria" data-hidratado={estado.hidratado} data-abierta={Boolean(abierta)} data-luz={estado.luz}>
+    <div
+      ref={raizRef}
+      className="armeria"
+      style={tiempos}
+      data-hidratado={estado.hidratado}
+      data-abierta={Boolean(abierta)}
+      data-luz={estado.luz}
+      data-nivel={estado.hidratado ? estado.nivel : undefined}
+      data-intro={estado.hidratado ? estado.intro : undefined}
+    >
       <div className="armeria__escena">
         {children}
         {escenaActiva ? <p className="t6-sr">{TEXTO_ALTERNATIVO}</p> : null}
       </div>
+
+      {/* Saltar la intro: también vale cualquier tecla, clic o toque. Fuera de la intro no existe. */}
+      {enIntro(estado.intro) ? (
+        <button type="button" className="armeria__saltar-intro" onClick={acciones.saltarIntro}>
+          Saltar intro
+          <span className="armeria__saltar-pista" aria-hidden="true">
+            o pulsa cualquier tecla
+          </span>
+        </button>
+      ) : null}
 
       <div className="armeria__capa">
         <header className="armeria__cabecera">
@@ -130,6 +187,18 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
             >
               <IconoLuz />
               Más luz
+            </button>
+            {/* Linterna: sigue al puntero o al dedo y, con teclado, alumbra la zona enfocada. Se apaga aquí o con L. */}
+            <button
+              type="button"
+              className="armeria__ajuste"
+              aria-pressed={estado.linterna}
+              aria-keyshortcuts="L"
+              title="Linterna (tecla L): alumbra lo que señalas"
+              onClick={() => acciones.cambiarLinterna(!estado.linterna)}
+            >
+              <IconoLinterna />
+              Linterna
             </button>
           </fieldset>
         </header>

@@ -1,9 +1,11 @@
----
+﻿---
 // Inicio: La Armería (docs/02 §3, ADR-0002). Prerenderizada: el póster y la navegación llegan en el HTML
-// inicial (LCP y SEO); la isla se hidrata en reposo y, en los siguientes pasos de la Fase 1, añade por
-// encima el nivel B (2,5D) y el A (3D) con caída automática al póster.
+// inicial (LCP y SEO); la isla se hidrata en reposo y, en escritorio con WebGL2, añade por encima el nivel B
+// (2,5D) con caída automática al póster.
 import { BRAND } from '@taller6mm/ui/brand';
 import Armeria from '../components/armeria/Armeria.tsx';
+import { CLAVES } from '../components/armeria/estado.ts';
+import { INTRO_VISTA } from '../components/armeria/intro.ts';
 import Base from '../layouts/Base.astro';
 
 export const prerender = true;
@@ -15,6 +17,26 @@ export const prerender = true;
 >
   <main id="contenido">
     <h1 class="t6-sr">{BRAND.name}: {BRAND.tagline}</h1>
+    {/*
+      Intro de primera visita (intro.ts, quiereIntro): antes del primer pintado se decide si la sala empieza a oscuras,
+      para no enseñarla encendida y apagarla después. Misma regla que la isla: sin movimiento reducido, `?intro=0|1`
+      y solo si el almacenamiento recuerda que ya se vio. El telón solo tapa la sala (la interfaz sigue a la vista y
+      operable) y se retira solo a los 4 s si la isla no llega a hidratarse (armeria.css).
+    */}
+    <script is:inline define:vars={{ clave: CLAVES.intro, vista: INTRO_VISTA }}>
+      const parametro = new URLSearchParams(location.search).get('intro');
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let recuerda = false;
+      let yaVista = false;
+      try {
+        localStorage.setItem(`${clave}:prueba`, '1');
+        recuerda = localStorage.getItem(`${clave}:prueba`) === '1';
+        localStorage.removeItem(`${clave}:prueba`);
+        yaVista = localStorage.getItem(clave) === vista;
+      } catch {}
+      if (!reducido && parametro !== '0' && (parametro === '1' || (recuerda && !yaVista)))
+        document.documentElement.dataset.armeriaIntro = 'telon';
+    </script>
     <Armeria client:idle />
   </main>
 </Base>
