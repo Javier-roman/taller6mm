@@ -201,8 +201,8 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
     for (const id of ['accesorios', 'comunidad', 'mercado']) {
       await nav.locator(`a[href="/${id}"]`).click();
       const hoja = page.locator('.armeria__hoja');
-      // La hoja se carga de forma perezosa: se espera a que aparezca antes de contar.
-      await expect(hoja).toBeVisible();
+      // La hoja se carga a demanda: se espera a que esté antes de contar.
+      await expect(hoja.locator('.t6-precio').first()).toBeVisible();
       const precios = await hoja.locator('.t6-precio').count();
       expect(precios, id).toBeGreaterThan(0);
       for (let i = 0; i < precios; i++) await expect(hoja.locator('.t6-precio').nth(i)).toContainText(/Comprobado/);
@@ -228,13 +228,18 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('con movimiento reducido las hojas se abren sin animación', async ({ browser }) => {
+  test('con movimiento reducido las hojas se abren con un fundido corto, sin desplazamiento', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await irAlInicio(page);
     await page.getByRole('navigation', { name: 'Zonas de La Armería' }).locator('a[href="/mercado"]').click();
-    const nombre = await page.locator('.armeria__hoja').evaluate((el) => getComputedStyle(el).animationName);
-    expect(nombre).toBe('none');
+    const animacion = await page.locator('.armeria__hoja').evaluate((el) => ({
+      nombre: getComputedStyle(el).animationName,
+      ms: Number.parseFloat(getComputedStyle(el).animationDuration) * 1000,
+    }));
+    // Fundido de opacidad de 120 ms o menos (docs/02 §4.4), sin viaje ni desplazamiento.
+    expect(animacion.nombre).toBe('armeria-funde');
+    expect(animacion.ms).toBeLessThanOrEqual(120);
     await context.close();
   });
 

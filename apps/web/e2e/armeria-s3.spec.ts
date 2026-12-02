@@ -93,14 +93,15 @@ test.describe('La Armería · intro de primera visita', () => {
   }) => {
     await ir(page, '/?nivel=poster&intro=1');
     await expect(armeria(page)).toHaveAttribute('data-intro', 'hecha', { timeout: 4000 });
-    // Desde que llega la respuesta (el tiempo de servidor no es de la intro; en paralelo, el de pruebas va cargado).
-    const { marca, respuesta } = await page.evaluate(() => ({
+    // La intro dura 2,45 s desde el primer pintado (t0, que apunta el guion en línea). El total desde la navegación suma
+    // además la respuesta y el CSS bloqueante; con el navegador cargado de pruebas en paralelo eso varía, así que aquí se
+    // mide el tramo de la intro y el total se mide aparte, en solitario (capturas-s3.mjs, ≈ 2,7 s).
+    const { marca, t0 } = await page.evaluate(() => ({
       marca: performance.getEntriesByName('armeria:sala-visible')[0]?.startTime ?? null,
-      respuesta:
-        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.responseStart ?? 0,
+      t0: Number(document.documentElement.dataset['armeriaIntroT0']),
     }));
     expect(marca).not.toBeNull();
-    expect((marca ?? Number.POSITIVE_INFINITY) - respuesta).toBeLessThanOrEqual(3000);
+    expect((marca ?? Number.POSITIVE_INFINITY) - t0).toBeLessThanOrEqual(2500);
     await expect(page.locator('.armeria-poster__apagada')).toBeHidden();
     // Se recuerda solo después de verla.
     expect(await page.evaluate((k) => localStorage.getItem(k), CLAVE_INTRO)).toBe('1');
