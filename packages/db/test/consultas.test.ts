@@ -30,8 +30,9 @@ beforeAll(async () => {
 
 describe('expresionFts', () => {
   test('solo palabras entre comillas y la última como prefijo', () => {
-    expect(expresionFts('  M4A1 cañón ')).toBe('"m4a1" "cañón"*');
+    expect(expresionFts('  M4A1 cañón ')).toBe('"m4a1" AND "cañón"*');
     expect(expresionFts('---')).toBeNull();
+    expect(expresionFts('ak74')).toBe('("ak74"* OR ("ak" "74"*))');
     expect(expresionFts('')).toBeNull();
   });
 
@@ -89,6 +90,16 @@ describe('buscar', () => {
     const r = await buscar(bases(), params('q=M4A1'));
     const m4 = r.resultados.find((x) => x.id === 'm4a1');
     expect(m4).toMatchObject({ tipo: 'platform', href: '/plataformas/m4a1', isDemo: true });
+  });
+
+  test('«ak74» encuentra «AK-74» y «ak-74» también', async () => {
+    for (const q of ['ak74', 'ak-74', 'AK 74']) {
+      const r = await buscar(bases(), params(`q=${encodeURIComponent(q)}`));
+      expect(
+        r.resultados.some((x) => x.id === 'ak74'),
+        q,
+      ).toBe(true);
+    }
   });
 
   test('nunca devuelve marcas ni interfaces (no tienen ficha)', async () => {

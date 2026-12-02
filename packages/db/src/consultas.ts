@@ -67,7 +67,14 @@ export const MAX_PAGINAS = Math.ceil(MAX_CANDIDATOS / TAMANO_PAGINA);
 export function expresionFts(text: string): string | null {
   const words = (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).slice(0, 8).map((w) => w.slice(0, 40));
   if (words.length === 0) return null;
-  return words.map((w, i) => (i === words.length - 1 ? `"${w}"*` : `"${w}"`)).join(' ');
+  return words
+    .map((w, i) => {
+      const prefijo = i === words.length - 1 ? '*' : '';
+      // «ak74» también debe encontrar «AK-74» (el índice parte en `ak` y `74`): letras+cifras = alternativa partida.
+      const partida = /^(\p{L}+)(\d+)$/u.exec(w);
+      return partida ? `("${w}"${prefijo} OR ("${partida[1]}" "${partida[2]}"${prefijo}))` : `"${w}"${prefijo}`;
+    })
+    .join(' AND ');
 }
 
 /** Frase exacta para filtrar por la columna `brand` («specna arms»). */

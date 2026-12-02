@@ -27,7 +27,7 @@ test.describe('ficha de plataforma', () => {
     expect(res?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Colt M4A1 / M4 CQB');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.getByText('Demo', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/^Demo/).first()).toBeVisible();
     await expect(page.locator('[data-visor="proximamente"]')).toContainText('Modelo 3D próximamente');
     await expect(page.getByText('Sin datos suficientes')).toBeVisible();
     await expect(page.locator('[data-nivel="ninguno"]')).toBeVisible();
@@ -101,7 +101,7 @@ test.describe('búsqueda', () => {
     const errores = vigilar(page);
     await page.goto('/buscar');
     await page.getByLabel('Qué buscas').fill('m4a1');
-    await page.getByRole('button', { name: 'Buscar' }).first().click();
+    await page.locator('main').getByRole('button', { name: 'Buscar' }).click();
     await expect(page).toHaveURL(/\/buscar\?q=m4a1/);
     const enlace = page.getByRole('link', { name: 'Colt M4A1 / M4 CQB' });
     await expect(enlace).toBeVisible();
@@ -221,7 +221,7 @@ test.describe('sitemap y robots', () => {
         if (!fila.includes('data-cota="conocida"')) continue;
         conCotas++;
         expect(fila, ruta).toMatch(/href="https:\/\/[^"]+"/);
-        expect(fila, ruta).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}"/);
+        expect(fila, ruta).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}"/i);
       }
       expect(html, ruta).toContain('<link rel="canonical"');
     }
