@@ -25,6 +25,19 @@ export {
 } from './catalog.ts';
 export { CURRENCY_CODES, type CurrencyCode, CurrencyCodeSchema, minorUnitDigits } from './currency.ts';
 export {
+  type CotaFila,
+  type CotaVista,
+  cotaDesdeFila,
+  etiquetaCota,
+  formatearValor,
+  isSlug,
+  type JsonLdEntrada,
+  jsonLdProducto,
+  nombrePieza,
+  SLUG_RE,
+  serializarJsonLd,
+} from './ficha.ts';
+export {
   addMoney,
   type Cents,
   CentsSchema,
