@@ -5,16 +5,23 @@ de `critica-s3-armeria.md` (nota de partida 6,5/10) y de `auditoria-rendimiento-
 
 Está pendiente de una segunda revisión de `critico-diseno` y `auditor-rendimiento` y del OK visual de Javi.
 
-**Rebase pendiente.** El PR #81 (S2 sobre main) ya hace la hoja perezosa y el presupuesto de CSS sin `Hoja.*.css`. Esta rama
-también lo hace, con otro método:
-- la hoja se carga con `lazy`;
-- sus estilos se piden con `?url`, porque con un `import './hoja.css'` Astro los subía al `<head>` de la portada aunque la hoja fuera perezosa;
-- los presupuestos son por ruta.
-
-Cuando se fusione el #81, se rebasa esta rama sobre main. Habrá conflictos en `Interfaz.tsx`, `Hoja.tsx`, `armeria.css`,
-`hoja.css` y `.size-limit.json`. Se quedará la versión del #81 donde coincidan y se conservará la división de CSS
-núcleo/sistema.
-
+**Sobre main (03-12-2026).** Rama `feat/armeria-s3-sobre-main`, creada desde `origin/main`, que ya tiene S1, S2 (#81) y C2 (#82). Lleva los commits de S3 (cherry-pick) y una reconciliación con main:
+- **Hoja perezosa, foco y presupuesto**: se queda la versión de main (`lazy`, foco de la hoja al montarse y exclusión de `Hoja.*.css`). S3 añade la precarga en reposo y al apuntar o enfocar la barra de zonas.
+- **Núcleo/sistema**: el resto del sistema de diseño (`componentes`, `controles`, `datos`) se pide con la hoja mediante `<link>` (`estilos-sistema.ts` y `hoja-sistema.css`). Si la hoja lo importara, Astro lo subiría al `<head>` de la portada.
+  - CSS que enlaza la portada: Base 7,3 + La Armería 3,3 + `Hoja.css` 2,2 KB gz. Este último ya lo enlazaba main: la hoja perezosa de #81 no evita que su CSS vaya en el `<head>`.
+- **Presupuestos por ruta**: los de la portada mantienen la exclusión `!Hoja.*.css`.
+- **Vistas horneadas**: se queda el conjunto de main (`76cca67dafc6`, rehorneado en S1). Su `poster-apagada-1920.webp` no existe en este equipo porque los pases de ese conjunto no están aquí.
+  - La intro usa la sala apagada horneada si el manifiesto la trae.
+  - Si no, usa el propio póster oscurecido con un filtro CSS (es la misma petición que el póster, sin descargas).
+  - Para recuperar la sala apagada aprobada, en un equipo con los pases de `76cca67dafc6`:
+    ```
+    node scripts/armeria/poster.mjs --solo apagada
+    pnpm --filter @taller6mm/web vistas:manifiesto
+    pnpm --filter @taller6mm/web vistas:local
+    pnpm --filter @taller6mm/web vistas:r2
+    ```
+    La subida a R2 la hace Javi.
+- **e2e**: las pruebas del nivel B se omiten si no hay vistas locales (en el CI no las hay).
 ## Crítica de diseño: antes y después
 
 | # | Antes | Ahora |
