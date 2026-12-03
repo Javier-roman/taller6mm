@@ -176,8 +176,9 @@ describe('intro de primera visita', () => {
 
   it('los tiempos y la cámara de la intro del póster (armeria.css) son los de director.ts e intro.ts', () => {
     const css = readFileSync(fileURLToPath(new URL('./armeria.css', import.meta.url)), 'utf8');
-    const valor = (nombre: string) =>
-      Number.parseFloat(new RegExp(`--${nombre}:\\s*([-\\d.]+)`).exec(css)?.[1] ?? 'NaN');
+    const propiedades = new Map<string, string>();
+    for (const m of css.matchAll(/--([a-z-]+):\s*([-\d.]+)/g)) propiedades.set(m[1] ?? '', m[2] ?? '');
+    const valor = (nombre: string) => Number.parseFloat(propiedades.get(nombre) ?? 'NaN');
     expect(valor('intro-izquierda')).toBeCloseTo(INTRO.inicioTubos);
     expect(valor('intro-centro')).toBeCloseTo(INTRO.inicioTubos + INTRO.separacion);
     expect(valor('intro-derecha')).toBeCloseTo(INTRO.inicioTubos + 2 * INTRO.separacion);
