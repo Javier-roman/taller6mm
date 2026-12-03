@@ -177,7 +177,7 @@ test.describe('API /api/buscar', () => {
   test('solo GET: otros métodos dan 405', async ({ request }) => {
     const r = await request.delete('/api/buscar');
     expect(r.status()).toBe(405);
-    expect(r.headers()['allow']).toBe('GET');
+    expect(r.headers()['allow']).toBe('GET, HEAD');
   });
 
   test('límite de ritmo: tras 60 consultas por minuto llega un 429 con Retry-After', async ({ request }) => {
@@ -190,6 +190,23 @@ test.describe('API /api/buscar', () => {
     const r = await request.get('/api/buscar?q=m4', { headers });
     expect(r.status()).toBe(429);
     expect(Number(r.headers()['retry-after'])).toBeGreaterThan(0);
+  });
+});
+
+test.describe('límite de ritmo en fichas y sitemap (A1)', () => {
+  test('el sitemap frena tras 10 peticiones por minuto y las fichas tras 120', async ({ request }, testInfo) => {
+    const n = testInfo.project.name.startsWith('movil') ? 0 : 1; // IP propia por proyecto (corren a la vez)
+    const sitemap = { 'cf-connecting-ip': `198.51.100.${88 + n * 10}` };
+    const estados: number[] = [];
+    for (let i = 0; i < 12; i++) estados.push((await request.get('/sitemap.xml', { headers: sitemap })).status());
+    expect(estados.slice(0, 10).every((s) => s === 200)).toBe(true);
+    expect(estados.at(-1)).toBe(429);
+
+    const fichas = { 'cf-connecting-ip': `198.51.100.${89 + n * 10}` };
+    let ultimo = 200;
+    for (let i = 0; i < 130 && ultimo === 200; i++)
+      ultimo = (await request.get('/plataformas/m4a1', { headers: fichas })).status();
+    expect(ultimo).toBe(429);
   });
 });
 
@@ -210,9 +227,12 @@ test.describe('sitemap y robots', () => {
     expect(urls.length).toBeGreaterThan(200);
     expect(urls.some((u) => u.endsWith('/buscar'))).toBe(false);
     let conCotas = 0;
-    for (const u of urls) {
+    for (const [i, u] of urls.entries()) {
       const ruta = new URL(u).pathname;
-      const res = await request.get(ruta);
+      // IP distinta cada 100 fichas: las fichas tienen límite de ritmo (120 por minuto y cliente).
+      const res = await request.get(ruta, {
+        headers: { 'cf-connecting-ip': `198.51.100.${20 + Math.floor(i / 100)}` },
+      });
       expect(res.status(), ruta).toBe(200);
       if (ruta === '/') continue;
       const html = await res.text();

@@ -1,10 +1,10 @@
 // GET /api/buscar: búsqueda del catálogo en JSON. Solo lectura y pública, sin datos personales.
-// Validación con Zod (parámetros acotados), límite de ritmo por cliente y respuesta acotada (≤ 20 filas).
+// Validación con Zod (parámetros acotados), respuesta acotada (≤ 20 filas) y límite de ritmo por cliente
+// (src/middleware.ts, que cubre también HEAD, porque ambos consultan D1).
 import { env } from 'cloudflare:workers';
 import { buscar, leerParametros } from '@taller6mm/db/consultas';
 import type { APIRoute } from 'astro';
 import { basesDe } from '../../lib/catalogo';
-import { frenarSiProcede } from '../../lib/ritmo';
 
 export const prerender = false;
 
@@ -14,10 +14,7 @@ const json = (cuerpo: unknown, status = 200, extra: Record<string, string> = {})
     headers: { 'content-type': 'application/json; charset=utf-8', ...extra },
   });
 
-export const GET: APIRoute = async ({ request, url }) => {
-  const frenada = await frenarSiProcede(request);
-  if (frenada) return frenada;
-
+export const GET: APIRoute = async ({ url }) => {
   const params = leerParametros(url.searchParams);
   if (!params.success) {
     return json(
@@ -40,6 +37,9 @@ export const GET: APIRoute = async ({ request, url }) => {
   }
 };
 
+/** HEAD (monitores): lo mismo que GET; el servidor retira el cuerpo. */
+export const HEAD: APIRoute = (contexto) => GET(contexto);
+
 /** Cualquier otro método: 405 (la API es solo de lectura). */
 export const ALL: APIRoute = () =>
-  json({ error: 'Método no permitido' }, 405, { allow: 'GET', 'cache-control': 'no-store' });
+  json({ error: 'Método no permitido' }, 405, { allow: 'GET, HEAD', 'cache-control': 'no-store' });

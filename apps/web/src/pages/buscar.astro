@@ -7,12 +7,10 @@ import { Aviso } from '@taller6mm/ui/componentes';
 import { FormularioBusqueda, ListaResultados } from '../components/catalogo/Busqueda';
 import PaginaCatalogo from '../layouts/PaginaCatalogo.astro';
 import { basesDe, urlAbsoluta } from '../lib/catalogo';
-import { frenarSiProcede } from '../lib/ritmo';
+import { origenActual } from '../lib/sitio';
 
 export const prerender = false;
 
-const frenada = await frenarSiProcede(Astro.request);
-if (frenada) return frenada;
 
 const lectura = leerParametros(Astro.url.searchParams);
 const invalida = !lectura.success;
@@ -23,7 +21,7 @@ const [filtros, respuesta] = await Promise.all([
   invalida ? Promise.resolve({ resultados: [], total: 0, pagina: 1, paginas: 0, truncada: false }) : buscar(bases, params),
 ]);
 Astro.response.headers.set('cache-control', 'no-store');
-const canonical = urlAbsoluta(Astro.url, '/buscar');
+const canonical = urlAbsoluta(origenActual(Astro.url), '/buscar');
 ---
 
 <PaginaCatalogo

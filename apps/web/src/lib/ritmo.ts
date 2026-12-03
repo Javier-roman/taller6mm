@@ -1,8 +1,12 @@
 // Límite de ritmo de las lecturas públicas (docs/08 §6.2). Ventana fija en memoria del isolate: es un
 // freno de mejor esfuerzo contra ráfagas desde una sola IP, no un límite global (cada isolate y cada
 // ubicación de Cloudflare cuentan por separado). El límite fuerte llega con el lanzamiento (regla de
-// ritmo de Cloudflare o Durable Object, docs/07). La clave es un hash de la IP: nunca se guarda ni se
-// registra la dirección.
+// ritmo de Cloudflare o Durable Object, docs/07).
+// Privacidad y robustez (revisión de seguridad de C3):
+//   - la clave es un HMAC-SHA-256 de la IP (agrupada) con un secreto y el día UTC como sal: la dirección no se
+//     guarda ni se registra, y el hash de un día no sirve al siguiente (docs/08 §6.3);
+//   - IPv6 se agrupa por /64: rotar dentro de un /64 no da claves nuevas;
+//   - el mapa está acotado y, al llenarse, expulsa las entradas más antiguas (nunca se vacía entero).
 export interface Ventana {
   limite: number;
   /** Duración de la ventana en ms. */
@@ -29,9 +33,15 @@ export class LimiteDeRitmo {
   comprobar(clave: string, ahora: number): Veredicto {
     let c = this.#contadores.get(clave);
     if (!c || ahora - c.inicio >= this.#ventana.duracionMs) {
-      if (this.#contadores.size >= this.#maxClaves) this.#purgar(ahora);
       c = { inicio: ahora, usos: 0 };
-      this.#contadores.set(clave, c);
+    }
+    // Se reinserta al final: el orden de inserción del Map hace de LRU barato (lo más antiguo, al principio).
+    this.#contadores.delete(clave);
+    this.#contadores.set(clave, c);
+    while (this.#contadores.size > this.#maxClaves) {
+      const antigua = this.#contadores.keys().next().value;
+      if (antigua === undefined) break;
+      this.#contadores.delete(antigua);
     }
     c.usos += 1;
     const reintentarEn = Math.max(1, Math.ceil((c.inicio + this.#ventana.duracionMs - ahora) / 1000));
@@ -41,31 +51,85 @@ export class LimiteDeRitmo {
       reintentarEn,
     };
   }
-
-  #purgar(ahora: number) {
-    for (const [k, v] of this.#contadores) if (ahora - v.inicio >= this.#ventana.duracionMs) this.#contadores.delete(k);
-    // Si todo sigue vigente (ataque con muchas IPs), se vacía: mejor perder cuentas que crecer sin límite.
-    if (this.#contadores.size >= this.#maxClaves) this.#contadores.clear();
-  }
 }
 
-/** Hash corto de la IP del cliente; sin IP (local) todas comparten la clave `anon`. */
-export async function claveDeCliente(request: Request): Promise<string> {
+/** Expande una IPv6 a sus 8 grupos (sin validar a fondo: lo que no encaja se usa tal cual). */
+function gruposIpv6(ip: string): string[] | null {
+  const sinZona = ip.split('%')[0] ?? ip;
+  const [cabeza = '', cola, ...resto] = sinZona.split('::');
+  if (resto.length > 0) return null;
+  const a = cabeza ? cabeza.split(':') : [];
+  const b = cola === undefined ? [] : cola ? cola.split(':') : [];
+  const faltan = 8 - a.length - b.length;
+  if (cola === undefined ? a.length !== 8 : faltan < 0) return null;
+  const todos = cola === undefined ? a : [...a, ...Array.from({ length: faltan }, () => '0'), ...b];
+  return todos.map((g) => g.toLowerCase().padStart(4, '0'));
+}
+
+/** IPv4 tal cual; IPv6 reducida a su prefijo /64 (los 4 primeros grupos). Cualquier otra cosa, tal cual. */
+export function agruparIp(ip: string): string {
+  const v = ip.trim();
+  if (!v.includes(':')) return v;
+  const grupos = gruposIpv6(v);
+  return grupos ? `${grupos.slice(0, 4).join(':')}::/64` : v;
+}
+
+let secretoLocal: string | null = null;
+let avisado = false;
+
+/** Secreto del HMAC: `RITMO_SECRET` (wrangler secret). Sin él, uno aleatorio por isolate y un aviso (solo local/preview). */
+export function secretoDeRitmo(configurado: string | undefined): string {
+  if (configurado) return configurado;
+  if (!avisado) {
+    avisado = true;
+    console.warn(
+      'ritmo: RITMO_SECRET no está configurado; se usa una sal aleatoria por isolate (válido solo en local).',
+    );
+  }
+  if (!secretoLocal)
+    secretoLocal = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return secretoLocal;
+}
+
+/** Clave de cliente: HMAC-SHA-256(secreto, `día UTC|IP agrupada`), truncado a 16 hex. Sin IP (local), `anon`. */
+export async function claveDeCliente(request: Request, secreto: string, ahora = Date.now()): Promise<string> {
   const ip = request.headers.get('cf-connecting-ip');
   if (!ip) return 'anon';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-  return [...new Uint8Array(digest).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const dia = new Date(ahora).toISOString().slice(0, 10);
+  const clave = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secreto),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const firma = await crypto.subtle.sign('HMAC', clave, new TextEncoder().encode(`${dia}|${agruparIp(ip)}`));
+  return [...new Uint8Array(firma).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** 60 consultas por minuto y cliente: holgado para una persona y corto para un volcado. */
+/** 60 búsquedas por minuto y cliente: con caché y SQL acotado, cada una cuesta pocas lecturas de D1. */
 export const limiteBusqueda = new LimiteDeRitmo({ limite: 60, duracionMs: 60_000 });
+/** 120 fichas por minuto y cliente. */
+export const limiteFichas = new LimiteDeRitmo({ limite: 120, duracionMs: 60_000 });
+/** 10 sitemaps por minuto y cliente. */
+export const limiteSitemap = new LimiteDeRitmo({ limite: 10, duracionMs: 60_000 });
+
+/** Qué límite corresponde a una ruta pública que consulta D1 (`null`: ninguno). */
+export function limiteDeRuta(pathname: string): LimiteDeRitmo | null {
+  if (pathname === '/buscar' || pathname === '/api/buscar') return limiteBusqueda;
+  if (pathname === '/sitemap.xml') return limiteSitemap;
+  if (/^\/(?:plataformas|replicas|accesorios)\/[^/]+$/.test(pathname)) return limiteFichas;
+  return null;
+}
 
 /** Respuesta 429 si el cliente se pasó del límite; `null` si puede seguir. Sin datos personales en el cuerpo. */
 export async function frenarSiProcede(
   request: Request,
-  limite: LimiteDeRitmo = limiteBusqueda,
+  limite: LimiteDeRitmo,
+  secreto: string,
+  ahora = Date.now(),
 ): Promise<Response | null> {
-  const v = limite.comprobar(await claveDeCliente(request), Date.now());
+  const v = limite.comprobar(await claveDeCliente(request, secreto, ahora), ahora);
   if (v.permitido) return null;
   return new Response('Demasiadas consultas seguidas. Espera un momento y vuelve a intentarlo.', {
     status: 429,

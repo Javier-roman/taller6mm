@@ -469,6 +469,23 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
 }
 
 /** Índice FTS5 de `busqueda`: nombre, marca, modelo (variantes) y alias de lo sembrado en `core`. */
+/**
+ * Sinónimos de búsqueda de las plataformas más buscadas (revisión de diseño de C3, B3): lo que un jugador teclea
+ * y el nombre del catálogo no dice tal cual. Son términos de búsqueda, no datos del producto.
+ */
+export const ALIAS_BUSQUEDA: Readonly<Record<string, readonly string[]>> = {
+  m4a1: ['M4', 'M4A1', 'carabina M4'],
+  akm: ['AK47', 'AK-47', 'Kalashnikov'],
+  ak74: ['AK74', 'AK-74'],
+  'glock-17': ['Glock', 'Glock17'],
+  'hi-capa': ['Hicapa', 'Hi Capa'],
+};
+
+/** «Hi-Capa» también se busca como «hicapa»: las palabras con guion, unidas, van como alias del índice. */
+export function palabrasUnidas(name: string): string[] {
+  return (name.match(/\p{L}+(?:-\p{L}+)+/gu) ?? []).map((w) => w.replaceAll('-', ''));
+}
+
 export function buildSearchSeed(raw: RawCatalog): Seed {
   const src = parseAll(raw);
   const rows: string[][] = [];
@@ -479,7 +496,14 @@ export function buildSearchSeed(raw: RawCatalog): Seed {
   for (const p of src.plataformas.plataformas) {
     const names = cleanBrands(p.fabricantes);
     for (const b of names) brands.set(slugify(b), b);
-    row('platform', p.id, p.nombre, names.join(' '), p.variantes.join(' '), p.mecanismos.join(' '));
+    row(
+      'platform',
+      p.id,
+      p.nombre,
+      names.join(' '),
+      p.variantes.join(' '),
+      [...p.mecanismos, ...palabrasUnidas(p.nombre), ...(ALIAS_BUSQUEDA[p.id] ?? [])].join(' '),
+    );
   }
   for (const f of src.familias) for (const b of cleanBrands(f.marcas_ejemplo)) brands.set(slugify(b), b);
   for (const [id, name] of brands) row('brand', id, name, name, '', '');

@@ -8,6 +8,7 @@ import {
   cargarPieza,
   cargarPlataforma,
   cargarReplica,
+  type Db,
   expresionFts,
   leerParametros,
   opcionesFiltros,
@@ -30,9 +31,9 @@ beforeAll(async () => {
 
 describe('expresionFts', () => {
   test('solo palabras entre comillas y la última como prefijo', () => {
-    expect(expresionFts('  M4A1 cañón ')).toBe('"m4a1" AND "cañón"*');
+    expect(expresionFts('  M4A1 cañón ')).toBe('"m4a1" AND ("cañón" OR "cañón"*)');
     expect(expresionFts('---')).toBeNull();
-    expect(expresionFts('ak74')).toBe('("ak74"* OR ("ak" "74"*))');
+    expect(expresionFts('ak74')).toBe('("ak74" OR "ak74"* OR ("ak" "74") OR ("ak" "74"*))');
     expect(expresionFts('')).toBeNull();
   });
 
@@ -80,8 +81,9 @@ describe('leerParametros', () => {
     for (const q of ['tipo=brand', 'pagina=0', 'pagina=999', 'pagina=x', `q=${'a'.repeat(81)}`])
       expect(leerParametros(new URLSearchParams(q)).success).toBe(false);
   });
-  test('un slug inválido de filtro se ignora (no llega a SQL)', () => {
-    expect(params("marca=a'b&plataforma=A B")).toEqual({ q: '', pagina: 1 });
+  test('un slug inválido de filtro se rechaza (no llega a SQL)', () => {
+    expect(leerParametros(new URLSearchParams("marca=a'b")).success).toBe(false);
+    expect(leerParametros(new URLSearchParams('plataforma=A B')).success).toBe(false);
   });
 });
 
@@ -128,6 +130,50 @@ describe('buscar', () => {
     // Las piezas no declaran plataforma: con el filtro puesto no se afirma nada de ellas.
     expect((await buscar(bases(), params('tipo=part&plataforma=ak'))).total).toBe(0);
     expect((await buscar(bases(), params('marca=no-existe'))).total).toBe(0);
+  });
+
+  test('relevancia: lo que un jugador espera sale el primero (bm25 ponderado)', async () => {
+    for (const [q, id] of [
+      ['m4', 'm4a1'],
+      ['ak74', 'ak74'],
+      ['glock', 'glock-17'],
+      ['hicapa', 'hi-capa'],
+      ['hi-capa', 'hi-capa'],
+    ] as const) {
+      const r = await buscar(bases(), params(`q=${q}&tipo=platform`));
+      expect(r.resultados[0]?.id, q).toBe(id);
+    }
+  });
+
+  test('la paginación se hace en SQL: la página 2 no repite la 1 y el total no cambia', async () => {
+    const p1 = await buscar(bases(), params('tipo=platform'));
+    const p2 = await buscar(bases(), params('tipo=platform&pagina=2'));
+    expect(p1.total).toBe(p2.total);
+    const ids1 = new Set(p1.resultados.map((r) => r.id));
+    expect(p2.resultados.every((r) => !ids1.has(r.id))).toBe(true);
+    expect(p1.resultados).toHaveLength(20);
+  });
+
+  test('las consultas repetidas salen de caché (A1) y caducan', async () => {
+    let lecturas = 0;
+    const contando = (db: D1Database): Db => ({
+      prepare: (sql: string) => {
+        lecturas++;
+        return db.prepare(sql);
+      },
+    });
+    const b = { core: contando(env.CORE), busqueda: contando(env.BUSQUEDA) };
+    const p = params('q=cache-prueba-m4&tipo=platform');
+    await buscar(b, p, 1_000);
+    const tras1 = lecturas;
+    await buscar(b, p, 2_000);
+    expect(lecturas).toBe(tras1);
+    await buscar(b, p, 1_000 + 61_000);
+    expect(lecturas).toBeGreaterThan(tras1);
+    const f1 = await opcionesFiltros(b.core, 5_000);
+    const tras2 = lecturas;
+    expect(await opcionesFiltros(b.core, 6_000)).toBe(f1);
+    expect(lecturas).toBe(tras2);
   });
 
   test('sin coincidencias: lista vacía', async () => {
@@ -197,6 +243,43 @@ describe('fichas', () => {
     ]);
     expect((await cargarPlataforma(env.CORE, 'm4a1'))?.replicas).toEqual([{ id: 't-cyma-m4', titulo: 'Cyma CM.TEST' }]);
     expect(await rutasDeFichas(env.CORE)).toContain('/replicas/t-cyma-m4');
+  });
+});
+
+describe('seguridad de las fichas (M2, B1)', () => {
+  test('un asset de referencia de terceros no aparece en la ficha ni filtra su licencia', async () => {
+    await env.CORE.batch([
+      env.CORE.prepare(
+        "INSERT INTO parts (id, name, kind, level, is_demo) VALUES ('t-pieza-tp', 'pieza-de-prueba', 'part', 'T2', 1)",
+      ),
+      env.CORE.prepare(
+        "INSERT INTO assets (id, part_id, view, level, license_status, license_text, publishable, is_demo) VALUES ('t-pieza-tp--3d', 't-pieza-tp', '3d', 'T2', 'third-party-reference', 'fotos de TIENDA-X, solo referencia', 0, 1)",
+      ),
+    ]);
+    const f = await cargarPieza(env.CORE, 't-pieza-tp');
+    expect(f?.activo).toBeNull();
+    expect(JSON.stringify(f)).not.toMatch(/TIENDA-X|third-party/);
+    // Una pieza con asset propio sigue mostrando que hay un modelo interno, pero sin su licencia.
+    const propia = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    expect(propia?.activo).toMatchObject({ vista: '3d', publicable: false });
+    expect(Object.keys(propia?.activo ?? {})).not.toContain('licencia');
+    expect(Object.keys(propia?.activo ?? {})).not.toContain('textoLicencia');
+  });
+
+  test('una source_url que no es https no llega a la ficha', async () => {
+    await env.CORE.batch([
+      env.CORE.prepare(
+        "INSERT INTO replicas (id, platform_id, brand_id, model, level, source_url, is_demo) VALUES ('t-r-js', 'm4a1', 'cyma', 'JS', 'T0', 'javascript:alert(1)', 1)",
+      ),
+      env.CORE.prepare(
+        "INSERT INTO replicas (id, platform_id, brand_id, model, level, source_url, source_checked_on, is_demo) VALUES ('t-r-ok', 'm4a1', 'cyma', 'OK', 'T0', 'https://example.com/ficha', '2026-12-01', 1)",
+      ),
+    ]);
+    expect((await cargarReplica(env.CORE, 't-r-js'))?.fuente).toBeNull();
+    expect((await cargarReplica(env.CORE, 't-r-ok'))?.fuente).toEqual({
+      url: 'https://example.com/ficha',
+      consultadaEl: '2026-12-01',
+    });
   });
 });
 

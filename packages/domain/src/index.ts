@@ -19,6 +19,7 @@ export {
   type FidelityLevel,
   FidelityLevelSchema,
   fidelityLabel,
+  HttpsUrlSchema,
   IsoDateSchema,
   LICENSE_STATUSES,
   LicenseStatusSchema,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { claveDeCliente, LimiteDeRitmo } from './ritmo';
+import { agruparIp, claveDeCliente, LimiteDeRitmo, limiteDeRuta, limiteFichas, limiteSitemap } from './ritmo';
 
 describe('LimiteDeRitmo', () => {
   test('permite hasta el límite y luego bloquea con Retry-After', () => {
@@ -17,20 +17,71 @@ describe('LimiteDeRitmo', () => {
     expect(l.comprobar('a', 1000).permitido).toBe(true);
   });
 
-  test('la memoria está acotada', () => {
-    const l = new LimiteDeRitmo({ limite: 1, duracionMs: 1000 }, 10);
-    for (let i = 0; i < 100; i++) l.comprobar(`k${i}`, 0);
-    // No revienta y sigue contando.
-    expect(l.comprobar('nueva', 0).permitido).toBe(true);
+  test('M1: al llenarse expulsa las entradas más antiguas y NO vacía el mapa (el contador del abusón sobrevive)', () => {
+    const l = new LimiteDeRitmo({ limite: 2, duracionMs: 60_000 }, 10);
+    l.comprobar('abusón', 0);
+    l.comprobar('abusón', 1);
+    expect(l.comprobar('abusón', 2).permitido).toBe(false);
+    // 8 claves nuevas caben; el abusón es la más reciente tras usarse otra vez, así que no es la expulsada.
+    for (let i = 0; i < 8; i++) l.comprobar(`k${i}`, 3 + i);
+    expect(l.comprobar('abusón', 20).permitido).toBe(false);
+    // Muchas claves nuevas: se expulsan las más antiguas, pero el mapa sigue acotado y funcionando.
+    for (let i = 0; i < 100; i++) l.comprobar(`n${i}`, 30 + i);
+    expect(l.comprobar('nueva', 200).permitido).toBe(true);
   });
 });
 
-describe('claveDeCliente', () => {
-  test('hashea la IP y no la conserva', async () => {
-    const r = new Request('https://x.test', { headers: { 'cf-connecting-ip': '203.0.113.7' } });
-    const k = await claveDeCliente(r);
+describe('agruparIp (M1)', () => {
+  test('IPv4 tal cual; IPv6 por /64, con cualquier forma de escribirla', () => {
+    expect(agruparIp('203.0.113.7')).toBe('203.0.113.7');
+    const a = agruparIp('2001:db8:1:2:aaaa:bbbb:cccc:dddd');
+    expect(a).toBe('2001:0db8:0001:0002::/64');
+    expect(agruparIp('2001:DB8:1:2::1')).toBe(a);
+    expect(agruparIp('2001:db8:1:2:0:0:0:ffff')).toBe(a);
+    expect(agruparIp('2001:db8:1:3::1')).not.toBe(a);
+    expect(agruparIp('::1')).toBe('0000:0000:0000:0000::/64');
+  });
+  test('algo que no es una IP no rompe', () => {
+    expect(agruparIp('a::b::c')).toBe('a::b::c');
+    expect(agruparIp(' 1.2.3.4 ')).toBe('1.2.3.4');
+  });
+});
+
+describe('claveDeCliente (B2)', () => {
+  const peticion = (ip: string) => new Request('https://x.test', { headers: { 'cf-connecting-ip': ip } });
+  const dia1 = Date.parse('2026-12-02T10:00:00Z');
+  const dia2 = Date.parse('2026-12-03T10:00:00Z');
+
+  test('es un HMAC truncado: no contiene la IP y cambia con el secreto y con el día', async () => {
+    const k = await claveDeCliente(peticion('203.0.113.7'), 'secreto-a', dia1);
     expect(k).toMatch(/^[0-9a-f]{16}$/);
     expect(k).not.toContain('203');
-    expect(await claveDeCliente(new Request('https://x.test'))).toBe('anon');
+    expect(await claveDeCliente(peticion('203.0.113.7'), 'secreto-a', dia1)).toBe(k);
+    expect(await claveDeCliente(peticion('203.0.113.7'), 'secreto-b', dia1)).not.toBe(k);
+    expect(await claveDeCliente(peticion('203.0.113.7'), 'secreto-a', dia2)).not.toBe(k);
+  });
+
+  test('dos direcciones del mismo /64 dan la misma clave', async () => {
+    const a = await claveDeCliente(peticion('2001:db8:1:2::1'), 's', dia1);
+    const b = await claveDeCliente(peticion('2001:db8:1:2:ffff:ffff:ffff:ffff'), 's', dia1);
+    expect(a).toBe(b);
+  });
+
+  test('sin IP, clave anónima', async () => {
+    expect(await claveDeCliente(new Request('https://x.test'), 's')).toBe('anon');
+  });
+});
+
+describe('limiteDeRuta (A1)', () => {
+  test('búsqueda, fichas y sitemap tienen límite; lo estático no', () => {
+    expect(limiteDeRuta('/buscar')).not.toBeNull();
+    expect(limiteDeRuta('/api/buscar')).toBe(limiteDeRuta('/buscar'));
+    expect(limiteDeRuta('/plataformas/m4a1')).toBe(limiteFichas);
+    expect(limiteDeRuta('/accesorios/acc-laser')).toBe(limiteFichas);
+    expect(limiteDeRuta('/replicas/x')).toBe(limiteFichas);
+    expect(limiteDeRuta('/sitemap.xml')).toBe(limiteSitemap);
+    expect(limiteDeRuta('/')).toBeNull();
+    expect(limiteDeRuta('/sistema')).toBeNull();
+    expect(limiteDeRuta('/estado')).toBeNull();
   });
 });

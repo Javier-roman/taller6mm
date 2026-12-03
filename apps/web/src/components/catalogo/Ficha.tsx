@@ -152,7 +152,7 @@ function Visor({ ficha }: { ficha: Ficha }) {
         </Rotulo>
         <p className="max-w-entradilla text-s text-niebla">
           {activo
-            ? `Existe un modelo ${activo.vista.toUpperCase()} interno, de origen «${activo.textoLicencia ?? activo.licencia}». Todavía no se publica.`
+            ? `Hay un modelo ${activo.vista.toUpperCase()} interno en preparación. Todavía no se publica.`
             : 'Todavía no hay un modelo de esta pieza. No mostramos una forma genérica haciéndola pasar por la real.'}
         </p>
       </div>

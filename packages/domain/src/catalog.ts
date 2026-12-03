@@ -31,7 +31,7 @@ export const DimensionStatusSchema = z.enum(DIMENSION_STATUSES);
 
 export const DIMENSION_UNITS = ['mm', 'count'] as const;
 
-const HttpsUrlSchema = z
+export const HttpsUrlSchema = z
   .string()
   .regex(/^https:\/\/\S+$/, 'La fuente debe ser una URL https')
   .max(2048);

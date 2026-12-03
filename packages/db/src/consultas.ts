@@ -8,6 +8,7 @@ import {
   type CotaVista,
   cotaDesdeFila,
   type FidelityLevel,
+  HttpsUrlSchema,
   isSlug,
   nombrePieza,
   SLUG_RE,
@@ -69,10 +70,17 @@ export function expresionFts(text: string): string | null {
   if (words.length === 0) return null;
   return words
     .map((w, i) => {
-      const prefijo = i === words.length - 1 ? '*' : '';
-      // «ak74» también debe encontrar «AK-74» (el índice parte en `ak` y `74`): letras+cifras = alternativa partida.
-      const partida = /^(\p{L}+)(\d+)$/u.exec(w);
-      return partida ? `("${w}"${prefijo} OR ("${partida[1]}" "${partida[2]}"${prefijo}))` : `"${w}"${prefijo}`;
+      const ultima = i === words.length - 1;
+      // La palabra exacta y, en la última, también su prefijo: bm25 puntúa más a quien acierta las dos
+      // («m4» antes que «M40A3»). «ak74» además debe encontrar «AK-74» (el índice parte en `ak` y `74`).
+      const alternativas = [`"${w}"`];
+      if (ultima) alternativas.push(`"${w}"*`);
+      const partida = /^(\p{L}{2,})(\d+)$/u.exec(w);
+      if (partida) {
+        alternativas.push(`("${partida[1]}" "${partida[2]}")`);
+        if (ultima) alternativas.push(`("${partida[1]}" "${partida[2]}"*)`);
+      }
+      return alternativas.length > 1 ? `(${alternativas.join(' OR ')})` : (alternativas[0] ?? '');
     })
     .join(' AND ');
 }
@@ -83,7 +91,7 @@ function frase(text: string): string | null {
   return words.length ? `"${words.join(' ')}"` : null;
 }
 
-const SlugOpcional = z.string().regex(SLUG_RE).optional().catch(undefined);
+const SlugOpcional = z.string().regex(SLUG_RE).optional();
 
 export const BusquedaSchema = z.object({
   q: z.string().trim().max(80).default(''),
@@ -132,28 +140,38 @@ interface FilaIndice {
 const rutaDe = (tipo: TipoBusqueda, id: string) =>
   `/${tipo === 'platform' ? 'plataformas' : tipo === 'replica' ? 'replicas' : 'accesorios'}/${id}`;
 
-/** Ids de cada tipo que pertenecen a una familia de plataformas (los que la base sabe asignar). */
-async function idsDeFamilia(core: Db, familia: string): Promise<Record<TipoBusqueda, Set<string>>> {
+/** Cuántos ids de una familia se pasan como parámetros enlazados (D1 admite 100 por consulta, con margen para el resto). */
+const MAX_IDS_FILTRO = 70;
+
+/** Ids de cada tipo que pertenecen a una familia de plataformas (los que la base sabe asignar), acotados. */
+async function idsDeFamilia(core: Db, familia: string): Promise<Record<TipoBusqueda, string[]>> {
   const [platforms, replicas, parts] = await Promise.all([
-    rows<{ id: string }>(core, 'SELECT id FROM platforms WHERE family_id = ?', familia),
+    rows<{ id: string }>(core, 'SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT 70', familia),
     rows<{ id: string }>(
       core,
-      'SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?',
+      'SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ? ORDER BY r.id LIMIT 70',
       familia,
     ),
     rows<{ id: string }>(
       core,
       `SELECT p.id AS id FROM parts p JOIN part_families f ON f.id = p.part_family_id
        WHERE f.applies_to_all = 1
-          OR f.id IN (SELECT part_family_id FROM part_family_platform_families WHERE platform_family_id = ?)`,
+          OR f.id IN (SELECT part_family_id FROM part_family_platform_families WHERE platform_family_id = ?)
+       ORDER BY p.id LIMIT 70`,
       familia,
     ),
   ]);
-  return {
-    platform: new Set(platforms.map((r) => r.id)),
-    replica: new Set(replicas.map((r) => r.id)),
-    part: new Set(parts.map((r) => r.id)),
-  };
+  const out: Record<TipoBusqueda, string[]> = { platform: [], replica: [], part: [] };
+  let cupo = MAX_IDS_FILTRO;
+  for (const [tipo, lista] of [
+    ['platform', platforms],
+    ['replica', replicas],
+    ['part', parts],
+  ] as const) {
+    out[tipo] = lista.slice(0, cupo).map((r) => r.id);
+    cupo -= out[tipo].length;
+  }
+  return out;
 }
 
 async function hidratar(core: Db, tipo: TipoBusqueda, ids: string[], demo: Map<string, boolean>): Promise<Resultado[]> {
@@ -202,7 +220,57 @@ async function hidratar(core: Db, tipo: TipoBusqueda, ids: string[], demo: Map<s
   }));
 }
 
-export async function buscar(bases: Bases, params: ParametrosBusqueda): Promise<RespuestaBusqueda> {
+// --- Cachés en memoria del isolate (A1: cada petición cuesta lecturas de D1 y el plan gratuito es de 5 M al día) ----
+
+interface Entrada<T> {
+  at: number;
+  valor: T;
+}
+
+/** Caché LRU con TTL, una por base (WeakMap): los tests con otra instancia no comparten entradas. */
+class CacheTtl<T> {
+  readonly #porBase = new WeakMap<object, Map<string, Entrada<T>>>();
+  constructor(
+    private readonly ttlMs: number,
+    private readonly max: number,
+  ) {}
+
+  async obtener(base: object, clave: string, ahora: number, calcular: () => Promise<T>): Promise<T> {
+    let mapa = this.#porBase.get(base);
+    if (!mapa) {
+      mapa = new Map();
+      this.#porBase.set(base, mapa);
+    }
+    const hit = mapa.get(clave);
+    if (hit && ahora - hit.at < this.ttlMs) {
+      mapa.delete(clave);
+      mapa.set(clave, hit); // la más reciente al final
+      return hit.valor;
+    }
+    const valor = await calcular();
+    mapa.set(clave, { at: ahora, valor });
+    while (mapa.size > this.max) {
+      const vieja = mapa.keys().next().value;
+      if (vieja === undefined) break;
+      mapa.delete(vieja);
+    }
+    return valor;
+  }
+}
+
+const cacheBusqueda = new CacheTtl<RespuestaBusqueda>(60_000, 200);
+const cacheFiltros = new CacheTtl<{ marcas: OpcionFiltro[]; plataformas: OpcionFiltro[] }>(600_000, 4);
+const cacheRutas = new CacheTtl<string[]>(600_000, 2);
+
+/** Peso de cada columna del índice en bm25: `kind`, `entity_id`, `is_demo` (sin texto), `name` 10, `brand` 1, `model` 1, `aliases` 20 (sinónimos curados y mecanismos). */
+const PESOS_BM25 = '0, 0, 0, 10, 1, 1, 20';
+
+export async function buscar(bases: Bases, params: ParametrosBusqueda, ahora = Date.now()): Promise<RespuestaBusqueda> {
+  const clave = JSON.stringify([params.q.toLowerCase(), params.tipo, params.marca, params.plataforma, params.pagina]);
+  return cacheBusqueda.obtener(bases.busqueda, clave, ahora, () => buscarSinCache(bases, params));
+}
+
+async function buscarSinCache(bases: Bases, params: ParametrosBusqueda): Promise<RespuestaBusqueda> {
   const vacia: RespuestaBusqueda = { resultados: [], total: 0, pagina: params.pagina, paginas: 0, truncada: false };
   const tipos = params.tipo ? [params.tipo] : [...TIPOS_BUSQUEDA];
 
@@ -217,20 +285,44 @@ export async function buscar(bases: Bases, params: ParametrosBusqueda): Promise<
   }
   const match = partes.length ? partes.join(' AND ') : null;
 
-  const sql = `SELECT kind, entity_id, is_demo FROM search_catalog
-    WHERE kind IN (${marks(tipos.length)})${match ? ' AND search_catalog MATCH ?' : ''}
-    ORDER BY ${match ? 'rank' : 'name'} LIMIT ${MAX_CANDIDATOS}`;
-  let candidatos = await rows<FilaIndice>(bases.busqueda, sql, ...tipos, ...(match ? [match] : []));
-  const truncada = candidatos.length >= MAX_CANDIDATOS;
-
+  // WHERE con solo marcadores: el tipo, el texto y, si se filtra por plataforma, los ids que la base le asigna.
+  const condiciones = [`kind IN (${marks(tipos.length)})`];
+  const valores: unknown[] = [...tipos];
+  if (match) {
+    condiciones.push('search_catalog MATCH ?');
+    valores.push(match);
+  }
   if (params.plataforma) {
     const permitidos = await idsDeFamilia(bases.core, params.plataforma);
-    candidatos = candidatos.filter((c) => permitidos[c.kind as TipoBusqueda]?.has(c.entity_id));
+    const grupos = tipos.filter((t) => permitidos[t].length > 0);
+    if (grupos.length === 0) return vacia;
+    condiciones.push(
+      `(${grupos.map((t) => `(kind = ? AND entity_id IN (${marks(permitidos[t].length)}))`).join(' OR ')})`,
+    );
+    for (const t of grupos) valores.push(t, ...permitidos[t]);
   }
+  const donde = condiciones.join(' AND ');
 
-  const total = candidatos.length;
+  // Total acotado (nunca recorre más de MAX_CANDIDATOS + 1 filas) y página con LIMIT/OFFSET en SQL.
+  const conteo = await one<{ n: number }>(
+    bases.busqueda,
+    `SELECT count(*) AS n FROM (SELECT 1 FROM search_catalog WHERE ${donde} LIMIT ${MAX_CANDIDATOS + 1})`,
+    ...valores,
+  );
+  const n = conteo?.n ?? 0;
+  const truncada = n > MAX_CANDIDATOS;
+  const total = Math.min(n, MAX_CANDIDATOS);
   const paginas = Math.ceil(total / TAMANO_PAGINA);
-  const pagina = candidatos.slice((params.pagina - 1) * TAMANO_PAGINA, params.pagina * TAMANO_PAGINA);
+  if (params.pagina > paginas) return { ...vacia, total, paginas, truncada };
+
+  const orden = match ? `bm25(search_catalog, ${PESOS_BM25}), name COLLATE NOCASE` : 'name COLLATE NOCASE, entity_id';
+  const pagina = await rows<FilaIndice>(
+    bases.busqueda,
+    `SELECT kind, entity_id, is_demo FROM search_catalog WHERE ${donde} ORDER BY ${orden} LIMIT ${TAMANO_PAGINA} OFFSET ?`,
+    ...valores,
+    (params.pagina - 1) * TAMANO_PAGINA,
+  );
+
   const demo = new Map(pagina.map((c) => [`${c.kind}:${c.entity_id}`, c.is_demo === '1']));
   const hidratados = await Promise.all(
     tipos.map((t) =>
@@ -253,22 +345,27 @@ export interface OpcionFiltro {
   texto: string;
 }
 
-/** Valores que ofrecen los filtros: solo marcas que fabrican algo catalogado y familias con plataformas. */
-export async function opcionesFiltros(core: Db): Promise<{ marcas: OpcionFiltro[]; plataformas: OpcionFiltro[] }> {
-  const [marcas, plataformas] = await Promise.all([
-    rows<{ id: string; name: string }>(
-      core,
-      'SELECT DISTINCT b.id, b.name FROM brands b JOIN platform_brands pb ON pb.brand_id = b.id ORDER BY b.name COLLATE NOCASE',
-    ),
-    rows<{ id: string; name: string }>(
-      core,
-      'SELECT DISTINCT f.id, f.name FROM platform_families f JOIN platforms p ON p.family_id = f.id ORDER BY f.name COLLATE NOCASE',
-    ),
-  ]);
-  return {
-    marcas: marcas.map((m) => ({ valor: m.id, texto: m.name })),
-    plataformas: plataformas.map((p) => ({ valor: p.id, texto: p.name })),
-  };
+/** Valores que ofrecen los filtros: solo marcas que fabrican algo catalogado y familias con plataformas. En caché 10 min. */
+export function opcionesFiltros(
+  core: Db,
+  ahora = Date.now(),
+): Promise<{ marcas: OpcionFiltro[]; plataformas: OpcionFiltro[] }> {
+  return cacheFiltros.obtener(core, 'filtros', ahora, async () => {
+    const [marcas, plataformas] = await Promise.all([
+      rows<{ id: string; name: string }>(
+        core,
+        'SELECT DISTINCT b.id, b.name FROM brands b JOIN platform_brands pb ON pb.brand_id = b.id ORDER BY b.name COLLATE NOCASE',
+      ),
+      rows<{ id: string; name: string }>(
+        core,
+        'SELECT DISTINCT f.id, f.name FROM platform_families f JOIN platforms p ON p.family_id = f.id ORDER BY f.name COLLATE NOCASE',
+      ),
+    ]);
+    return {
+      marcas: marcas.map((m) => ({ valor: m.id, texto: m.name })),
+      plataformas: plataformas.map((p) => ({ valor: p.id, texto: p.name })),
+    };
+  });
 }
 
 // --- Fichas ---------------------------------------------------------------------------------------
@@ -276,8 +373,6 @@ export async function opcionesFiltros(core: Db): Promise<{ marcas: OpcionFiltro[
 export interface ActivoVista {
   vista: '2d' | '3d';
   nivel: FidelityLevel;
-  licencia: string;
-  textoLicencia: string | null;
   publicable: boolean;
   /** Hay archivo en R2. */
   subido: boolean;
@@ -331,6 +426,15 @@ export interface FichaReplica extends FichaComun {
   activo: ActivoVista | null;
 }
 
+/** B1 (revisión de seguridad): la URL de una fuente solo llega a un enlace si es https; si no, la ficha no la muestra. */
+function fuenteHttps(
+  url: string | null,
+  consultadaEl: string | null,
+): { url: string; consultadaEl: string | null } | null {
+  const ok = HttpsUrlSchema.safeParse(url);
+  return ok.success ? { url: ok.data, consultadaEl } : null;
+}
+
 const cotasDe = async (core: Db, subject: string, id: string): Promise<CotaVista[]> =>
   (
     await rows<CotaFila>(
@@ -343,25 +447,23 @@ const cotasDe = async (core: Db, subject: string, id: string): Promise<CotaVista
   ).map(cotaDesdeFila);
 
 async function activoDe(core: Db, columna: 'part_id' | 'replica_id', id: string): Promise<ActivoVista | null> {
+  // M2 (revisión de seguridad): un asset de referencia de terceros (fotos de una tienda…) es interno y nunca se
+  // consulta desde la ficha pública; tampoco se leen ni se devuelven su licencia ni el texto de su licencia.
   const a = await one<{
     view: '2d' | '3d';
     level: FidelityLevel;
-    license_status: string;
-    license_text: string | null;
     publishable: number;
     r2_key: string | null;
   }>(
     core,
-    `SELECT view, level, license_status, license_text, publishable, r2_key FROM assets
-     WHERE ${columna} = ? ORDER BY level DESC LIMIT 1`,
+    `SELECT view, level, publishable, r2_key FROM assets
+     WHERE ${columna} = ? AND license_status <> 'third-party-reference' ORDER BY level DESC LIMIT 1`,
     id,
   );
   return a
     ? {
         vista: a.view,
         nivel: a.level,
-        licencia: a.license_status,
-        textoLicencia: a.license_text,
         publicable: a.publishable === 1,
         subido: a.r2_key !== null,
       }
@@ -460,7 +562,7 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
     interfaces: interfaces.map((i) => ({ id: i.id, nombre: i.name, rol: 'unspecified', estado: i.status })),
     replicas: replicas.map((r) => ({ id: r.id, titulo: `${r.marca} ${r.model}` })),
     estado: p.status,
-    fuente: p.source_url ? { url: p.source_url, consultadaEl: p.source_checked_on } : null,
+    fuente: fuenteHttps(p.source_url, p.source_checked_on),
     notas: p.notes,
     isDemo: p.is_demo === 1,
     cotas,
@@ -499,7 +601,7 @@ export async function cargarReplica(core: Db, slug: string): Promise<FichaReplic
     nivel: r.level,
     plataforma: { id: r.platform_id, nombre: r.plataforma },
     mecanismo: r.mechanism,
-    fuente: r.source_url ? { url: r.source_url, consultadaEl: r.source_checked_on } : null,
+    fuente: fuenteHttps(r.source_url, r.source_checked_on),
     notas: r.notes,
     isDemo: r.is_demo === 1,
     cotas,
@@ -507,16 +609,20 @@ export async function cargarReplica(core: Db, slug: string): Promise<FichaReplic
   };
 }
 
-/** Todas las fichas publicables, para el sitemap. */
-export async function rutasDeFichas(core: Db): Promise<string[]> {
-  const [platforms, replicas, parts] = await Promise.all([
-    rows<{ id: string }>(core, 'SELECT id FROM platforms ORDER BY id'),
-    rows<{ id: string }>(core, 'SELECT id FROM replicas ORDER BY id'),
-    rows<{ id: string }>(core, 'SELECT id FROM parts ORDER BY id'),
-  ]);
-  return [
-    ...platforms.map((r) => rutaDe('platform', r.id)),
-    ...replicas.map((r) => rutaDe('replica', r.id)),
-    ...parts.map((r) => rutaDe('part', r.id)),
-  ];
+const MAX_RUTAS_POR_TABLA = 5000;
+
+/** Fichas publicables para el sitemap: acotadas por tabla y en caché 10 min (A1). */
+export function rutasDeFichas(core: Db, ahora = Date.now()): Promise<string[]> {
+  return cacheRutas.obtener(core, 'rutas', ahora, async () => {
+    const [platforms, replicas, parts] = await Promise.all([
+      rows<{ id: string }>(core, `SELECT id FROM platforms ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+      rows<{ id: string }>(core, `SELECT id FROM replicas ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+      rows<{ id: string }>(core, `SELECT id FROM parts ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+    ]);
+    return [
+      ...platforms.map((r) => rutaDe('platform', r.id)),
+      ...replicas.map((r) => rutaDe('replica', r.id)),
+      ...parts.map((r) => rutaDe('part', r.id)),
+    ];
+  });
 }
