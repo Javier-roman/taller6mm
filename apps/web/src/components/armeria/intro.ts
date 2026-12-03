@@ -69,11 +69,12 @@ export function quiereIntro({ parametro, reducido, almacen }: DecisionIntro): bo
  * sala apagada, y el CSS reproduce la intro del póster desde ese mismo primer pintado.
  * Un test lo ejecuta contra `quiereIntro` para que no se separen.
  */
-export function guionTelon(urlSalaApagada: string): string {
+export function guionTelon(urlSalaApagada: string | null): string {
   const clave = JSON.stringify(CLAVES.intro);
   const prueba = JSON.stringify(`${CLAVES.intro}:prueba`);
   const vista = JSON.stringify(INTRO_VISTA);
-  const fondo = JSON.stringify(`url("${urlSalaApagada}")`);
+  // Sin la sala apagada horneada en el conjunto de vistas, el póster usa su propia imagen muy oscurecida (armeria.css).
+  const fondo = urlSalaApagada === null ? null : JSON.stringify(`url("${urlSalaApagada}")`);
   return [
     '(function(){try{',
     "var p=new URLSearchParams(location.search).get('intro');",
@@ -81,7 +82,9 @@ export function guionTelon(urlSalaApagada: string): string {
     'var puede=false,ya=false;',
     `try{localStorage.setItem(${prueba},'1');puede=localStorage.getItem(${prueba})==='1';localStorage.removeItem(${prueba});ya=localStorage.getItem(${clave})===${vista};}catch(e){}`,
     "if(!r&&p!=='0'&&(p==='1'||(puede&&!ya))){var h=document.documentElement;h.setAttribute('data-armeria-intro','telon');h.setAttribute('data-armeria-intro-t0',String(performance.now()));",
-    `h.style.setProperty('--armeria-sala-apagada',${fondo});}`,
+    fondo === null
+      ? '}'
+      : `h.setAttribute('data-armeria-apagada','horneada');h.style.setProperty('--armeria-sala-apagada',${fondo});}`,
     '}catch(e){}})();',
   ].join('');
 }

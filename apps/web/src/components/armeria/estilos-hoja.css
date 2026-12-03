@@ -1,3 +1,0 @@
-/* Lo que la hoja de módulo necesita y el primer pintado no: el sistema de diseño y la propia hoja (estilos-hoja.ts). */
-@import "../../styles/sistema.css";
-@import "./hoja.css";

@@ -145,6 +145,27 @@ describe('intro de primera visita', () => {
     }
   });
 
+  it('sin sala apagada horneada, el guion no apunta ninguna imagen (el póster oscurecido hace de ella)', () => {
+    const atributos = new Map<string, string>();
+    const entorno = {
+      location: { search: '?intro=1' },
+      URLSearchParams,
+      matchMedia: () => ({ matches: false }),
+      localStorage: memoria(),
+      performance: { now: () => 1 },
+      document: {
+        documentElement: {
+          setAttribute: (k: string, v: string) => atributos.set(k, v),
+          style: { setProperty: (k: string, v: string) => atributos.set(k, v) },
+        },
+      },
+    };
+    new Function(...Object.keys(entorno), guionTelon(null))(...Object.values(entorno));
+    expect(atributos.get('data-armeria-intro')).toBe('telon');
+    expect(atributos.has('--armeria-sala-apagada')).toBe(false);
+    expect(atributos.has('data-armeria-apagada')).toBe(false);
+  });
+
   it('un solo reloj: al hidratar, la intro sigue donde va o ya ha terminado', () => {
     expect(introAlHidratar(null, 500)).toEqual({ fase: 'ninguna', restanteMs: 0 });
     const enCurso = introAlHidratar(100, 1100);

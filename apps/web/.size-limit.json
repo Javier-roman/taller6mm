@@ -12,8 +12,8 @@
     "gzip": true
   },
   {
-    "name": "CSS del primer pintado de la portada (Base + La Armería)",
-    "path": ["dist/client/_astro/Base.*.css", "dist/client/_astro/index.*.css"],
+    "name": "CSS de la portada (Base + La Armería; la hoja de módulo es un chunk perezoso aparte, Hoja.*.css)",
+    "path": ["dist/client/_astro/Base.*.css", "dist/client/_astro/index.*.css", "!dist/client/_astro/Hoja.*.css"],
     "limit": "15 kB",
     "gzip": true
   },

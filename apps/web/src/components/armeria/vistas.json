@@ -1,5 +1,5 @@
 {
-  "hash": "67ce0c7c7df2",
+  "hash": "76cca67dafc6",
   "archivos": {
     "albedo.webp": {
       "sha256": "85f748c1d0d9da6ba8bf76c1e0b01fd3e1b060a7667ce0229bb4b692e1b14422",
@@ -28,10 +28,6 @@
     "poster-960.webp": {
       "sha256": "9ab97c5738e120685b0ecdad01fcb2ea1e6f297e6391700818c02ca356ddb154",
       "bytes": 73876
-    },
-    "poster-apagada-1920.webp": {
-      "sha256": "d5fb6a8c18450232029d818871f9d7661a19576dc40a0fe2581b3db85ae29410",
-      "bytes": 15892
     },
     "poster-mas-luz-1920.webp": {
       "sha256": "51a59d0872dbabd4fa92ad416ce7643693ce92e7da14eb4daec7c5b0471cdf2a",

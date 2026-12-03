@@ -154,7 +154,19 @@ export function Poster({
           decoding="async"
         />
         {/* Sala apagada de la intro de primera visita (solo con `data-armeria-intro`): se enciende cuerpo a cuerpo. */}
-        <div className="armeria-poster__apagada" aria-hidden="true" />
+        <div className="armeria-poster__apagada" aria-hidden="true">
+          {/* Respaldo de la sala apagada horneada: el mismo póster (misma petición) muy oscurecido. */}
+          <img
+            className="armeria-poster__apagada-filtro"
+            src={poster.src}
+            srcSet={poster.srcSet}
+            sizes="100vw"
+            width={poster.ancho}
+            height={poster.alto}
+            alt=""
+            decoding="async"
+          />
+        </div>
         {/* Linterna del póster: la misma sala horneada con más luz, vista a través de un círculo suave. */}
         <div ref={capa} className="armeria-poster__linterna" data-encendida="false" aria-hidden="true">
           {pedirMasLuz ? (

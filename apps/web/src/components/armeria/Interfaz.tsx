@@ -15,29 +15,20 @@ import {
   useRef,
   useState,
 } from 'react';
-import { DURACION_VIAJE_MS, milisegundos } from './apertura.ts';
 import { Demo } from './Demo.tsx';
 import { type EstadoArmeria, zonaActiva } from './estado.ts';
-import { cargarEstilosHoja } from './estilos-hoja.ts';
+import { cargarEstilosSistema } from './estilos-sistema.ts';
 import { enIntro } from './intro.ts';
 import { VARIANTES_LUZ } from './luz.ts';
 import { TEXTO_ALTERNATIVO } from './Poster.tsx';
 import type { Acciones } from './useArmeria.ts';
 import { ESTANTERIAS, ORDEN_ESTANTERIAS, ZONAS, zonaPorId, zonasDe } from './zonas.ts';
 import './armeria.css';
-import { DURATIONS } from '@taller6mm/ui/tokens';
 
-// La hoja (con su CSS y el del sistema de diseño) se carga a demanda: no hace falta en el primer pintado (auditoría de
-// rendimiento de la S3). Se precarga en reposo y al apuntar o enfocar la barra de zonas.
-const cargarHoja = () => Promise.all([import('./Hoja.tsx'), cargarEstilosHoja()]).then(([m]) => m);
+// La hoja (y su CSS) solo se descarga al abrir un módulo: presupuesto de CSS de la portada (docs/02 §3.6). La S3 la
+// precarga en reposo y al apuntar o enfocar la barra de zonas, para que el primer clic no espere a la red.
+const cargarHoja = () => Promise.all([import('./Hoja.tsx'), cargarEstilosSistema()]).then(([m]) => m);
 const Hoja = lazy(() => cargarHoja().then((m) => ({ default: m.Hoja })));
-
-/** La hoja entra al 60 % del viaje de la cámara (crítica S3, I3) y el foco llega cuando termina de entrar. */
-export const ENTRADA_HOJA_MS = Math.round(DURACION_VIAJE_MS * 0.6);
-const FIN_ENTRADA_HOJA_MS = ENTRADA_HOJA_MS + milisegundos(DURATIONS.panel);
-
-// La hoja (y su CSS) solo se descarga al abrir un módulo: presupuesto de CSS de la portada (docs/02 §3.6).
-const Hoja = lazy(() => import('./Hoja.tsx').then((m) => ({ default: m.Hoja })));
 
 /** Bombilla: «Más luz». */
 function IconoLuz() {
@@ -126,21 +117,6 @@ export function InterfazArmeria({
     return () => {
       if (id) cancelIdleCallback(id);
     };
-  }, []);
-
-  // Al abrir una zona, el foco va a su hoja (y el lector oye su nombre) cuando la hoja ya está montada y ha terminado de
-  // entrar. Si mientras tanto el foco se ha movido a otro sitio (Tab), no se le roba.
-  const viajeRef = useRef(viaje);
-  viajeRef.current = viaje;
-  const enfocarHoja = useCallback((el: HTMLDivElement | null) => {
-    panel.current = el;
-    if (!el) return;
-    const desde = document.activeElement;
-    const espera = viajeRef.current ? FIN_ENTRADA_HOJA_MS : 0;
-    window.setTimeout(() => {
-      const ahora = document.activeElement;
-      if (el.isConnected && (ahora === desde || ahora === document.body || ahora === null)) el.focus();
-    }, espera);
   }, []);
 
   const teclaZona = (e: KeyboardEvent<HTMLAnchorElement>, id: string) => {
@@ -285,7 +261,7 @@ export function InterfazArmeria({
 
       {abierta ? (
         <Suspense fallback={null}>
-          <Hoja zona={abierta} onCerrar={cerrar} panelRef={enfocarHoja} />
+          <Hoja zona={abierta} onCerrar={cerrar} panelRef={panel} />
         </Suspense>
       ) : null}
     </div>

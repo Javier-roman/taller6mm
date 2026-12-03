@@ -537,6 +537,18 @@
   );
 }
 
+.armeria-poster__apagada-filtro {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Respaldo sin la sala apagada horneada: el póster encendido casi a oscuras deja ver carcasas y formas. */
+  filter: brightness(0.12) saturate(0.6);
+}
+
+:root[data-armeria-apagada="horneada"] .armeria-poster__apagada-filtro {
+  display: none;
+}
+
 :root[data-armeria-intro="telon"] .armeria:is(:not([data-intro]), [data-intro="poster"], [data-intro="escena"]) {
   & .armeria-poster__apagada {
     display: block;

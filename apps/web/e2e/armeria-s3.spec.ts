@@ -1,6 +1,7 @@
 // La Armería · S3 «Interacción»: intro de primera visita, linterna y apertura de los módulos. Solo escritorio (1440 px):
 // el móvil está aparcado. El póster (`?nivel=poster`) es determinista; el nivel B se comprueba aparte y solo si el
 // navegador de pruebas tiene WebGL2.
+import { existsSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
@@ -10,6 +11,8 @@ const hojaQuieta = (page: Page) =>
     .locator('.armeria__hoja')
     .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))));
 
+/** Los pases horneados no están en git: `vistas:local` los copia (como en inicio.spec.ts). */
+const HAY_VISTAS_LOCALES = existsSync(new URL('../public/assets/armeria', import.meta.url));
 const CLAVE_INTRO = 'taller6mm:armeria:intro-vista';
 const CLAVE_LINTERNA = 'taller6mm:armeria:linterna';
 const ETIQUETAS_AXE = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -59,8 +62,11 @@ test.describe('La Armería · intro de primera visita', () => {
     await expect(page.locator('html')).toHaveAttribute('data-armeria-intro', 'telon');
     const apagada = page.locator('.armeria-poster__apagada');
     await expect(apagada).toBeVisible();
-    // La imagen de la sala apagada llega por CSSOM (no por un atributo style, que la CSP bloquearía).
-    expect(await apagada.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/poster-apagada-1920\.webp/);
+    // La sala apagada horneada llega por CSSOM (no por un atributo style, que la CSP bloquearía); si el conjunto de vistas
+    // no la trae, hace de ella el propio póster muy oscurecido.
+    if (await page.locator('html').getAttribute('data-armeria-apagada'))
+      expect(await apagada.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/poster-apagada-1920\.webp/);
+    else await expect(apagada.locator('.armeria-poster__apagada-filtro')).toBeVisible();
     // La interfaz sigue a la vista y operable encima.
     await expect(nav(page)).toBeVisible();
     // Cuerpo a cuerpo, la sala apagada se retira del todo antes de los 3 s.
@@ -290,6 +296,8 @@ test.describe('La Armería · apertura de los módulos', () => {
 
 test.describe('La Armería · nivel B (2,5D)', () => {
   test.beforeEach(async ({ page }) => {
+    // Sin los pases horneados (no están en git; en el CI faltan) el nivel B no puede pintar.
+    test.skip(!HAY_VISTAS_LOCALES, 'Sin vistas horneadas locales');
     const webgl2 = await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')));
     test.skip(!webgl2, 'El navegador de pruebas no tiene WebGL2');
   });

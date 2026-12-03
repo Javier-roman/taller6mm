@@ -5,6 +5,7 @@
 import { BRAND } from '@taller6mm/ui/brand';
 import Armeria from '../components/armeria/Armeria.tsx';
 import { guionTelon } from '../components/armeria/intro.ts';
+import manifiesto from '../components/armeria/vistas.json';
 import { urlVista } from '../components/armeria/vistas.ts';
 import Base from '../layouts/Base.astro';
 
@@ -14,7 +15,9 @@ export const prerender = true;
 // para no enseñarla encendida y apagarla después. El telón solo tapa la sala (la interfaz sigue a la vista y operable)
 // y se retira solo a los 4 s si la isla no llega a hidratarse (armeria.css). La CSP de la portada no admite guiones en
 // línea sin hash: se calcula aquí, sobre el texto exacto que se sirve.
-const guion = guionTelon(urlVista('poster-apagada-1920.webp'));
+// La sala apagada horneada solo si está en el conjunto de vistas publicado (si no, el póster oscurecido hace de ella).
+const SALA_APAGADA = 'poster-apagada-1920.webp';
+const guion = guionTelon(SALA_APAGADA in manifiesto.archivos ? urlVista(SALA_APAGADA) : null);
 const resumen = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(guion));
 const hash = btoa(String.fromCharCode(...new Uint8Array(resumen)));
 Astro.csp?.insertScriptHash(`sha256-${hash}`);
