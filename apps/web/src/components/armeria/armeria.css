@@ -61,8 +61,9 @@
 }
 
 /*
- * Sin borde en reposo. La zona activa (puntero, foco o hoja abierta) se recorta como en un plano: el resto de la
- * sala baja de luz (sombra que sale de la zona, recortada por el póster) y la zona lleva un trazo de cota.
+ * Un solo lenguaje en el póster y en B (crítica S3, I8): al señalar un módulo, el resto de la sala baja un poco de luz
+ * (sombra que sale de la zona, recortada por el póster; en B lo hacen los tubos). El trazo de cota es solo para el
+ * foco de teclado y nunca con una hoja abierta.
  */
 .armeria-poster__zona {
   position: absolute;
@@ -73,9 +74,12 @@
 }
 
 .armeria-poster__zona[data-activa="true"] {
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--negro-pavonado) 35%, transparent);
+}
+
+.armeria-poster__zona[data-foco="true"] {
   outline: var(--trazo-fino) dashed var(--cota);
   outline-offset: calc(var(--espacio-1) * -1);
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--negro-pavonado) 48%, transparent);
 }
 
 /* Huecos de réplica: sin pintar y sin puntero hasta que lleven una imagen real. */
@@ -117,13 +121,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--espacio-3) var(--espacio-6);
-  padding: var(--espacio-4) var(--espacio-6) var(--espacio-8);
-  /* Velo denso: los tubos del techo quedan detrás de la cabecera y el texto debe leerse. */
+  position: relative;
+  padding: var(--espacio-4) var(--espacio-6);
+  /*
+   * Opaca en toda su altura (crítica S3, B2): al acercarse a un módulo, los rótulos de la sala suben hasta aquí y no
+   * pueden pintarse encima del texto (ni siquiera traslucirse). Debajo, un desvanecido corto de 8 px.
+   */
+  background: var(--negro-pavonado);
+}
+
+.armeria__cabecera::after {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: var(--espacio-2);
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--negro-pavonado) 94%, transparent) 55%,
+    var(--negro-pavonado),
     color-mix(in srgb, var(--negro-pavonado) 0%, transparent)
   );
+  content: "";
+  pointer-events: none;
 }
 
 .armeria__identidad {
@@ -210,6 +228,16 @@
   color: var(--laton-claro);
   background: var(--grafito);
   border-color: var(--laton);
+}
+
+/*
+ * Interruptores que no son la acción (Linterna, encendida por defecto): pulsados en grafito y hueso, sin latón, que
+ * ADR-0010 reserva para la acción y el precio (crítica S3, I7). El icono cambia con el estado.
+ */
+.armeria__ajuste--interruptor[aria-pressed="true"] {
+  color: var(--hueso);
+  background: var(--grafito);
+  border-color: var(--trazo-fuerte);
 }
 
 .armeria__icono {
@@ -380,10 +408,299 @@
   }
 }
 
+/*
+ * ── S3 · Interacción ─────────────────────────────────────────────────────────────────────────────────
+ * Nivel B en vivo, linterna y apertura del póster, intro de primera visita y su botón de saltar.
+ *
+ * Tiempos y cámara de la intro: una sola fuente (director.ts INTRO e intro.ts VISTA_INICIO_INTRO), copiada aquí porque
+ * la intro del póster empieza en el primer pintado, antes de que haya JS. Un test (interaccion.test.ts) comprueba que
+ * estos valores coinciden con los de TS.
+ */
+.armeria {
+  --intro-izquierda: 0.2s;
+  --intro-centro: 0.9s;
+  --intro-derecha: 1.6s;
+  --intro-camara: 2.25s;
+  --intro-marca: 2.05s;
+  --intro-escala: 1.14;
+  --intro-dy: -0.0798;
+}
+
+/* Nivel B: encima del póster, invisible hasta su primer fotograma; entra con un fundido corto (también a mitad de la
+   intro, en el mismo instante del guion). El póster se queda debajo como respaldo. */
+.armeria-b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* El dedo mueve la linterna: el navegador no debe desplazar ni ampliar la sala con ese gesto. */
+  touch-action: none;
+  transition: opacity var(--duracion-micro) var(--curva-mecanica);
+}
+
+.armeria-b[data-visible="true"] {
+  opacity: 1;
+}
+
+/*
+ * Apertura en el póster: la lámina entera (imagen, linterna, zonas y huecos) se acerca a la zona abierta. Los
+ * valores salen de apertura.ts (la misma vista que el nivel B); la duración y la curva, de los tokens de escena.
+ */
+.armeria-poster__lienzo {
+  transform: translate(calc(var(--apertura-dx, 0) * 100%), calc(var(--apertura-dy, 0) * 100%))
+    scale(var(--apertura-escala, 1));
+  transition: transform var(--duracion-escena) var(--curva-pesada);
+}
+
+/*
+ * Linterna del póster (sin WebGL): el póster horneado con «Más luz» visto a través de un círculo de borde suave. Es luz
+ * real de la sala (Cycles), no un brillo pintado, y el aire no se ilumina (ADR-0002). Se descarga con el primer
+ * movimiento. Radio: `--linterna-radio` (Poster.tsx; con teclado, el de la zona enfocada).
+ */
+.armeria-poster__linterna {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: radial-gradient(
+    circle var(--linterna-radio, 16cqmin) at var(--linterna-x, 50%) var(--linterna-y, 50%),
+    var(--negro-pavonado) 0% 30%,
+    color-mix(in srgb, var(--negro-pavonado) 45%, transparent) 65%,
+    transparent 100%
+  );
+  transition: opacity var(--duracion-panel) var(--curva-mecanica);
+}
+
+.armeria-poster__linterna[data-encendida="true"] {
+  opacity: 1;
+}
+
+/*
+ * Con B pintando encima, el póster no recibe el puntero ni pinta efectos: solo deja su capa de zonas por encima del
+ * lienzo, sin puntero, para el trazo de cota del foco de teclado (B no dibuja recuadros; mismo lenguaje, I8).
+ */
+.armeria-poster[data-oculto="true"] {
+  & .armeria-poster__lienzo {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  & :is(.armeria-poster__imagen, .armeria-poster__apagada, .armeria-poster__linterna) {
+    visibility: hidden;
+  }
+
+  & .armeria-poster__zona[data-activa="true"] {
+    box-shadow: none;
+  }
+}
+
+/* ── Intro de primera visita ─────────────────────────────────────────────────────────────────────────── */
+@property --cuerpo-izquierda {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --cuerpo-centro {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --cuerpo-derecha {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/*
+ * Intro del póster, desde el primer pintado (el guion en línea pone `data-armeria-intro` en <html>): encima del póster
+ * encendido, la sala apagada (horneada, `poster-apagada-1920.webp`) se retira cuerpo a cuerpo con la curva de arranque
+ * de un tubo: destello, apagón y rampa (curvaArranque, director.ts). Un solo destello por tubo, separados 0,8 s
+ * (WCAG 2.3.1). Mientras llega la imagen, el fondo es la tinta. La isla la continúa; si se salta, desaparece.
+ */
+.armeria-poster__apagada {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  background:
+    var(--armeria-sala-apagada, none) center / 100% 100% no-repeat,
+    var(--negro-pavonado);
+  mask-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--negro-pavonado) calc(var(--cuerpo-izquierda) * 100%), transparent) 0% 27%,
+    color-mix(in srgb, var(--negro-pavonado) calc(var(--cuerpo-centro) * 100%), transparent) 39% 61%,
+    color-mix(in srgb, var(--negro-pavonado) calc(var(--cuerpo-derecha) * 100%), transparent) 73% 100%
+  );
+}
+
+.armeria-poster__apagada-filtro {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Respaldo sin la sala apagada horneada: el póster encendido casi a oscuras deja ver carcasas y formas. */
+  filter: brightness(0.12) saturate(0.6);
+}
+
+:root[data-armeria-apagada="horneada"] .armeria-poster__apagada-filtro {
+  display: none;
+}
+
+:root[data-armeria-intro="telon"] .armeria:is(:not([data-intro]), [data-intro="poster"], [data-intro="escena"]) {
+  & .armeria-poster__apagada {
+    display: block;
+    animation:
+      armeria-arranque-izquierda 0.5s linear var(--intro-izquierda) both,
+      armeria-arranque-centro 0.5s linear var(--intro-centro) both,
+      armeria-arranque-derecha 0.5s linear var(--intro-derecha) both;
+  }
+
+  /* La cámara se retira desde un plano cercano mientras se encienden los tubos (camaraIntro, intro.ts). */
+  & .armeria-poster__lienzo {
+    animation: armeria-intro-camara var(--intro-camara) var(--curva-pesada) var(--intro-izquierda) backwards;
+  }
+
+  /* El logotipo se estampa al final: entra de izquierda a derecha y un solo golpe de luz de rótulo (I5). */
+  & .armeria__marca {
+    animation:
+      armeria-estampa var(--duracion-micro) var(--curva-mecanica) var(--intro-marca) both,
+      armeria-golpe-luz var(--duracion-panel) var(--curva-mecanica) calc(var(--intro-marca) + var(--duracion-micro))
+      both;
+  }
+}
+
+/* Destello (70 ms), apagón hasta los 300 ms y rampa suave: en fracciones de 0,5 s, como curvaArranque. */
+@keyframes armeria-arranque-izquierda {
+  0% {
+    --cuerpo-izquierda: 1;
+  }
+  0.1%,
+  14% {
+    --cuerpo-izquierda: 0.08;
+  }
+  14.1% {
+    --cuerpo-izquierda: 0.95;
+  }
+  60% {
+    --cuerpo-izquierda: 0.95;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --cuerpo-izquierda: 0;
+  }
+}
+
+@keyframes armeria-arranque-centro {
+  0% {
+    --cuerpo-centro: 1;
+  }
+  0.1%,
+  14% {
+    --cuerpo-centro: 0.08;
+  }
+  14.1% {
+    --cuerpo-centro: 0.95;
+  }
+  60% {
+    --cuerpo-centro: 0.95;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --cuerpo-centro: 0;
+  }
+}
+
+@keyframes armeria-arranque-derecha {
+  0% {
+    --cuerpo-derecha: 1;
+  }
+  0.1%,
+  14% {
+    --cuerpo-derecha: 0.08;
+  }
+  14.1% {
+    --cuerpo-derecha: 0.95;
+  }
+  60% {
+    --cuerpo-derecha: 0.95;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --cuerpo-derecha: 0;
+  }
+}
+
+@keyframes armeria-intro-camara {
+  from {
+    transform: translate(0, calc(var(--intro-dy) * 100%)) scale(var(--intro-escala));
+  }
+}
+
+@keyframes armeria-estampa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes armeria-golpe-luz {
+  from {
+    text-shadow: var(--resplandor-rotulo);
+  }
+}
+
+/*
+ * Saltar la intro: en la esquina inferior derecha del escenario, sobre la barra de zonas, en una línea y con poco peso
+ * (crítica S3, I6). Aparece 300 ms después de empezar, para no llegar antes que la sala.
+ */
+.armeria__saltar-intro {
+  position: absolute;
+  z-index: 2;
+  right: var(--espacio-6);
+  bottom: calc(var(--espacio-24) + var(--espacio-16) + var(--espacio-6));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--objetivo-tactil);
+  padding: 0 var(--espacio-3);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+  background: color-mix(in srgb, var(--carbon) 85%, transparent);
+  color: var(--hueso);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: armeria-aparece var(--duracion-componente) var(--curva-mecanica) 300ms both;
+}
+
+.armeria__saltar-intro:hover {
+  border-color: var(--hueso);
+}
+
+.armeria__saltar-pista {
+  color: var(--niebla);
+}
+
+@keyframes armeria-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .armeria__hoja,
-  .armeria-poster__zona {
+  .armeria-poster__zona,
+  .armeria-poster__lienzo,
+  .armeria-poster__linterna,
+  .armeria-b {
     animation: none;
     transition: none;
+  }
+
+  .armeria-poster__apagada {
+    display: none;
   }
 }

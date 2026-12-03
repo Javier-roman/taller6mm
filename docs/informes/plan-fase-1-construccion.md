@@ -34,7 +34,7 @@ Cada rebanada se entrega en PR pequeño y pasa por:
 |---|---|---|
 | **S1** · Escena base | Promover el código del spike a `apps/web`. Selector de nivel con caída automática (sin WebGL, FPS bajos o `webglcontextlost` → nivel anterior). Póster como `<img>` en el HTML inicial, con la isla 3D hidratada en `client:idle`. Movimiento reducido. «Más luz». Colores fijos de `Sala.tsx` pasados a tokens de `packages/ui`. | Validar la CSP aquí. WASM y KTX2 solo en `/`. Revisión de `revisor-seguridad`. Preferencias («Más luz», intro vista) en `localStorage`, con alternativa si no está disponible. |
 | **S2** · Módulos | Ocho módulos clicables con datos de demo y su hoja de contenido. | Árbol DOM accesible y teclado desde el principio, no al final. Hecho el 27-11-2026 (rama `feat/armeria-s2-modulos`, ver «S2» más abajo). |
-| **S3** · Interacción | Intro de primera visita. Linterna con una abstracción común para puntero y táctil. Apertura del compactus. | Siempre con alternativa ligera. |
+| **S3** · Interacción | Intro de primera visita. Linterna con una abstracción común para puntero y táctil. Apertura del compactus. | Siempre con alternativa ligera. Hecho el 02-12-2026 sobre el nivel B en vivo (rama `feat/armeria-s3-interaccion`, ver `s3-estado.md`). |
 | **S4** · Calidad visual | axe (WCAG 2.2 AA). Regresión visual con capturas en CI. Lightmaps de A con Blender. | Regresión: render por software determinista, tolerancia y animaciones paradas en un fotograma fijo. Los lightmaps son **aplazables** si no mejoran la imagen. |
 | **S5** · Sistema | Componentes base completos en `/sistema`. | — |
 

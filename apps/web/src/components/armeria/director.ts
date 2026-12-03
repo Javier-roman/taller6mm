@@ -4,7 +4,7 @@
 //
 // Seguridad ante destellos (WCAG 2.3.1): nunca más de 3 destellos por segundo. Cada tubo solo hace
 // un parpadeo (subida, bajada y subida = 1,5 destellos), los tubos de la intro van separados
-// 0,8 s y el parpadeo al pasar el ratón se limita a uno cada 1,2 s; el resto son rampas suaves.
+// 0,7 s y el parpadeo al pasar el ratón se limita a uno cada 1,2 s; el resto son rampas suaves.
 // Con movimiento reducido no hay intro ni parpadeos.
 import type { Luz } from './estado.ts';
 import { VARIANTES_LUZ } from './luz.ts';
@@ -35,14 +35,17 @@ export const crearIluminacion = (nivel = 1): Iluminacion => ({
   linterna: 0,
 });
 
-/** Momentos de la intro (s). Dura 2,9 s: el máximo de docs/02 §3.2 es 3 s. */
+/**
+ * Momentos de la intro (s). Dura 2,45 s desde el primer pintado, así que la sala queda entera a la vista antes de los 3 s
+ * desde la navegación (docs/02 §3.2; marca `armeria:sala-visible`). Tubos separados 0,7 s: un destello cada uno (como mucho 2 en cualquier segundo).
+ */
 export const INTRO = {
-  inicioTubos: 0.35,
-  separacion: 0.8,
-  calidas: 2.3,
-  rotulos: 2.35,
-  marca: 2.5,
-  fin: 2.9,
+  inicioTubos: 0.2,
+  separacion: 0.7,
+  calidas: 1.85,
+  rotulos: 1.9,
+  marca: 2.05,
+  fin: 2.45,
 } as const;
 
 const suave = (x: number) => {
@@ -105,6 +108,11 @@ export class Director {
 
   private convergido = false;
 
+  /** Adelanta el reloj: el nivel B llega a mitad de la intro del póster y la sigue en el mismo instante (B1). */
+  adelantar(segundos: number) {
+    if (segundos > 0) this.t += segundos;
+  }
+
   saltarIntro() {
     if (!this.enIntro) return;
     this.introHasta = 0;
@@ -137,7 +145,9 @@ export class Director {
       });
       luz.ambiente = v.ambiente * suave((t - INTRO.inicioTubos) / (INTRO.calidas - INTRO.inicioTubos));
       luz.calidas = v.calidas * suave((t - INTRO.calidas) / 0.3);
-      luz.rotulos = suave((t - INTRO.rotulos) / 0.25);
+      // Los rótulos se encienden con el tubo de su cuerpo (EscenaB los pondera por cuerpo con el nivel de cada fila):
+      // nunca antes que la sala (crítica S3, I5).
+      luz.rotulos = 1;
       // El estampado del logo: un solo golpe de luz que se asienta (1 destello).
       const m = t - INTRO.marca;
       luz.marca = m < 0 ? 0 : m < 0.08 ? 1.8 : 1 + 0.8 * Math.max(0, 1 - (m - 0.08) / 0.25);
@@ -175,7 +185,8 @@ export class Director {
       return nuevo;
     };
     luz.calidas = acercar(luz.calidas, v.calidas);
-    luz.ambiente = acercar(luz.ambiente, v.ambiente);
+    // Con un módulo señalado, el relleno de la sala baja al 85 % (I8).
+    luz.ambiente = acercar(luz.ambiente, v.ambiente * (entrada.zonaActiva ? 0.85 : 1));
     luz.rotulos = acercar(luz.rotulos, 1);
     luz.marca = acercar(luz.marca, 1);
     luz.acento = acercar(luz.acento, entrada.zonaActiva ? 1 : 0);

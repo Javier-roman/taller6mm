@@ -7,6 +7,13 @@ import { expect, type Page, test } from '@playwright/test';
 // Los WebP horneados no están en git (viven en R2; `pnpm --filter @taller6mm/web vistas:local` los copia a
 // public/assets/armeria/). En el CI no existen: el póster da 404 y el navegador lo registra como error de
 // consola. Solo ese 404 se tolera, y solo cuando la copia local falta.
+
+/** Espera a que la hoja termine de entrar (entra al 60 % del viaje de la cámara): axe mide el contraste final. */
+const hojaQuieta = (page: Page) =>
+  page
+    .locator('.armeria__hoja')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))));
+
 const HAY_VISTAS_LOCALES = existsSync(new URL('../public/assets/armeria', import.meta.url));
 
 const ZONAS = [
@@ -20,9 +27,13 @@ const ZONAS = [
   ['taquilla', '/taquilla'],
 ] as const;
 
-/** Va a la portada y espera a que la isla esté hidratada (`client:idle`): antes de eso un clic no hace nada. */
+/**
+ * Va a la portada y espera a que la isla esté hidratada (`client:idle`): antes de eso un clic no hace nada. Estas pruebas son
+ * de la interfaz HTML (S1 y S2): fijan el póster y quitan la intro para no depender del nivel B, que en el navegador de pruebas
+ * pinta por software y compite por la CPU con las pruebas en paralelo. La escena y la intro tienen las suyas (armeria-s3.spec.ts).
+ */
 async function irAlInicio(page: Page) {
-  await page.goto('/');
+  await page.goto('/?nivel=poster&intro=0');
   await expect(page.locator('.armeria')).toHaveAttribute('data-hidratado', 'true');
 }
 
@@ -190,8 +201,8 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
     for (const id of ['accesorios', 'comunidad', 'mercado']) {
       await nav.locator(`a[href="/${id}"]`).click();
       const hoja = page.locator('.armeria__hoja');
-      // La hoja se carga de forma perezosa: se espera a que aparezca antes de contar.
-      await expect(hoja).toBeVisible();
+      // La hoja se carga a demanda: se espera a que esté antes de contar.
+      await expect(hoja.locator('.t6-precio').first()).toBeVisible();
       const precios = await hoja.locator('.t6-precio').count();
       expect(precios, id).toBeGreaterThan(0);
       for (let i = 0; i < precios; i++) await expect(hoja.locator('.t6-precio').nth(i)).toContainText(/Comprobado/);
@@ -217,13 +228,18 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('con movimiento reducido las hojas se abren sin animación', async ({ browser }) => {
+  test('con movimiento reducido las hojas se abren con un fundido corto, sin desplazamiento', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await irAlInicio(page);
     await page.getByRole('navigation', { name: 'Zonas de La Armería' }).locator('a[href="/mercado"]').click();
-    const nombre = await page.locator('.armeria__hoja').evaluate((el) => getComputedStyle(el).animationName);
-    expect(nombre).toBe('none');
+    const animacion = await page.locator('.armeria__hoja').evaluate((el) => ({
+      nombre: getComputedStyle(el).animationName,
+      ms: Number.parseFloat(getComputedStyle(el).animationDuration) * 1000,
+    }));
+    // Fundido de opacidad de 120 ms o menos (docs/02 §4.4), sin viaje ni desplazamiento.
+    expect(animacion.nombre).toBe('armeria-funde');
+    expect(animacion.ms).toBeLessThanOrEqual(120);
     await context.close();
   });
 
@@ -232,6 +248,7 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
       await irAlInicio(page);
       await page.getByRole('navigation', { name: 'Zonas de La Armería' }).locator(`a[href="/${id}"]`).click();
       await expect(page.getByRole('dialog', { name: nombre })).toBeVisible();
+      await hojaQuieta(page);
       const resultados = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();

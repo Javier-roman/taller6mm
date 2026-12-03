@@ -104,7 +104,7 @@ describe('CSS generado (styles/tokens.css y styles/theme.css)', () => {
 });
 
 describe('estilos escritos a mano: solo tokens (.claude/rules/ui.md)', () => {
-  test.each(['componentes.css', 'controles.css', 'datos.css', 'base.css'])(
+  test.each(['nucleo.css', 'componentes.css', 'controles.css', 'datos.css', 'base.css'])(
     '%s no tiene colores, medidas ni duraciones sueltas',
     (file) => {
       const css = styles(file).replace(/\/\*[\s\S]*?\*\//g, '');

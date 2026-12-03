@@ -542,10 +542,23 @@
   }
 }
 
+/* La hoja entra al 60 % del viaje de la cámara (crítica S3, I3): primero se avanza, luego se abre la sección. */
+.armeria[data-viaje="true"] .armeria__hoja {
+  animation-delay: calc(var(--duracion-escena) * 0.6);
+  animation-fill-mode: both;
+}
+
+/* Con movimiento reducido, un fundido corto sin desplazamiento. */
 @media (prefers-reduced-motion: reduce) {
   .armeria__hoja,
   .armeria__hoja[data-lado] {
-    animation: none;
+    animation: armeria-funde var(--duracion-micro) linear both;
+  }
+}
+
+@keyframes armeria-funde {
+  from {
+    opacity: 0;
   }
 }
 

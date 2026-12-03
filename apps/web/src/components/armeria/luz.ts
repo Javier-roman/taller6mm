@@ -23,18 +23,20 @@ export const VARIANTES_LUZ: Readonly<Record<Luz, VarianteLuz>> = {
     nombre: 'Cierre de taller (penumbra)',
     reposo: 0.34,
     foco: 1,
-    resto: 0.18,
+    // El resto baja más al señalar un módulo (crítica S3, I8: «el resto de la sala baja un poco», y que se note).
+    resto: 0.12,
     calidas: 1,
     ambiente: 0.4,
     colorTubo: '#dfe9ff',
   },
   'mas-luz': {
     nombre: 'Más luz',
-    reposo: 0.7,
+    reposo: 0.8,
     foco: 1.05,
     resto: 0.55,
     calidas: 1,
-    ambiente: 1.3,
+    // «Más luz» tiene que notarse (critico-diseno, 24-11-2026): el relleno de armero, suelo y fondos casi se duplica.
+    ambiente: 2.4,
     colorTubo: '#dfe9ff',
   },
 };

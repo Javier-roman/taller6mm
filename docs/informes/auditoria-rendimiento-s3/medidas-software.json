@@ -1,0 +1,168 @@
+{
+  "modo": "software (SwiftShader, sin GPU)",
+  "navegador": "158.0.4370.45",
+  "movil4G_cpu4x": {
+    "lcp_ms": 1764,
+    "cls": 0,
+    "inp_ms": 0,
+    "tareasLargas_gt50ms": 2,
+    "tareaMasLarga_ms": 130,
+    "largas": [[616, 130], [1872, 63]],
+    "nivel": "poster",
+    "recursos": {
+      "Document": {
+        "n": 1,
+        "kb": 5.7
+      },
+      "css": {
+        "n": 2,
+        "kb": 17.5
+      },
+      "fuentes": {
+        "n": 5,
+        "kb": 90.5
+      },
+      "js": {
+        "n": 5,
+        "kb": 92.9
+      },
+      "vistas-b": {
+        "n": 1,
+        "kb": 70.8
+      },
+      "Other": {
+        "n": 1,
+        "kb": 0.9
+      }
+    }
+  },
+  "escritorio_primeraVisita": {
+    "lcp_ms": 104,
+    "cls": 0,
+    "inp_ms": 0,
+    "tareasLargas_gt50ms": 62,
+    "tareaMasLarga_ms": 559,
+    "largas": [
+      [536, 98],
+      [634, 446],
+      [1082, 559],
+      [1642, 76],
+      [1719, 98],
+      [1818, 72],
+      [1891, 72],
+      [1963, 96],
+      [2060, 87],
+      [2147, 88],
+      [2236, 89],
+      [2326, 99]
+    ],
+    "hidratado_ms": 265,
+    "escenaVisible_ms": 1968,
+    "nivelFinal": "b",
+    "intro": "hecha",
+    "recursos": {
+      "Document": {
+        "n": 1,
+        "kb": 5.7
+      },
+      "fuentes": {
+        "n": 5,
+        "kb": 90.5
+      },
+      "css": {
+        "n": 2,
+        "kb": 17.5
+      },
+      "vistas-b": {
+        "n": 10,
+        "kb": 1136.3
+      },
+      "js": {
+        "n": 6,
+        "kb": 100.3
+      },
+      "Other": {
+        "n": 1,
+        "kb": 0.9
+      }
+    },
+    "hayChunkThree": false,
+    "chunks": [
+      ["Armeria.P-_5HwpZ.js", 10246],
+      ["client.Cd-EeyjT.js", 66589],
+      ["react.CvnImTBr.js", 3754],
+      ["vistas.j6GgQg0Z.js", 7458],
+      ["components.BuIvudYl.js", 7099],
+      ["EscenaB.UZ86Nvpl.js", 7538]
+    ]
+  },
+  "escritorio_visitaRepetida": {
+    "lcp_ms": 116,
+    "cls": 0,
+    "inp_ms": 0,
+    "tareasLargas_gt50ms": 4,
+    "tareaMasLarga_ms": 577,
+    "largas": [[560, 100], [660, 447], [1109, 577], [1688, 112]],
+    "hidratado_ms": 254,
+    "escenaVisible_ms": 1808,
+    "nivelFinal": "b",
+    "intro": "ninguna",
+    "recursos": {
+      "fuentes": {
+        "n": 5,
+        "kb": 90.5
+      },
+      "Document": {
+        "n": 1,
+        "kb": 5.7
+      },
+      "css": {
+        "n": 2,
+        "kb": 17.5
+      },
+      "vistas-b": {
+        "n": 10,
+        "kb": 1136.3
+      },
+      "js": {
+        "n": 6,
+        "kb": 100.3
+      },
+      "Other": {
+        "n": 1,
+        "kb": 0.9
+      }
+    },
+    "hayChunkThree": false,
+    "chunks": [
+      ["Armeria.P-_5HwpZ.js", 10239],
+      ["react.CvnImTBr.js", 3754],
+      ["client.Cd-EeyjT.js", 66601],
+      ["vistas.j6GgQg0Z.js", 7458],
+      ["components.BuIvudYl.js", 7099],
+      ["EscenaB.UZ86Nvpl.js", 7538]
+    ]
+  },
+  "fps": {
+    "escenaBViva": true,
+    "linterna": {
+      "fps": 8.3,
+      "p95_ms": 133.4,
+      "max_ms": 166.6
+    },
+    "apertura": {
+      "fps": 7.1,
+      "p95_ms": 166.7,
+      "max_ms": 166.7
+    },
+    "inpTrasClic_ms": 320,
+    "tareasLargasTotal": 174,
+    "intro": {
+      "fps": 11.1,
+      "p95_ms": 616.6,
+      "max_ms": 666.6
+    },
+    "introTareasLargas": 16
+  },
+  "vigia": [[1367, "b"], [5274, "poster"]]
+}

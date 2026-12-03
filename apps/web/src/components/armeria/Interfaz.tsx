@@ -4,23 +4,48 @@
 // ← → ↑ ↓ Inicio y Fin entre zonas, Intro para entrar y Esc para cerrar la hoja.
 import { BRAND } from '@taller6mm/ui/brand';
 import { Boton } from '@taller6mm/ui/componentes';
-import { type KeyboardEvent, lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  type ReactNode,
+  type Ref,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Demo } from './Demo.tsx';
 import { type EstadoArmeria, zonaActiva } from './estado.ts';
+import { cargarEstilosSistema } from './estilos-sistema.ts';
+import { enIntro } from './intro.ts';
 import { VARIANTES_LUZ } from './luz.ts';
 import { TEXTO_ALTERNATIVO } from './Poster.tsx';
 import type { Acciones } from './useArmeria.ts';
 import { ESTANTERIAS, ORDEN_ESTANTERIAS, ZONAS, zonaPorId, zonasDe } from './zonas.ts';
 import './armeria.css';
 
-// La hoja (y su CSS) solo se descarga al abrir un módulo: presupuesto de CSS de la portada (docs/02 §3.6).
-const Hoja = lazy(() => import('./Hoja.tsx').then((m) => ({ default: m.Hoja })));
+// La hoja (y su CSS) solo se descarga al abrir un módulo: presupuesto de CSS de la portada (docs/02 §3.6). La S3 la
+// precarga en reposo y al apuntar o enfocar la barra de zonas, para que el primer clic no espere a la red.
+const cargarHoja = () => Promise.all([import('./Hoja.tsx'), cargarEstilosSistema()]).then(([m]) => m);
+const Hoja = lazy(() => cargarHoja().then((m) => ({ default: m.Hoja })));
 
 /** Bombilla: «Más luz». */
 function IconoLuz() {
   return (
     <svg className="armeria__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" />
+    </svg>
+  );
+}
+
+/** Linterna de mano; encendida, con su haz (el estado no depende solo del color, crítica S3 I7). */
+function IconoLinterna({ encendida }: { encendida: boolean }) {
+  return (
+    <svg className="armeria__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 9h6v4l-1.5 3v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-5L9 13Z" />
+      <path d="M9 13h6" />
+      {encendida ? <path d="M12 2v3M7 4l1.5 2.5M17 4l-1.5 2.5" /> : null}
     </svg>
   );
 }
@@ -32,9 +57,20 @@ export interface InterfazProps {
   children: ReactNode;
   /** Con la escena pintando, el póster (y su texto alternativo) se oculta: el lector oye lo mismo una vez. */
   escenaActiva?: boolean;
+  /** Raíz de la sala, para medir el hueco que deja la hoja (apertura). */
+  raizRef?: Ref<HTMLDivElement>;
+  /** La cámara viaja hasta la zona abierta: la hoja espera al 60 % del viaje. */
+  viaje?: boolean;
 }
 
-export function InterfazArmeria({ estado, acciones, children, escenaActiva = false }: InterfazProps) {
+export function InterfazArmeria({
+  estado,
+  acciones,
+  children,
+  escenaActiva = false,
+  raizRef,
+  viaje = false,
+}: InterfazProps) {
   const enlaces = useRef<Record<string, HTMLAnchorElement | null>>({});
   const panel = useRef<HTMLDivElement>(null);
   // A dónde vuelve el foco al cerrar la hoja: quien la abrió (una zona de la barra o «Monta tu réplica»); si la abrió
@@ -75,10 +111,13 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
     return () => removeEventListener('keydown', tecla);
   }, [estado.abierta, cerrar]);
 
-  // Al abrir una zona, el foco va a su hoja y el lector oye su nombre.
+  // Precarga de la hoja en reposo, para que el primer clic no espere a la red.
   useEffect(() => {
-    if (estado.abierta) panel.current?.focus();
-  }, [estado.abierta]);
+    const id = typeof requestIdleCallback === 'function' ? requestIdleCallback(() => void cargarHoja()) : 0;
+    return () => {
+      if (id) cancelIdleCallback(id);
+    };
+  }, []);
 
   const teclaZona = (e: KeyboardEvent<HTMLAnchorElement>, id: string) => {
     const i = ZONAS.findIndex((z) => z.id === id);
@@ -95,11 +134,30 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
   };
 
   return (
-    <div className="armeria" data-hidratado={estado.hidratado} data-abierta={Boolean(abierta)} data-luz={estado.luz}>
+    <div
+      ref={raizRef}
+      className="armeria"
+      data-hidratado={estado.hidratado}
+      data-abierta={Boolean(abierta)}
+      data-luz={estado.luz}
+      data-nivel={estado.hidratado ? estado.nivel : undefined}
+      data-intro={estado.hidratado ? estado.intro : undefined}
+      data-viaje={viaje}
+    >
       <div className="armeria__escena">
         {children}
         {escenaActiva ? <p className="t6-sr">{TEXTO_ALTERNATIVO}</p> : null}
       </div>
+
+      {/* Saltar la intro: también vale cualquier tecla, clic o toque. Fuera de la intro no existe. */}
+      {enIntro(estado.intro) ? (
+        <button type="button" className="armeria__saltar-intro" onClick={acciones.saltarIntro}>
+          Saltar intro
+          <span className="armeria__saltar-pista" aria-hidden="true">
+            · cualquier tecla
+          </span>
+        </button>
+      ) : null}
 
       <div className="armeria__capa">
         <header className="armeria__cabecera">
@@ -131,6 +189,18 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
               <IconoLuz />
               Más luz
             </button>
+            {/* Linterna: sigue al puntero o al dedo y, con teclado, alumbra la zona enfocada. Se apaga aquí o con L. */}
+            <button
+              type="button"
+              className="armeria__ajuste armeria__ajuste--interruptor"
+              aria-pressed={estado.linterna}
+              aria-keyshortcuts="L"
+              title="Linterna (tecla L): alumbra lo que señalas"
+              onClick={() => acciones.cambiarLinterna(!estado.linterna)}
+            >
+              <IconoLinterna encendida={estado.linterna} />
+              Linterna
+            </button>
           </fieldset>
         </header>
 
@@ -155,11 +225,15 @@ export function InterfazArmeria({ estado, acciones, children, escenaActiva = fal
                       data-activa={z.id === activa}
                       tabIndex={z.id === foco ? 0 : -1}
                       onFocus={() => {
+                        void cargarHoja();
                         setFoco(z.id);
                         acciones.enfocar(z.id);
                       }}
                       onBlur={() => acciones.enfocar(null)}
-                      onPointerEnter={() => acciones.apuntar(z.id)}
+                      onPointerEnter={() => {
+                        void cargarHoja();
+                        acciones.apuntar(z.id);
+                      }}
                       onPointerLeave={() => acciones.apuntar(null)}
                       onKeyDown={(ev) => teclaZona(ev, z.id)}
                       onClick={(ev) => {

@@ -8,7 +8,7 @@
 @import "@taller6mm/ui/estilos/theme.css";
 @import "tailwindcss/preflight.css" layer(base);
 @import "@taller6mm/ui/estilos/base.css";
-@import "@taller6mm/ui/estilos/componentes.css";
-@import "@taller6mm/ui/estilos/controles.css";
-@import "@taller6mm/ui/estilos/datos.css";
+/* Solo el núcleo (lectores, «Saltar al contenido» y botón): el resto del sistema está en sistema.css y lo importan las
+   páginas y piezas que lo usan (/sistema y las hojas de La Armería). Auditoría de rendimiento de la S3. */
+@import "@taller6mm/ui/estilos/nucleo.css";
 @import "tailwindcss/utilities.css" layer(utilities);

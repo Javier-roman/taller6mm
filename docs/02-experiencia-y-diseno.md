@@ -46,6 +46,15 @@ El contenido de cada módulo **es real**: miniaturas de builds reales, siluetas 
 - **Hover sobre un módulo**: su tubo se enciende con parpadeo de arranque, el rótulo a plantilla se ilumina y aparece el dato vivo. El resto de la sala baja un poco.
 - **Clic**: los módulos del compactus **se desplazan sobre sus raíles** para abrir el pasillo del elegido. La cámara avanza (unos 700 ms, GSAP) y un fundido con View Transitions lleva a la sección. Serán las transiciones nativas del navegador entre documentos (CSS `@view-transition`), no el `<ClientRouter />` de Astro, que no admite la CSP con hashes. Al volver, la cámara se restaura en ese pasillo.
 - **Teclado**: ← y → recorren módulos, Enter entra y Esc vuelve. El foco visible es el propio rótulo iluminado. Hay enlace "Saltar al contenido".
+- **Cómo quedó en la S3 (Fase 1, 02-12-2026)**. En escritorio, la escena interactiva es el **nivel B** (2,5D re-iluminable, WebGL2 sin three.js) por encima del póster, con caída automática a él. El nivel A llegará después y usará la misma lógica: `intro.ts`, `linterna.ts`, `apertura.ts` y `director.ts`.
+  - **Intro** (un solo reloj, revisada tras la crítica de la S3): un guion en línea con su hash en la CSP decide la intro antes del primer pintado y apunta su instante. Desde ahí el póster la reproduce solo con CSS: la «sala apagada» horneada (`poster-apagada-1920.webp`, 16 KB) se retira cuerpo a cuerpo con la curva de arranque de un tubo (destello, apagón y rampa).
+  - Si el nivel B llega a tiempo, entra en ese mismo instante del guion con un fundido de 120 ms. Cada cuerpo enciende sus rótulos con su tubo, la cámara se retira desde un plano cercano y al final se estampa el logotipo de la cabecera.
+  - Dura 2,45 s desde el primer pintado: la marca `armeria:sala-visible` cae hacia los 2,5 s desde la navegación (presupuesto: 3 s). La interfaz queda siempre encima y operable.
+  - Se salta con cualquier tecla, clic, toque o rueda, sin cancelar el evento, o con el botón «Saltar intro» de la esquina inferior derecha del escenario. Se recuerda en `localStorage` al terminarla o saltarla. Sin almacenamiento no hay intro (si no, se repetiría en cada visita). `?intro=0|1` la quita o la fuerza.
+  - **Linterna**: es una sola abstracción para ratón, lápiz, dedo y teclado. Con el dedo, la luz se queda 1,2 s tras soltar. Con el teclado alumbra la zona enfocada en la barra de zonas. El botón «Linterna» y la tecla L la apagan o la encienden, y la elección se recuerda.
+  - En B es luz sobre normales y profundidad, con difuso y brillo especular (Fresnel, F0 = 0,04), sin haz en el aire. Con teclado, el cono abarca la zona enfocada. Se apaga mientras hay una hoja abierta.
+  - **Apertura**: la cámara avanza 700 ms (token «escena», curva «pesada») hasta dejar el módulo en el hueco que dejan la hoja, la cabecera y la barra de zonas. Se acerca como mucho ×1,3. La fila de tubos del módulo sube, el resto de la sala baja de luz y sus rótulos bajan al 35 %. La hoja entra al 60 % del viaje y el foco llega a ella al terminar de entrar. La cabecera es opaca, para que ningún rótulo asome bajo su texto.
+  - Que los cuerpos rueden sobre sus raíles solo es posible en el nivel A. En el póster y en B la apertura es simulada (ADR-0002).
 - **Sonido** (opcional, apagado por defecto, interruptor persistente): zumbido de tubos, clic metálico, rodar de raíles. Sonidos CC0 o propios.
 
 ### 3.3 Móvil
@@ -57,6 +66,12 @@ El contenido de cada módulo **es real**: miniaturas de builds reales, siluetas 
 - Sin WebGL, en modo ahorro de datos o con GPU débil se muestra un **póster estático** (render de la escena) con zonas HTML clicables encima. Mismas rutas y mismos datos vivos.
 - Con `prefers-reduced-motion` la escena **no** se queda en póster: sigue siendo una escena **estática re-iluminable** (linterna y «Más luz» funcionan), sin viaje de cámara ni parallax (ADR-0002, corrige la redacción anterior).
 - La navegación real es HTML semántico (`<nav>` con enlaces) y siempre está presente. La escena 3D es una mejora progresiva.
+- **Alternativas ligeras sobre el póster (S3)**. No usan WebGL ni descargas extra. Se fuerzan con `?nivel=poster`.
+  - **Linterna**: el póster horneado con «Más luz» a través de una máscara radial (luz real de la sala, se descarga con el primer movimiento). Con teclado, el círculo abarca la zona enfocada.
+  - **Apertura**: una transformación CSS de toda la lámina, que mantiene en su sitio zonas y huecos de réplica.
+  - **Intro**: la sala apagada se retira cuerpo a cuerpo con la curva de arranque de los tubos y la lámina se retira desde el mismo plano cercano, con el mismo reloj que B.
+  - Con `prefers-reduced-motion`: no hay intro ni acercamiento y la hoja entra con un fundido de 120 ms. La linterna y «Más luz» siguen funcionando.
+  - Al señalar un módulo, los dos niveles hablan igual: el resto de la sala baja un poco de luz. El trazo de cota es solo para el foco de teclado.
 
 ### 3.5 Enfoque técnico (prototipos en la Fase 1)
 | Opción | Cómo | Pros | Contras |

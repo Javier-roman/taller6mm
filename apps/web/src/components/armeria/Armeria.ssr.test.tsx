@@ -39,8 +39,12 @@ describe('La Armería en el HTML inicial', () => {
     expect(huecos).toHaveLength(SOCKETS.length);
     for (const hueco of huecos) expect(hueco).toContain('data-vacio="true"');
     expect(html).toContain('class="armeria-poster__sockets" aria-hidden="true"');
-    // Una sola imagen en todo el HTML: el póster.
-    expect(html.match(/<img /g)).toHaveLength(1);
+    // Solo el póster: la segunda <img> es el mismo póster (misma petición), oscurecido para la intro y decorativo.
+    const imagenes = html.match(/<img [^>]*>/g) ?? [];
+    expect(imagenes).toHaveLength(2);
+    const src = (img: string) => /src="([^"]+)"/.exec(img)?.[1];
+    expect(src(imagenes[1] ?? '')).toBe(src(imagenes[0] ?? ''));
+    expect(imagenes[1]).toContain('alt=""');
   });
 
   it('«Más luz» siempre visible, sin pulsar por defecto, y la penumbra es el estado inicial', () => {

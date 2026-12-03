@@ -7,7 +7,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { argumentos, carpetaVistas, navegador, servidorHorno } from './comun.mjs';
 
-const args = argumentos({ calidad: '0.9' });
+const args = argumentos({ calidad: '0.9', solo: '' });
+// --solo apagada: solo la sala apagada de la intro (no recompone los pósters ya publicados).
 mkdirSync(carpetaVistas, { recursive: true });
 const { base, parar } = await servidorHorno();
 const browser = await navegador();
@@ -21,10 +22,12 @@ try {
   page.on('pageerror', (e) => errores.push(e.message));
   await page.goto(`${base}/poster.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__poster?.listo === true, null, { timeout: 60_000 });
-  for (const [luz, nombre] of [
+  const variantes = [
     ['penumbra', 'poster'],
     ['mas-luz', 'poster-mas-luz'],
-  ]) {
+    ['apagada', 'poster-apagada'],
+  ].filter(([luz]) => !args.solo || args.solo === luz);
+  for (const [luz, nombre] of variantes) {
     const salidas = await page.evaluate(([l, q]) => window.__poster.componer(l, q), [luz, Number(args.calidad)]);
     for (const { ancho, base64 } of salidas) {
       const datos = Buffer.from(base64, 'base64');
