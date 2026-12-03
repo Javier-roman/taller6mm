@@ -68,6 +68,16 @@ El límite de ritmo sigue siendo de mejor esfuerzo por isolate; el binding Rate 
 | I12 | Hojas de Armero y Accesorios con enlaces de 44 px y acción real al listado | Hecho en parte (los textos de la hoja son de S3) |
 | I1 (visor), I5, I6, I7, P1–P11 | Plano de interfaces en el visor, acción principal de latón, ficha 8/4 con lateral fijo, DEMO como banda fina y de otro color que «Pendiente», radios, medidor de confianza único, textos internos, fabricantes como chips, migas de 44 px… | **Pendiente** |
 
+### Recuadros pequeños de los accesorios (petición de Javi, 03-12-2026)
+**Hecho** (en `packages/ui`, compartido; 134 tests de ui en verde): la etiqueta de precio pasaba de 4 px de alto de relleno y 8 px a la derecha a 8/12 px, con el ojal movido para que no toque el corte; los chips pasan a 12 px laterales; la insignia de nivel (T0) a 8/12 px y separada 12 px del borde de la imagen; el cuerpo de la `FichaPieza` a 24 px de relleno y 12 px entre elementos; las filas de `/buscar` a `px-6 py-4`. Comprobado con el nombre más largo del catálogo («Receptor superior flat-top con ventana de eyección ampliada (Gen 2 o forjado)»): sin recortes. Capturas antes/después en `docs/informes/capturas/fase-2-c3/recuadros-*.png`.
+**Pendiente**: no he revisado `/sistema` con una captura tras el cambio (hereda el cambio en etiqueta de precio, chip, insignia y ficha de pieza); la tarjeta de la hoja de La Armería ahora es más alta y el desplazamiento de la hoja corta la fila inferior antes (es el scroll, no un recorte). Si Javi se refería a otros recuadros, que los señale sobre las capturas.
+
+### Verificación del estado final
+- `pnpm verify` completo: en verde (exit 0) sobre `6deaaee`, incluido el pipeline Python.
+- e2e con `CI=1` y puerto propio: 177 pasan y 24 se saltan. La prueba `sistema.spec` «pestañas» falla en móvil y es flaky en escritorio cuando corre con todas las demás en paralelo; aislada pasa. No es de esta rebanada (`/sistema` no se tocó salvo por el CSS compartido), pero no la he demostrado en `main`.
+- Lighthouse tras los últimos cambios: **no repetido** (se interrumpió por petición de Javi). El último pase (antes del rebase y de los cambios de CSS) daba 99/100/100/100 en fichas y 100 en `/buscar`.
+- Capturas v3 (`v3-*.png`): estado anterior a los cambios de recuadros.
+
 ### Otros
 - `SQLITE_IOERR_TRUNCATE` al sembrar: en mi worktree no se reprodujo en ninguna ejecución. Causa probable: otro proceso (astro dev, wrangler dev) con la base local abierta en Windows. `scripts/db.mjs` reintenta la semilla 3 veces y, si falla, explica qué hacer.
 - Capturas v3 (`docs/informes/capturas/fase-2-c3/v3-*.png`): sobre la build servida con `serve-web`, sin barra de Astro. **Sin el póster de La Armería**: los WebP de `assets-src/vistas/armeria` del checkout principal no coinciden con el manifiesto de esta rama y el bucket VISTAS local está vacío.
