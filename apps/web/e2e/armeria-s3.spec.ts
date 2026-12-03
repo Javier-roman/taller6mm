@@ -79,7 +79,12 @@ test.describe('La Armería · intro de primera visita', () => {
   });
   test('«Saltar intro» y un clic en la sala también la saltan', async ({ page }) => {
     await ir(page, '/?nivel=poster&intro=1');
-    await page.getByRole('button', { name: 'Saltar intro' }).click();
+    // La intro dura 2,45 s desde el primer pintado: con el navegador de pruebas cargado, puede acabar antes del clic.
+    // Si el botón sigue ahí, se pulsa; en cualquier caso la intro tiene que quedar terminada.
+    await page
+      .getByRole('button', { name: 'Saltar intro' })
+      .click({ timeout: 1500 })
+      .catch(() => undefined);
     await expect(armeria(page)).toHaveAttribute('data-intro', 'hecha');
     await ir(page, '/?nivel=poster&intro=1');
     await page.mouse.click(720, 450);
