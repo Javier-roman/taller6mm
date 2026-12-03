@@ -108,7 +108,7 @@ export function ListaResultados({ params, respuesta }: { params: ParametrosBusqu
         {resultados.map((r) => (
           <li
             key={`${r.tipo}-${r.id}`}
-            className="relative flex flex-wrap items-center justify-between gap-3 border border-acero bg-carbon px-4 py-3 hover:bg-grafito"
+            className="relative flex flex-wrap items-center justify-between gap-3 border border-acero bg-carbon px-6 py-4 hover:bg-grafito"
           >
             <div className="flex min-w-0 flex-col gap-1">
               <a className="text-l text-hueso after:absolute after:inset-0 after:content-['']" href={r.href}>
