@@ -246,13 +246,17 @@ test.describe('La Armería enlaza al catálogo', () => {
     await page.locator('nav a[href="/replicas"]').click();
     const panel = page.getByRole('dialog', { name: 'Armero de réplicas' });
     await expect(panel.getByRole('link', { name: 'Ver las plataformas' })).toHaveAttribute('href', '/replicas');
-    const hrefs = await panel.locator('ul a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    const hrefs = await panel
+      .locator('.armeria__enlaces-fichas a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
     expect(hrefs.length).toBeGreaterThan(0);
     for (const h of hrefs) expect((await request.get(h)).status(), h).toBe(200);
     await page.keyboard.press('Escape');
     await page.locator('nav a[href="/accesorios"]').click();
     const panel2 = page.getByRole('dialog', { name: 'Almacén de accesorios' });
-    for (const h of await panel2.locator('ul a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))
+    for (const h of await panel2
+      .locator('.armeria__enlaces-fichas a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))
       expect((await request.get(h)).status(), h).toBe(200);
   });
 });

@@ -175,10 +175,16 @@ test.describe('La Armería · hojas de los ocho módulos (S2)', () => {
         await expect(cajetin.locator('time[datetime]')).toHaveCount(1);
       }
       // Acción a la sección futura: deshabilitada (aria-disabled, enfocable) y explicada, nunca un enlace roto.
-      const accion = hoja.locator('button.t6-boton--laton');
-      await expect(accion).toHaveAttribute('aria-disabled', 'true');
-      await expect(accion).toHaveAccessibleDescription(new RegExp(String.raw`\(/${id}\) llega en la Fase \d`));
-      await expect(hoja.locator(`a[href="/${id}"]`)).toHaveCount(0);
+      if (['replicas', 'accesorios'].includes(id)) {
+        // Zonas abiertas por C3 (catálogo): la acción es un enlace real al listado y no hay botón deshabilitado.
+        await expect(hoja.locator(`a.t6-boton--laton[href="/${id}"]`)).toHaveCount(1);
+        await expect(hoja.locator('button.t6-boton--laton')).toHaveCount(0);
+      } else {
+        const accion = hoja.locator('button.t6-boton--laton');
+        await expect(accion).toHaveAttribute('aria-disabled', 'true');
+        await expect(accion).toHaveAccessibleDescription(new RegExp(String.raw`\(/${id}\) llega en la Fase \d`));
+        await expect(hoja.locator(`a[href="/${id}"]`)).toHaveCount(0);
+      }
       // Esc vuelve a la sala y devuelve el foco a la zona.
       await page.keyboard.press('Escape');
       await expect(hoja).toHaveCount(0);

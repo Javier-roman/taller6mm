@@ -28,14 +28,6 @@ export interface Zona {
   readonly anclaRotulo: readonly [number, number, number];
   /** Fase del roadmap en la que llega la sección (docs/10). */
   readonly fase: number;
-  /**
-   * Sección ya abierta (Fase 2, C3): el panel enlaza a ella y a fichas del catálogo de demostración.
-   * Los slugs son los del ADR-0012; el e2e comprueba que cada ficha responde 200.
-   */
-  readonly abierta?: {
-    readonly accion: string;
-    readonly fichas: readonly { readonly href: string; readonly texto: string }[];
-  };
 }
 
 /** Medidas comunes de las estanterías (m). */
@@ -74,41 +66,25 @@ export const ZONAS: readonly Zona[] = [
     id: 'replicas',
     nombre: 'Armero de réplicas',
     rotulo: 'Armero',
-    dato: '101 plataformas · 0 réplicas',
+    dato: '0 réplicas publicadas',
     descripcion: 'Ranuras numeradas con cada réplica del catálogo, en vertical y a escala.',
     ruta: '/replicas',
     estanteria: 'izquierda',
     caja: { centro: [izq, arriba.y, zFondo], tamano: [2.6, arriba.alto, MUEBLE.fondo] },
     anclaRotulo: [izq, yRotuloArriba, zRotulo],
     fase: 2,
-    abierta: {
-      accion: 'Ver las plataformas',
-      fichas: [
-        { href: '/plataformas/m4a1', texto: 'Colt M4A1 / M4 CQB' },
-        { href: '/plataformas/akm', texto: 'AKM / AK-47' },
-        { href: '/plataformas/hk416', texto: 'HK416 / M27 IAR' },
-      ],
-    },
   },
   {
     id: 'accesorios',
     nombre: 'Almacén de accesorios',
     rotulo: 'Accesorios',
-    dato: '140 piezas de ejemplo',
+    dato: '186 accesorios · 8 tiendas',
     descripcion: 'Maletines y cajas etiquetadas con todos los accesorios del mercado.',
     ruta: '/accesorios',
     estanteria: 'izquierda',
     caja: { centro: [izq, abajo.y, zFondo], tamano: [2.6, abajo.alto, MUEBLE.fondo] },
     anclaRotulo: [izq, yRotuloAbajo, zRotulo],
     fase: 2,
-    abierta: {
-      accion: 'Ver los accesorios',
-      fichas: [
-        { href: '/accesorios/acc-bipode-desplegado', texto: 'Bípode de patas abatibles' },
-        { href: '/accesorios/acc-laser', texto: 'Módulo láser' },
-        { href: '/accesorios/acc-linterna-tactica', texto: 'Linterna de mano' },
-      ],
-    },
   },
   {
     id: 'comunidad',

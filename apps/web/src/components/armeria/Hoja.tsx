@@ -54,6 +54,32 @@ const ACCION: Readonly<Record<string, string>> = {
   taquilla: 'Abrir mi taquilla',
 };
 
+/**
+ * Zonas de la Fase 2 ya abiertas por C3 (fichas y búsqueda): su acción lleva al listado del catálogo y la hoja
+ * enlaza a fichas de ejemplo (slugs del ADR-0012; el e2e comprueba que cada una responde 200). Las demás
+ * zonas de fase posterior siguen con la acción deshabilitada y explicada.
+ */
+export const CATALOGO_ABIERTO: Readonly<
+  Record<string, { accion: string; fichas: readonly { href: string; texto: string }[] }>
+> = {
+  replicas: {
+    accion: 'Ver las plataformas',
+    fichas: [
+      { href: '/plataformas/m4a1', texto: 'Colt M4A1 / M4 CQB' },
+      { href: '/plataformas/akm', texto: 'AKM / AK-47' },
+      { href: '/plataformas/hk416', texto: 'HK416 / M27 IAR' },
+    ],
+  },
+  accesorios: {
+    accion: 'Ver los accesorios',
+    fichas: [
+      { href: '/accesorios/acc-bipode-desplegado', texto: 'Bípode de patas abatibles' },
+      { href: '/accesorios/acc-laser', texto: 'Módulo láser' },
+      { href: '/accesorios/acc-linterna-tactica', texto: 'Linterna de mano' },
+    ],
+  },
+};
+
 /** Fecha de una comprobación en absoluto («el 26 nov 2026, 19:40»): la página está prerenderizada y no caduca. */
 function Fecha({ iso, prefijo = 'Comprobado' }: { iso: string | null; prefijo?: string }) {
   const comp = iso ? formatearComprobado(iso) : null;
@@ -331,8 +357,9 @@ export function Hoja({ zona, onCerrar, panelRef }: HojaProps) {
   }, []);
   const Cuerpo = CUERPOS[zona.id];
   const resumen = resumenDe(zona.id);
-  const disponible = zona.fase <= FASE_ACTUAL;
-  const accion = ACCION[zona.id] ?? 'Abrir';
+  const catalogo = CATALOGO_ABIERTO[zona.id];
+  const disponible = zona.fase <= FASE_ACTUAL || catalogo !== undefined;
+  const accion = catalogo?.accion ?? ACCION[zona.id] ?? 'Abrir';
   return (
     <div
       className="armeria__hoja"
@@ -361,6 +388,17 @@ export function Hoja({ zona, onCerrar, panelRef }: HojaProps) {
             </p>
           ) : null}
           {Cuerpo ? <Cuerpo /> : null}
+          {catalogo ? (
+            <Seccion demo titulo="Fichas del catálogo">
+              <ul className="armeria__enlaces-fichas">
+                {catalogo.fichas.map((f) => (
+                  <li key={f.href}>
+                    <a href={f.href}>{f.texto}</a>
+                  </li>
+                ))}
+              </ul>
+            </Seccion>
+          ) : null}
           <div className="armeria__hoja-acciones">
             {disponible ? (
               <BotonEnlace variante="laton" href={zona.ruta}>
