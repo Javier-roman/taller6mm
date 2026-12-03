@@ -35,33 +35,41 @@ Rebanada C3 de la Fase 2 (`docs/10-roadmap.md`), sobre el esquema de C2 (ADR-001
 - Límite de ritmo: ventana fija en memoria del isolate, 60 consultas por minuto y cliente (clave: hash de `cf-connecting-ip`, nunca guardada ni registrada). **Es un freno de mejor esfuerzo, no un límite global**; el definitivo (regla de ritmo de Cloudflare o Durable Object) llega con el lanzamiento. El binding de Rate Limiting de Workers se descartó por ahora porque exige tocar los cuatro bloques de `wrangler.jsonc` y la validación de Previews, y también es aproximado y por ubicación.
 - Respuestas de error sin detalles internos; sin datos personales en las respuestas ni en los logs.
 
-## Revisiones posteriores y estado de sus arreglos (cierre pedido por Javi, 02-12-2026)
-Las dos revisiones ya están hechas: `docs/informes/seguridad-c3-fichas-busqueda.md` (sin críticos; 1 alta, 2 medias, 3 bajas) y `docs/informes/critica-c3-fichas-busqueda.md` (diseño, 5/10). **Ninguno de sus arreglos se ha aplicado todavía**: Javi pidió guardar y cerrar antes de empezar con ellos. El código de esta rama es el de C3 original (commit `47089c2`) más los dos informes.
+## Revisiones posteriores y estado de sus arreglos (03-12-2026)
+Informes: `docs/informes/seguridad-c3-fichas-busqueda.md` (sin críticos; 1 alta, 2 medias, 3 bajas) y `docs/informes/critica-c3-fichas-busqueda.md` (diseño, 5/10). Fase 1 (seguridad) y los bloqueantes de diseño están aplicados; los «importantes» y el pulido, en parte.
 
-### Seguridad (orden pedido por el coordinador)
+### Seguridad
 | Id | Arreglo | Estado |
 |---|---|---|
-| M2 | Filtrar assets por `publishable`/`license_status` en SQL y texto genérico de procedencia, con test | Pendiente |
-| B1 | Validar `source_url` con `HttpsUrlSchema` al leer | Pendiente |
-| A1 | Paginar en SQL, cachear `opcionesFiltros`, acotar sitemap y fichas, límite de ritmo también en fichas y sitemap | Pendiente (medido: p95 56 ms en local, pero el coste en filas leídas de D1 sin medir) |
-| M1 | IPv6 por /64 y expulsar las entradas más antiguas en vez de vaciar el mapa | Pendiente |
-| B2 | Hash de IP con HMAC y sal diaria | Pendiente |
-| B3 | `SITE_ORIGIN` por entorno para canonical, sitemap, JSON-LD y robots | Pendiente |
-| I1 | `HEAD /api/buscar` y `.catch(undefined)` de marca/plataforma | Pendiente |
+| M2 | Assets: SQL filtra `license_status <> 'third-party-reference'`; la ficha no lee ni muestra licencia ni su texto («Hay un modelo 3D interno en preparación») | Hecho, con test |
+| B1 | `source_url` de plataformas y réplicas pasa por `HttpsUrlSchema` al leer; si falla, sin fuente | Hecho, con test |
+| A1 | Paginación en SQL (`LIMIT/OFFSET`, total acotado a 500); caché LRU con TTL en memoria del isolate (búsqueda 60 s, filtros y sitemap 10 min); sitemap y filtros acotados; límite de ritmo en búsqueda (60/min), fichas (120/min) y sitemap (10/min) por middleware | Hecho, con tests. Pendiente medir `rows_read` en la preview (D1 local no lo devuelve) |
+| M1 | IPv6 agrupada por /64; el mapa expulsa las entradas más antiguas (LRU) en vez de vaciarse | Hecho, con test |
+| B2 | Clave de cliente = HMAC-SHA-256(secreto, día UTC + IP agrupada). Secreto `RITMO_SECRET` (wrangler secret); sin él, sal aleatoria por isolate y aviso en el log | Hecho. **Falta crear el secreto en preview y producción** |
+| B3 | `SITE_ORIGIN` por entorno (vacío en `production` hasta tener dominio; sin él o inválido, origen de la petición); lo usan canonical, JSON-LD, sitemap y robots | Hecho, con test. Falta rellenarlo en el lanzamiento y redirigir otros hosts al canónico |
+| I1 | `HEAD /api/buscar` delega en GET; los filtros `marca` y `plataforma` inválidos se rechazan (antes se ignoraban) | Hecho |
+
+El límite de ritmo sigue siendo de mejor esfuerzo por isolate; el binding Rate Limiting de Workers o un Durable Object llegan con el lanzamiento.
 
 ### Diseño
 | Id | Arreglo | Estado |
 |---|---|---|
-| B1 | Interfaces: chip «Relación sin fuente», no «Con fuente» | Pendiente |
-| B2 | Cotas de la norma (Picatinny…) dentro de su interfaz, con la precisión original | Pendiente |
-| B3 | Relevancia con bm25 ponderado y test (M4 → Colt M4A1, AK-74, Glock, Hi-Capa) | Pendiente |
-| B4 | `display_name` es-ES (migración aditiva con test) y una ficha por pieza (poses agrupadas) | Pendiente (lista de las 140 piezas ya volcada; la pasada editorial no se hizo) |
-| B5 | «Réplicas» del menú: un único destino coherente | Pendiente (propuesta: «Plataformas y réplicas» → `/buscar?tipo=platform`, igual que `/replicas`) |
-| I1–I12 y pulido | Visor con plano de interfaces, vocabulario T0 único, plantilla de cotas esperadas, grupos de interfaces, ficha 8/4, DEMO dosificado, filas de búsqueda, 404 con alto completo, marca única, panel del Armero | Pendiente |
+| B1 | Cada interfaz lleva el chip «Relación sin fuente» (la relación no guarda fuente) y un aviso lo explica; el estado de la norma va en el `title` y en el enlace a su fuente. Las dudas de dominio (AK-74 con Picatinny, Gearbox Ver. 7 en la M4A1) quedan marcadas por eso, no corregidas: eso es de `revisor-fidelidad` | Hecho |
+| B2 | Las cotas de la norma (Picatinny, M-LOK, rosca de boca) salen de la tabla de la pieza y van dentro de su interfaz («Cotas de la norma»), con la cifra original en pulgadas, la fuente y la fecha | Hecho, con tests |
+| B3 | bm25 con pesos (nombre 10, alias 20, resto 1), palabra exacta y prefijo en la última palabra, sinónimos curados de 5 plataformas, «hicapa»↔«Hi-Capa». Test: M4→Colt M4A1, AK-74, Glock 17 y Hi-Capa, cada una la primera | Hecho |
+| B4 | Migración aditiva `0002_partes_nombre_y_poses` (`display_name`, `pose_of`, `pose_label`, con test); `catalogo/nombres-piezas.json` con los 140 nombres es-ES; una ficha por pieza (5 poses se redirigen a su pieza y no salen en búsqueda ni sitemap) | Hecho. Los nombres son una primera pasada editorial mía: revisar |
+| B5 | Menú: «Plataformas y réplicas» → `/buscar?tipo=platform` (el mismo destino que `/replicas`); ya no hay «Réplicas» que lleve a 0 resultados | Hecho |
+| I2 | Un solo vocabulario T0: «T0 · Ilustrativa» (insignia de `packages/ui` y `fidelityLabel`) | Hecho |
+| I3 | Cotas esperadas por tipo y familia como filas «Desconocida»; el título pasa a «Cotas» | Hecho |
+| I4 | Interfaces agrupadas por tipo (Montaje, Boca, Culata, Internos, Cargador, Consumible…) | Hecho (una columna) |
+| I8 | Filas de búsqueda: toda la fila es clicable y la insignia de nivel lleva su nombre | Hecho en parte (sin miniatura ni resaltado del término) |
+| I9 | Con Tipo = accesorios, marca y plataforma se desactivan con su motivo; marcas duplicadas unificadas (KJW/KJ Works, Wolverine, JG) | Hecho |
+| I10, I11 | Alto completo del layout (`min-h-dvh`), marca como en La Armería, menú sin subrayado fijo y sección activa con trazo | Hecho |
+| I12 | Hojas de Armero y Accesorios con enlaces de 44 px y acción real al listado | Hecho en parte (los textos de la hoja son de S3) |
+| I1 (visor), I5, I6, I7, P1–P11 | Plano de interfaces en el visor, acción principal de latón, ficha 8/4 con lateral fijo, DEMO como banda fina y de otro color que «Pendiente», radios, medidor de confianza único, textos internos, fabricantes como chips, migas de 44 px… | **Pendiente** |
 
-### Otros pendientes
-- Fallo `SQLITE_IOERR_TRUNCATE` de `scripts/serve-web.mjs` al sembrar en la D1 local del worktree del crítico: sin investigar. En mi worktree la semilla funcionó en todas las ejecuciones.
-- Capturas repetidas sobre la build sin barra de Astro y con el póster cargado: sin repetir (las de `capturas/fase-2-c3/` salen de `astro dev` o de `serve-web` sin póster horneado).
-- `pnpm verify` completo sobre el estado final: sin repetir (el último completo, en verde, fue sobre `d722cb3`).
-- Nombres de pieza: `nombrePieza` es una heurística; hace falta la pasada editorial (B4).
-- Dominio de producción: canonical y sitemap usan el origen de la petición hasta que exista.
+### Otros
+- `SQLITE_IOERR_TRUNCATE` al sembrar: en mi worktree no se reprodujo en ninguna ejecución. Causa probable: otro proceso (astro dev, wrangler dev) con la base local abierta en Windows. `scripts/db.mjs` reintenta la semilla 3 veces y, si falla, explica qué hacer.
+- Capturas v3 (`docs/informes/capturas/fase-2-c3/v3-*.png`): sobre la build servida con `serve-web`, sin barra de Astro. **Sin el póster de La Armería**: los WebP de `assets-src/vistas/armeria` del checkout principal no coinciden con el manifiesto de esta rama y el bucket VISTAS local está vacío.
+- Tras el rebase sobre `main` la hoja global solo lleva el núcleo del sistema de diseño: `PaginaCatalogo.astro` importa `styles/sistema.css` después de `Base.astro` (el orden de las capas lo fija `global.css`). Sin ese import, las placas, chips y tablas salían sin estilo y ni los e2e ni axe lo detectaron: las capturas son la comprobación.
+- Dominio de producción: canonical y sitemap usan el origen de la petición hasta que se rellene `SITE_ORIGIN`.

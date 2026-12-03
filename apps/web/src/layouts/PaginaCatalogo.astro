@@ -3,6 +3,9 @@
 // principal y pie. Todo HTML estático; la búsqueda es un formulario GET nativo.
 import { BRAND } from '@taller6mm/ui/brand';
 import Base from './Base.astro';
+// Placas, chips, tablas y campos: no van en la hoja global (solo el núcleo), las páginas del catálogo los importan.
+// Después de Base: el orden de capas (`@layer theme, base, components, utilities`) lo fija global.css.
+import '../styles/sistema.css';
 
 interface Props {
   title: string;
