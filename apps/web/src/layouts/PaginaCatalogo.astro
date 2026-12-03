@@ -27,15 +27,16 @@ const enlaces = [
 
 <Base {...props}>
   <slot name="head" slot="head" />
+  <div class="flex min-h-dvh flex-col">
   <header class="border-b border-acero bg-carbon">
     <div class="mx-auto flex max-w-pagina flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 tablet:px-8">
-      <a href="/" class="font-grabado text-xl tracking-grabado text-hueso no-underline">{BRAND.name}</a>
+      <a href="/" class="font-rotulo text-xl uppercase tracking-rotulo text-laton no-underline">{BRAND.name}</a>
       <nav aria-label="Principal" class="flex flex-wrap gap-x-6">
         {
           enlaces.map((e) => (
             <a
               href={e.href}
-              class="inline-flex min-h-tactil items-center text-niebla hover:text-hueso"
+              class="inline-flex min-h-tactil items-center border-b-2 border-transparent text-niebla no-underline hover:text-hueso hover:underline aria-[current=page]:border-naranja-senal aria-[current=page]:text-hueso"
               aria-current={e.activo ? 'page' : undefined}
             >
               {e.texto}
@@ -43,7 +44,7 @@ const enlaces = [
           ))
         }
       </nav>
-      <form method="get" action="/buscar" class="ml-auto flex items-center gap-2">
+      {actual !== "/buscar" && (<form method="get" action="/buscar" class="ml-auto flex items-center gap-2">
         <label for="buscar-cabecera" class="t6-sr">Buscar en el catálogo</label>
         <input
           id="buscar-cabecera"
@@ -55,10 +56,10 @@ const enlaces = [
           class="t6-campo__control min-h-tactil w-56"
         />
         <button type="submit" class="t6-boton t6-boton--acero"><span>Buscar</span></button>
-      </form>
+      </form>)}
     </div>
   </header>
-  <main id="contenido">
+  <main id="contenido" class="flex-1">
     <slot />
   </main>
   <footer class="mt-16 border-t border-acero bg-carbon">
@@ -67,4 +68,5 @@ const enlaces = [
       lo que no sabemos se marca como desconocido.
     </p>
   </footer>
+  </div>
 </Base>

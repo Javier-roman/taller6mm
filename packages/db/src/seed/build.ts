@@ -103,11 +103,18 @@ export function cleanBrands(raw: readonly string[]): string[] {
     const base = entry.replace(/\s*\(.*$/, '').trim();
     for (const name of base.split('/')) {
       const brand = name.trim();
-      if (brand && brand.toLowerCase() !== 'aftermarket') out.push(brand);
+      if (brand && brand.toLowerCase() !== 'aftermarket') out.push(MARCAS_ALIAS[brand] ?? brand);
     }
   }
-  return out;
+  return [...new Set(out)];
 }
+
+/** Una misma marca escrita de dos formas en el catálogo (revisión de diseño de C3, I9): se unifica al nombre habitual. */
+const MARCAS_ALIAS: Readonly<Record<string, string>> = {
+  KJW: 'KJ Works',
+  'Wolverine Airsoft': 'Wolverine',
+  'Jing Gong': 'JG',
+};
 
 const dim = (d: Dimension & { isDemo?: boolean }): Insert<typeof core.dimensions> => {
   const parsed = DimensionSchema.parse(d);

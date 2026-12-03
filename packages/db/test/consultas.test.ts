@@ -357,6 +357,10 @@ describe('filtros y sitemap', () => {
     const o = await opcionesFiltros(env.CORE);
     expect(o.marcas.length).toBeGreaterThan(20);
     expect(o.plataformas.map((p) => p.valor)).toContain('ak');
+    // La misma marca escrita de dos formas se unifica (KJW = KJ Works…).
+    const ids = o.marcas.map((m) => m.valor);
+    for (const duplicada of ['kjw', 'wolverine-airsoft', 'jing-gong']) expect(ids).not.toContain(duplicada);
+    for (const canonica of ['kj-works', 'wolverine', 'jg']) expect(ids).toContain(canonica);
   });
   test('rutas del sitemap cubren plataformas y piezas', async () => {
     const rutas = await rutasDeFichas(env.CORE);

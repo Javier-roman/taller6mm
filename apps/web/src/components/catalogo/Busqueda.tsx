@@ -12,6 +12,9 @@ export interface FiltrosDisponibles {
 }
 
 export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusqueda; filtros: FiltrosDisponibles }) {
+  // Las piezas aún no tienen marca ni plataforma en el catálogo: esos filtros se desactivan y se dice por qué.
+  const soloPiezas = params.tipo === 'part';
+  const motivo = 'Las piezas aún no tienen marca ni plataforma en el catálogo.';
   return (
     <form method="get" action="/buscar" aria-label="Buscar en el catálogo" className="flex flex-col gap-4">
       <Campo etiqueta="Qué buscas" name="q" type="search" defaultValue={params.q} maxLength={80} autoComplete="off" />
@@ -30,6 +33,8 @@ export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusq
         <Selector
           etiqueta="Marca"
           name="marca"
+          disabled={soloPiezas}
+          ayuda={soloPiezas ? motivo : undefined}
           defaultValue={params.marca ?? ''}
           marcador="Todas"
           opciones={filtros.marcas.map((m) => ({ valor: m.valor, texto: m.texto }))}
@@ -39,7 +44,12 @@ export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusq
           name="plataforma"
           defaultValue={params.plataforma ?? ''}
           marcador="Todas"
-          ayuda="Las piezas aún no declaran plataforma: con este filtro solo salen plataformas y réplicas."
+          disabled={soloPiezas}
+          ayuda={
+            soloPiezas
+              ? motivo
+              : 'Las piezas aún no declaran plataforma: con este filtro solo salen plataformas y réplicas.'
+          }
           opciones={filtros.plataformas.map((p) => ({ valor: p.valor, texto: p.texto }))}
         />
       </div>
@@ -98,17 +108,17 @@ export function ListaResultados({ params, respuesta }: { params: ParametrosBusqu
         {resultados.map((r) => (
           <li
             key={`${r.tipo}-${r.id}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-m border border-acero bg-carbon px-4 py-3"
+            className="relative flex flex-wrap items-center justify-between gap-3 border border-acero bg-carbon px-4 py-3 hover:bg-grafito"
           >
             <div className="flex min-w-0 flex-col gap-1">
-              <a className="text-l text-hueso" href={r.href}>
+              <a className="text-l text-hueso after:absolute after:inset-0 after:content-['']" href={r.href}>
                 {r.titulo}
               </a>
               {r.subtitulo ? <span className="text-s text-niebla">{r.subtitulo}</span> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Chip sinIcono>{TIPO[r.tipo]}</Chip>
-              {r.tipo !== 'platform' ? <InsigniaFidelidad nivel={r.nivel} compacta /> : null}
+              <InsigniaFidelidad nivel={r.nivel} />
               {r.isDemo ? <InsigniaDemo /> : null}
             </div>
           </li>
