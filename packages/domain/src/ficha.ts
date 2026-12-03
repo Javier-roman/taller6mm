@@ -135,6 +135,59 @@ export function cotaDesdeFila(row: CotaFila): CotaVista {
   };
 }
 
+// --- Cotas esperadas ------------------------------------------------------------------------------
+
+/** Cotas que una ficha de este tipo debería tener: mientras no haya dato salen como «Desconocida» (qué falta). */
+const ESPERADAS_BASE = [
+  ['longitud_total', 'Longitud total'],
+  ['longitud_canon_exterior', 'Longitud del cañón exterior'],
+  ['peso', 'Peso'],
+] as const;
+
+const ESPERADAS: Readonly<Record<string, ReadonlyArray<readonly [string, string]>>> = {
+  part: [
+    ['longitud', 'Longitud'],
+    ['altura', 'Altura'],
+    ['peso', 'Peso'],
+  ],
+  ar15: [
+    ...ESPERADAS_BASE,
+    ['longitud_raíl_superior', 'Longitud del raíl superior'],
+    ['rosca_boca', 'Rosca de la boca'],
+  ],
+  ak: [...ESPERADAS_BASE, ['longitud_total_plegada', 'Longitud total con la culata plegada']],
+  'pistolas-gbb-co2': [
+    ['longitud_total', 'Longitud total'],
+    ['altura', 'Altura'],
+    ['peso', 'Peso'],
+  ],
+};
+
+/**
+ * Completa las cotas conocidas con las esperadas que faltan, como «Desconocida» (nunca un valor). `clave` es
+ * `part` o el id de la familia de plataformas; si no hay plantilla para la familia, la base común.
+ */
+export function conCotasEsperadas(cotas: readonly CotaVista[], clave: string): CotaVista[] {
+  const plantilla = ESPERADAS[clave] ?? ESPERADAS_BASE;
+  const tiene = new Set(cotas.map((c) => c.clave));
+  const faltan = plantilla
+    .filter(([k]) => !tiene.has(k))
+    .map(
+      ([k, etiqueta]): CotaVista => ({
+        clave: k,
+        etiqueta,
+        conocida: false,
+        texto: null,
+        estado: 'pending',
+        fuentes: [],
+        confianza: null,
+        consultadaEl: null,
+        nota: 'Sin dato con fuente en el catálogo.',
+      }),
+    );
+  return [...cotas, ...faltan];
+}
+
 // --- JSON-LD --------------------------------------------------------------------------------------
 
 export interface JsonLdEntrada {

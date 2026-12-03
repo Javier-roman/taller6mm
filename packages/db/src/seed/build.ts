@@ -21,6 +21,7 @@ import {
   CotasFileSchema,
   FamiliasFileSchema,
   InterfacesFileSchema,
+  NombresPiezasFileSchema,
   PiezasFileSchema,
   PlataformasFileSchema,
   type RawCatalog,
@@ -170,6 +171,7 @@ function parseAll(raw: RawCatalog) {
     plataformas: PlataformasFileSchema.parse(raw.plataformas),
     familias: FamiliasFileSchema.parse(raw.familias).familias,
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
+    nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -341,11 +343,18 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       // Una misma id en dos archivos (culata plegable AK y AR) son piezas distintas: se desambigua.
       const id = (counts.get(p.id) ?? 0) > 1 ? `${p.id}--${set}` : p.id;
       const level: FidelityLevel = p.nivel_puerta ?? 'T0';
+      const nombre = src.nombres[id];
+      if (!nombre) throw new Error(`catalogo/nombres-piezas.json no tiene nombre para la pieza «${id}»`);
+      if (nombre.pose_de && !src.nombres[nombre.pose_de])
+        throw new Error(`La pose «${id}» apunta a una pieza que no existe: «${nombre.pose_de}»`);
       partRows.push({
         id,
         partFamilyId: familyIds.has(p.familia) ? p.familia : null,
         generatorFamily: p.familia,
         name: p.elemento ?? p.id,
+        displayName: nombre.nombre,
+        poseOf: nombre.pose_de ?? null,
+        poseLabel: nombre.pose ?? null,
         kind: 'part',
         brandId: null,
         level,
@@ -406,7 +415,11 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       }
     }
   }
-  add(core.parts, partRows);
+  // Las poses referencian a su pieza: la pieza va antes (la FK se comprueba al final de cada INSERT por lotes).
+  add(
+    core.parts,
+    partRows.sort((a, b) => Number(a.poseOf !== null) - Number(b.poseOf !== null)),
+  );
   add(core.partInterfaces, partInterfaceRows);
   add(core.assets, assetRows);
 
@@ -513,7 +526,11 @@ export function buildSearchSeed(raw: RawCatalog): Seed {
   for (const [set, file] of src.piezas)
     for (const p of file.piezas) {
       const id = (counts.get(p.id) ?? 0) > 1 ? `${p.id}--${set}` : p.id;
-      row('part', id, p.elemento ?? p.id, '', '', p.familia);
+      const nombre = src.nombres[id];
+      if (!nombre) throw new Error(`catalogo/nombres-piezas.json no tiene nombre para la pieza «${id}»`);
+      // Una sola entrada por pieza: las poses (plegado, abierta…) no se listan, viven en la ficha de su pieza.
+      if (nombre.pose_de) continue;
+      row('part', id, nombre.nombre, '', '', p.familia);
     }
 
   const statements = [`DELETE FROM \`${SEARCH_TABLE}\` WHERE \`is_demo\` = '1'`];

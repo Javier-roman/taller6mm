@@ -74,7 +74,7 @@ function CeldaValor({ c }: { c: CotaVista }) {
 function TablaCotas({ cotas, vacio }: { cotas: CotaVista[]; vacio: string }) {
   return (
     <Tabla
-      titulo="Cotas con fuente"
+      titulo="Cotas"
       mensaje={vacio}
       columnas={[
         { id: 'cota', titulo: 'Cota' },
@@ -110,27 +110,131 @@ function TablaCotas({ cotas, vacio }: { cotas: CotaVista[]; vacio: string }) {
   );
 }
 
+/** Grupo visible de cada tipo de interfaz (`interfaces.kind`); lo que no encaja va a «Otras». */
+const GRUPO_INTERFAZ: Readonly<Record<string, string>> = {
+  raíl: 'Montaje',
+  anclaje: 'Montaje',
+  'ranura-guardamanos': 'Montaje',
+  rosca: 'Boca',
+  'tubo-culata': 'Culata',
+  'montaje-culata': 'Culata',
+  interno: 'Internos',
+  'pozo-cargador': 'Cargador',
+  consumible: 'Consumible',
+  óptica: 'Óptica',
+  batería: 'Batería',
+  pistola: 'Pistola',
+};
+
+const ESTADO_NORMA = {
+  verified: 'Norma con fuente',
+  pending: 'Norma pendiente de fuente',
+  proposed: 'Norma propuesta, sin ficha',
+} as const;
+
+function CotasDeNorma({ interfaz }: { interfaz: InterfazVista }) {
+  const conocidas = interfaz.cotas.filter((c) => c.conocida);
+  if (conocidas.length === 0) return null;
+  return (
+    <details className="mt-2 text-s">
+      <summary className="cursor-pointer text-niebla">Cotas de la norma ({conocidas.length})</summary>
+      <table className="mt-2 w-full text-left text-s" data-cotas-norma={interfaz.id}>
+        <caption className="t6-sr">Cotas de la norma {interfaz.nombre}</caption>
+        <thead>
+          <tr className="text-niebla">
+            <th scope="col">Cota</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Cifra original</th>
+            <th scope="col">Fuente</th>
+            <th scope="col">Confianza</th>
+          </tr>
+        </thead>
+        <tbody>
+          {conocidas.map((c) => (
+            <tr key={c.clave}>
+              <th scope="row" className="font-regular">
+                {c.etiqueta}
+              </th>
+              <td data-cota="conocida" className="font-datos">
+                {c.texto}
+              </td>
+              <td>{c.nota ?? '—'}</td>
+              <td>
+                {c.fuentes.map((u) => (
+                  <a key={u} href={u} rel="noopener noreferrer nofollow" target="_blank">
+                    {nombreDeFuente(u)}
+                    <span className="t6-sr"> (se abre en otra pestaña)</span>
+                  </a>
+                ))}
+                {c.consultadaEl ? (
+                  <>
+                    {' '}
+                    · <Fecha iso={c.consultadaEl} />
+                  </>
+                ) : null}
+              </td>
+              <td>{c.confianza ? CONFIANZA[c.confianza] : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
 function Interfaces({ lista }: { lista: InterfazVista[] }) {
-  const rol = { offers: 'Ofrece', requires: 'Requiere', unspecified: 'Expone' } as const;
-  const estado = {
-    verified: <Chip tono="ok">Con fuente</Chip>,
-    pending: <Chip tono="aviso">Pendiente de fuente</Chip>,
-    proposed: <Chip tono="desconocido">Propuesta, sin ficha</Chip>,
-  } as const;
-  return lista.length === 0 ? (
-    <p className="t6-mensaje t6-mensaje--desconocido">
-      Interfaces desconocidas: el catálogo todavía no dice qué ofrece o requiere.
-    </p>
-  ) : (
-    <ul className="flex flex-col gap-2">
-      {lista.map((i) => (
-        <li key={`${i.id}-${i.rol}`} className="flex flex-wrap items-center gap-3 border-b border-acero py-2">
-          <span className="text-niebla">{rol[i.rol as keyof typeof rol] ?? 'Expone'}</span>
-          <span className="text-hueso">{i.nombre}</span>
-          {estado[i.estado]}
-        </li>
+  if (lista.length === 0)
+    return (
+      <p className="t6-mensaje t6-mensaje--desconocido">
+        Interfaces desconocidas: el catálogo todavía no dice qué ofrece o requiere.
+      </p>
+    );
+  const grupos = new Map<string, InterfazVista[]>();
+  for (const i of lista) {
+    const g = (i.tipo ? GRUPO_INTERFAZ[i.tipo] : undefined) ?? 'Otras';
+    grupos.set(g, [...(grupos.get(g) ?? []), i]);
+  }
+  const verbo = { offers: 'Ofrece', requires: 'Requiere' } as const;
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Una afirmación solo es un hecho si tiene fuente: la relación pieza/plataforma–interfaz no la tiene todavía. */}
+      <Aviso tipo="provisional" titulo="Relaciones sin fuente">
+        El catálogo todavía no cita ninguna fuente para decir qué interfaz lleva cada plataforma o pieza: puede haber
+        errores hasta que se verifique una a una. La fuente que ves en cada norma es la de la norma, no la de la
+        relación.
+      </Aviso>
+      {[...grupos].map(([grupo, items]) => (
+        <section key={grupo} aria-label={grupo} data-grupo-interfaz={grupo}>
+          <h3 className="mb-2 font-rotulo text-s uppercase tracking-rotulo text-fde">{grupo}</h3>
+          <ul className="flex flex-col">
+            {items.map((i) => (
+              <li key={`${i.id}-${i.rol}`} className="border-b border-acero py-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  {i.rol in verbo ? <span className="text-niebla">{verbo[i.rol as keyof typeof verbo]}</span> : null}
+                  {i.fuenteNorma ? (
+                    <a
+                      href={i.fuenteNorma}
+                      rel="noopener noreferrer nofollow"
+                      target="_blank"
+                      title={ESTADO_NORMA[i.estado]}
+                    >
+                      {i.nombre}
+                      <span className="t6-sr"> (norma; se abre en otra pestaña)</span>
+                    </a>
+                  ) : (
+                    <span className="text-hueso" title={ESTADO_NORMA[i.estado]}>
+                      {i.nombre}
+                    </span>
+                  )}
+                  <Chip tono="desconocido">Relación sin fuente</Chip>
+                </div>
+                <CotasDeNorma interfaz={i} />
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   );
 }
 
@@ -156,14 +260,12 @@ function Visor({ ficha }: { ficha: Ficha }) {
             : 'Todavía no hay un modelo de esta pieza. No mostramos una forma genérica haciéndola pasar por la real.'}
         </p>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col items-start gap-3">
         <InsigniaFidelidad nivel={nivel} />
         {nivel ? (
+          // Un solo vocabulario (ADR-0011): código + etiqueta de `fidelityLabel`; la descripción larga va en la insignia.
           <p className="text-s text-niebla" data-etiqueta-nivel={fidelityLabel(nivel)}>
-            Representación <strong className="text-hueso">{fidelityLabel(nivel)}</strong>
-            {nivel === 'T0'
-              ? ': forma generada con parámetros propios, no es la pieza real ni lleva cotas del fabricante.'
-              : '.'}
+            Representación {fidelityLabel(nivel)}.
           </p>
         ) : (
           <p className="text-s text-niebla">Sin representación verificada de esta plataforma.</p>
@@ -255,8 +357,11 @@ function DatosGenerales({ ficha }: { ficha: Ficha }) {
           <Dato etiqueta="Marca">{ficha.marca ?? <Desconocido />}</Dato>
           <Dato etiqueta="Familia de piezas">{ficha.familia ?? <Desconocido />}</Dato>
           <Dato etiqueta="Plataformas compatibles">
-            <Desconocido>Desconocidas</Desconocido>
+            <Desconocido>Desconocida</Desconocido>
           </Dato>
+          {ficha.poses.length ? (
+            <Dato etiqueta="Poses del modelo">{ficha.poses.map((p) => p.etiqueta).join(' · ')}</Dato>
+          ) : null}
         </>
       ) : null}
       {ficha.tipo !== 'part' && ficha.fuente ? (
@@ -354,7 +459,7 @@ export function FichaCatalogo({ ficha }: { ficha: Ficha }) {
         />
       </section>
 
-      {ficha.notas ? (
+      {ficha.notas && ficha.tipo !== 'part' ? (
         <section aria-labelledby="notas" className="flex flex-col gap-3">
           <h2 id="notas" className="font-grabado text-2xl tracking-grabado text-hueso">
             Nota del catálogo

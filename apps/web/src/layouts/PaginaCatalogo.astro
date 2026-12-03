@@ -15,9 +15,13 @@ const props = Astro.props;
 const actual = Astro.url.pathname;
 const enlaces = [
   { href: '/', texto: 'La Armería', activo: actual === '/' },
-  { href: '/buscar?tipo=platform', texto: 'Plataformas', activo: actual.startsWith('/plataformas') },
+  // Un solo destino para plataformas y réplicas mientras no haya modelos de fabricante (B5 de la revisión de diseño).
+  {
+    href: '/buscar?tipo=platform',
+    texto: 'Plataformas y réplicas',
+    activo: actual.startsWith('/plataformas') || actual.startsWith('/replicas'),
+  },
   { href: '/buscar?tipo=part', texto: 'Accesorios', activo: actual.startsWith('/accesorios') },
-  { href: '/buscar?tipo=replica', texto: 'Réplicas', activo: actual.startsWith('/replicas') },
 ];
 ---
 

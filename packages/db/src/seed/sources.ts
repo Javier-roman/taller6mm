@@ -128,6 +128,18 @@ export const PiezasFileSchema = z.object({
   ),
 });
 
+/** `catalogo/nombres-piezas.json`: nombre visible es-ES de cada pieza y qué poses son de qué pieza (C3, B4). */
+export const NombresPiezasFileSchema = z.object({
+  piezas: z.record(
+    z.string(),
+    z.object({
+      nombre: z.string().min(3),
+      pose_de: z.string().optional(),
+      pose: z.string().optional(),
+    }),
+  ),
+});
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -140,6 +152,7 @@ export interface RawCatalog {
   plataformas: unknown;
   familias: unknown;
   cotas: unknown;
+  nombresPiezas: unknown;
   /** nombre del archivo (sin .json) → contenido */
   piezas: Record<string, unknown>;
 }

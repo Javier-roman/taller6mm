@@ -28,6 +28,7 @@ export { CURRENCY_CODES, type CurrencyCode, CurrencyCodeSchema, minorUnitDigits 
 export {
   type CotaFila,
   type CotaVista,
+  conCotasEsperadas,
   cotaDesdeFila,
   etiquetaCota,
   formatearValor,

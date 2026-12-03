@@ -10,6 +10,8 @@ export const prerender = false;
 
 const ficha = await cargarPieza(env.CORE, Astro.params['slug'] ?? '');
 if (!ficha) return Astro.rewrite('/404');
+// Una pose (plegado, abierta…) no tiene ficha propia: una sola ficha por pieza.
+if (ficha.poseDe) return Astro.redirect(`/accesorios/${ficha.poseDe}`, 301);
 Astro.response.headers.set('cache-control', CACHE_FICHA);
 ---
 

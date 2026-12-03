@@ -55,15 +55,44 @@ test.describe('ficha de accesorio', () => {
     const errores = vigilar(page);
     const res = await page.goto('/accesorios/acc-bipode-desplegado');
     expect(res?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bipode de patas abatibles');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bípode de patas abatibles');
     await expect(page.locator('[data-nivel="T0"]')).toBeVisible();
+    await expect(page.locator('[data-nivel="T0"]')).toContainText('Ilustrativa');
     await expect(page.locator('[data-etiqueta-nivel="ilustrativa"]')).toBeVisible();
     await expect(page.getByText('Marca desconocida')).toBeVisible();
     await expect(page.locator('[data-visor="proximamente"]')).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+
+  test('las cotas de la norma van dentro de su interfaz y la relación se marca sin fuente', async ({ page }) => {
+    await page.goto('/accesorios/acc-bipode-desplegado');
+    // La tabla de la pieza no lleva las cotas de Picatinny: son de la norma.
+    const tablaPieza = page.getByRole('table', { name: 'Cotas' });
+    await expect(tablaPieza).not.toContainText(/Picatinny/);
+    await expect(tablaPieza).toContainText('Desconocida');
+    // La interfaz lleva su norma con cotas, la cifra original y la fuente.
+    const interfaz = page.locator('[data-grupo-interfaz]').first();
+    await expect(interfaz.getByText('Relación sin fuente').first()).toBeVisible();
+    await expect(page.getByText('Con fuente', { exact: true })).toHaveCount(0);
+    await page.locator('details', { hasText: 'Cotas de la norma' }).first().locator('summary').click();
+    const normas = page.locator('table[data-cotas-norma]').first();
+    await expect(normas).toBeVisible();
+    await expect(normas).toContainText(/\d[,.]\d+ in/);
+    for (const fila of await normas.locator('tbody tr').all())
+      await expect(fila.locator('a[href^="https://"]')).toHaveCount(1);
+  });
+
+  test('una cota conocida de la pieza lleva su fuente', async ({ page }) => {
+    await page.goto('/accesorios/armazon-hicapa');
     const filas = page.locator('tr', { has: page.locator('[data-cota="conocida"]') });
     expect(await filas.count()).toBeGreaterThan(0);
     for (const fila of await filas.all()) await expect(fila.locator('a[href^="https://"]')).toHaveCount(1);
-    expect(errores).toEqual([]);
+  });
+
+  test('una pose redirige a la ficha de su pieza (una sola ficha por pieza)', async ({ page }) => {
+    await page.goto('/accesorios/acc-bipode-plegado');
+    await expect(page).toHaveURL(/\/accesorios\/acc-bipode-desplegado$/);
+    await expect(page.getByText('Plegado')).toBeVisible();
   });
 
   test('una cota pendiente se ve como desconocida, sin número', async ({ page }) => {
@@ -112,7 +141,7 @@ test.describe('búsqueda', () => {
 
   test('filtros por tipo y marca, paginación y noindex', async ({ page }) => {
     await page.goto('/buscar?tipo=part');
-    await expect(page.getByRole('status')).toContainText('140 resultados');
+    await expect(page.getByRole('status')).toContainText('135 resultados');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     await page.getByRole('link', { name: 'Siguiente' }).click();
     await expect(page).toHaveURL(/pagina=2/);

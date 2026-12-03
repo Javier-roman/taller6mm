@@ -6,6 +6,7 @@
 import {
   type CotaFila,
   type CotaVista,
+  conCotasEsperadas,
   cotaDesdeFila,
   type FidelityLevel,
   HttpsUrlSchema,
@@ -206,15 +207,21 @@ async function hidratar(core: Db, tipo: TipoBusqueda, ids: string[], demo: Map<s
       nivel: f.level,
     }));
   }
-  const filas = await rows<{ id: string; name: string; level: FidelityLevel; familia: string | null }>(
+  const filas = await rows<{
+    id: string;
+    name: string;
+    display_name: string | null;
+    level: FidelityLevel;
+    familia: string | null;
+  }>(
     core,
-    `SELECT p.id, p.name, p.level, f.name AS familia FROM parts p
+    `SELECT p.id, p.name, p.display_name, p.level, f.name AS familia FROM parts p
      LEFT JOIN part_families f ON f.id = p.part_family_id WHERE p.id IN (${en})`,
     ...ids,
   );
   return filas.map((f) => ({
     ...base(f.id),
-    titulo: nombrePieza(f.name),
+    titulo: f.display_name ?? nombrePieza(f.name),
     subtitulo: f.familia,
     nivel: f.level,
   }));
@@ -383,7 +390,50 @@ export interface InterfazVista {
   nombre: string;
   /** `offers` | `requires` | `unspecified` (plataformas: la que expone). */
   rol: string;
+  /** Estado de la NORMA (interfaz), no de la relación con la pieza o plataforma: esa relación no guarda fuente. */
   estado: 'verified' | 'pending' | 'proposed';
+  /** `interfaces.kind` (raíl, rosca, tubo-culata…): sirve para agrupar. */
+  tipo: string | null;
+  /** Fuente https de la norma, si la tiene. */
+  fuenteNorma: string | null;
+  /** Cotas de la norma (MIL-STD-1913…), con su fuente y la cifra original en `nota`. */
+  cotas: CotaVista[];
+}
+
+interface FilaInterfaz {
+  id: string;
+  name: string;
+  role?: string;
+  status: InterfazVista['estado'];
+  kind: string | null;
+  source_url: string | null;
+}
+
+/** Cotas de normas (interfaces) que algunas semillas atribuyen también a la pieza: pertenecen a la norma. */
+const CLAVE_DE_NORMA = /^(?:picatinny|rosca_boca|mlok)\./;
+
+/** B1/B2 (revisión de diseño): la relación con la interfaz no tiene fuente; las cotas de la norma van con la norma. */
+async function interfacesVista(core: Db, filas: FilaInterfaz[]): Promise<InterfazVista[]> {
+  const ids = [...new Set(filas.map((f) => f.id))];
+  const cotas = ids.length
+    ? await rows<CotaFila>(
+        core,
+        `SELECT subject_type, subject_id, key, value, value_min, value_max, unit, status, sources, confidence, checked_on, note
+         FROM dimensions WHERE subject_type = 'interface' AND subject_id IN (${marks(ids.length)}) ORDER BY id`,
+        ...ids,
+      )
+    : [];
+  const porInterfaz = new Map<string, CotaVista[]>();
+  for (const c of cotas) porInterfaz.set(c.subject_id, [...(porInterfaz.get(c.subject_id) ?? []), cotaDesdeFila(c)]);
+  return filas.map((f) => ({
+    id: f.id,
+    nombre: f.name,
+    rol: f.role ?? 'unspecified',
+    estado: f.status,
+    tipo: f.kind,
+    fuenteNorma: HttpsUrlSchema.safeParse(f.source_url).data ?? null,
+    cotas: porInterfaz.get(f.id) ?? [],
+  }));
 }
 
 interface FichaComun {
@@ -401,11 +451,16 @@ export interface FichaPieza extends FichaComun {
   familia: string | null;
   interfaces: InterfazVista[];
   activo: ActivoVista | null;
+  /** Si esta pieza es una pose de otra (plegado, abierta…): id de la pieza. La página redirige a ella. */
+  poseDe: string | null;
+  /** Poses de esta pieza (una sola ficha por pieza). */
+  poses: { id: string; etiqueta: string }[];
 }
 
 export interface FichaPlataforma extends FichaComun {
   tipo: 'platform';
   familia: string;
+  familiaId: string;
   mecanismos: string[];
   variantes: string[];
   marcas: string[];
@@ -475,6 +530,8 @@ export async function cargarPieza(core: Db, slug: string): Promise<FichaPieza | 
   const p = await one<{
     id: string;
     name: string;
+    display_name: string | null;
+    pose_of: string | null;
     level: FidelityLevel;
     notes: string | null;
     is_demo: number;
@@ -482,33 +539,45 @@ export async function cargarPieza(core: Db, slug: string): Promise<FichaPieza | 
     familia: string | null;
   }>(
     core,
-    `SELECT p.id, p.name, p.level, p.notes, p.is_demo, b.name AS marca, f.name AS familia FROM parts p
-     LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN part_families f ON f.id = p.part_family_id WHERE p.id = ?`,
+    `SELECT p.id, p.name, p.display_name, p.pose_of, p.level, p.notes, p.is_demo, b.name AS marca, f.name AS familia
+     FROM parts p LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN part_families f ON f.id = p.part_family_id
+     WHERE p.id = ?`,
     slug,
   );
   if (!p) return null;
-  const [cotas, interfaces, activo] = await Promise.all([
+  const [cotas, filasInterfaz, activo, poses] = await Promise.all([
     cotasDe(core, 'part', p.id),
-    rows<{ id: string; name: string; role: string; status: InterfazVista['estado'] }>(
+    rows<FilaInterfaz>(
       core,
-      `SELECT i.id, i.name, pi.role, i.status FROM part_interfaces pi JOIN interfaces i ON i.id = pi.interface_id
-       WHERE pi.part_id = ? ORDER BY pi.role, i.name`,
+      `SELECT i.id, i.name, pi.role, i.status, i.kind, i.source_url FROM part_interfaces pi
+       JOIN interfaces i ON i.id = pi.interface_id WHERE pi.part_id = ? ORDER BY pi.role, i.name`,
       p.id,
     ),
     activoDe(core, 'part_id', p.id),
+    rows<{ id: string; pose_label: string | null }>(
+      core,
+      'SELECT id, pose_label FROM parts WHERE pose_of = ? ORDER BY id LIMIT 20',
+      p.id,
+    ),
   ]);
   return {
     tipo: 'part',
     id: p.id,
-    nombre: nombrePieza(p.name),
+    nombre: p.display_name ?? nombrePieza(p.name),
     nivel: p.level,
     marca: p.marca,
     familia: p.familia,
     notas: p.notes,
     isDemo: p.is_demo === 1,
-    cotas,
-    interfaces: interfaces.map((i) => ({ id: i.id, nombre: i.name, rol: i.role, estado: i.status })),
+    // Las cotas de la norma (Picatinny…) no son de la pieza: se enseñan dentro de su interfaz.
+    cotas: conCotasEsperadas(
+      cotas.filter((c) => !CLAVE_DE_NORMA.test(c.clave)),
+      'part',
+    ),
+    interfaces: await interfacesVista(core, filasInterfaz),
     activo,
+    poseDe: p.pose_of,
+    poses: poses.map((x) => ({ id: x.id, etiqueta: x.pose_label ?? x.id })),
   };
 }
 
@@ -518,6 +587,7 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
     id: string;
     name: string;
     familia: string;
+    family_id: string;
     mechanisms: string;
     variants: string;
     status: 'verified' | 'pending';
@@ -527,7 +597,7 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
     is_demo: number;
   }>(
     core,
-    `SELECT p.id, p.name, f.name AS familia, p.mechanisms, p.variants, p.status, p.source_url, p.source_checked_on,
+    `SELECT p.id, p.name, f.name AS familia, p.family_id, p.mechanisms, p.variants, p.status, p.source_url, p.source_checked_on,
             p.notes, p.is_demo FROM platforms p JOIN platform_families f ON f.id = p.family_id WHERE p.id = ?`,
     slug,
   );
@@ -539,10 +609,10 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
       'SELECT b.name FROM platform_brands pb JOIN brands b ON b.id = pb.brand_id WHERE pb.platform_id = ? ORDER BY b.name COLLATE NOCASE',
       p.id,
     ),
-    rows<{ id: string; name: string; status: InterfazVista['estado'] }>(
+    rows<FilaInterfaz>(
       core,
-      `SELECT i.id, i.name, i.status FROM platform_interfaces x JOIN interfaces i ON i.id = x.interface_id
-       WHERE x.platform_id = ? ORDER BY i.name`,
+      `SELECT i.id, i.name, i.status, i.kind, i.source_url FROM platform_interfaces x
+       JOIN interfaces i ON i.id = x.interface_id WHERE x.platform_id = ? ORDER BY i.name`,
       p.id,
     ),
     rows<{ id: string; model: string; marca: string }>(
@@ -556,16 +626,17 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
     id: p.id,
     nombre: p.name,
     familia: p.familia,
+    familiaId: p.family_id,
     mecanismos: parseList(p.mechanisms),
     variantes: parseList(p.variants),
     marcas: marcas.map((m) => m.name),
-    interfaces: interfaces.map((i) => ({ id: i.id, nombre: i.name, rol: 'unspecified', estado: i.status })),
+    interfaces: await interfacesVista(core, interfaces),
     replicas: replicas.map((r) => ({ id: r.id, titulo: `${r.marca} ${r.model}` })),
     estado: p.status,
     fuente: fuenteHttps(p.source_url, p.source_checked_on),
     notas: p.notes,
     isDemo: p.is_demo === 1,
-    cotas,
+    cotas: conCotasEsperadas(cotas, p.family_id),
   };
 }
 
@@ -617,7 +688,7 @@ export function rutasDeFichas(core: Db, ahora = Date.now()): Promise<string[]> {
     const [platforms, replicas, parts] = await Promise.all([
       rows<{ id: string }>(core, `SELECT id FROM platforms ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
       rows<{ id: string }>(core, `SELECT id FROM replicas ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
-      rows<{ id: string }>(core, `SELECT id FROM parts ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+      rows<{ id: string }>(core, `SELECT id FROM parts WHERE pose_of IS NULL ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
     ]);
     return [
       ...platforms.map((r) => rutaDe('platform', r.id)),

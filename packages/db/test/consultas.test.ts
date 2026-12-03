@@ -111,11 +111,11 @@ describe('buscar', () => {
 
   test('filtra por tipo, pagina y acota', async () => {
     const todo = await buscar(bases(), params('tipo=part'));
-    expect(todo.total).toBe(140);
+    expect(todo.total).toBe(135); // 140 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
     expect(todo.paginas).toBe(7);
     const p7 = await buscar(bases(), params('tipo=part&pagina=7'));
-    expect(p7.resultados).toHaveLength(20);
+    expect(p7.resultados).toHaveLength(15);
     const fuera = await buscar(bases(), params('tipo=part&pagina=25'));
     expect(fuera.resultados).toEqual([]);
   });
@@ -246,6 +246,75 @@ describe('fichas', () => {
   });
 });
 
+describe('nombres editoriales y poses (B4)', () => {
+  test('toda pieza tiene nombre es-ES revisado, sin prefijos del generador ni palabras repetidas', async () => {
+    const { results } = await env.CORE.prepare('SELECT id, display_name FROM parts').all<{
+      id: string;
+      display_name: string | null;
+    }>();
+    expect(results).toHaveLength(140);
+    for (const p of results) {
+      expect(p.display_name, p.id).toBeTruthy();
+      const nombre = p.display_name ?? '';
+      expect(nombre, p.id).not.toMatch(/^(?:gm|inf|sup|opt|acc|pist|carg)\b/i);
+      expect(nombre, p.id).not.toMatch(/\b(\p{L}{3,}) \1\b/iu);
+      expect(nombre, p.id).not.toMatch(/-[a-z]+-[a-z]+-/);
+      expect(nombre.charAt(0), p.id).toBe(nombre.charAt(0).toUpperCase());
+    }
+    // Palabras que antes salían sin tilde ni eñe.
+    const todos = results.map((p) => p.display_name).join('\n');
+    expect(todos).toMatch(/Cañón exterior/);
+    expect(todos).toMatch(/Empuñadura/);
+    expect(todos).not.toMatch(/\bCanon\b|Empunadura|telescopica/);
+  });
+
+  test('una sola ficha por pieza: las poses apuntan a su pieza y no se listan', async () => {
+    const poses = await env.CORE.prepare('SELECT id, pose_of FROM parts WHERE pose_of IS NOT NULL').all<{
+      id: string;
+      pose_of: string;
+    }>();
+    expect(poses.results.length).toBe(5);
+    for (const p of poses.results) {
+      const canon = await env.CORE.prepare('SELECT pose_of FROM parts WHERE id = ?')
+        .bind(p.pose_of)
+        .first<string>('pose_of');
+      expect(canon, p.id).toBeNull(); // la pieza no es a su vez una pose
+    }
+    const plegado = await cargarPieza(env.CORE, 'acc-bipode-plegado');
+    expect(plegado?.poseDe).toBe('acc-bipode-desplegado');
+    const bipode = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    expect(bipode?.poses).toEqual([{ id: 'acc-bipode-plegado', etiqueta: 'Plegado' }]);
+    const rutas = await rutasDeFichas(env.CORE);
+    expect(rutas).not.toContain('/accesorios/acc-bipode-plegado');
+    const r = await buscar(bases(), params('q=bipode&tipo=part'));
+    expect(r.resultados.map((x) => x.id)).not.toContain('acc-bipode-plegado');
+    expect(r.resultados.map((x) => x.titulo)).toContain('Bípode de patas abatibles');
+  });
+});
+
+describe('interfaces sin afirmar lo que no se sabe (B1, B2 del diseño)', () => {
+  test('las cotas de la norma van dentro de su interfaz, con su fuente y la cifra original, no en la tabla de la pieza', async () => {
+    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    expect(f?.cotas.some((c) => c.clave.startsWith('picatinny.'))).toBe(false);
+    const picatinny = f?.interfaces.find((i) => i.id.startsWith('picatinny'));
+    expect(picatinny?.cotas.length).toBeGreaterThanOrEqual(3);
+    for (const c of picatinny?.cotas ?? []) {
+      if (c.conocida) expect(c.fuentes.length).toBeGreaterThan(0);
+    }
+    expect(picatinny?.cotas.some((c) => /\bin\b/.test(c.nota ?? ''))).toBe(true);
+  });
+
+  test('las cotas esperadas que faltan salen como desconocidas, sin número', async () => {
+    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    const faltan = f?.cotas.filter((c) => !c.conocida) ?? [];
+    expect(faltan.map((c) => c.etiqueta)).toEqual(expect.arrayContaining(['Longitud', 'Altura', 'Peso']));
+    for (const c of faltan) expect(c.texto).toBeNull();
+    const m4 = await cargarPlataforma(env.CORE, 'm4a1');
+    expect(m4?.cotas.map((c) => c.etiqueta)).toEqual(expect.arrayContaining(['Longitud total', 'Peso']));
+    expect(m4?.cotas.every((c) => !c.conocida)).toBe(true);
+  });
+});
+
 describe('seguridad de las fichas (M2, B1)', () => {
   test('un asset de referencia de terceros no aparece en la ficha ni filtra su licencia', async () => {
     await env.CORE.batch([
@@ -292,6 +361,6 @@ describe('filtros y sitemap', () => {
   test('rutas del sitemap cubren plataformas y piezas', async () => {
     const rutas = await rutasDeFichas(env.CORE);
     expect(rutas.filter((r) => r.startsWith('/plataformas/'))).toHaveLength(101);
-    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(140);
+    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(135);
   });
 });
