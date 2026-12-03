@@ -10,18 +10,12 @@ Está pendiente de una segunda revisión de `critico-diseno` y `auditor-rendimie
 - **Núcleo/sistema**: el resto del sistema de diseño (`componentes`, `controles`, `datos`) se pide con la hoja mediante `<link>` (`estilos-sistema.ts` y `hoja-sistema.css`). Si la hoja lo importara, Astro lo subiría al `<head>` de la portada.
   - CSS que enlaza la portada: Base 7,3 + La Armería 3,3 + `Hoja.css` 2,2 KB gz. Este último ya lo enlazaba main: la hoja perezosa de #81 no evita que su CSS vaya en el `<head>`.
 - **Presupuestos por ruta**: los de la portada mantienen la exclusión `!Hoja.*.css`.
-- **Vistas horneadas**: se queda el conjunto de main (`76cca67dafc6`, rehorneado en S1). Su `poster-apagada-1920.webp` no existe en este equipo porque los pases de ese conjunto no están aquí.
-  - La intro usa la sala apagada horneada si el manifiesto la trae.
-  - Si no, usa el propio póster oscurecido con un filtro CSS (es la misma petición que el póster, sin descargas).
-  - Para recuperar la sala apagada aprobada, en un equipo con los pases de `76cca67dafc6`:
-    ```
-    node scripts/armeria/poster.mjs --solo apagada
-    pnpm --filter @taller6mm/web vistas:manifiesto
-    pnpm --filter @taller6mm/web vistas:local
-    pnpm --filter @taller6mm/web vistas:r2
-    ```
-    La subida a R2 la hace Javi.
-- **e2e**: las pruebas del nivel B se omiten si no hay vistas locales (en el CI no las hay).
+- **Vistas horneadas**: va el conjunto que aprobó Javi en las capturas de la S3, `67ce0c7c7df2`. Son los 16 archivos de `assets-src/vistas/armeria/`, con `poster-apagada-1920.webp`, y el manifiesto coincide archivo a archivo con sus SHA-256.
+  - Con ese conjunto van también `luz.ts` («Más luz» y resto 0,12) y `glsl.ts` (resplandor de los tubos) de la S3, en lugar de los de main.
+  - Main no depende de ningún archivo propio del conjunto `76cca67dafc6`: el de la S3 tiene los mismos 15 nombres más la sala apagada.
+  - Javi sube el conjunto a R2 con `pnpm --filter @taller6mm/web vistas:r2`.
+  - Si el manifiesto no trae la sala apagada, la intro usa como respaldo el póster oscurecido.
+- **e2e**: las pruebas del nivel B se omiten si no hay vistas locales. En el CI no las hay; en este equipo sí, y pasan.
 ## Crítica de diseño: antes y después
 
 | # | Antes | Ahora |
