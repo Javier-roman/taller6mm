@@ -84,7 +84,8 @@ test.describe('ficha de accesorio', () => {
 
   test('los 222 mm del arma completa no se atribuyen al armazón de la Hi-Capa (D1 de fidelidad)', async ({ page }) => {
     await page.goto('/accesorios/armazon-hicapa');
-    await expect(page.locator('body')).not.toContainText('222');
+    // Ninguna cota conocida en la pieza: el número solo aparece dentro de la aclaración «arma completa».
+    await expect(page.locator('table:not([data-cotas-norma]) [data-cota="conocida"]')).toHaveCount(0);
     const fila = page.locator('tr', { hasText: 'Armazon · largo total referencia' });
     await expect(fila).toContainText('Desconocida');
     await expect(fila).toContainText('ARMA COMPLETA');
