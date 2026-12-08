@@ -252,6 +252,9 @@ def desenvolver(o, margen: float) -> None:
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=margen, area_weight=0.0, correct_aspect=True)
+    # el empaquetado de smart_project deja mucho hueco: se reempaqueta con giros y forma cóncava
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin=margen, shape_method="CONCAVE")
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -324,10 +327,21 @@ def imagen(nombre: str, lado: int, datos: bool):
     return img
 
 
+def reducir_mitad(img, nombre: str):
+    """Media de 2 x 2 píxeles (numpy): `Image.copy()` de una imagen generada sale vacía en modo sin interfaz."""
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    px = px.reshape(h // 2, 2, w // 2, 2, 4).mean(axis=(1, 3))
+    nueva = bpy.data.images.new(nombre, w // 2, h // 2, alpha=False, float_buffer=False)
+    nueva.colorspace_settings.name = img.colorspace_settings.name
+    nueva.pixels[:] = px.ravel()
+    nueva.update()
+    return nueva
+
+
 def guardar_imagen(img, ruta: Path, calidad: int, lado: int | None = None) -> int:
     if lado and img.size[0] != lado:
-        img = img.copy()
-        img.scale(lado, lado)
+        img = reducir_mitad(img, f"{img.name}_mitad")
     sc = bpy.context.scene
     st = sc.render.image_settings
     st.file_format = "WEBP"
@@ -375,11 +389,6 @@ def exportar(o, ruta: Path, extras: dict) -> None:
         export_image_format="NONE",
         export_extras=True,
     )
-
-
-def media_metal_por_zona(o, img_metal) -> dict:
-    """Metalizado medio horneado de cada zona (solo informativo, para el informe)."""
-    return {s.material.name.split(".", 1)[-1]: None for s in o.material_slots}
 
 
 # ------------------------------------------------------------------------------------------------ modos
