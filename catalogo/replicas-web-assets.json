@@ -57,8 +57,8 @@
       },
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
-      "nota_aspecto": null,
-      "nota_aspecto_comentario": null,
+      "nota_aspecto": 7,
+      "nota_aspecto_comentario": "La mejor de las cinco: silueta de AKM creíble, madera laminada con veta y desgaste en aristas que se conservan en el atlas. Pierde frente al render de Cycles (7,5) la oclusión fina; de cerca, tornillería y sellos del cajón algo blandos.",
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot.glb",
@@ -168,8 +168,8 @@
           "vista": "frontal",
           "descripcion": "desde la boca",
           "archivo": "assets-src/web/replicas/akm-lamoot/frontal.webp",
-          "sha256": "21298b80a246738e658a8fc51f84026c0b352bee2af9832f12d00e5a93e62882",
-          "bytes": 15530,
+          "sha256": "b9a7097d5f2bc2f2361c2d4ffb0cb2958b8fda68a44d37137af4bfb1284d568b",
+          "bytes": 13230,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"
@@ -214,8 +214,8 @@
       },
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
-      "nota_aspecto": null,
-      "nota_aspecto_comentario": null,
+      "nota_aspecto": 5.5,
+      "nota_aspecto_comentario": "Se lee como un AK de polímero moderno, pero no como un AK-105: cargador curvo de 7,62 enderezado, guardamanos de AK clásico y culata de polímero genérica. Raíl de tapa y freno de dos cámaras correctos.",
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot.glb",
@@ -325,8 +325,8 @@
           "vista": "frontal",
           "descripcion": "desde la boca",
           "archivo": "assets-src/web/replicas/ak105-lamoot/frontal.webp",
-          "sha256": "6d8b4abb0577c15453011fc89ef680bdade575afd46fd0739cedc8aaa37eb94a",
-          "bytes": 15358,
+          "sha256": "6a01a9929a0b4a29a6c3617b308805f17cb4b722c5880ac5815a6bbeeaf39c28",
+          "bytes": 13450,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"
@@ -371,8 +371,8 @@
       },
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
-      "nota_aspecto": null,
-      "nota_aspecto_comentario": null,
+      "nota_aspecto": 5.5,
+      "nota_aspecto_comentario": "Carabina corta genérica de raíles: sin alzas (la familia mira.buis aún no da la talla), RIS sin tapas ni tornillería y abierto por delante (se ve en la vista frontal), culata CTR algo maciza. Simplificada de 85.215 a 56.000 triángulos sin cambio de silueta.",
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten.glb",
@@ -482,8 +482,8 @@
           "vista": "frontal",
           "descripcion": "desde la boca",
           "archivo": "assets-src/web/replicas/mk18-mrm0lten/frontal.webp",
-          "sha256": "affbbffa466b754a51ef8a7af0f058d9d8da1ee7a991323eb0be6ca8a3330a26",
-          "bytes": 19050,
+          "sha256": "c330fcaa9258e23025a4e54f6ceee935efd138e677a2f0b444e1bf4043d10275",
+          "bytes": 14272,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"
@@ -528,8 +528,8 @@
       },
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
-      "nota_aspecto": null,
-      "nota_aspecto_comentario": null,
+      "nota_aspecto": 6,
+      "nota_aspecto_comentario": "Forma de pistola de polímero correcta, estrías y punteado bien horneados. Armazón de 1.ª generación algo grueso y empuñadura corta frente a una Gen5; pieza de relleno.",
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem.glb",
@@ -619,8 +619,8 @@
           "vista": "lateral",
           "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
           "archivo": "assets-src/web/replicas/glock-locarem/lateral.webp",
-          "sha256": "3cf2850869ad2ae5c837d4d2149e4508fc1cc24f26be3f21e57bc05b406c3bf3",
-          "bytes": 27012,
+          "sha256": "a2b6fe9450f654fe05b2bbe265949916e0854cf5ca22e0f5d267d01409719776",
+          "bytes": 27036,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"
@@ -629,8 +629,8 @@
           "vista": "tres-cuartos",
           "descripcion": "tres cuartos del registro de réplicas ilustrativas",
           "archivo": "assets-src/web/replicas/glock-locarem/tres-cuartos.webp",
-          "sha256": "6ac123128a0f250f4a358145815af495764485e2f33bd92dfae00e939a43d320",
-          "bytes": 32426,
+          "sha256": "2382f3652c17a2c0f5108808ed48701d59bf1c9e074fecaa970469030fb8c8eb",
+          "bytes": 30630,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"
@@ -639,8 +639,8 @@
           "vista": "frontal",
           "descripcion": "desde la boca",
           "archivo": "assets-src/web/replicas/glock-locarem/frontal.webp",
-          "sha256": "a5ac83c6c658e66252aa2092130781ecc9cd083f581de6fd62783407f2fed46e",
-          "bytes": 16364,
+          "sha256": "f302b2a85157b935b887ee43f6c8efd4f6a7186f8cfadccd40ce3fa42bba29a9",
+          "bytes": 12192,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"
@@ -675,7 +675,7 @@
       "atribucion_obligatoria": true,
       "atribucion": "«Colt Pistol M1911A1 Game Asset» de solid3DDD (https://sketchfab.com/3d-models/colt-pistol-m1911a1-game-asset-b2af7029a4694344a1290dee3cb7e6da), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificado: retexturizado, con estrías traseras talladas y cachas cuadriculadas.",
       "publishable": false,
-      "motivo_no_publicable": "Licencia CC BY 4.0 comprobada en la API de Sketchfab (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5, y el archivo se tomó de la copia de Objaverse, no de Sketchfab: hay que confirmar que es la misma versión que la ficha. El título del modelo nombra una marca (Colt): en la web no se usa ese nombre.",
+      "motivo_no_publicable": "Licencia CC BY 4.0 comprobada en la API de Sketchfab (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5, y el archivo se tomó de la copia de Objaverse, no de Sketchfab: hay que confirmar que es la misma versión que la ficha. El título del modelo nombra una marca (Colt): la atribución lo conserva porque CC BY obliga a citar el título, pero la ficha no usa ese nombre.",
       "fuente_web": {
         "registro": "catalogo/replicas-ilustrativas.json#pistola-1911-solid3ddd (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
         "glb_limpio": "assets-src/vistas/replicas-cc/_limpios/pistola-1911-solid3ddd.glb",
@@ -685,8 +685,8 @@
       },
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
-      "nota_aspecto": null,
-      "nota_aspecto_comentario": null,
+      "nota_aspecto": 6.5,
+      "nota_aspecto_comentario": "1911A1 limpia y creíble, cachas de nogal con veta. El cuadriculado apenas se ve a tamaño de visor; retén del cargador con madera (defecto heredado del modelo). No es una Hi-Capa.",
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd.glb",
@@ -796,8 +796,8 @@
           "vista": "frontal",
           "descripcion": "desde la boca",
           "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/frontal.webp",
-          "sha256": "7785bafd06c78f739a74a1dfb5e9661ebc76ffd1d480025fa5f89ebf065f88b9",
-          "bytes": 14476,
+          "sha256": "908aa195887207c610765ac7b34f45d1cc38e2b7d6dc3d035fd92d3aa87f13a0",
+          "bytes": 12686,
           "ancho_px": 1200,
           "alto_px": 800,
           "fondo": "transparente"

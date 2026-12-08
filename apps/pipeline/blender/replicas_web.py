@@ -109,6 +109,34 @@ def guardar_webp(ruta: Path, max_kb: int) -> tuple[int, int]:
 
 
 # ------------------------------------------------------------------------------------------------ vistas 2D
+def encuadrar(cam, centro: Vector, obs, objetivo: float, iteraciones: int = 14) -> None:
+    """Centra la silueta y la ajusta para que ocupe `objetivo` del lado del cuadro que antes se llene.
+
+    Como `encuadrar_vertices` de replicas_cc.py, pero mide alto y ancho cada uno en su fracción del cuadro: aquella
+    compara el alto en unidades de ancho y, en una vista frontal (más alta que ancha), se salía del cuadro.
+    """
+    from bpy_extras.object_utils import world_to_camera_view
+
+    sc = bpy.context.scene
+    puntos = [o.matrix_world @ v.co for o in obs for i, v in enumerate(o.data.vertices) if i % 3 == 0]
+    rel = sc.render.resolution_y / sc.render.resolution_x
+    for _ in range(iteraciones):
+        bpy.context.view_layer.update()
+        ps = [world_to_camera_view(sc, cam, p) for p in puntos]
+        x0, x1 = min(p.x for p in ps), max(p.x for p in ps)
+        y0, y1 = min(p.y for p in ps), max(p.y for p in ps)
+        ext = max(x1 - x0, y1 - y0)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        dist = (cam.location - centro).length
+        vw = cam.data.sensor_width / cam.data.lens * dist
+        q = cam.rotation_euler.to_quaternion()
+        cam.location += q @ Vector((1, 0, 0)) * (cx - 0.5) * vw + q @ Vector((0, 1, 0)) * (cy - 0.5) * vw * rel
+        if abs(ext - objetivo) < 0.004 and abs(cx - 0.5) < 0.004 and abs(cy - 0.5) < 0.004:
+            break
+        cam.location = centro + (cam.location - centro) * (ext / objetivo)
+    cam.data.clip_end = max(cam.data.clip_end, (cam.location - centro).length * 4)
+
+
 def vistas_2d(ns, t, obs, salida: Path, res: tuple[int, int], muestras: int, max_kb: int) -> dict:
     tc = next((v for v in t.get("vistas_registro", []) if v["id"] == "tres-cuartos"), None)
     az_tc = float(tc["az"]) if tc else 143.0
@@ -130,7 +158,7 @@ def vistas_2d(ns, t, obs, salida: Path, res: tuple[int, int], muestras: int, max
         cam = ns["camara"](centro, az, el, 1.0, lente)
         cam.location = ns["pos_polar"](centro, az, el, diag * 2.5)
         cam.rotation_euler = (centro - cam.location).to_track_quat("-Z", "Y").to_euler()
-        ns["encuadrar_vertices"](cam, centro, (cam.location - centro).normalized(), obs, 0.86)
+        encuadrar(cam, centro, obs, 0.86)
         t0 = time.time()
         bpy.ops.render.render(write_still=False)
         ruta = salida / f"{nombre}.webp"
