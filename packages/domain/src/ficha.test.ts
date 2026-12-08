@@ -93,6 +93,7 @@ describe('cotaDesdeFila', () => {
 describe('etiquetaCota', () => {
   test('humaniza claves del catálogo y respeta las ya redactadas', () => {
     expect(etiquetaCota('rosca_boca.paso')).toBe('Rosca boca · paso');
+    expect(etiquetaCota('armazon.largo_total_referencia')).toBe('Largo total del arma completa (referencia)');
     expect(etiquetaCota('longitud real · Guardamanos M-LOK')).toBe('Longitud real · Guardamanos M-LOK');
   });
 });

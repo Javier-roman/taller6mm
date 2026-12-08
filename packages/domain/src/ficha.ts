@@ -31,8 +31,15 @@ export function nombrePieza(name: string): string {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : name;
 }
 
+/** Claves del generador cuya etiqueta automática sale sin tildes o engaña (el largo es del arma, no del armazón). */
+const ETIQUETAS_CONOCIDAS: Readonly<Record<string, string>> = {
+  'armazon.largo_total_referencia': 'Largo total del arma completa (referencia)',
+};
+
 /** `picatinny.ancho_ranura` → «Picatinny · ancho ranura». Las claves ya redactadas («longitud · X») se respetan. */
 export function etiquetaCota(key: string): string {
+  const redactada = ETIQUETAS_CONOCIDAS[key];
+  if (redactada) return redactada;
   if (key.includes(' ')) return key.charAt(0).toUpperCase() + key.slice(1);
   const text = key.replaceAll('_', ' ').split('.').join(' · ');
   return text.charAt(0).toUpperCase() + text.slice(1);

@@ -86,7 +86,7 @@ test.describe('ficha de accesorio', () => {
     await page.goto('/accesorios/armazon-hicapa');
     // Ninguna cota conocida en la pieza: el número solo aparece dentro de la aclaración «arma completa».
     await expect(page.locator('table:not([data-cotas-norma]) [data-cota="conocida"]')).toHaveCount(0);
-    const fila = page.locator('tr', { hasText: 'Armazon · largo total referencia' });
+    const fila = page.locator('tr', { hasText: 'Largo total del arma completa (referencia)' });
     await expect(fila).toContainText('Desconocida');
     await expect(fila).toContainText('ARMA COMPLETA');
   });
