@@ -163,7 +163,71 @@
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
       "nota_aspecto": null,
-      "nota_aspecto_comentario": null
+      "nota_aspecto_comentario": null,
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot.glb",
+          "sha256": "cdf7d433446cab485638206dd5d89ddae3a5d4924e620140c13d2a8716bf15a5",
+          "bytes": 910864,
+          "triangulos": 39446,
+          "textura_lado_px": 2048,
+          "bytes_texturas": {
+            "color": 111044,
+            "orm": 332470,
+            "normal": 8754
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 0.99997,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 39446,
+            "materiales": ["mat.metal", "mat.polimero"],
+            "caja_m": [0.93893, 0.27351, 0.07553],
+            "avisos": []
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot-lod1.glb",
+          "sha256": "819fe43a904980e562088423afd570409a8eec5971e8a3aa5e822c5f89c8d4ae",
+          "bytes": 554524,
+          "triangulos": 19723,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 51026,
+            "orm": 145750,
+            "normal": 2036
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99997,
+            "planta": 0.99996,
+            "frente": 0.99999
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 19723,
+            "materiales": ["mat.metal", "mat.polimero"],
+            "caja_m": [0.93893, 0.27351, 0.07553],
+            "avisos": []
+          }
+        }
+      }
     },
     {
       "slug": "mk18-mrm0lten",
@@ -204,7 +268,71 @@
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
       "nota_aspecto": null,
-      "nota_aspecto_comentario": null
+      "nota_aspecto_comentario": null,
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten.glb",
+          "sha256": "7244084c8997f6c9d1d6fb54ef032f9806e153f1d8bde02fa393a10e8f0a76cb",
+          "bytes": 1296152,
+          "triangulos": 56000,
+          "textura_lado_px": 2048,
+          "bytes_texturas": {
+            "color": 152918,
+            "orm": 317664,
+            "normal": 27696
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 1,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 4,
+            "triangulos": 56000,
+            "materiales": ["mat.fde_culata", "mat.fde_guardamanos", "mat.metal", "mat.polimero"],
+            "caja_m": [0.68732, 0.22975, 0.06561],
+            "avisos": []
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten-lod1.glb",
+          "sha256": "49bf72267f6c7c9aaf36b1cf5435352b4026b298d5e79b70ff46cb202be7093c",
+          "bytes": 759380,
+          "triangulos": 27999,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 77040,
+            "orm": 159708,
+            "normal": 8434
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99989,
+            "planta": 0.99996,
+            "frente": 0.99999
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 4,
+            "triangulos": 27999,
+            "materiales": ["mat.fde_culata", "mat.fde_guardamanos", "mat.metal", "mat.polimero"],
+            "caja_m": [0.68732, 0.22975, 0.06561],
+            "avisos": []
+          }
+        }
+      }
     },
     {
       "slug": "glock-locarem",
