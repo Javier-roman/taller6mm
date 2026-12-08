@@ -58,7 +58,71 @@
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
       "nota_aspecto": null,
-      "nota_aspecto_comentario": null
+      "nota_aspecto_comentario": null,
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot.glb",
+          "sha256": "419c2399e9dd8e88fc6dba24e2505d8b6576dfe30ab7efd1b5716ceaa8820320",
+          "bytes": 857320,
+          "triangulos": 31790,
+          "textura_lado_px": 2048,
+          "bytes_texturas": {
+            "color": 160098,
+            "orm": 320384,
+            "normal": 8180
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99992,
+            "planta": 0.99996,
+            "frente": 0.99946
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 31790,
+            "materiales": ["mat.empunadura", "mat.madera", "mat.metal"],
+            "caja_m": [0.86916, 0.25404, 0.06886],
+            "avisos": []
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot-lod1.glb",
+          "sha256": "9b9fbf1c41b3c375919117c97602cfdef77be51faeb668a22fa3c76188b55ada",
+          "bytes": 503400,
+          "triangulos": 15895,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 64390,
+            "orm": 131694,
+            "normal": 1982
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99992,
+            "planta": 0.99996,
+            "frente": 0.99946
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 15895,
+            "materiales": ["mat.empunadura", "mat.madera", "mat.metal"],
+            "caja_m": [0.86916, 0.25404, 0.06886],
+            "avisos": []
+          }
+        }
+      }
     },
     {
       "slug": "ak105-lamoot",
