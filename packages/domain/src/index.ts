@@ -49,4 +49,11 @@ export {
   MoneySchema,
   money,
 } from './money.ts';
+export {
+  REPLICA_WEB_BUDGETS,
+  type ReplicaWebAsset,
+  ReplicaWebAssetSchema,
+  type ReplicaWebAssetsManifest,
+  ReplicaWebAssetsManifestSchema,
+} from './replica-web-assets.ts';
 export { isTenthOfMillimeter, type Millimeters, MillimetersSchema, mm } from './units.ts';
