@@ -72,6 +72,15 @@ El límite de ritmo sigue siendo de mejor esfuerzo por isolate; el binding Rate 
 **Hecho** (en `packages/ui`, compartido; 134 tests de ui en verde): la etiqueta de precio pasaba de 4 px de alto de relleno y 8 px a la derecha a 8/12 px, con el ojal movido para que no toque el corte; los chips pasan a 12 px laterales; la insignia de nivel (T0) a 8/12 px y separada 12 px del borde de la imagen; el cuerpo de la `FichaPieza` a 24 px de relleno y 12 px entre elementos; las filas de `/buscar` a `px-6 py-4`. Comprobado con el nombre más largo del catálogo («Receptor superior flat-top con ventana de eyección ampliada (Gen 2 o forjado)»): sin recortes. Capturas antes/después en `docs/informes/capturas/fase-2-c3/recuadros-*.png`.
 **Pendiente**: no he revisado `/sistema` con una captura tras el cambio (hereda el cambio en etiqueta de precio, chip, insignia y ficha de pieza); la tarjeta de la hoja de La Armería ahora es más alta y el desplazamiento de la hoja corta la fila inferior antes (es el scroll, no un recorte). Si Javi se refería a otros recuadros, que los señale sobre las capturas.
 
+### Nombres de pieza dudosos (para que Javi los vea)
+Los 140 `display_name` de `catalogo/nombres-piezas.json` están revisados de ortografía (tildes, eñes, «pulgadas»). Corregidos en la segunda pasada: «Tapa de ocular (cerrada)» y «Tapa de objetivo» (antes «abatible», que no lo dice el original). Quedan **dudosos de contenido** (no inventé nada para resolverlos):
+- `boca-compensador-3` («Compensador de boca, modelo 3»): el original solo dice «compensador 3»; no sé qué modelo es.
+- `canon-mid-ligero` («Cañón exterior mid ligero»): «mid» es anglicismo del original (longitud intermedia); falta decidir el término en español.
+- `culata-6pos-cerrada` y `culata-6pos-extendida`: no las agrupé como poses porque sus nombres originales difieren («genérica» frente a «tipo M4 original»); pueden ser la misma culata.
+- `boca-rosca-falsa`, `boca-tapon-rosca`, `cubremano-liso`, `receptor-liso`: nombres cortos del generador sin descripción; son literales.
+- Las piezas «estilo Aimpoint/EOTech/Magpul/Daniel Defense/Noveske» conservan la referencia del original: decidir si se quedan (marcas solo como texto descriptivo, principio 5).
+- «Gearbox Ver. 2» en `receptor-inferior-estandar` y «Gearbox Ver. 7» en la plataforma M4A1 son dudas de dominio para `revisor-fidelidad`.
+
 ### Verificación del estado final
 - `pnpm verify` completo: en verde (exit 0) sobre `6deaaee`, incluido el pipeline Python.
 - e2e con `CI=1` y puerto propio: 177 pasan y 24 se saltan. La prueba `sistema.spec` «pestañas» falla en móvil y es flaky en escritorio cuando corre con todas las demás en paralelo; aislada pasa. No es de esta rebanada (`/sistema` no se tocó salvo por el CSS compartido), pero no la he demostrado en `main`.

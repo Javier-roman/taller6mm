@@ -22,7 +22,7 @@
     "bloqueo-tubo": { "nombre": "Anillo y tuerca del tubo de culata (castle nut y placa de retención)" },
     "boca-adaptador-silenciador": { "nombre": "Bocacha con adaptador de silenciador QD" },
     "boca-compensador-2": { "nombre": "Compensador de boca sin supresión" },
-    "boca-compensador-3": { "nombre": "Compensador de boca (variante 3)" },
+    "boca-compensador-3": { "nombre": "Compensador de boca, modelo 3" },
     "boca-cuna-freno": { "nombre": "Freno de boca (muzzle brake) estándar" },
     "boca-dos-camaras-ak74": { "nombre": "Freno de boca de dos cámaras AK-74" },
     "boca-embudo-aks74u": { "nombre": "Embudo de boca AKS-74U" },
@@ -154,13 +154,13 @@
     "tapa-akm": { "nombre": "Tapa del receptor AKM" },
     "tapa-con-rail": { "nombre": "Tapa del receptor con raíl" },
     "tapa-corta-aks74u": { "nombre": "Tapa corta del receptor AKS-74U" },
-    "tapa-objetivo-abierta": { "nombre": "Tapa de objetivo abatible" },
+    "tapa-objetivo-abierta": { "nombre": "Tapa de objetivo" },
     "tapa-objetivo-cerrada": {
-      "nombre": "Tapa de objetivo abatible",
+      "nombre": "Tapa de objetivo",
       "pose_de": "tapa-objetivo-abierta",
       "pose": "Cerrada"
     },
-    "tapa-ocular-cerrada": { "nombre": "Tapa de ocular abatible" },
+    "tapa-ocular-cerrada": { "nombre": "Tapa de ocular (cerrada)" },
     "tubo-amortiguador-carabina": { "nombre": "Tubo de culata mil-spec AR-15" },
     "tubo-amortiguador-rifle": { "nombre": "Tubo de culata comercial AR-15" }
   }
