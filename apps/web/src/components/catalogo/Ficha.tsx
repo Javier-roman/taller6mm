@@ -67,6 +67,7 @@ function CeldaValor({ c }: { c: CotaVista }) {
     <span data-cota="conocida" className="font-datos text-hueso">
       {c.texto}
       {c.estado === 'cited' ? <span className="t6-sr"> (citada, no oficial)</span> : null}
+      {c.nota ? <span className="mt-1 block font-interfaz text-xs text-niebla">{c.nota}</span> : null}
     </span>
   );
 }
@@ -128,7 +129,7 @@ const GRUPO_INTERFAZ: Readonly<Record<string, string>> = {
 
 const ESTADO_NORMA = {
   verified: 'Norma con fuente',
-  pending: 'Norma pendiente de fuente',
+  pending: 'Norma citada de fuente secundaria o sin fuente: pendiente de fuente primaria',
   proposed: 'Norma propuesta, sin ficha',
 } as const;
 
@@ -227,6 +228,7 @@ function Interfaces({ lista }: { lista: InterfazVista[] }) {
                     </span>
                   )}
                   <Chip tono="desconocido">Relación sin fuente</Chip>
+                  {i.nota ? <span className="text-s text-niebla">{i.nota}</span> : null}
                 </div>
                 <CotasDeNorma interfaz={i} />
               </li>

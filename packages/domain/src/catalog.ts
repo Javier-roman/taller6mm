@@ -8,7 +8,7 @@ export const CONFIDENCES = ['high', 'medium', 'low'] as const;
 export const ConfidenceSchema = z.enum(CONFIDENCES);
 export type Confidence = z.infer<typeof ConfidenceSchema>;
 
-/** Nivel de fidelidad de docs/05 (T0 plano técnico … T3 escaneado y verificado). */
+/** Nivel de fidelidad de docs/05 (T0 ilustrativa … T3 escaneado y verificado; ADR-0011). */
 export const FIDELITY_LEVELS = ['T0', 'T1', 'T2', 'T3'] as const;
 export const FidelityLevelSchema = z.enum(FIDELITY_LEVELS);
 export type FidelityLevel = z.infer<typeof FidelityLevelSchema>;

@@ -103,7 +103,7 @@ describe('core sembrado', () => {
     expect(row).toEqual({
       value: 5.23,
       unit: 'mm',
-      status: 'verified',
+      status: 'cited', // solo Wikipedia: citada, no verificada (N4 de la revisión de fidelidad)
       sources: '["https://en.wikipedia.org/wiki/Picatinny_rail"]',
       confidence: 'medium',
       checked_on: '2026-11-11',

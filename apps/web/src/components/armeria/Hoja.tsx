@@ -116,8 +116,8 @@ function CuerpoArmero() {
     <>
       {publicadas === 0 ? (
         <Aviso tipo="provisional" titulo="Aún no hay réplicas publicadas">
-          Cada réplica entrará con sus medidas en mm, su fuente y su nivel de fidelidad (T0 a T3). Hasta entonces, las
-          ranuras del armero están libres y listas.
+          Cada réplica entrará con su fuente y su nivel de fidelidad (T0 a T3); las medidas en mm, solo con fuente.
+          Hasta entonces, las ranuras del armero están libres y listas.
         </Aviso>
       ) : null}
       <Seccion titulo="Ranuras del armero">

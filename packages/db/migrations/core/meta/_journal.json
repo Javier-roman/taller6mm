@@ -22,6 +22,13 @@
       "when": 1796319773637,
       "tag": "0002_partes_nombre_y_poses",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796737632314,
+      "tag": "0003_interfaz_nota",
+      "breakpoints": true
     }
   ]
 }

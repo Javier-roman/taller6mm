@@ -82,11 +82,36 @@ test.describe('ficha de accesorio', () => {
       await expect(fila.locator('a[href^="https://"]')).toHaveCount(1);
   });
 
-  test('una cota conocida de la pieza lleva su fuente', async ({ page }) => {
+  test('los 222 mm del arma completa no se atribuyen al armazón de la Hi-Capa (D1 de fidelidad)', async ({ page }) => {
     await page.goto('/accesorios/armazon-hicapa');
+    await expect(page.locator('body')).not.toContainText('222');
+    const fila = page.locator('tr', { hasText: 'Armazon · largo total referencia' });
+    await expect(fila).toContainText('Desconocida');
+    await expect(fila).toContainText('ARMA COMPLETA');
+  });
+
+  test('las cotas de norma llevan fuente y se muestran como citadas, no verificadas (N4)', async ({ page }) => {
+    await page.goto('/plataformas/m4a1');
+    await page.locator('details', { hasText: 'Cotas de la norma' }).first().locator('summary').click();
     const filas = page.locator('tr', { has: page.locator('[data-cota="conocida"]') });
     expect(await filas.count()).toBeGreaterThan(0);
     for (const fila of await filas.all()) await expect(fila.locator('a[href^="https://"]')).toHaveCount(1);
+  });
+
+  test('las relaciones que se sabe que son falsas ya no se afirman (R1, R3, R4, R6, R7, R10)', async ({
+    page,
+    request,
+  }) => {
+    const texto = async (ruta: string) => (await (await request.get(ruta)).text()).replace(/<[^>]+>/g, ' ');
+    expect(await texto('/plataformas/m4a1')).not.toContain('Gearbox Ver. 7');
+    const ak74 = await texto('/plataformas/ak74');
+    expect(ak74).not.toMatch(/Picatinny|Rosca de boca 14 mm/);
+    const hicapa = await texto('/plataformas/hi-capa');
+    expect(hicapa).not.toMatch(/tipo Glock|Glock MOS|Rosca de boca 11 mm/);
+    for (const ruta of ['/accesorios/corredera-glock', '/accesorios/corredera-hicapa', '/accesorios/canon-ak74'])
+      expect(await texto(ruta), ruta).not.toContain('Rosca de boca 14 mm');
+    await page.goto('/plataformas/glock-17');
+    await expect(page.getByText('Solo en los modelos con corte de óptica')).toBeVisible();
   });
 
   test('una pose redirige a la ficha de su pieza (una sola ficha por pieza)', async ({ page }) => {

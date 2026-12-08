@@ -396,6 +396,8 @@ export interface InterfazVista {
   tipo: string | null;
   /** Fuente https de la norma, si la tiene. */
   fuenteNorma: string | null;
+  /** Matiz de la relación («según variante»); `null` si no lo hay. No es una fuente. */
+  nota: string | null;
   /** Cotas de la norma (MIL-STD-1913…), con su fuente y la cifra original en `nota`. */
   cotas: CotaVista[];
 }
@@ -407,6 +409,7 @@ interface FilaInterfaz {
   status: InterfazVista['estado'];
   kind: string | null;
   source_url: string | null;
+  note?: string | null;
 }
 
 /** Cotas de normas (interfaces) que algunas semillas atribuyen también a la pieza: pertenecen a la norma. */
@@ -438,6 +441,7 @@ async function interfacesVista(core: Db, filas: FilaInterfaz[]): Promise<Interfa
     estado: f.status,
     tipo: f.kind,
     fuenteNorma: HttpsUrlSchema.safeParse(f.source_url).data ?? null,
+    nota: f.note ?? null,
     cotas: porInterfaz.get(f.id) ?? [],
   }));
 }
@@ -617,7 +621,7 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
     ),
     rows<FilaInterfaz>(
       core,
-      `SELECT i.id, i.name, i.status, i.kind, i.source_url FROM platform_interfaces x
+      `SELECT i.id, i.name, i.status, i.kind, i.source_url, x.note FROM platform_interfaces x
        JOIN interfaces i ON i.id = x.interface_id WHERE x.platform_id = ? ORDER BY i.name`,
       p.id,
     ),

@@ -115,6 +115,8 @@ export const platformInterfaces = sqliteTable(
     interfaceId: text('interface_id')
       .notNull()
       .references(() => interfaces.id),
+    /** Matiz de la relación («según variante»…); NULL = sin matiz. La relación en sí no guarda fuente. */
+    note: text('note'),
   },
   (t) => [
     primaryKey({ columns: [t.platformId, t.interfaceId] }),

@@ -141,7 +141,7 @@ test.describe('La Armería · póster y navegación', () => {
 
 const HOJAS = [
   ['replicas', 'Armero de réplicas', /0 réplicas publicadas/],
-  ['accesorios', 'Almacén de accesorios', /186 accesorios · 8 tiendas/],
+  ['accesorios', 'Almacén de accesorios', /135 accesorios · 8 tiendas/],
   ['comunidad', 'Vitrina de la comunidad', /Top de la semana: 3 builds/],
   ['banco', 'Banco de trabajo', /Sin build en curso/],
   ['mercado', 'Tablón de mercado', /3 bajadas de precio/],

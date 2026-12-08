@@ -44,6 +44,8 @@ export const PlataformasFileSchema = z.object({
       fabricantes: z.array(z.string()),
       variantes: z.array(z.string()),
       interfaces: z.array(z.string()),
+      /** Matiz por interfaz («según variante»): la relación no tiene fuente; esto no la inventa, la acota. */
+      interfaces_notas: z.record(z.string(), z.string()).optional(),
       pozo_cargador: z.string().nullable(),
       estado: Estado,
       fuente: Fuente,

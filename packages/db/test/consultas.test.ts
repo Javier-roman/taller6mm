@@ -322,6 +322,70 @@ describe('interfaces sin afirmar lo que no se sabe (B1, B2 del diseño)', () => 
   });
 });
 
+describe('revisión de fidelidad: lo que ya no se afirma (R1, R3, R4, R6, R7, R10, D1, N4)', () => {
+  const ids = async (slug: string) => (await cargarPlataforma(env.CORE, slug))?.interfaces.map((i) => i.id) ?? [];
+
+  test('M4A1 sin Gearbox Ver. 7 ni KeyMod; AK-74 sin Picatinny ni 14 mm CCW; Hi-Capa sin raíl ni corte «tipo Glock»', async () => {
+    const m4 = await ids('m4a1');
+    expect(m4).not.toContain('gearbox-ver7');
+    expect(m4).not.toContain('kmod');
+    expect(m4).toContain('gearbox-ver2');
+    const ak = await ids('ak74');
+    expect(ak).not.toContain('picatinny-mil-std-1913');
+    expect(ak).not.toContain('rosca-m14x1-ccw');
+    const hicapa = await ids('hi-capa');
+    for (const falsa of ['rail-pistola-glock-universal', 'corredera-glock-rmr', 'rosca-m11-ccw'])
+      expect(hicapa).not.toContain(falsa);
+  });
+
+  test('las correderas no ofrecen rosca de boca y la AK-74 no la requiere en sus cañones', async () => {
+    for (const slug of [
+      'corredera-glock',
+      'corredera-hicapa',
+      'canon-glock',
+      'canon-hicapa',
+      'canon-ak74',
+      'boca-embudo-aks74u',
+    ]) {
+      const f = await cargarPieza(env.CORE, slug);
+      expect(
+        f?.interfaces.map((i) => i.id),
+        slug,
+      ).not.toContain('rosca-m14x1-ccw');
+    }
+  });
+
+  test('lo dudoso queda acotado con su matiz, no afirmado: M-LOK en la M4A1 y corte MOS en la Glock', async () => {
+    const m4 = (await cargarPlataforma(env.CORE, 'm4a1'))?.interfaces.find((i) => i.id === 'mlok');
+    expect(m4?.nota).toMatch(/Según guardamanos o variante/);
+    const glock = (await cargarPlataforma(env.CORE, 'glock-17'))?.interfaces.find(
+      (i) => i.id === 'corredera-glock-rmr',
+    );
+    expect(glock?.nota).toMatch(/MOS/);
+  });
+
+  test('los 222 mm son del arma completa: la pieza no los muestra y conserva la aclaración', async () => {
+    const f = await cargarPieza(env.CORE, 'armazon-hicapa');
+    const cota = f?.cotas.find((c) => c.clave === 'armazon.largo_total_referencia');
+    expect(cota).toMatchObject({ conocida: false, texto: null });
+    expect(cota?.nota).toMatch(/ARMA COMPLETA/);
+  });
+
+  test('las cotas de norma con solo Wikipedia son «citadas», M-LOK usa «intervalo de posicionamiento» y confianza baja', async () => {
+    const p = (await cargarPlataforma(env.CORE, 'm4a1'))?.interfaces;
+    const picatinny = p?.find((i) => i.id === 'picatinny-mil-std-1913');
+    expect(picatinny?.estado).toBe('pending');
+    for (const c of picatinny?.cotas ?? []) {
+      expect(c.estado).toBe('cited');
+      expect(c.nota).toMatch(/Pendiente de fuente primaria MIL-STD-1913/);
+    }
+    const mlok = p?.find((i) => i.id === 'mlok')?.cotas ?? [];
+    const paso = mlok.find((c) => c.etiqueta.toLowerCase().includes('posicionamiento'));
+    expect(paso?.confianza).toBe('low');
+    expect(mlok.some((c) => c.etiqueta.toLowerCase().includes('paso'))).toBe(false);
+  });
+});
+
 describe('seguridad de las fichas (M2, B1)', () => {
   test('un asset de referencia de terceros no aparece en la ficha ni filtra su licencia', async () => {
     await env.CORE.batch([

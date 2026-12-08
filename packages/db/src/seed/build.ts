@@ -116,6 +116,9 @@ const MARCAS_ALIAS: Readonly<Record<string, string>> = {
   'Jing Gong': 'JG',
 };
 
+/** Fuentes secundarias (enciclopedias): sirven para citar, no para dar por verificado. */
+const esFuenteSecundaria = (url: string | null | undefined): boolean => /(^|\.)wikipedia\.org\b/.test(url ?? '');
+
 const dim = (d: Dimension & { isDemo?: boolean }): Insert<typeof core.dimensions> => {
   const parsed = DimensionSchema.parse(d);
   return {
@@ -226,7 +229,8 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       name: i.nombre,
       kind: i.tipo,
       description: i.descripcion,
-      status: i.estado === 'verificado' ? 'verified' : 'pending',
+      // `verified` solo con fuente primaria: una norma que solo cita Wikipedia queda pendiente de fuente primaria.
+      status: i.estado === 'verificado' && !esFuenteSecundaria(i.fuente?.url) ? 'verified' : 'pending',
       sourceUrl: i.fuente?.url ?? null,
       sourceCheckedOn: i.fuente?.fecha_consulta ?? null,
       confidence: confidence(i.confianza),
@@ -290,7 +294,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   );
   add(
     core.platformInterfaces,
-    src.plataformas.plataformas.flatMap((p) => p.interfaces.map((interfaceId) => ({ platformId: p.id, interfaceId }))),
+    src.plataformas.plataformas.flatMap((p) =>
+      p.interfaces.map((interfaceId) => ({
+        platformId: p.id,
+        interfaceId,
+        note: p.interfaces_notas?.[interfaceId] ?? null,
+      })),
+    ),
   );
   add(
     core.platformBrands,
@@ -389,8 +399,15 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       });
       for (const c of p.cotas) {
         const url = /^(https:\/\/\S+)/.exec(c.fuente)?.[1];
+        // Lo que sigue a la URL en `fuente` es contexto de honestidad («largo total del arma, no del armazón»): se conserva.
+        const contexto = url
+          ? c.fuente
+              .slice(url.length)
+              .replace(/^[\s;:,]+/, '')
+              .trim()
+          : '';
         if (c.desconocido || c.valor_mm === null) {
-          dimensionRows.push(pending('part', id, c.clave, 'Desconocida en el catálogo de piezas.'));
+          dimensionRows.push(pending('part', id, c.clave, contexto || 'Desconocida en el catálogo de piezas.'));
         } else if (url) {
           const checkedOn: IsoDate = c.fecha ?? file.generado;
           dimensionRows.push(
@@ -406,7 +423,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
               sources: [url],
               confidence: confidence(c.confianza),
               checkedOn,
-              note: c.fecha ? null : 'Fecha = generación del catálogo de piezas, no de la consulta de la fuente.',
+              note:
+                [
+                  c.fecha ? null : 'Fecha = generación del catálogo de piezas, no de la consulta de la fuente.',
+                  contexto,
+                ]
+                  .filter(Boolean)
+                  .join(' ') || null,
             }),
           );
         } else {
@@ -443,11 +466,19 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
           min: null,
           max: null,
           unit: 'mm',
-          status: i.estado === 'verificado' ? 'verified' : 'cited',
+          // Una cota con solo una fuente secundaria (Wikipedia) es «citada», no verificada (N4 de la revisión de fidelidad).
+          status: i.estado === 'verificado' && !esFuenteSecundaria(c.fuente) ? 'verified' : 'cited',
           sources: [c.fuente],
           confidence: confidence(c.confianza),
           checkedOn: c.fecha_consulta,
-          note: [inches ? `Publicado como ${c.valor} in.` : null, c.nota].filter(Boolean).join(' ') || null,
+          note:
+            [
+              inches ? `Publicado como ${c.valor} in.` : null,
+              c.nota,
+              i.id === 'picatinny-mil-std-1913' ? 'Pendiente de fuente primaria MIL-STD-1913.' : null,
+            ]
+              .filter(Boolean)
+              .join(' ') || null,
         }),
       );
     }

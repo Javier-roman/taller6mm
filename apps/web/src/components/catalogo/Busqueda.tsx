@@ -34,7 +34,11 @@ export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusq
           etiqueta="Marca"
           name="marca"
           disabled={soloPiezas}
-          ayuda={soloPiezas ? motivo : undefined}
+          ayuda={
+            soloPiezas
+              ? motivo
+              : 'Relación sin fuente: las marcas de cada plataforma son conocimiento general del sector.'
+          }
           defaultValue={params.marca ?? ''}
           marcador="Todas"
           opciones={filtros.marcas.map((m) => ({ valor: m.valor, texto: m.texto }))}

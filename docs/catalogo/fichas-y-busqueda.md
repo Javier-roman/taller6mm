@@ -15,9 +15,9 @@ Rebanada C3 de la Fase 2 (`docs/10-roadmap.md`), sobre el esquema de C2 (ADR-001
 | `404` | Página de error con marco del catálogo | Las fichas la sirven con `Astro.rewrite('/404')` y estado 404 |
 
 ## Reglas de honestidad que cumple cada ficha
-- Una cota solo se ve con valor si pasa `DimensionSchema` (fuente https, confianza y fecha); si no, sale «Desconocida» y nunca su número (`cotaDesdeFila`, `packages/domain/src/ficha.ts`). El valor conserva la precisión publicada (5,2324 mm, sin redondear: ADR-0012 §3).
+- Una cota solo se ve con valor si pasa `DimensionSchema` (fuente https, confianza y fecha); si no, sale «Desconocida» y nunca su número (`cotaDesdeFila`, `packages/domain/src/ficha.ts`). El valor conserva la precisión publicada (las normas, como 5,23 mm = 0,206 in; ADR-0012 §3).
 - Cada fila de cota lleva `data-cota="conocida|desconocida"`; el e2e recorre todas las URLs del sitemap y exige fuente y fecha en cada cota conocida.
-- El nivel del asset (T0–T3) y su etiqueta del ADR-0011 (`ilustrativa`, `aproximada`, `verificada`) van siempre en el visor. La insignia de `@taller6mm/ui` describe T0 como «plano técnico con las cotas del fabricante»; las piezas de demo salen de parámetros de barrido, así que la ficha añade que **no** es la pieza real ni lleva cotas del fabricante.
+- El nivel del asset (T0–T3) y su etiqueta del ADR-0011 (`ilustrativa`, `aproximada`, `verificada`) van siempre en el visor. La insignia de `@taller6mm/ui` dice «T0 · Ilustrativa» (una sola definición, desde la revisión de fidelidad): forma generada con parámetros propios, no es la pieza real ni lleva cotas del fabricante.
 - Todo dato de ejemplo lleva la insignia DEMO y un aviso. Marca, familia y plataformas desconocidas se marcan como tales.
 - Compatibilidad: siempre «Sin datos suficientes» (el motor está aparcado).
 - Visor: «Modelo 3D próximamente». El asset interno existente se menciona pero no se publica (`publishable = 0`, `r2_key` nulo). Cuando haya modelo se enchufa en `Visor` de `Ficha.tsx` sin tocar el resto.
@@ -71,6 +71,33 @@ El límite de ritmo sigue siendo de mejor esfuerzo por isolate; el binding Rate 
 ### Recuadros pequeños de los accesorios (petición de Javi, 03-12-2026)
 **Hecho** (en `packages/ui`, compartido; 134 tests de ui en verde): la etiqueta de precio pasaba de 4 px de alto de relleno y 8 px a la derecha a 8/12 px, con el ojal movido para que no toque el corte; los chips pasan a 12 px laterales; la insignia de nivel (T0) a 8/12 px y separada 12 px del borde de la imagen; el cuerpo de la `FichaPieza` a 24 px de relleno y 12 px entre elementos; las filas de `/buscar` a `px-6 py-4`. Comprobado con el nombre más largo del catálogo («Receptor superior flat-top con ventana de eyección ampliada (Gen 2 o forjado)»): sin recortes. Capturas antes/después en `docs/informes/capturas/fase-2-c3/recuadros-*.png`.
 **Pendiente**: no he revisado `/sistema` con una captura tras el cambio (hereda el cambio en etiqueta de precio, chip, insignia y ficha de pieza); la tarjeta de la hoja de La Armería ahora es más alta y el desplazamiento de la hoja corta la fila inferior antes (es el scroll, no un recorte). Si Javi se refería a otros recuadros, que los señale sobre las capturas.
+
+### Revisión de fidelidad (`docs/informes/fidelidad-c3-fichas.md`, 08-12-2026)
+Nada se borró sin más: cada relación retirada queda aquí con su motivo, y lo dudoso se acotó con un matiz visible (migración aditiva `0003_interfaz_nota`: columna `note` en `platform_interfaces`, con test).
+
+**Hecho**
+| Id | Qué se hizo |
+|---|---|
+| D1 | «222 mm» deja de ser una cota del armazón de la Hi-Capa: pasa a desconocida con la aclaración visible («es el largo total del ARMA COMPLETA… se reserva para la réplica TM Hi-Capa 5.1»). S2: lo que sigue a la URL en `fuente` ya no se pierde, va a la nota de la cota, y la ficha muestra la nota bajo el valor |
+| R1 | Quitado `gearbox-ver7` de la M4A1; la interfaz pasa a «Gearbox de las AEG tipo M14… pendiente de fuente primaria». Ver. 2 precisada «solo AEG» |
+| R3 | Quitado Picatinny de la AK-74 (y variantes de la plataforma). Propuesta pendiente de fuente: interfaz `rail-lateral-ak` (cola de milano lateral) para AK-74M y variantes N |
+| R4 | Quitada la rosca 14 mm CCW de la plataforma AK-74 y de sus 6 cañones/bocas (AK-74, AKS-74U, AK-105). Propuesta pendiente de fuente: `rosca-24x1-5-cw` (LCT y E&L usan 24 mm CW), por fabricante cuando haya réplicas. No se añade ninguna rosca nueva sin fuente |
+| R5 | Quitado KeyMod de la M4A1; M-LOK se queda con el matiz «Según guardamanos o variante: no es dotación de la M4A1 de serie» |
+| R6, R7 | Quitados de la Hi-Capa el «raíl universal tipo Glock» y el «corte tipo Glock MOS» (TM: raíl inferior opcional de 20 mm Picatinny; la D.O.R. monta mira directa) |
+| R8 | Glock 17 y kits: corte de óptica con el matiz «Solo en los modelos con corte de óptica (MOS)» |
+| R9, R10 | Quitada `rosca-m11-ccw` de Glock 17, kits y Hi-Capa (de serie no llevan rosca; descripción de la interfaz sin la afirmación de «gama TM»); quitada la rosca 14 mm CCW de las correderas y los cañones de pistola (se acaba la contradicción 11/14 mm) |
+| R13–R16 | Nombres neutros: «Guardamanos estilo MWS», «Pistolete de GBBR estilo MWS», «Cargador de GBBR tipo M4 (gas)», «Cargador tipo STANAG lowcap/midcap/highcap» (sin rangos de bolas), sin «ampliada» en el receptor A3, «Culata fija A2 de rifle» |
+| N1 | `docs/05` §2 y §6.1, el comentario de `catalog.ts` y este doc: T0 = «ilustrativa» (ADR-0011) |
+| N4 | Las 9 normas que solo citan Wikipedia pasan de `verified` a `pending` (pendiente de fuente primaria) y sus cotas a `cited`. Las cotas Picatinny llevan la nota «Pendiente de fuente primaria MIL-STD-1913» |
+| D4, D5, D6 | M-LOK: «intervalo de posicionamiento» (20 mm; entre centros de ranura hay 40) con confianza baja, igual que longitud y radio; KeyMod: confianza baja y la nota «aproximadamente 3/8 in» |
+| M2 | Aviso junto al filtro «Marca»: «Relación sin fuente… conocimiento general del sector» |
+| M5 | La hoja de La Armería ya no promete «medidas en mm» por réplica («las medidas en mm, solo con fuente») y cuenta 135 accesorios (los que tienen ficha), no 186 |
+
+**Pendiente de fuente (no tocado)**
+- R2 (Ver. 2 en plataformas GBBR/HPA: matiz «solo AEG» solo en la descripción), R11 (`culata-fija-a2` requiere tubo mil-spec), R12 (`tubo-amortiguador-rifle` llamado «comercial»), M3 (nombre «Hi-Capa / … / Tokyo Marui»), M4 (Glock 17 con G19/G26/G45 como variantes), S5 y N3.
+- D2: leer el plano primario de MIL-STD-1913 (el PDF es una imagen escaneada).
+- D3: dejar de sembrar `picatinny.*` como cotas de pieza (no se ven: se filtran en la consulta).
+- «Stark Arms» en Hi-Capa sin verificar.
 
 ### Nombres de pieza dudosos (para que Javi los vea)
 Los 140 `display_name` de `catalogo/nombres-piezas.json` están revisados de ortografía (tildes, eñes, «pulgadas»). Corregidos en la segunda pasada: «Tapa de ocular (cerrada)» y «Tapa de objetivo» (antes «abatible», que no lo dice el original). Quedan **dudosos de contenido** (no inventé nada para resolverlos):
