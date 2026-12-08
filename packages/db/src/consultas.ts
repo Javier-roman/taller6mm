@@ -412,6 +412,11 @@ interface FilaInterfaz {
 /** Cotas de normas (interfaces) que algunas semillas atribuyen también a la pieza: pertenecen a la norma. */
 const CLAVE_DE_NORMA = /^(?:picatinny|rosca_boca|mlok)\./;
 
+const nombreLegible = (id: string): string => {
+  const texto = id.replaceAll('-', ' ');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
+
 /** B1/B2 (revisión de diseño): la relación con la interfaz no tiene fuente; las cotas de la norma van con la norma. */
 async function interfacesVista(core: Db, filas: FilaInterfaz[]): Promise<InterfazVista[]> {
   const ids = [...new Set(filas.map((f) => f.id))];
@@ -427,7 +432,8 @@ async function interfacesVista(core: Db, filas: FilaInterfaz[]): Promise<Interfa
   for (const c of cotas) porInterfaz.set(c.subject_id, [...(porInterfaz.get(c.subject_id) ?? []), cotaDesdeFila(c)]);
   return filas.map((f) => ({
     id: f.id,
-    nombre: f.name,
+    // Una interfaz propuesta sin ficha tiene por nombre su id («tuerca-guardamanos-ar»): se muestra legible.
+    nombre: f.status === 'proposed' && f.name === f.id ? nombreLegible(f.id) : f.name,
     rol: f.role ?? 'unspecified',
     estado: f.status,
     tipo: f.kind,

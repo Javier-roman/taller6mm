@@ -304,6 +304,13 @@ describe('interfaces sin afirmar lo que no se sabe (B1, B2 del diseño)', () => 
     expect(picatinny?.cotas.some((c) => /\bin\b/.test(c.nota ?? ''))).toBe(true);
   });
 
+  test('una interfaz propuesta sin ficha no enseña su id en bruto', async () => {
+    const f = await cargarPieza(env.CORE, 'receptor-superior-a3-forjado');
+    const propuestas = f?.interfaces.filter((i) => i.estado === 'proposed') ?? [];
+    expect(propuestas.length).toBeGreaterThan(0);
+    for (const i of propuestas) expect(i.nombre, i.id).not.toMatch(/-/);
+  });
+
   test('las cotas esperadas que faltan salen como desconocidas, sin número', async () => {
     const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
     const faltan = f?.cotas.filter((c) => !c.conocida) ?? [];
