@@ -43,6 +43,40 @@ const io = new NodeIO()
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+/** Ancho y alto de un WebP (cabeceras VP8X, VP8L o VP8). */
+function medidasWebp(b) {
+  const tipo = b.toString('ascii', 12, 16);
+  if (tipo === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (tipo === 'VP8L') {
+    const bits = b.readUInt32LE(21);
+    return [1 + (bits & 0x3fff), 1 + ((bits >> 14) & 0x3fff)];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+}
+
+const VISTAS_2D = [
+  ['lateral', 'lado izquierdo, boca a la izquierda (cámara en +Y de Blender)'],
+  ['tres-cuartos', 'tres cuartos del registro de réplicas ilustrativas'],
+  ['frontal', 'desde la boca'],
+];
+
+function vistas2d(slug, dir) {
+  return VISTAS_2D.filter(([v]) => existsSync(join(dir, `${v}.webp`))).map(([v, descripcion]) => {
+    const b = readFileSync(join(dir, `${v}.webp`));
+    const [ancho, alto] = medidasWebp(b);
+    return {
+      vista: v,
+      descripcion,
+      archivo: `assets-src/web/replicas/${slug}/${v}.webp`,
+      sha256: sha256(b),
+      bytes: b.byteLength,
+      ancho_px: ancho,
+      alto_px: alto,
+      fondo: 'transparente',
+    };
+  });
+}
+
 async function construirGlb(dirBuild, lod, replica) {
   const sufijo = lod === 'lod1' ? '-lod1' : '';
   const doc = await io.read(join(dirBuild, `${lod}.glb`));
@@ -183,8 +217,21 @@ for (const replica of manifiesto.replicas) {
       bytes_texturas: texturas,
       iou_silueta_blender: blender[`iou_${lod}_blender`],
       gltf_validator: validacion,
-      three_gltfloader: three,
+      three_gltfloader: {
+        ok: three.ok,
+        mallas: three.mallas,
+        triangulos: three.triangulos,
+        caja_m: three.caja_m,
+        avisos: three.avisos?.length ?? 0,
+        error: three.error ?? null,
+      },
     };
+    // IoU del archivo final (posiciones cuantizadas) reimportado en Blender por `replicas_web.py --modo comprobar`
+    const comprobado = join(dirBuild, `comprobar-check-${lod}.json`);
+    if (existsSync(comprobado)) {
+      const c = JSON.parse(readFileSync(comprobado, 'utf8'));
+      web[lod].blender_reimportado = { errores: c.errores_importar, iou_silueta: c.iou, caja_m: c.caja_m };
+    }
     console.log(
       replica.slug,
       lod,
@@ -196,5 +243,6 @@ for (const replica of manifiesto.replicas) {
     );
   }
   replica.web = web;
+  replica.vistas_2d = vistas2d(replica.slug, dir);
 }
 writeFileSync(MANIFIESTO, `${JSON.stringify(manifiesto, null, 2)}\n`);

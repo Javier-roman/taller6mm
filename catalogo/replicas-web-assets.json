@@ -62,13 +62,13 @@
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot.glb",
-          "sha256": "419c2399e9dd8e88fc6dba24e2505d8b6576dfe30ab7efd1b5716ceaa8820320",
-          "bytes": 857320,
+          "sha256": "e5b5fd14bfaac89cf3d90b21e64f6c4fc2220ec5eaffb1150e3d71aa2c86548e",
+          "bytes": 753400,
           "triangulos": 31790,
           "textura_lado_px": 2048,
           "bytes_texturas": {
             "color": 160098,
-            "orm": 320384,
+            "orm": 216464,
             "normal": 8180
           },
           "iou_silueta_blender": {
@@ -86,20 +86,29 @@
             "ok": true,
             "mallas": 3,
             "triangulos": 31790,
-            "materiales": ["mat.empunadura", "mat.madera", "mat.metal"],
             "caja_m": [0.86916, 0.25404, 0.06886],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99952,
+              "planta": 0.99865,
+              "frente": 0.99949
+            },
+            "caja_m": [0.86916, 0.06886, 0.25404]
           }
         },
         "lod1": {
           "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot-lod1.glb",
-          "sha256": "9b9fbf1c41b3c375919117c97602cfdef77be51faeb668a22fa3c76188b55ada",
-          "bytes": 503400,
+          "sha256": "e6e88cf8e2ce05a43ad1bfe029d02a5bb58ace46c97f1012751f17e6c7c3d28a",
+          "bytes": 380032,
           "triangulos": 15895,
           "textura_lado_px": 1024,
           "bytes_texturas": {
             "color": 64390,
-            "orm": 131694,
+            "orm": 93952,
             "normal": 1982
           },
           "iou_silueta_blender": {
@@ -109,20 +118,63 @@
           },
           "gltf_validator": {
             "errores": 0,
-            "avisos": 0,
+            "avisos": 3,
             "infos": 1,
-            "mensajes": []
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
           },
           "three_gltfloader": {
             "ok": true,
             "mallas": 3,
             "triangulos": 15895,
-            "materiales": ["mat.empunadura", "mat.madera", "mat.metal"],
             "caja_m": [0.86916, 0.25404, 0.06886],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99951,
+              "planta": 0.99867,
+              "frente": 0.99949
+            },
+            "caja_m": [0.86916, 0.06886, 0.25404]
           }
         }
-      }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/akm-lamoot/lateral.webp",
+          "sha256": "0e0850726fb07066a7abcbea0816816abee983d5b581b2c49e4b3b56b1eb62e2",
+          "bytes": 23830,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/akm-lamoot/tres-cuartos.webp",
+          "sha256": "66c88df91ffe56ccf687bde51247ae586f389e6e76af2f0000340c48f21580b4",
+          "bytes": 27090,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/akm-lamoot/frontal.webp",
+          "sha256": "21298b80a246738e658a8fc51f84026c0b352bee2af9832f12d00e5a93e62882",
+          "bytes": 15530,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
     },
     {
       "slug": "ak105-lamoot",
@@ -167,14 +219,14 @@
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot.glb",
-          "sha256": "cdf7d433446cab485638206dd5d89ddae3a5d4924e620140c13d2a8716bf15a5",
-          "bytes": 910864,
+          "sha256": "c2179deed14bdfc54674db1584e31640c746c05a60bb49eb595f096a05390283",
+          "bytes": 810864,
           "triangulos": 39446,
           "textura_lado_px": 2048,
           "bytes_texturas": {
-            "color": 111044,
-            "orm": 332470,
-            "normal": 8754
+            "color": 111048,
+            "orm": 232436,
+            "normal": 8790
           },
           "iou_silueta_blender": {
             "lado": 1,
@@ -191,21 +243,30 @@
             "ok": true,
             "mallas": 2,
             "triangulos": 39446,
-            "materiales": ["mat.metal", "mat.polimero"],
             "caja_m": [0.93893, 0.27351, 0.07553],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99938,
+              "planta": 0.99851,
+              "frente": 0.99964
+            },
+            "caja_m": [0.93893, 0.07553, 0.27351]
           }
         },
         "lod1": {
           "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot-lod1.glb",
-          "sha256": "819fe43a904980e562088423afd570409a8eec5971e8a3aa5e822c5f89c8d4ae",
-          "bytes": 554524,
+          "sha256": "44d087e5b4215b287a7d4249d187689f28792833519aec0cc0f6e7d77d93c7ef",
+          "bytes": 425784,
           "triangulos": 19723,
           "textura_lado_px": 1024,
           "bytes_texturas": {
-            "color": 51026,
-            "orm": 145750,
-            "normal": 2036
+            "color": 50938,
+            "orm": 110674,
+            "normal": 2050
           },
           "iou_silueta_blender": {
             "lado": 0.99997,
@@ -214,20 +275,63 @@
           },
           "gltf_validator": {
             "errores": 0,
-            "avisos": 0,
+            "avisos": 2,
             "infos": 1,
-            "mensajes": []
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
           },
           "three_gltfloader": {
             "ok": true,
             "mallas": 2,
             "triangulos": 19723,
-            "materiales": ["mat.metal", "mat.polimero"],
             "caja_m": [0.93893, 0.27351, 0.07553],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99931,
+              "planta": 0.99853,
+              "frente": 0.99963
+            },
+            "caja_m": [0.93893, 0.07553, 0.27351]
           }
         }
-      }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/ak105-lamoot/lateral.webp",
+          "sha256": "3ba2fae3feb5015b60018f59fe3c8395527fd608628f46ebdccec5d380561de0",
+          "bytes": 20466,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/ak105-lamoot/tres-cuartos.webp",
+          "sha256": "003a5fc3bbead307a4ed717853cbf5c11d058d9d69ade91b13a8113665e426ec",
+          "bytes": 24430,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/ak105-lamoot/frontal.webp",
+          "sha256": "6d8b4abb0577c15453011fc89ef680bdade575afd46fd0739cedc8aaa37eb94a",
+          "bytes": 15358,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
     },
     {
       "slug": "mk18-mrm0lten",
@@ -272,14 +376,14 @@
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten.glb",
-          "sha256": "7244084c8997f6c9d1d6fb54ef032f9806e153f1d8bde02fa393a10e8f0a76cb",
-          "bytes": 1296152,
+          "sha256": "bb01de595042d7f75b8cff1a5d7f671cd82b2cd10037787a1788c9550230eee8",
+          "bytes": 1225688,
           "triangulos": 56000,
           "textura_lado_px": 2048,
           "bytes_texturas": {
-            "color": 152918,
-            "orm": 317664,
-            "normal": 27696
+            "color": 153082,
+            "orm": 246940,
+            "normal": 27778
           },
           "iou_silueta_blender": {
             "lado": 1,
@@ -296,21 +400,30 @@
             "ok": true,
             "mallas": 4,
             "triangulos": 56000,
-            "materiales": ["mat.fde_culata", "mat.fde_guardamanos", "mat.metal", "mat.polimero"],
             "caja_m": [0.68732, 0.22975, 0.06561],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99965,
+              "planta": 0.99972,
+              "frente": 0.99984
+            },
+            "caja_m": [0.68732, 0.06561, 0.22975]
           }
         },
         "lod1": {
           "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten-lod1.glb",
-          "sha256": "49bf72267f6c7c9aaf36b1cf5435352b4026b298d5e79b70ff46cb202be7093c",
-          "bytes": 759380,
+          "sha256": "09c21673ead97fa26e8436d6a1bd062f8227c539d09924609abf441c84c834a4",
+          "bytes": 593000,
           "triangulos": 27999,
           "textura_lado_px": 1024,
           "bytes_texturas": {
-            "color": 77040,
-            "orm": 159708,
-            "normal": 8434
+            "color": 77102,
+            "orm": 122268,
+            "normal": 8500
           },
           "iou_silueta_blender": {
             "lado": 0.99989,
@@ -319,20 +432,63 @@
           },
           "gltf_validator": {
             "errores": 0,
-            "avisos": 0,
+            "avisos": 4,
             "infos": 1,
-            "mensajes": []
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
           },
           "three_gltfloader": {
             "ok": true,
             "mallas": 4,
             "triangulos": 27999,
-            "materiales": ["mat.fde_culata", "mat.fde_guardamanos", "mat.metal", "mat.polimero"],
             "caja_m": [0.68732, 0.22975, 0.06561],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99954,
+              "planta": 0.99974,
+              "frente": 0.99958
+            },
+            "caja_m": [0.68732, 0.06561, 0.22975]
           }
         }
-      }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/lateral.webp",
+          "sha256": "fa623b5b6a363656f44c0f3e3e0f00757f929ea157f543e735388fe6ea89d38d",
+          "bytes": 28042,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/tres-cuartos.webp",
+          "sha256": "bbafe2255099a9c54196107a8719c0449a16ce5b8f662f65c146e88bbc8c7657",
+          "bytes": 34996,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/frontal.webp",
+          "sha256": "affbbffa466b754a51ef8a7af0f058d9d8da1ee7a991323eb0be6ca8a3330a26",
+          "bytes": 19050,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
     },
     {
       "slug": "glock-locarem",
@@ -377,13 +533,13 @@
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem.glb",
-          "sha256": "a7fc7b5435516f7100ddf7f60619862b344642dd151cefd14d66d038d2794ce2",
-          "bytes": 497584,
+          "sha256": "96f8794713568ca2ab6fd6186d9761b4f7f95d0b0c397c4a9e98d2e861be4ab6",
+          "bytes": 475536,
           "triangulos": 28416,
           "textura_lado_px": 1024,
           "bytes_texturas": {
             "color": 24438,
-            "orm": 71552,
+            "orm": 49504,
             "normal": 29622
           },
           "iou_silueta_blender": {
@@ -401,20 +557,29 @@
             "ok": true,
             "mallas": 3,
             "triangulos": 28416,
-            "materiales": ["mat.metal", "mat.polimero", "mat.polimero_punteado"],
             "caja_m": [0.20007, 0.12164, 0.02093],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99984,
+              "planta": 0.9995,
+              "frente": 0.99997
+            },
+            "caja_m": [0.20007, 0.02093, 0.12164]
           }
         },
         "lod1": {
           "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem-lod1.glb",
-          "sha256": "455fd23e8d8bf08cabc3276b5bb9d47696d270dbb3ce724198785a648722bf16",
-          "bytes": 280684,
+          "sha256": "7860bb9a3eb2e09da319fe992e62caf6a5e9501c017dc17270587be0481aac73",
+          "bytes": 211780,
           "triangulos": 14207,
           "textura_lado_px": 512,
           "bytes_texturas": {
             "color": 9838,
-            "orm": 28036,
+            "orm": 20586,
             "normal": 5442
           },
           "iou_silueta_blender": {
@@ -424,20 +589,63 @@
           },
           "gltf_validator": {
             "errores": 0,
-            "avisos": 0,
+            "avisos": 3,
             "infos": 1,
-            "mensajes": []
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
           },
           "three_gltfloader": {
             "ok": true,
             "mallas": 3,
             "triangulos": 14207,
-            "materiales": ["mat.metal", "mat.polimero", "mat.polimero_punteado"],
             "caja_m": [0.20007, 0.12164, 0.02093],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99984,
+              "planta": 0.99946,
+              "frente": 0.99994
+            },
+            "caja_m": [0.20007, 0.02093, 0.12164]
           }
         }
-      }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/glock-locarem/lateral.webp",
+          "sha256": "3cf2850869ad2ae5c837d4d2149e4508fc1cc24f26be3f21e57bc05b406c3bf3",
+          "bytes": 27012,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/glock-locarem/tres-cuartos.webp",
+          "sha256": "6ac123128a0f250f4a358145815af495764485e2f33bd92dfae00e939a43d320",
+          "bytes": 32426,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/glock-locarem/frontal.webp",
+          "sha256": "a5ac83c6c658e66252aa2092130781ecc9cd083f581de6fd62783407f2fed46e",
+          "bytes": 16364,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
     },
     {
       "slug": "pistola-1911-solid3ddd",
@@ -482,14 +690,14 @@
       "web": {
         "lod0": {
           "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd.glb",
-          "sha256": "0871b25b924e02e00c599a67d189173cd0e76e806696b103b328a8848136a710",
-          "bytes": 465708,
+          "sha256": "645b7ef111f5c931459a721d09587a48e861e2aff12e088f49f5ef2c893497d7",
+          "bytes": 435988,
           "triangulos": 16326,
           "textura_lado_px": 1024,
           "bytes_texturas": {
-            "color": 50442,
-            "orm": 107652,
-            "normal": 13684
+            "color": 50226,
+            "orm": 77700,
+            "normal": 14136
           },
           "iou_silueta_blender": {
             "lado": 1,
@@ -506,21 +714,30 @@
             "ok": true,
             "mallas": 2,
             "triangulos": 16323,
-            "materiales": ["mat.madera", "mat.metal"],
             "caja_m": [0.22203, 0.14033, 0.03071],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99978,
+              "planta": 0.99997,
+              "frente": 1
+            },
+            "caja_m": [0.22203, 0.03071, 0.14033]
           }
         },
         "lod1": {
           "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd-lod1.glb",
-          "sha256": "ffc2d63c4cf05dcd4fb1c032c6cb12a4c8ab98d5357ab22f99aaaf58c562359d",
-          "bytes": 252472,
+          "sha256": "8f7043d8f2534bf8aa4d7daade4c711bb263113f957fb1e3dd4ea95531b2422b",
+          "bytes": 185804,
           "triangulos": 8162,
           "textura_lado_px": 512,
           "bytes_texturas": {
-            "color": 20074,
-            "orm": 45704,
-            "normal": 3292
+            "color": 19900,
+            "orm": 33336,
+            "normal": 3490
           },
           "iou_silueta_blender": {
             "lado": 0.99953,
@@ -529,20 +746,63 @@
           },
           "gltf_validator": {
             "errores": 0,
-            "avisos": 0,
+            "avisos": 2,
             "infos": 1,
-            "mensajes": []
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
           },
           "three_gltfloader": {
             "ok": true,
             "mallas": 2,
             "triangulos": 8162,
-            "materiales": ["mat.madera", "mat.metal"],
             "caja_m": [0.22202, 0.1403, 0.03071],
-            "avisos": []
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.9994,
+              "planta": 0.99866,
+              "frente": 1
+            },
+            "caja_m": [0.22202, 0.03071, 0.1403]
           }
         }
-      }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/lateral.webp",
+          "sha256": "453e4e2ceffc56b179b1eb125be4b333ea02e9a0a23a2a1240c85767ac0a4d8d",
+          "bytes": 32718,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/tres-cuartos.webp",
+          "sha256": "a2be0688cea9e3b7f6761a2d9fb344d0ef5f7470f05071909017f198e133cb7d",
+          "bytes": 34430,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/frontal.webp",
+          "sha256": "7785bafd06c78f739a74a1dfb5e9661ebc76ffd1d480025fa5f89ebf065f88b9",
+          "bytes": 14476,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
     }
   ]
 }

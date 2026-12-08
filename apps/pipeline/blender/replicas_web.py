@@ -379,7 +379,7 @@ def materiales_export(o, metal_por_zona: dict) -> None:
         slot.material = m
 
 
-def exportar(o, ruta: Path, extras: dict) -> None:
+def exportar(o, ruta: Path, extras: dict, tangentes: bool = True) -> None:
     bpy.ops.object.select_all(action="DESELECT")
     o.select_set(True)
     bpy.context.view_layer.objects.active = o
@@ -393,7 +393,7 @@ def exportar(o, ruta: Path, extras: dict) -> None:
         export_apply=True,
         export_texcoords=True,
         export_normals=True,
-        export_tangents=True,
+        export_tangents=tangentes,
         export_materials="EXPORT",
         export_image_format="NONE",
         export_extras=True,
@@ -491,12 +491,14 @@ def construir(a: dict) -> None:
     datos[:, 2] = px_m[:, 0]
     orm.pixels[:] = datos.ravel()
     orm.update()
-    calidad = int(a.get("calidad_tex", 82))
+    # el ORM lleva el grano de rugosidad (ruido por debajo del texel): admite más compresión que el color
+    calidades = {"color": int(a.get("calidad_tex", 82)), "orm": int(a.get("calidad_orm", 68)), "normal": 82}
     tex = {}
     for nombre, img in (("color", bc), ("orm", orm), ("normal", nrm)):
-        tex[nombre] = {"lod0_kb": guardar_imagen(img, salida / f"_build/{nombre}.webp", calidad)}
-        tex[nombre]["lod1_kb"] = guardar_imagen(img, salida / f"_build/{nombre}-lod1.webp", calidad, lado // 2)
-    informe["texturas"] = {"lado_px": lado, "calidad_webp": calidad, "mapas": tex}
+        q = calidades[nombre]
+        tex[nombre] = {"lod0_kb": guardar_imagen(img, salida / f"_build/{nombre}.webp", q), "calidad_webp": q}
+        tex[nombre]["lod1_kb"] = guardar_imagen(img, salida / f"_build/{nombre}-lod1.webp", q, lado // 2)
+    informe["texturas"] = {"lado_px": lado, "mapas": tex}
     zonas = {}
     for i, s in enumerate(malla.material_slots):
         zona = s.material.name.split(".", 1)[-1]
@@ -507,12 +509,12 @@ def construir(a: dict) -> None:
     extras = {"t6mm_slug": a["id"], "t6mm_nivel": "T0", "t6mm_ilustrativa": True}
     exportar(malla, salida / "_build/lod0.glb", extras)
 
-    # LOD1: la misma malla (con sus UV) simplificada a la mitad
+    # LOD1 (móvil): la misma malla (con sus UV) simplificada; sin tangentes (el visor las deriva en el sombreador)
     simplificar(malla, max(2000, int(informe["triangulos_lod0"] * float(a.get("ratio_lod1", 0.5)))))
     informe["triangulos_lod1"] = triangulos([malla])
     informe["iou_lod1_blender"] = iou(orig, mascaras([malla], marco))
     log("LOD1", informe["triangulos_lod1"], "tri", informe["iou_lod1_blender"])
-    exportar(malla, salida / "_build/lod1.glb", extras)
+    exportar(malla, salida / "_build/lod1.glb", extras, tangentes=False)
     (salida / "_build" / "informe-blender.json").write_text(json.dumps(informe, indent=1), encoding="utf-8")
     log("LISTO", salida)
 
