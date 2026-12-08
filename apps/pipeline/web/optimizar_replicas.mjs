@@ -125,7 +125,7 @@ async function probarThree(bytes) {
       }
     });
     gltf.scene.updateMatrixWorld(true);
-    const { Box3 } = await cargar('three');
+    const { Box3 } = await cargar('three/src/math/Box3.js');
     const caja = new Box3().setFromObject(gltf.scene);
     const tam = caja.max.clone().sub(caja.min);
     return {

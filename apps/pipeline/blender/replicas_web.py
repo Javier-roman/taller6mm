@@ -225,6 +225,12 @@ def unir(obs, nombre: str):
     o.name = nombre
     o.data.name = nombre
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # solo triángulos: el exportador no calcula tangentes en n-gonos (y el visor las necesita para el mapa de normales)
+    m = o.modifiers.new("triangular", "TRIANGULATE")
+    if hasattr(m, "keep_custom_normals"):  # desde Blender 4.1 se conservan siempre
+        m.keep_custom_normals = True
+    m.quad_method, m.ngon_method = "BEAUTY", "BEAUTY"
+    bpy.ops.object.modifier_apply(modifier=m.name)
     return o
 
 
@@ -360,6 +366,9 @@ def materiales_export(o, metal_por_zona: dict) -> None:
     for slot in o.material_slots:
         viejo = slot.material
         zona = viejo.name.split(".", 1)[1] if "." in viejo.name else viejo.name
+        previo = bpy.data.materials.get(f"mat.{zona}")
+        if previo is not None:  # que el nombre exportado sea exactamente `mat.<zona>`
+            previo.name = f"_previo.{zona}"
         m = bpy.data.materials.new(f"mat.{zona}")
         m.use_nodes = True
         p = principled(m)
@@ -406,18 +415,31 @@ def construir(a: dict) -> None:
     informe["partes_origen"] = len(obs)
     lo, hi = caja(obs)
     informe["caja_m"] = [round(x, 5) for x in (hi - lo)]
+    if a.get("limpio"):
+        # la malla reconstruida contra el GLB limpio de la tanda 5 (las booleanas pueden variar unas caras)
+        antes = set(bpy.context.scene.objects)
+        bpy.ops.import_scene.gltf(filepath=a["limpio"])
+        limpio = [o for o in bpy.context.scene.objects if o not in antes and o.type == "MESH"]
+        marco0 = marco_de(lo, hi, 2048)
+        informe["iou_frente_a_limpio"] = iou(mascaras(obs, marco0), mascaras(limpio, marco0))
+        informe["triangulos_limpio"] = triangulos(limpio)
+        for o in [o for o in bpy.context.scene.objects if o not in antes]:
+            bpy.data.objects.remove(o, do_unlink=True)
+    estado = "hash ok" if informe["hash_coincide"] else "HASH DISTINTO"
     log(
         "RECONSTRUIDA",
         len(obs),
         "partes",
         informe["triangulos_origen"],
         "tri",
-        "hash ok" if informe["hash_coincide"] else "HASH DISTINTO",
+        estado,
+        informe.get("iou_frente_a_limpio"),
     )
     if not informe["hash_coincide"]:
-        raise SystemExit(
-            f"hash de geometría distinto del de _limpios: {meta['hash_geometria_limpia']} != {a.get('hash')}"
-        )
+        casi = informe.get("iou_frente_a_limpio") and min(informe["iou_frente_a_limpio"].values()) >= 0.999
+        if not casi:
+            raise SystemExit(f"geometría distinta de _limpios: {meta['hash_geometria_limpia']} != {a.get('hash')}")
+        log("AVISO: hash distinto, pero la silueta coincide con el GLB limpio (IoU >= 0,999 en las tres vistas)")
 
     res2d = tuple(int(x) for x in a.get("res2d", "1200x800").split("x"))
     if "vistas" in pasos:
@@ -517,6 +539,18 @@ def comprobar(a: dict) -> None:
         "iou": iou(orig, mascaras(obs, marco)),
         "materiales": sorted({s.material.name for o in obs for s in o.material_slots if s.material}),
         "imagenes": sorted(i.name for i in bpy.data.images if i.source == "FILE"),
+        "entradas_con_textura": sorted(
+            {
+                f"{s.material.name}:{e.name}"
+                for o in obs
+                for s in o.material_slots
+                if s.material and s.material.use_nodes
+                for n in s.material.node_tree.nodes
+                if n.bl_idname == "ShaderNodeBsdfPrincipled"
+                for e in n.inputs
+                if e.name in ("Base Color", "Roughness", "Metallic", "Normal") and e.is_linked
+            }
+        ),
     }
     lo, hi = caja(obs)
     res["caja_m"] = [round(x, 5) for x in (hi - lo)]
@@ -532,6 +566,8 @@ def comprobar(a: dict) -> None:
         sc.render.resolution_x, sc.render.resolution_y = 1200, 800
         sc.render.film_transparent = False
         sc.view_settings.view_transform = "AgX"
+        sc.view_settings.look = "AgX - Medium High Contrast"
+        sc.view_settings.exposure = -1.6  # la misma exposición que los renders del registro
         w = bpy.data.worlds.new("w")
         w.use_nodes = True
         w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.05, 0.05, 0.055, 1)
@@ -539,7 +575,7 @@ def comprobar(a: dict) -> None:
         sc.world = w
         centro = (lo + hi) / 2
         diag = (hi - lo).length
-        for nombre, az, el, energia in (("clave", -40, 35, 900), ("relleno", 60, 10, 250), ("contorno", 170, 50, 700)):
+        for nombre, az, el, energia in (("clave", -40, 35, 120), ("relleno", 60, 10, 40), ("contorno", 170, 50, 240)):
             luz = bpy.data.objects.new(nombre, bpy.data.lights.new(nombre, "AREA"))
             luz.data.energy = energia * diag * diag
             luz.data.size = diag * 0.8

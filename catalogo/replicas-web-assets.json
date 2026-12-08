@@ -181,7 +181,71 @@
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
       "nota_aspecto": null,
-      "nota_aspecto_comentario": null
+      "nota_aspecto_comentario": null,
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem.glb",
+          "sha256": "a7fc7b5435516f7100ddf7f60619862b344642dd151cefd14d66d038d2794ce2",
+          "bytes": 497584,
+          "triangulos": 28416,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 24438,
+            "orm": 71552,
+            "normal": 29622
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 0.99998,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 28416,
+            "materiales": ["mat.metal", "mat.polimero", "mat.polimero_punteado"],
+            "caja_m": [0.20007, 0.12164, 0.02093],
+            "avisos": []
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem-lod1.glb",
+          "sha256": "455fd23e8d8bf08cabc3276b5bb9d47696d270dbb3ce724198785a648722bf16",
+          "bytes": 280684,
+          "triangulos": 14207,
+          "textura_lado_px": 512,
+          "bytes_texturas": {
+            "color": 9838,
+            "orm": 28036,
+            "normal": 5442
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99997,
+            "planta": 0.99993,
+            "frente": 0.99996
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 14207,
+            "materiales": ["mat.metal", "mat.polimero", "mat.polimero_punteado"],
+            "caja_m": [0.20007, 0.12164, 0.02093],
+            "avisos": []
+          }
+        }
+      }
     },
     {
       "slug": "pistola-1911-solid3ddd",
@@ -222,7 +286,71 @@
       "sockets": [],
       "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
       "nota_aspecto": null,
-      "nota_aspecto_comentario": null
+      "nota_aspecto_comentario": null,
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd.glb",
+          "sha256": "0871b25b924e02e00c599a67d189173cd0e76e806696b103b328a8848136a710",
+          "bytes": 465708,
+          "triangulos": 16326,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 50442,
+            "orm": 107652,
+            "normal": 13684
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 1,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 16323,
+            "materiales": ["mat.madera", "mat.metal"],
+            "caja_m": [0.22203, 0.14033, 0.03071],
+            "avisos": []
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd-lod1.glb",
+          "sha256": "ffc2d63c4cf05dcd4fb1c032c6cb12a4c8ab98d5357ab22f99aaaf58c562359d",
+          "bytes": 252472,
+          "triangulos": 8162,
+          "textura_lado_px": 512,
+          "bytes_texturas": {
+            "color": 20074,
+            "orm": 45704,
+            "normal": 3292
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99953,
+            "planta": 0.99882,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 8162,
+            "materiales": ["mat.madera", "mat.metal"],
+            "caja_m": [0.22202, 0.1403, 0.03071],
+            "avisos": []
+          }
+        }
+      }
     }
   ]
 }
