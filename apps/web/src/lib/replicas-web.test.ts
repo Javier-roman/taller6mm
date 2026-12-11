@@ -3,7 +3,14 @@ import path from 'node:path';
 import { ReplicasWebSchema, ReplicaWebAssetsManifestSchema } from '@taller6mm/domain';
 import { describe, expect, it } from 'vitest';
 import datosJson from '../components/replicas/replicas-web.json';
-import { claveReplica, clavesPermitidas, estadosServibles, rutaReplica, servirReplica } from './replicas-web';
+import {
+  claveReplica,
+  clavesPermitidas,
+  datosVisor,
+  estadosServibles,
+  rutaReplica,
+  servirReplica,
+} from './replicas-web';
 import type { CubetaVistas } from './vistas';
 
 const datos = ReplicasWebSchema.parse(datosJson);
@@ -165,5 +172,24 @@ describe('servirReplica', () => {
     expect(await servirReplica(new Request(url(ruta), { method: 'POST' }), cubeta, permitidas)).toBeNull();
     expect(await servirReplica(new Request(url(ruta)), undefined, permitidas)).toBeNull();
     expect(await servirReplica(new Request(url(ruta)), cubetaCon({}), permitidas)).toBeNull();
+  });
+});
+
+describe('datosVisor', () => {
+  it('da las rutas del modelo y las tres vistas en preview, y nada en producción', () => {
+    const v = datosVisor(datos, 'akm-lamoot', 'preview');
+    expect(v?.vistas.map((x) => x.id)).toEqual(['tres-cuartos', 'lateral', 'frontal']);
+    expect(v?.modelo.lod0).toMatch(/^\/assets\/replicas\/[0-9a-f]{12}\/akm-lamoot\/akm-lamoot\.glb$/);
+    expect(v?.modelo.lod1).toMatch(/akm-lamoot-lod1\.glb$/);
+    expect(datosVisor(datos, 'akm-lamoot', 'production')).toBeNull();
+    expect(datosVisor(datos, 'akm-lamoot', undefined)).toBeNull();
+    expect(datosVisor(datos, 'no-existe', 'preview')).toBeNull();
+  });
+
+  it('cada ruta generada es una que el Worker acepta', () => {
+    const permitidas = clavesPermitidas(datos, 'preview');
+    const v = datosVisor(datos, 'glock-locarem', 'preview');
+    for (const ruta of [...Object.values(v?.modelo ?? {}), ...(v?.vistas.map((x) => x.url) ?? [])])
+      expect(permitidas.has(claveReplica(ruta) ?? ''), ruta).toBe(true);
   });
 });

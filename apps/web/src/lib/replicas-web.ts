@@ -56,3 +56,26 @@ export async function servirReplica(
   const ext = clave.endsWith('.glb') ? 'glb' : 'webp';
   return servirObjeto(request, cubeta, clave, TIPO_CONTENIDO[ext]);
 }
+
+export interface DatosVisor {
+  modelo: { lod0: string; lod1: string };
+  vistas: { id: 'lateral' | 'tres-cuartos' | 'frontal'; etiqueta: string; url: string; ancho: number; alto: number }[];
+}
+
+const ETIQUETAS = { 'tres-cuartos': 'Tres cuartos', lateral: 'Lateral', frontal: 'Frontal' } as const;
+
+/**
+ * Rutas del visor de una réplica, o null si no hay archivos servibles en este entorno (réplica sin modelo, o con un
+ * estado que el entorno no sirve: en producción, todo lo que no sea `publico`).
+ */
+export function datosVisor(datos: ReplicasWeb, slug: string, entorno: string | undefined): DatosVisor | null {
+  const r = datos.replicas[slug];
+  if (!r || !estadosServibles(entorno).includes(r.estado)) return null;
+  return {
+    modelo: { lod0: rutaReplica(slug, r.lod0), lod1: rutaReplica(slug, r.lod1) },
+    vistas: (['tres-cuartos', 'lateral', 'frontal'] as const).map((id) => {
+      const v = r.vistas[id];
+      return { id, etiqueta: ETIQUETAS[id], url: rutaReplica(slug, v), ancho: v.ancho, alto: v.alto };
+    }),
+  };
+}

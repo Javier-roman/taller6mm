@@ -2,7 +2,7 @@
 // puro (SEO, rendimiento, teclado). Reglas de honestidad (ADR-0011): el nivel del asset siempre se ve,
 // los datos de ejemplo llevan DEMO, lo desconocido lo dice y ninguna cota aparece sin su fuente.
 
-import type { FichaPieza, FichaPlataforma, FichaReplica, InterfazVista } from '@taller6mm/db/consultas';
+import type { ActivoVista, FichaPieza, FichaPlataforma, FichaReplica, InterfazVista } from '@taller6mm/db/consultas';
 import type { CotaVista } from '@taller6mm/domain';
 import { fidelityLabel } from '@taller6mm/domain';
 import {
@@ -241,27 +241,87 @@ function Interfaces({ lista }: { lista: InterfazVista[] }) {
 }
 
 /** Hueco del visor: honesto. Aún no hay modelo 3D publicable; cuando exista se enchufa aquí sin tocar la ficha. */
-function Visor({ ficha }: { ficha: Ficha }) {
+/** Texto con sus URL https como enlaces (la atribución CC lleva la ficha del modelo y la licencia). Nada se interpreta como HTML. */
+function TextoConEnlaces({ texto }: { texto: string }) {
+  const partes = texto.split(/(https:\/\/[^\s)»"]+)/);
+  return (
+    <>
+      {partes.map((parte, i) => {
+        if (!/^https:\/\//.test(parte)) return parte;
+        const url = parte.replace(/[.,;]+$/, '');
+        const cola = parte.slice(url.length);
+        return (
+          <span key={i}>
+            <a href={url} rel="noopener noreferrer nofollow" target="_blank" className="break-all">
+              {url}
+              <span className="t6-sr"> (se abre en otra pestaña)</span>
+            </a>
+            {cola}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+const LICENCIA = {
+  cc0: 'CC0 1.0 (dedicación al dominio público)',
+  'cc-by': 'CC BY 4.0 (reconocimiento)',
+  own: 'Modelo propio',
+  ceded: 'Cedido al proyecto',
+} as const;
+
+/** Procedencia visible del modelo 3D de una réplica: licencia, atribución exacta y «derivada de…». Solo con el activo visible. */
+function OrigenDelModelo({ activo }: { activo: ActivoVista }) {
+  return (
+    <section aria-label="Origen y licencia del modelo" className="flex flex-col gap-3" data-origen-modelo>
+      <h3 className="font-rotulo text-s uppercase tracking-rotulo text-fde">Origen y licencia del modelo</h3>
+      <dl className="m-0">
+        {activo.licenciaModelo ? <Dato etiqueta="Licencia">{LICENCIA[activo.licenciaModelo]}</Dato> : null}
+        {activo.atribucion ? (
+          <Dato etiqueta="Atribución">
+            <span data-atribucion>
+              <TextoConEnlaces texto={activo.atribucion} />
+            </span>
+          </Dato>
+        ) : null}
+        {activo.derivada ? (
+          <Dato etiqueta="Derivada de">
+            <span data-derivada>{activo.derivada}</span>
+          </Dato>
+        ) : null}
+      </dl>
+    </section>
+  );
+}
+
+function Visor({ ficha, children }: { ficha: Ficha; children?: ReactNode }) {
   const nivel = ficha.tipo === 'platform' ? null : ficha.nivel;
   const activo = ficha.tipo === 'platform' ? null : ficha.activo;
+  // Con modelo servible (estado visible en este entorno) el visor sustituye al hueco «próximamente».
+  const conModelo = ficha.tipo === 'replica' && activo?.visible === true && children != null;
   return (
     <Placa as="div" titulo="Visor" nivelTitulo={2} codigo="VIS-01" className="h-full">
-      <div
-        className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-m border border-dashed border-trazo-fuerte bg-negro-pavonado p-6 text-center"
-        data-visor="proximamente"
-      >
-        <span className="text-laton" aria-hidden="true">
-          <IconoModelo />
-        </span>
-        <Rotulo tinta="laton" tamano="s" as="p">
-          Modelo 3D próximamente
-        </Rotulo>
-        <p className="max-w-entradilla text-s text-niebla">
-          {activo
-            ? `Hay un modelo ${activo.vista.toUpperCase()} interno en preparación. Todavía no se publica.`
-            : 'Todavía no hay un modelo de esta pieza. No mostramos una forma genérica haciéndola pasar por la real.'}
-        </p>
-      </div>
+      {conModelo ? (
+        children
+      ) : (
+        <div
+          className="flex min-h-72 flex-col items-center justify-center gap-4 rounded-m border border-dashed border-trazo-fuerte bg-negro-pavonado p-6 text-center"
+          data-visor="proximamente"
+        >
+          <span className="text-laton" aria-hidden="true">
+            <IconoModelo />
+          </span>
+          <Rotulo tinta="laton" tamano="s" as="p">
+            Modelo 3D próximamente
+          </Rotulo>
+          <p className="max-w-entradilla text-s text-niebla">
+            {activo
+              ? `Hay un modelo ${activo.vista.toUpperCase()} interno en preparación. Todavía no se publica.`
+              : 'Todavía no hay un modelo de esta pieza. No mostramos una forma genérica haciéndola pasar por la real.'}
+          </p>
+        </div>
+      )}
       <div className="flex flex-col items-start gap-3">
         <InsigniaFidelidad nivel={nivel} />
         {nivel ? (
@@ -272,6 +332,23 @@ function Visor({ ficha }: { ficha: Ficha }) {
         ) : (
           <p className="text-s text-niebla">Sin representación verificada de esta plataforma.</p>
         )}
+        {conModelo ? (
+          <>
+            <Aviso tipo="provisional" titulo="Modelo ilustrativo">
+              Proporciones aproximadas, sin medidas: es una forma ilustrativa a partir de un modelo 3D de licencia
+              abierta, no la réplica exacta de ningún fabricante ni modelo comercial.
+            </Aviso>
+            {activo?.estado === 'preview' ? (
+              <p className="text-s text-niebla" data-estado-publicacion="preview">
+                <Chip tono="aviso" sinIcono>
+                  Solo en la versión de pruebas
+                </Chip>{' '}
+                Este modelo está pendiente de la revisión de su procedencia y aún no se publica.
+              </p>
+            ) : null}
+            {activo ? <OrigenDelModelo activo={activo} /> : null}
+          </>
+        ) : null}
       </div>
     </Placa>
   );
@@ -306,7 +383,7 @@ function Cabecera({ ficha }: { ficha: Ficha }) {
         {ficha.tipo === 'platform' ? <Chip sinIcono>{ficha.familia}</Chip> : null}
         {ficha.tipo === 'replica' ? (
           <>
-            <Chip sinIcono>{ficha.marca}</Chip>
+            {ficha.marca ? <Chip sinIcono>{ficha.marca}</Chip> : <Desconocido>Marca desconocida</Desconocido>}
             <Chip sinIcono>{ficha.plataforma.nombre}</Chip>
           </>
         ) : null}
@@ -346,7 +423,7 @@ function DatosGenerales({ ficha }: { ficha: Ficha }) {
       ) : null}
       {ficha.tipo === 'replica' ? (
         <>
-          <Dato etiqueta="Marca">{ficha.marca}</Dato>
+          <Dato etiqueta="Marca">{ficha.marca ?? <Desconocido />}</Dato>
           <Dato etiqueta="Modelo">{ficha.modelo}</Dato>
           <Dato etiqueta="Plataforma">
             <a href={`/plataformas/${ficha.plataforma.id}`}>{ficha.plataforma.nombre}</a>
@@ -384,7 +461,7 @@ function DatosGenerales({ ficha }: { ficha: Ficha }) {
   );
 }
 
-export function FichaCatalogo({ ficha }: { ficha: Ficha }) {
+export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: ReactNode }) {
   const interfaces = ficha.tipo === 'replica' ? null : ficha.interfaces;
   return (
     <div className="mx-auto flex max-w-pagina flex-col gap-12 px-4 py-8 tablet:px-8 tablet:py-12">
@@ -398,7 +475,7 @@ export function FichaCatalogo({ ficha }: { ficha: Ficha }) {
       ) : null}
 
       <div className="grid gap-8 escritorio:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Visor ficha={ficha} />
+        <Visor ficha={ficha}>{children}</Visor>
         <Placa as="section" titulo="Datos" nivelTitulo={2} codigo="DAT-01">
           <DatosGenerales ficha={ficha} />
         </Placa>
@@ -426,8 +503,9 @@ export function FichaCatalogo({ ficha }: { ficha: Ficha }) {
           {ficha.replicas.length ? (
             <ul className="flex flex-col gap-2">
               {ficha.replicas.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className="flex flex-wrap items-center gap-3">
                   <a href={`/replicas/${r.id}`}>{r.titulo}</a>
+                  <InsigniaFidelidad nivel={r.nivel} compacta />
                 </li>
               ))}
             </ul>
