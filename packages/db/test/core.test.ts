@@ -38,6 +38,7 @@ describe('0001_catalogo', () => {
       '0001_catalogo.sql',
       '0002_partes_nombre_y_poses.sql',
       '0003_interfaz_nota.sql',
+      '0004_replica_assets_publicacion.sql',
     ]);
     const tables = await db
       .prepare(
@@ -237,5 +238,51 @@ describe('0003_interfaz_nota (aditiva)', () => {
     expect(porNombre['note']).toBe(0);
     expect(porNombre['platform_id']).toBe(1);
     expect(porNombre['interface_id']).toBe(1);
+  });
+});
+
+describe('0004_replica_assets_publicacion (aditiva)', () => {
+  const insertar = (id: string, extra: string, valores: string) =>
+    `INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable ${extra}) VALUES ('${id}', 'pieza-a', '3d', 'T0', ${valores})`;
+
+  test('añade columnas nuevas y las filas existentes quedan «interno» y sin atribución', async () => {
+    const columnas = await db
+      .prepare('SELECT name, "notnull" AS obligatoria FROM pragma_table_info(\'assets\')')
+      .all<{ name: string; obligatoria: number }>();
+    const porNombre = Object.fromEntries(columnas.results.map((c) => [c.name, c.obligatoria]));
+    expect(porNombre['publication_state']).toBe(1);
+    for (const nueva of ['attribution', 'derivation', 'provenance_reviewed_by', 'provenance_reviewed_on'])
+      expect(porNombre[nueva], nueva).toBe(0);
+    await run(
+      "INSERT INTO assets (id, part_id, view, level, license_status, is_demo) VALUES ('antes-0004', 'pieza-a', '3d', 'T0', 'own', 1)",
+    );
+    const fila = await db
+      .prepare("SELECT publication_state AS e, attribution AS a FROM assets WHERE id = 'antes-0004'")
+      .first<{ e: string; a: string | null }>();
+    expect(fila).toEqual({ e: 'interno', a: null });
+  });
+
+  test('un estado fuera de la lista se rechaza', async () => {
+    expect(await rejects(insertar('mal-estado', ', publication_state', "'cc0', 1, 0, 'oculto'"))).toBe(true);
+  });
+
+  test('«preview» admite CC con atribución, pero no una referencia de terceros', async () => {
+    expect(
+      (await run(insertar('prev-ok', ', publication_state, attribution', "'cc-by', 1, 0, 'preview', 'Atribución'")))
+        .success,
+    ).toBe(true);
+    expect(
+      await rejects(insertar('prev-tercero', ', publication_state', "'third-party-reference', 1, 0, 'preview'")),
+    ).toBe(true);
+  });
+
+  test('«publico» exige publishable, no ser demo, la revisión humana y una licencia propia o abierta', async () => {
+    const cols = ', publication_state, provenance_reviewed_by, provenance_reviewed_on';
+    const revision = "'publico', 'Javi', '2026-12-11'";
+    expect((await run(insertar('pub-ok', cols, `'cc0', 0, 1, ${revision}`))).success).toBe(true);
+    expect(await rejects(insertar('pub-demo', cols, `'cc0', 1, 1, ${revision}`))).toBe(true);
+    expect(await rejects(insertar('pub-no-publishable', cols, `'cc0', 0, 0, ${revision}`))).toBe(true);
+    expect(await rejects(insertar('pub-sin-revision', ', publication_state', "'cc0', 0, 1, 'publico'"))).toBe(true);
+    expect(await rejects(insertar('pub-tercero', cols, `'third-party-reference', 0, 1, ${revision}`))).toBe(true);
   });
 });

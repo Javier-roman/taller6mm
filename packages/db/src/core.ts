@@ -33,6 +33,7 @@ export const DIMENSION_SUBJECT_TYPES = ['interface', 'platform', 'part_family', 
 export const DIMENSION_STATUS = ['verified', 'cited', 'pending'] as const;
 export const DIMENSION_UNIT = ['mm', 'count'] as const;
 export const ASSET_VIEW = ['2d', '3d'] as const;
+export const ASSET_PUBLICATION = ['interno', 'preview', 'publico'] as const;
 export const ASSET_LICENSE = ['own', 'ceded', 'cc0', 'cc-by', 'third-party-reference'] as const;
 
 // --- Marcas, plataformas e interfaces --------------------------------------------------------------
@@ -359,6 +360,19 @@ export const assets = sqliteTable(
     r2Key: text('r2_key'),
     sha256: text('sha256'),
     publishable: integer('publishable', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * Estado de publicación (0004): `interno` no sale de casa; `preview` se ve solo fuera de producción, con su atribución;
+     * `publico` es lo único que se sirve en producción y exige `publishable` y la revisión humana de procedencia.
+     * Las reglas cruzadas (`publico` ⇒ publishable, revisión y no demo; `preview` ⇒ no third-party) las comprueba un
+     * CHECK de columna en la migración 0004 (SQLite no admite añadir un CHECK de tabla sin reconstruirla).
+     */
+    publicationState: text('publication_state', { enum: ASSET_PUBLICATION }).notNull().default('interno'),
+    /** Atribución exacta de la licencia (CC BY la exige; se da también en CC0). NULL = sin atribución. */
+    attribution: text('attribution'),
+    /** «Derivada de X de Y»: qué se modificó del modelo de origen. */
+    derivation: text('derivation'),
+    provenanceReviewedBy: text('provenance_reviewed_by'),
+    provenanceReviewedOn: text('provenance_reviewed_on'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
   },
   (t) => [
