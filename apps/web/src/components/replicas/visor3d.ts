@@ -57,7 +57,7 @@ const SENSIBILIDAD = 0.006; // rad por píxel arrastrado
 
 export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
   const canvas = document.createElement('canvas');
-  canvas.className = 't6-visor__lienzo';
+  canvas.className = 'absolute inset-[0] block h-full w-full touch-pan-y';
   canvas.setAttribute('aria-hidden', 'true');
   o.contenedor.appendChild(canvas);
 

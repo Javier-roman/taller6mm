@@ -180,8 +180,8 @@ test.describe('búsqueda', () => {
   test('estado vacío honesto y parámetros inválidos con aviso', async ({ page }) => {
     await page.goto('/buscar?q=zzzzzqx');
     await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('No hay resultados');
-    await page.goto('/buscar?tipo=replica');
-    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('Todavía no hay modelos concretos');
+    await page.goto('/buscar?tipo=replica&q=zzzzzqx');
+    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('Hoy solo hay unos pocos modelos');
     await page.goto('/buscar?pagina=999');
     await expect(page.getByText('Algún filtro no era válido')).toBeVisible();
   });

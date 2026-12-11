@@ -295,6 +295,30 @@ function OrigenDelModelo({ activo }: { activo: ActivoVista }) {
   );
 }
 
+/** Aviso, estado de publicación y procedencia del modelo 3D de una réplica: debajo del visor, a todo el ancho. */
+function SeccionModelo({ activo }: { activo: ActivoVista }) {
+  return (
+    <section aria-labelledby="modelo" className="flex flex-col gap-4" data-seccion-modelo>
+      <h2 id="modelo" className="font-grabado text-2xl tracking-grabado text-hueso">
+        Sobre el modelo 3D
+      </h2>
+      <Aviso tipo="provisional" titulo="Modelo ilustrativo">
+        Proporciones aproximadas, sin medidas: es una forma ilustrativa a partir de un modelo 3D de licencia abierta, no
+        la réplica exacta de ningún fabricante ni modelo comercial. No mostramos ninguna cota que no tenga fuente.
+      </Aviso>
+      {activo.estado === 'preview' ? (
+        <p className="max-w-lectura text-niebla" data-estado-publicacion="preview">
+          <Chip tono="aviso" sinIcono>
+            Solo en la versión de pruebas
+          </Chip>{' '}
+          Este modelo está pendiente de la revisión de su procedencia y aún no se publica.
+        </p>
+      ) : null}
+      <OrigenDelModelo activo={activo} />
+    </section>
+  );
+}
+
 function Visor({ ficha, children }: { ficha: Ficha; children?: ReactNode }) {
   const nivel = ficha.tipo === 'platform' ? null : ficha.nivel;
   const activo = ficha.tipo === 'platform' ? null : ficha.activo;
@@ -333,21 +357,9 @@ function Visor({ ficha, children }: { ficha: Ficha; children?: ReactNode }) {
           <p className="text-s text-niebla">Sin representación verificada de esta plataforma.</p>
         )}
         {conModelo ? (
-          <>
-            <Aviso tipo="provisional" titulo="Modelo ilustrativo">
-              Proporciones aproximadas, sin medidas: es una forma ilustrativa a partir de un modelo 3D de licencia
-              abierta, no la réplica exacta de ningún fabricante ni modelo comercial.
-            </Aviso>
-            {activo?.estado === 'preview' ? (
-              <p className="text-s text-niebla" data-estado-publicacion="preview">
-                <Chip tono="aviso" sinIcono>
-                  Solo en la versión de pruebas
-                </Chip>{' '}
-                Este modelo está pendiente de la revisión de su procedencia y aún no se publica.
-              </p>
-            ) : null}
-            {activo ? <OrigenDelModelo activo={activo} /> : null}
-          </>
+          <p className="text-s text-niebla" data-aviso-ilustrativo>
+            Modelo ilustrativo: proporciones aproximadas, sin medidas.
+          </p>
         ) : null}
       </div>
     </Placa>
@@ -480,6 +492,10 @@ export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: Re
           <DatosGenerales ficha={ficha} />
         </Placa>
       </div>
+
+      {ficha.tipo === 'replica' && ficha.activo?.visible && children != null ? (
+        <SeccionModelo activo={ficha.activo} />
+      ) : null}
 
       <section aria-labelledby="cotas" className="flex flex-col gap-4">
         <h2 id="cotas" className="font-grabado text-2xl tracking-grabado text-hueso">

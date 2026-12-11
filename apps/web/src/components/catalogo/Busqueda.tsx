@@ -88,7 +88,7 @@ export function ListaResultados({ params, respuesta }: { params: ParametrosBusqu
       <div className="t6-mensaje t6-mensaje--desconocido" data-estado-busqueda="vacio">
         <p>
           {sinReplicas
-            ? 'Todavía no hay modelos concretos de fabricante en el catálogo: se añaden uno a uno, cada uno con su fuente.'
+            ? 'No hay réplicas con estos criterios. Hoy solo hay unos pocos modelos ilustrativos: se añaden uno a uno, cada uno con su fuente.'
             : 'No hay resultados con estos criterios.'}
         </p>
         <p>

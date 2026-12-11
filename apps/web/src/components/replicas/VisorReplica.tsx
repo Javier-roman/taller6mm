@@ -168,7 +168,7 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
             width={actual.ancho}
             height={actual.alto}
             alt={`${nombre}: vista ${actual.etiqueta.toLowerCase()}, imagen ilustrativa sin medidas`}
-            className={en3d ? 'hidden' : 'absolute inset-0 h-full w-full object-contain'}
+            className={en3d ? 'hidden' : 'absolute inset-[0] h-full w-full object-contain'}
             decoding="async"
             data-vista2d={actual.id}
           />
@@ -183,19 +183,19 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
           aria-hidden={en3d ? undefined : true}
           onKeyDown={alTeclado}
           className={
-            en3d ? 'absolute inset-0 touch-pan-y cursor-grab' : 'invisible pointer-events-none absolute inset-0'
+            en3d ? 'absolute inset-[0] touch-pan-y cursor-grab' : 'invisible pointer-events-none absolute inset-[0]'
           }
           data-visor-3d={en3d ? 'listo' : 'oculto'}
         />
         {cargando ? (
-          <p className="absolute inset-x-0 bottom-3 text-center text-s text-niebla" role="status">
+          <p className="absolute inset-x-[0] bottom-3 text-center text-s text-niebla" role="status">
             Cargando el modelo 3D…
           </p>
         ) : null}
       </div>
 
       {en3d ? (
-        <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-0">
+        <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-[0]">
           <legend className="t6-sr">Controles del visor 3D</legend>
           <Boton
             aria-label="Girar a la izquierda"
@@ -238,7 +238,7 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
           </Boton>
         </fieldset>
       ) : (
-        <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-0">
+        <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-[0]">
           <legend className="t6-sr">Vistas 2D</legend>
           {vistas.map((v, i) => (
             <Boton key={v.id} aria-pressed={i === vista} onClick={() => setVista(i)}>
