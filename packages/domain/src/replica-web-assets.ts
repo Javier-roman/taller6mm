@@ -67,9 +67,11 @@ export const ReplicaWebAssetSchema = z
     plataforma: SlugSchema,
     titulo: z.string().min(1),
     /** Nombre corto editorial (el H1 de la ficha): el de la plataforma que imita la silueta, sin marca. */
-    nombre_corto: z.string().min(1).max(24),
+    nombre_corto: z.string().min(1).max(32),
     /** Entradilla de la ficha: una línea, sin cifras ni afirmaciones de exactitud. */
     descripcion: z.string().min(1).max(75),
+    /** Pendientes de revisión humana que no bloquean el esquema (p. ej. dudas de atribución). */
+    pendientes: z.array(z.string().min(1)).optional(),
     /** Forma general: decide la proporción del escenario del visor (fusil 2:1, pistola 3:2). */
     forma: z.enum(['fusil', 'pistola']),
     nivel: FidelityLevelSchema,

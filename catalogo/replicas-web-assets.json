@@ -212,7 +212,7 @@
       "atribucion_obligatoria": false,
       "atribucion": "«High-poly AK-47» de Lamoot (https://opengameart.org/content/high-poly-ak-47), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, ajustado a una silueta y con culata, freno y raíl propios.",
       "publishable": false,
-      "estado_publicacion": "preview",
+      "estado_publicacion": "interno",
       "revision_humana": null,
       "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5. Además, el registro la desaconseja para las baldas (cargador y guardamanos de AK clásico).",
       "fuente_web": {
@@ -346,9 +346,9 @@
     {
       "slug": "mk18-mrm0lten",
       "plataforma": "m4a1",
-      "titulo": "Carabina corta con guardamanos de raíles, ajustada a la silueta de un Mk18 de réplica",
-      "nombre_corto": "Mk18",
-      "descripcion": "Carabina corta con guardamanos de raíles, tipo Mk18",
+      "titulo": "Carabina AR corta con guardamanos de raíles, ajustada a la silueta de una carabina corta de réplica",
+      "nombre_corto": "Carabina AR corta con RIS",
+      "descripcion": "Carabina corta con guardamanos RIS cuadrado",
       "forma": "fusil",
       "nivel": "T0",
       "etiqueta_fidelidad": "ilustrativa",
@@ -509,7 +509,7 @@
       "slug": "glock-locarem",
       "plataforma": "glock-17",
       "titulo": "Pistola de polímero (silueta tipo Glock)",
-      "nombre_corto": "Glock 17",
+      "nombre_corto": "Pistola tipo Glock",
       "descripcion": "Pistola de polímero con silueta tipo Glock",
       "forma": "pistola",
       "nivel": "T0",
@@ -536,7 +536,7 @@
       "atribucion_obligatoria": false,
       "atribucion": "«High Poly Glock-18 (No-Textures)» de locarem (https://opengameart.org/content/high-poly-glock-18-no-textures), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, con estrías, raíl y empuñadura retocados.",
       "publishable": false,
-      "estado_publicacion": "preview",
+      "estado_publicacion": "interno",
       "revision_humana": null,
       "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero la procedencia no está clara: no consta que locarem sea el autor original del modelo (no se revisó su historial ni si se calcó de un juego), y la ficha es de una variante G18 (selectora) de una marca registrada; solo se usa la forma. Queda no publicable hasta la revisión humana (docs/05 §5).",
       "fuente_web": {
@@ -696,6 +696,9 @@
       "derivada": "Derivada de «Colt Pistol M1911A1 Game Asset» de solid3DDD (CC BY 4.0): sin las texturas, materiales y UV del original; estrías traseras de corredera talladas por booleana; cachas de nogal con cuadriculado horneado en el mapa de normales; materiales propios horneados; malla unida, desenvuelta y comprimida para la web.",
       "license_status": "cc-by",
       "atribucion_obligatoria": true,
+      "pendientes": [
+        "TODO atribución: el GLB trae como autor «Danut_Stanciu (sketchfab.com/solidmodelsproject)» y este manifiesto dice «solid3DDD». NO cambiar hasta que Javi lo confirme en la ficha de Sketchfab."
+      ],
       "atribucion": "«Colt Pistol M1911A1 Game Asset» de solid3DDD (https://sketchfab.com/3d-models/colt-pistol-m1911a1-game-asset-b2af7029a4694344a1290dee3cb7e6da), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificado: retexturizado, con estrías traseras talladas y cachas cuadriculadas.",
       "publishable": false,
       "estado_publicacion": "preview",
