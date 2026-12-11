@@ -7,7 +7,7 @@ Estado: **base lista** (11-12-2026). Esta carpeta es la fuente de verdad: los sc
 | | |
 |---|---|
 | VM | `300` · `web-taller6mm` · Ubuntu Server 24.04 LTS (imagen oficial de nube, suma SHA-256 verificada) |
-| Recursos | 5 núcleos · 26 GB de RAM · 150 GB de disco fino |
+| Recursos | 8 núcleos · 16 GB de RAM (mínimo 12 GB recuperable por el host) · 150 GB de disco fino · red virtio con 8 colas |
 | Red | `192.168.226.77/24` (red del servidor) y Tailscale `100.69.98.21` |
 | Acceso | Solo SSH con clave, usuario `taller6mm`, desde la red del servidor y Tailscale. Sin contraseña ni root |
 
