@@ -108,6 +108,10 @@ docs              Especificación, ADRs, informes de fase, runbooks, referencias
 - **Los agentes guardan su progreso.** Los cortes por el límite de cuota son frecuentes: todo agente (y la sesión principal con los worktrees de los agentes cortados) hace commit WIP cada pocos pasos en su rama, con los hooks de pre-commit activos y sin saltarlos. Nunca se deja trabajo solo en el disco sin commit.
 - Explica a Javi cada decisión importante en 2-3 líneas: qué, por qué y qué alternativa descartaste. Sin jerga innecesaria.
 - Nunca manejes credenciales de Javi: si hace falta iniciar sesión (wrangler, gh), dale el comando y lo ejecuta él.
+  - **Excepción acotada (Javi, 11-12-2026):** para su servidor Proxmox propio, y solo para la tarea concreta que él pida, puedes usar
+    las credenciales que él te dé en el chat. Nunca las escribas en ficheros, scripts, commits, memoria ni logs (pásalas solo por
+    variable de entorno en el comando), no las repitas en tus respuestas y recomiéndale cambiarlas después. Solo el propio acceso
+    que se pide: sin tocar las máquinas ni las reglas de otros usuarios, y sin exponer nada a internet.
 - **Nunca con privilegios de administrador**: si el aviso de inicio (`check-env`) detecta una sesión elevada, no instales dependencias ni ejecutes scripts. Pide a Javi que reinicie Claude Code desde una terminal normal.
 
 ## Definición de terminado
