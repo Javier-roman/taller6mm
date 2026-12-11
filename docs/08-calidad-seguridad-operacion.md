@@ -11,7 +11,7 @@ La de `CLAUDE.md`, más la revisión del subagente del área sin bloqueantes.
 | Integración | Workers con D1, R2 y colas locales | Vitest con el pool de Workers (workerd) | Cada endpoint y cada consumidor |
 | Contrato de fuentes | Parsers contra fixtures | Vitest | Cada fuente activa |
 | E2E | Flujos críticos | Playwright | Ver lista |
-| Regresión visual | Inicio, `/sistema` y el Banco con semillas fijas | Capturas de Playwright | Umbral de diferencia acordado |
+| Regresión visual | `/sistema` (16 secciones), `/estado`, `/bot` y La Armería (sala y dos hojas); el Banco cuando exista | `toHaveScreenshot` de Playwright en la imagen oficial (ver §2.1) | 0,01 % de píxeles distintos |
 | Accesibilidad | Todas las páginas | @axe-core/playwright + pruebas de teclado | 0 violaciones serias |
 | Rendimiento | Presupuestos | Lighthouse CI + size-limit | Ver §4 |
 | Seguridad | Dependencias, secretos, SAST, DAST ligero | OSV-Scanner, gitleaks, Semgrep CE, OWASP ZAP baseline (en preview) | 0 críticas o altas abiertas |
@@ -26,6 +26,14 @@ Flujos E2E críticos:
 7. Dar me gusta y comentar.
 8. Crear una alerta.
 9. Denunciar contenido.
+
+### 2.1 Regresión visual (S4)
+Código en `apps/web/e2e-visual/` (aparte de `pnpm e2e`); instrucciones completas en su `README.md`.
+- **Determinismo**: las pruebas corren siempre dentro de la imagen oficial de Playwright (`mcr.microsoft.com/playwright:v<versión>-noble@sha256:…`, la misma versión que el lockfile) con `scripts/visual.mjs`, en Windows y en el CI. Viewport 1440x900, movimiento reducido, zona UTC, un solo trabajador, fuentes cargadas, animaciones paradas y las fechas («Comprobado») enmascaradas. Las vistas horneadas de La Armería se sirven siempre como 404 y el póster se oculta: el nivel B queda fuera hasta que las imágenes estén disponibles en el CI.
+- **Umbral**: 0,01 % de píxeles distintos (`maxDiffPixelRatio: 0.0001`, ~130 px en 1440x900) y `threshold: 0.2` por píxel. Diferencia medida en el mismo contenedor: 0 px. Añadir una frase a `/estado` ya falla.
+- **Actualizar líneas base** (tras un cambio de diseño intencionado): `pnpm build`, `pnpm vr:actualizar`, revisar los PNG cambiados en el diff y subirlos en el mismo PR.
+- **Ver un fallo**: en el CI, artefacto `regresion-visual` (informe HTML con esperado, obtenido y diferencia); en local, `pnpm --filter @taller6mm/web exec playwright show-report vr-resultados/informe`.
+- **Peso**: 21 PNG, 1,6 MB en total, ninguno de más de 131 KB (`/sistema` se captura por secciones: la página entera pesaría 2,4 MB). Si crece, se pasará a Git LFS o a un artefacto del CI.
 
 ## 3. CI/CD (GitHub Actions)
 **En cada PR**, por orden:

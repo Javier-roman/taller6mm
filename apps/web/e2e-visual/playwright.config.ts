@@ -26,9 +26,10 @@ export default defineConfig({
       animations: 'disabled',
       caret: 'hide',
       scale: 'css',
-      // Margen por antialiasing del texto: 0,05 % de una captura de 1440x900 son ~650 px (una línea de 1 px de
-      // borde ocupa ~1.400 px y un botón entero, más), así que un cambio real de aspecto sigue fallando.
-      maxDiffPixelRatio: 0.0005,
+      // Margen mínimo (0,01 %: ~130 px en una captura de 1440x900) por si el antialiasing del texto varía entre
+      // máquinas del CI. En el mismo contenedor la diferencia medida es 0 px; un cambio de una letra o de un borde
+      // de 1 px de alto ya lo supera. Subirlo solo si el CI da falsos positivos demostrados.
+      maxDiffPixelRatio: 0.0001,
       threshold: 0.2,
     },
   },
