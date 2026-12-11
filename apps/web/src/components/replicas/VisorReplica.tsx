@@ -198,7 +198,11 @@ export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = tr
             width={actual.ancho}
             height={actual.alto}
             alt={`${nombre}: vista ${actual.etiqueta.toLowerCase()}, imagen ilustrativa sin medidas`}
-            className={en3d ? 'hidden' : 'absolute inset-[0] h-full w-full object-contain'}
+            className={
+              en3d
+                ? 'hidden'
+                : 'absolute inset-x-[0] top-[0] bottom-[4.25rem] h-[calc(100%-4.25rem)] w-full object-contain'
+            }
             decoding="async"
             data-vista2d={actual.id}
           />
@@ -213,7 +217,9 @@ export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = tr
           aria-hidden={en3d ? undefined : true}
           onKeyDown={alTeclado}
           className={
-            en3d ? 'absolute inset-[0] touch-pan-y cursor-grab' : 'invisible pointer-events-none absolute inset-[0]'
+            en3d
+              ? 'absolute inset-x-[0] top-[0] bottom-[4.25rem] touch-pan-y cursor-grab'
+              : 'invisible pointer-events-none absolute inset-x-[0] top-[0] bottom-[4.25rem]'
           }
           data-visor-3d={en3d ? 'listo' : 'oculto'}
         />

@@ -3,10 +3,13 @@
 // nativo (sin isla). `noindex,follow`: los resultados no se indexan, las fichas sí. Fuera del sitemap.
 import { env } from 'cloudflare:workers';
 import { buscar, leerParametros, opcionesFiltros } from '@taller6mm/db/consultas';
+import { ReplicasWebSchema } from '@taller6mm/domain';
 import { Aviso } from '@taller6mm/ui/componentes';
 import { FormularioBusqueda, ListaResultados } from '../components/catalogo/Busqueda';
+import replicasWeb from '../components/replicas/replicas-web.json';
 import PaginaCatalogo from '../layouts/PaginaCatalogo.astro';
 import { basesDe, urlAbsoluta } from '../lib/catalogo';
+import { datosVisor } from '../lib/replicas-web';
 import { origenActual } from '../lib/sitio';
 
 export const prerender = false;
@@ -20,6 +23,15 @@ const [filtros, respuesta] = await Promise.all([
   opcionesFiltros(bases.core),
   invalida ? Promise.resolve({ resultados: [], total: 0, pagina: 1, paginas: 0, truncada: false }) : buscar(bases, params, env.ENVIRONMENT),
 ]);
+const datosReplicas = ReplicasWebSchema.parse(replicasWeb);
+const miniaturas = Object.fromEntries(
+  respuesta.resultados
+    .filter((r) => r.tipo === 'replica')
+    .flatMap((r) => {
+      const v = datosVisor(datosReplicas, r.id, env.ENVIRONMENT)?.vistas.find((x) => x.id === 'lateral');
+      return v ? [[r.id, { url: v.url, ancho: v.ancho, alto: v.alto }]] : [];
+    }),
+);
 Astro.response.headers.set('cache-control', 'no-store');
 const canonical = urlAbsoluta(origenActual(Astro.url), '/buscar');
 ---
@@ -45,6 +57,6 @@ const canonical = urlAbsoluta(origenActual(Astro.url), '/buscar');
         </Aviso>
       )
     }
-    <ListaResultados params={params} respuesta={respuesta} />
+    <ListaResultados params={params} respuesta={respuesta} miniaturas={miniaturas} />
   </div>
 </PaginaCatalogo>

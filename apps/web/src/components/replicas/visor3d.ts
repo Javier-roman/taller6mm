@@ -120,7 +120,7 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
     const tg = Math.tan(fov / 2);
     const semiAncho = largo / 2 + fondo * 0.25;
     const semiAlto = tam.y / 2 + fondo * 0.15;
-    const d = Math.max(semiAncho / (tg * camara.aspect), semiAlto / tg) * 1.12 + fondo / 2;
+    const d = Math.max(semiAncho / (tg * camara.aspect), semiAlto / tg) * 1.18 + fondo / 2;
     return Math.max(d, esfera.radius * 0.5);
   };
 
@@ -289,6 +289,6 @@ function crearSombra(x: number, z: number, escenario: Escenario): Mesh {
   malla.rotation.x = -Math.PI / 2;
   // Los lados salen de la caja real del modelo (el largo va en X o en Z según el archivo), con un mínimo para que no sea una aguja.
   const minimo = Math.max(x, z) * 0.16;
-  malla.scale.set(Math.max(x * 1.2, minimo), Math.max(z * 1.2, minimo), 1);
+  malla.scale.set(Math.max(x * 0.95, minimo), Math.max(z * 1.1, minimo), 1);
   return malla;
 }

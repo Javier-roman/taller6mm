@@ -541,7 +541,7 @@ export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: Re
   // Réplica con modelo servible en este entorno: el escenario manda (2/3 del ancho, por encima del pliegue).
   const conModelo = ficha.tipo === 'replica' && ficha.activo?.visible === true && children != null;
   return (
-    <div className="mx-auto flex max-w-pagina flex-col gap-10 px-4 py-8 tablet:px-8">
+    <div className="mx-auto flex max-w-pagina flex-col gap-8 px-4 py-8 tablet:px-8">
       <Cabecera ficha={ficha} />
 
       {ficha.isDemo && !conModelo ? AVISO_DEMO : null}

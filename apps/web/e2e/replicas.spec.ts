@@ -130,6 +130,7 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
       return csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
     };
     expect(await scriptSrc('/replicas/akm-lamoot')).toContain("'wasm-unsafe-eval'");
+    expect(await scriptSrc('/replicas/akm-lamoot')).toContain("'self'");
     for (const otra of ['/', '/buscar', '/plataformas/m4a1', '/sistema']) {
       expect(await scriptSrc(otra), otra).not.toContain('wasm-unsafe-eval');
     }

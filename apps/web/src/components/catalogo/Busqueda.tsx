@@ -80,7 +80,18 @@ function enlacePagina(params: ParametrosBusqueda, pagina: number): string {
   return s ? `/buscar?${s}` : '/buscar';
 }
 
-export function ListaResultados({ params, respuesta }: { params: ParametrosBusqueda; respuesta: RespuestaBusqueda }) {
+/** Miniatura 2D de una réplica por su slug (solo las que se pueden enseñar en este entorno). */
+export type Miniaturas = Record<string, { url: string; ancho: number; alto: number }>;
+
+export function ListaResultados({
+  params,
+  respuesta,
+  miniaturas = {},
+}: {
+  params: ParametrosBusqueda;
+  respuesta: RespuestaBusqueda;
+  miniaturas?: Miniaturas;
+}) {
   const { resultados, total, pagina, paginas, truncada } = respuesta;
   if (resultados.length === 0) {
     const sinReplicas = params.tipo === 'replica';
@@ -114,11 +125,25 @@ export function ListaResultados({ params, respuesta }: { params: ParametrosBusqu
             key={`${r.tipo}-${r.id}`}
             className="relative flex flex-wrap items-center justify-between gap-3 border border-acero bg-carbon px-6 py-4 hover:bg-grafito"
           >
-            <div className="flex min-w-0 flex-col gap-1">
-              <a className="text-l text-hueso after:absolute after:inset-0 after:content-['']" href={r.href}>
-                {r.titulo}
-              </a>
-              {r.subtitulo ? <span className="text-s text-niebla">{r.subtitulo}</span> : null}
+            <div className="flex min-w-0 items-center gap-4">
+              {r.tipo === 'replica' && miniaturas[r.id] ? (
+                // Decorativa: el nombre del resultado ya está en el enlace de al lado.
+                <img
+                  src={miniaturas[r.id]?.url}
+                  width={miniaturas[r.id]?.ancho}
+                  height={miniaturas[r.id]?.alto}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-16 w-24 flex-none rounded-m border border-trazo-fuerte bg-negro-pavonado object-contain"
+                />
+              ) : null}
+              <div className="flex min-w-0 flex-col gap-1">
+                <a className="text-l text-hueso after:absolute after:inset-0 after:content-['']" href={r.href}>
+                  {r.titulo}
+                </a>
+                {r.subtitulo ? <span className="text-s text-niebla">{r.subtitulo}</span> : null}
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Chip sinIcono>{TIPO[r.tipo]}</Chip>
