@@ -1,0 +1,185 @@
+{
+  "esquema": 1,
+  "replicas": {
+    "ak105-lamoot": {
+      "estado": "preview",
+      "lod0": {
+        "archivo": "ak105-lamoot.glb",
+        "sha12": "c2179deed14b",
+        "bytes": 810864
+      },
+      "lod1": {
+        "archivo": "ak105-lamoot-lod1.glb",
+        "sha12": "44d087e5b421",
+        "bytes": 425784
+      },
+      "vistas": {
+        "lateral": {
+          "archivo": "lateral.webp",
+          "sha12": "3ba2fae3feb5",
+          "bytes": 20466,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "tres-cuartos": {
+          "archivo": "tres-cuartos.webp",
+          "sha12": "003a5fc3bbea",
+          "bytes": 24430,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "frontal": {
+          "archivo": "frontal.webp",
+          "sha12": "6a01a9929a0b",
+          "bytes": 13450,
+          "ancho": 1200,
+          "alto": 800
+        }
+      }
+    },
+    "akm-lamoot": {
+      "estado": "preview",
+      "lod0": {
+        "archivo": "akm-lamoot.glb",
+        "sha12": "e5b5fd14bfaa",
+        "bytes": 753400
+      },
+      "lod1": {
+        "archivo": "akm-lamoot-lod1.glb",
+        "sha12": "e6e88cf8e2ce",
+        "bytes": 380032
+      },
+      "vistas": {
+        "lateral": {
+          "archivo": "lateral.webp",
+          "sha12": "0e0850726fb0",
+          "bytes": 23830,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "tres-cuartos": {
+          "archivo": "tres-cuartos.webp",
+          "sha12": "66c88df91ffe",
+          "bytes": 27090,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "frontal": {
+          "archivo": "frontal.webp",
+          "sha12": "b9a7097d5f2b",
+          "bytes": 13230,
+          "ancho": 1200,
+          "alto": 800
+        }
+      }
+    },
+    "glock-locarem": {
+      "estado": "preview",
+      "lod0": {
+        "archivo": "glock-locarem.glb",
+        "sha12": "96f879471356",
+        "bytes": 475536
+      },
+      "lod1": {
+        "archivo": "glock-locarem-lod1.glb",
+        "sha12": "7860bb9a3eb2",
+        "bytes": 211780
+      },
+      "vistas": {
+        "lateral": {
+          "archivo": "lateral.webp",
+          "sha12": "a2b6fe9450f6",
+          "bytes": 27036,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "tres-cuartos": {
+          "archivo": "tres-cuartos.webp",
+          "sha12": "2382f3652c17",
+          "bytes": 30630,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "frontal": {
+          "archivo": "frontal.webp",
+          "sha12": "f302b2a85157",
+          "bytes": 12192,
+          "ancho": 1200,
+          "alto": 800
+        }
+      }
+    },
+    "mk18-mrm0lten": {
+      "estado": "preview",
+      "lod0": {
+        "archivo": "mk18-mrm0lten.glb",
+        "sha12": "bb01de595042",
+        "bytes": 1225688
+      },
+      "lod1": {
+        "archivo": "mk18-mrm0lten-lod1.glb",
+        "sha12": "09c21673ead9",
+        "bytes": 593000
+      },
+      "vistas": {
+        "lateral": {
+          "archivo": "lateral.webp",
+          "sha12": "fa623b5b6a36",
+          "bytes": 28042,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "tres-cuartos": {
+          "archivo": "tres-cuartos.webp",
+          "sha12": "bbafe2255099",
+          "bytes": 34996,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "frontal": {
+          "archivo": "frontal.webp",
+          "sha12": "c330fcaa9258",
+          "bytes": 14272,
+          "ancho": 1200,
+          "alto": 800
+        }
+      }
+    },
+    "pistola-1911-solid3ddd": {
+      "estado": "preview",
+      "lod0": {
+        "archivo": "pistola-1911-solid3ddd.glb",
+        "sha12": "645b7ef111f5",
+        "bytes": 435988
+      },
+      "lod1": {
+        "archivo": "pistola-1911-solid3ddd-lod1.glb",
+        "sha12": "8f7043d8f253",
+        "bytes": 185804
+      },
+      "vistas": {
+        "lateral": {
+          "archivo": "lateral.webp",
+          "sha12": "453e4e2ceffc",
+          "bytes": 32718,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "tres-cuartos": {
+          "archivo": "tres-cuartos.webp",
+          "sha12": "a2be0688cea9",
+          "bytes": 34430,
+          "ancho": 1200,
+          "alto": 800
+        },
+        "frontal": {
+          "archivo": "frontal.webp",
+          "sha12": "908aa1958872",
+          "bytes": 12686,
+          "ancho": 1200,
+          "alto": 800
+        }
+      }
+    }
+  }
+}

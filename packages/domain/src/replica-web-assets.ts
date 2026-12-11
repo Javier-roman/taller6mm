@@ -168,3 +168,25 @@ export const ReplicaWebAssetsManifestSchema = z
     if (new Set(slugs).size !== slugs.length) ctx.addIssue({ code: 'custom', message: 'Slugs repetidos' });
   });
 export type ReplicaWebAssetsManifest = z.infer<typeof ReplicaWebAssetsManifestSchema>;
+
+const Sha12 = z.string().regex(/^[0-9a-f]{12}$/);
+const Archivo = z.string().regex(/^[a-z0-9][a-z0-9-]*\.(?:glb|webp)$/);
+const ArchivoWeb = z.object({ archivo: Archivo, sha12: Sha12, bytes: z.number().int().positive() });
+const VistaWeb = ArchivoWeb.extend({ ancho: z.number().int().positive(), alto: z.number().int().positive() });
+const SlugReplica = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/** Contrato de `replicas-web.json` (derivado de `catalogo/replicas-web-assets.json` por scripts/replicas/replicas.mjs). */
+export const ReplicasWebSchema = z.object({
+  esquema: z.literal(1),
+  replicas: z.record(
+    SlugReplica,
+    z.object({
+      estado: PublicationStateSchema,
+      lod0: ArchivoWeb,
+      lod1: ArchivoWeb,
+      vistas: z.object({ lateral: VistaWeb, 'tres-cuartos': VistaWeb, frontal: VistaWeb }),
+    }),
+  ),
+});
+export type ReplicasWeb = z.infer<typeof ReplicasWebSchema>;
+export type ReplicaWeb = ReplicasWeb['replicas'][string];

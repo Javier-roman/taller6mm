@@ -25,7 +25,13 @@ export default defineConfig({
   trailingSlash: 'never',
   security: {
     checkOrigin: true,
-    csp: { algorithm: 'SHA-256', directives: [...CSP_DIRECTIVES] },
+    csp: {
+      algorithm: 'SHA-256',
+      directives: [...CSP_DIRECTIVES],
+      // El descompresor Meshopt del visor 3D es WebAssembly: sin esto el navegador bloquea su instanciación. No permite
+      // `eval` de JavaScript ni scripts en línea (esos siguen yendo por hash).
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
+    },
   },
   server: { host: '127.0.0.1', port: 4321 },
   // Tailwind v4 sobre los tokens de @taller6mm/ui (src/styles/global.css).

@@ -55,6 +55,11 @@ describe('cabeceras de seguridad (docs/08 §6.2)', () => {
     expect(csp).toContain("base-uri 'none'");
   });
 
+  test('`blob:` solo en img-src y connect-src (texturas del visor 3D), nunca en scripts, estilos ni objetos', () => {
+    const conBlob = CSP_DIRECTIVES.filter((d) => d.includes('blob:')).map((d) => d.split(' ')[0]);
+    expect(conBlob.sort()).toEqual(['connect-src', 'img-src']);
+  });
+
   test('mergeCsp añade frame-ancestors una sola vez y cierra lo que no es HTML', () => {
     expect(mergeCsp("default-src 'self'")).toBe(`default-src 'self'; ${HEADER_ONLY_CSP}`);
     expect(mergeCsp(`default-src 'self'; ${HEADER_ONLY_CSP}`)).toBe(`default-src 'self'; ${HEADER_ONLY_CSP}`);

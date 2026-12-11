@@ -18,7 +18,7 @@ const params = lectura.success ? lectura.data : { q: '', pagina: 1 };
 const bases = basesDe(env);
 const [filtros, respuesta] = await Promise.all([
   opcionesFiltros(bases.core),
-  invalida ? Promise.resolve({ resultados: [], total: 0, pagina: 1, paginas: 0, truncada: false }) : buscar(bases, params),
+  invalida ? Promise.resolve({ resultados: [], total: 0, pagina: 1, paginas: 0, truncada: false }) : buscar(bases, params, env.ENVIRONMENT),
 ]);
 Astro.response.headers.set('cache-control', 'no-store');
 const canonical = urlAbsoluta(origenActual(Astro.url), '/buscar');

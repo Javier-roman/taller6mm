@@ -8,7 +8,7 @@ export const prerender = false;
 
 export const GET: APIRoute = async ({ url }) => {
   try {
-    const rutas = await rutasDeFichas(env.CORE);
+    const rutas = await rutasDeFichas(env.CORE, env.ENVIRONMENT);
     return new Response(sitemapXml(origenActual(url), rutas), {
       headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' },
     });
