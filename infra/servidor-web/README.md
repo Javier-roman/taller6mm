@@ -21,6 +21,26 @@ Estado: **base lista** (11-12-2026). Esta carpeta es la fuente de verdad: los sc
 
 Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el PC de Javi, fuera del repositorio.
 
+## Copias de seguridad (restic cifrado → OneDrive de Javi)
+
+`04-copias.sh` instala `restic` y `rclone`, genera la contraseña de cifrado en `/etc/taller6mm-backup/restic-password` (solo `root`, no sale de la VM)
+y deja un temporizador diario a las 03:30 **sin activar**. Se cifra antes de subir: OneDrive solo guarda datos ilegibles.
+
+Activación (una vez, por Javi, porque requiere su cuenta de Microsoft):
+1. En la VM: `sudo rclone config` → `n` → nombre `onedrive` → almacenamiento `onedrive` → dejar en blanco `client_id` y `client_secret` → región `1` →
+   avanzado `n` → «Use web browser to automatically authenticate?» **`n`**. Muestra una orden `rclone authorize "onedrive" ...`.
+2. En el PC de Javi (con `rclone` instalado) ejecutar esa orden: abre el navegador, se inicia sesión y devuelve un texto largo (token). Pegarlo en la VM cuando lo pida.
+3. Elegir «OneDrive Personal» y la unidad que proponga; confirmar.
+4. Probar: `sudo /usr/local/sbin/taller6mm-backup` (la primera vez crea el repositorio cifrado en `taller6mm-copias/web-taller6mm`).
+5. Activar: `sudo systemctl enable --now taller6mm-backup.timer`.
+6. **Copiar la contraseña de cifrado a un gestor de contraseñas:** `sudo cat /etc/taller6mm-backup/restic-password`. Sin ella las copias no se pueden restaurar.
+
+Contenido: configuración del servidor (`/opt/taller6mm`, SSH, cortafuegos), volúmenes de Docker y `/var/lib/taller6mm` (donde irán los volcados de la base de datos).
+Retención: 7 diarias, 4 semanales y 6 mensuales. Verificación de lectura cada domingo.
+
+Restaurar: `set -a; . /etc/taller6mm-backup/env; set +a; export RCLONE_CONFIG=/root/.config/rclone/rclone.conf; restic snapshots; restic restore latest --target /restauracion`.
+**Ensayar la restauración antes de publicar** (ver la lista de seguridad del plan de migración).
+
 ## Primera medida de carga (proxy vacío, `k6` en la propia VM)
 
 45.588 peticiones/s con 1.500 usuarios simultáneos, 0 fallos, p95 de 31 ms. Es el techo del proxy, no el de la aplicación.
