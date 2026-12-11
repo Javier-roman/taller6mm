@@ -10,9 +10,11 @@
 /** Directivas de la CSP que gestiona Astro (todas válidas también en <meta>). */
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "img-src 'self' data:",
+  // `blob:`: el visor 3D de las fichas (GLTFLoader) convierte las texturas WebP incrustadas del GLB en URL `blob:`
+  // y las lee con `fetch` (Chromium, `connect-src`) o `<img>` (Firefox y Safari, `img-src`). Solo origen propio.
+  "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' blob:",
   "manifest-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",

@@ -7,7 +7,7 @@ import { CACHE_FICHA } from '../../lib/catalogo';
 
 export const prerender = false;
 
-const ficha = await cargarPlataforma(env.CORE, Astro.params['slug'] ?? '');
+const ficha = await cargarPlataforma(env.CORE, Astro.params['slug'] ?? '', env.ENVIRONMENT);
 if (!ficha) return Astro.rewrite('/404');
 Astro.response.headers.set('cache-control', CACHE_FICHA);
 ---

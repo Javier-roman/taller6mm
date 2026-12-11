@@ -1,0 +1,836 @@
+{
+  "esquema": 1,
+  "titulo": "Versiones web de las réplicas ilustrativas (visor 3D de las fichas y alternativa 2D)",
+  "nota": "MVP del visor 3D (decisión de Javi, 08-12-2026: «los 3D que tenemos, aunque sean justos, los ponemos»). Son las cinco réplicas ilustrativas de catalogo/replicas-ilustrativas.json (rama worktree-agent-ac4e4dcd983f98d5a, commit e31db71, tanda 5), reconstruidas con su receta final y preparadas para la web. Nivel T0, ilustrativas: forma genérica de un modelo 3D de licencia abierta, sin medidas verificadas; no son la réplica exacta de ninguna marca. Los binarios viven en assets-src/web/replicas/<slug>/ (ignorada por git) y no se suben a ningún sitio hasta que Javi lo decida. Informe: docs/catalogo/replicas-web-assets.md.",
+  "fecha": "2026-12-08",
+  "convenciones": {
+    "unidades_escena": "m",
+    "ejes": "+X boca, +Y arriba, +Z a la derecha del tirador: glTF es a derechas y la réplica no se espeja (docs/05 §4 dice «+Z izquierda», que con +X boca y +Y arriba no es a derechas; ver docs/catalogo/m4-cuerpo-base.md)",
+    "origen": "centro de la caja de la réplica (sin punto de referencia de plataforma: no hay sockets)",
+    "formato_3d": "glTF 2.0 binario; EXT_meshopt_compression + KHR_mesh_quantization; texturas EXT_texture_webp (atlas horneado: color, ORM y normales)",
+    "formato_2d": "WebP con alfa, 1200 x 800, ≤ 150 KB",
+    "carpeta": "assets-src/web/replicas/<slug>/"
+  },
+  "herramientas": {
+    "blender": "5.2.3 LTS portátil (C:/tools/blender), apps/pipeline/blender/replicas_web.py",
+    "gltf_transform": "4.5.1 (@gltf-transform/core, /extensions, /functions), apps/pipeline/web/optimizar_replicas.mjs",
+    "meshoptimizer": "1.2.0",
+    "gltf_validator": "2.0.0-dev.3.10 (Khronos)",
+    "three": "0.186.1"
+  },
+  "replicas": [
+    {
+      "slug": "akm-lamoot",
+      "plataforma": "akm",
+      "titulo": "Fusil de asalto con madera, ajustado a la silueta de un AKM de réplica",
+      "nombre_corto": "AKM",
+      "descripcion": "Fusil de asalto con culata de madera, tipo AKM",
+      "forma": "fusil",
+      "nivel": "T0",
+      "etiqueta_fidelidad": "ilustrativa",
+      "es_replica_exacta": false,
+      "medidas_verificadas": false,
+      "longitud_mm_verificada": null,
+      "aviso": "Imagen ilustrativa: forma genérica de un modelo 3D de licencia abierta, sin medidas verificadas. No es la réplica exacta de ninguna marca ni modelo comercial.",
+      "origen": {
+        "modelo": "High-poly AK-47",
+        "autor": "Lamoot",
+        "plataforma": "OpenGameArt",
+        "url_ficha": "https://opengameart.org/content/high-poly-ak-47",
+        "url_descarga": "https://opengameart.org/sites/default/files/highpoly_ak47.obj",
+        "licencia": "CC0 1.0",
+        "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "fecha_verificacion": "2026-11-25",
+        "verificacion": "Ficha pública leída en vivo antes de descargar: «License(s): CC0». Se intentó volver a leer el 08-12-2026 y la web respondió 403 (no se insiste ni se sortea).",
+        "sha256": "f6ec87cbdf8394a1c09ff42a3377b26da6149ea07024690a91307352506ef376",
+        "bytes": 842609
+      },
+      "derivada": "Derivada de «High-poly AK-47» de Lamoot (CC0): sin las texturas, materiales ni UV del original; internos borrados; enderezada; escalada y deformada solo en los tramos lisos del cañón para ajustar su silueta lateral a la de una foto de referencia interna (la foto no se usa como textura); culata girada como sólido rígido; freno de boca oblicuo paramétrico propio en lugar de la tuerca de boca; materiales propios (madera laminada rojo pardo, metal negro con desgaste) horneados en texturas; malla unida, desenvuelta y comprimida para la web.",
+      "license_status": "cc0",
+      "atribucion_obligatoria": false,
+      "atribucion": "«High-poly AK-47» de Lamoot (https://opengameart.org/content/high-poly-ak-47), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, ajustado a una silueta y con freno de boca propio.",
+      "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
+      "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5: una etiqueta CC no prueba que quien lo subió tuviera los derechos. Ficha de 2010 sin más datos del autor.",
+      "fuente_web": {
+        "registro": "catalogo/replicas-ilustrativas.json#akm-lamoot (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
+        "glb_limpio": "assets-src/vistas/replicas-cc/_limpios/akm-lamoot.glb",
+        "glb_limpio_sha256": "84390e5e57a0382cc69d4af4677b49936fa8022e9bcfabde498b72204c0143ee",
+        "glb_limpio_bytes": 8864984,
+        "hash_geometria": "3126264a634bc4620fc8031da9d8b06fc0d8ab9090f8ad66affa723830b69cbe"
+      },
+      "sockets": [],
+      "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
+      "nota_aspecto": 7,
+      "nota_aspecto_comentario": "La mejor de las cinco: silueta de AKM creíble, madera laminada con veta y desgaste en aristas que se conservan en el atlas. Pierde frente al render de Cycles (7,5) la oclusión fina; de cerca, tornillería y sellos del cajón algo blandos.",
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot.glb",
+          "sha256": "e5b5fd14bfaac89cf3d90b21e64f6c4fc2220ec5eaffb1150e3d71aa2c86548e",
+          "bytes": 753400,
+          "triangulos": 31790,
+          "textura_lado_px": 2048,
+          "bytes_texturas": {
+            "color": 160098,
+            "orm": 216464,
+            "normal": 8180
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99992,
+            "planta": 0.99996,
+            "frente": 0.99946
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 31790,
+            "caja_m": [0.86916, 0.25404, 0.06886],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99952,
+              "planta": 0.99865,
+              "frente": 0.99949
+            },
+            "caja_m": [0.86916, 0.06886, 0.25404]
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/akm-lamoot/akm-lamoot-lod1.glb",
+          "sha256": "e6e88cf8e2ce05a43ad1bfe029d02a5bb58ace46c97f1012751f17e6c7c3d28a",
+          "bytes": 380032,
+          "triangulos": 15895,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 64390,
+            "orm": 93952,
+            "normal": 1982
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99992,
+            "planta": 0.99996,
+            "frente": 0.99946
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 3,
+            "infos": 1,
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 15895,
+            "caja_m": [0.86916, 0.25404, 0.06886],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99951,
+              "planta": 0.99867,
+              "frente": 0.99949
+            },
+            "caja_m": [0.86916, 0.06886, 0.25404]
+          }
+        }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/akm-lamoot/lateral.webp",
+          "sha256": "0e0850726fb07066a7abcbea0816816abee983d5b581b2c49e4b3b56b1eb62e2",
+          "bytes": 23830,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/akm-lamoot/tres-cuartos.webp",
+          "sha256": "66c88df91ffe56ccf687bde51247ae586f389e6e76af2f0000340c48f21580b4",
+          "bytes": 27090,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/akm-lamoot/frontal.webp",
+          "sha256": "b9a7097d5f2bc2f2361c2d4ffb0cb2958b8fda68a44d37137af4bfb1284d568b",
+          "bytes": 13230,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
+    },
+    {
+      "slug": "ak105-lamoot",
+      "plataforma": "ak74",
+      "titulo": "Fusil de asalto con culata ajustable y guardamanos de polímero, ajustado a la silueta de un AK-105 de réplica",
+      "nombre_corto": "AK-105",
+      "descripcion": "Fusil de asalto con culata ajustable, tipo AK-105",
+      "forma": "fusil",
+      "nivel": "T0",
+      "etiqueta_fidelidad": "ilustrativa",
+      "es_replica_exacta": false,
+      "medidas_verificadas": false,
+      "longitud_mm_verificada": null,
+      "aviso": "Imagen ilustrativa: forma genérica de un modelo 3D de licencia abierta, sin medidas verificadas. No es la réplica exacta de ninguna marca ni modelo comercial.",
+      "origen": {
+        "modelo": "High-poly AK-47",
+        "autor": "Lamoot",
+        "plataforma": "OpenGameArt",
+        "url_ficha": "https://opengameart.org/content/high-poly-ak-47",
+        "url_descarga": "https://opengameart.org/sites/default/files/highpoly_ak47.obj",
+        "licencia": "CC0 1.0",
+        "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "fecha_verificacion": "2026-11-25",
+        "verificacion": "Ficha pública leída en vivo antes de descargar: «License(s): CC0». Se intentó volver a leer el 08-12-2026 y la web respondió 403 (no se insiste ni se sortea).",
+        "sha256": "f6ec87cbdf8394a1c09ff42a3377b26da6149ea07024690a91307352506ef376",
+        "bytes": 842609
+      },
+      "derivada": "Derivada de «High-poly AK-47» de Lamoot (CC0): sin la culata de madera ni las texturas, materiales y UV del original; internos borrados; enderezada y ajustada por tramos lisos del cañón a la silueta de una foto de referencia interna; piezas paramétricas propias: culata telescópica de polímero con su tubo, freno de boca de dos cámaras y tapa del cajón con raíl Picatinny de 17 ranuras; cargador enderezado un 60 % (curva de 5,45); guardamanos y pistolete en polímero; materiales propios horneados; malla unida, desenvuelta y comprimida para la web.",
+      "license_status": "cc0",
+      "atribucion_obligatoria": false,
+      "atribucion": "«High-poly AK-47» de Lamoot (https://opengameart.org/content/high-poly-ak-47), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, ajustado a una silueta y con culata, freno y raíl propios.",
+      "publishable": false,
+      "estado_publicacion": "interno",
+      "revision_humana": null,
+      "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5. Además, el registro la desaconseja para las baldas (cargador y guardamanos de AK clásico).",
+      "fuente_web": {
+        "registro": "catalogo/replicas-ilustrativas.json#ak105-lamoot (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
+        "glb_limpio": "assets-src/vistas/replicas-cc/_limpios/ak105-lamoot.glb",
+        "glb_limpio_sha256": "ab5838fc9fbc14567d2447126448766a0419270470e2344fea258dfb701e3a40",
+        "glb_limpio_bytes": 6554140,
+        "hash_geometria": "06c43fa99257f8cc2b6551918344874aad712e1c8c5398b54543dce3f9b2d3b8"
+      },
+      "sockets": [],
+      "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
+      "nota_aspecto": 5.5,
+      "nota_aspecto_comentario": "Se lee como un AK de polímero moderno, pero no como un AK-105: cargador curvo de 7,62 enderezado, guardamanos de AK clásico y culata de polímero genérica. Raíl de tapa y freno de dos cámaras correctos.",
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot.glb",
+          "sha256": "c2179deed14bdfc54674db1584e31640c746c05a60bb49eb595f096a05390283",
+          "bytes": 810864,
+          "triangulos": 39446,
+          "textura_lado_px": 2048,
+          "bytes_texturas": {
+            "color": 111048,
+            "orm": 232436,
+            "normal": 8790
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 0.99997,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 39446,
+            "caja_m": [0.93893, 0.27351, 0.07553],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99938,
+              "planta": 0.99851,
+              "frente": 0.99964
+            },
+            "caja_m": [0.93893, 0.07553, 0.27351]
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/ak105-lamoot/ak105-lamoot-lod1.glb",
+          "sha256": "44d087e5b4215b287a7d4249d187689f28792833519aec0cc0f6e7d77d93c7ef",
+          "bytes": 425784,
+          "triangulos": 19723,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 50938,
+            "orm": 110674,
+            "normal": 2050
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99997,
+            "planta": 0.99996,
+            "frente": 0.99999
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 2,
+            "infos": 1,
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 19723,
+            "caja_m": [0.93893, 0.27351, 0.07553],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99931,
+              "planta": 0.99853,
+              "frente": 0.99963
+            },
+            "caja_m": [0.93893, 0.07553, 0.27351]
+          }
+        }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/ak105-lamoot/lateral.webp",
+          "sha256": "3ba2fae3feb5015b60018f59fe3c8395527fd608628f46ebdccec5d380561de0",
+          "bytes": 20466,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/ak105-lamoot/tres-cuartos.webp",
+          "sha256": "003a5fc3bbead307a4ed717853cbf5c11d058d9d69ade91b13a8113665e426ec",
+          "bytes": 24430,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/ak105-lamoot/frontal.webp",
+          "sha256": "6a01a9929a0b4a29a6c3617b308805f17cb4b722c5880ac5815a6bbeeaf39c28",
+          "bytes": 13450,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
+    },
+    {
+      "slug": "mk18-mrm0lten",
+      "plataforma": "m4a1",
+      "titulo": "Carabina AR corta con guardamanos de raíles, ajustada a la silueta de una carabina corta de réplica",
+      "nombre_corto": "Carabina AR corta con RIS",
+      "descripcion": "Carabina corta con guardamanos RIS cuadrado",
+      "forma": "fusil",
+      "nivel": "T0",
+      "etiqueta_fidelidad": "ilustrativa",
+      "es_replica_exacta": false,
+      "medidas_verificadas": false,
+      "longitud_mm_verificada": null,
+      "aviso": "Imagen ilustrativa: forma genérica de un modelo 3D de licencia abierta, sin medidas verificadas. No es la réplica exacta de ninguna marca ni modelo comercial.",
+      "origen": {
+        "modelo": "M4A1 Carbine",
+        "autor": "MrM0lten",
+        "plataforma": "Sketchfab (archivo tomado de la copia del dataset Objaverse 1.0 en Hugging Face)",
+        "url_ficha": "https://sketchfab.com/3d-models/m4a1-carbine-9bb8f18ad94d4b468e447a2d43bd08b9",
+        "url_descarga": "https://huggingface.co/datasets/allenai/objaverse",
+        "licencia": "CC BY 4.0",
+        "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+        "fecha_verificacion": "2026-11-25",
+        "verificacion": "API pública de Sketchfab (campo license.slug), consultada en vivo antes de descargar. Se intentó volver a consultar el 08-12-2026 y no respondió en 30 s (no se insiste).",
+        "sha256": "a7a390e26b4c2e93c8f83cb6bf77b5993510ae6d4b1818fc372ffbab92723f5e",
+        "bytes": 11237012
+      },
+      "derivada": "Derivada de «M4A1 Carbine» de MrM0lten (CC BY 4.0): sin las texturas, materiales y UV del original; sin asa de transporte, guardamanos de carabina, alza en «A» ni tetón de bayoneta; enderezada y ajustada a la silueta de una foto de referencia interna acortando solo el cañón liso; piezas paramétricas propias: guardamanos RIS cuadrado con dos filas de taladros, culata de estilo CTR sobre su tubo y cargador STANAG de polímero; acabado arena en culata y guardamanos; materiales propios horneados; malla unida, simplificada, desenvuelta y comprimida para la web.",
+      "license_status": "cc-by",
+      "atribucion_obligatoria": true,
+      "atribucion": "«M4A1 Carbine» de MrM0lten (https://sketchfab.com/3d-models/m4a1-carbine-9bb8f18ad94d4b468e447a2d43bd08b9), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificado: retexturizado, ajustado a una silueta, con guardamanos, culata y cargador propios y simplificado para la web.",
+      "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
+      "motivo_no_publicable": "Licencia CC BY 4.0 comprobada en la API de Sketchfab (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5, y el archivo se tomó de la copia de Objaverse, no de Sketchfab: hay que confirmar que es la misma versión que la ficha.",
+      "fuente_web": {
+        "registro": "catalogo/replicas-ilustrativas.json#mk18-mrm0lten (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
+        "glb_limpio": "assets-src/vistas/replicas-cc/_limpios/mk18-mrm0lten.glb",
+        "glb_limpio_sha256": "6af7749a62958ca3ae59151d4d204380e47b20f1900a5a1f82294e0ac08f72c2",
+        "glb_limpio_bytes": 7515428,
+        "hash_geometria": "96962ae06a4182583a9ce484b4fca70799bef3ab8af4b779d2b20bceb0cd196f"
+      },
+      "sockets": [],
+      "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
+      "nota_aspecto": 5.5,
+      "nota_aspecto_comentario": "Carabina corta genérica de raíles: sin alzas (la familia mira.buis aún no da la talla), RIS sin tapas ni tornillería y abierto por delante (se ve en la vista frontal), culata CTR algo maciza. Simplificada de 85.215 a 56.000 triángulos sin cambio de silueta.",
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten.glb",
+          "sha256": "bb01de595042d7f75b8cff1a5d7f671cd82b2cd10037787a1788c9550230eee8",
+          "bytes": 1225688,
+          "triangulos": 56000,
+          "textura_lado_px": 2048,
+          "bytes_texturas": {
+            "color": 153082,
+            "orm": 246940,
+            "normal": 27778
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 1,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 4,
+            "triangulos": 56000,
+            "caja_m": [0.68732, 0.22975, 0.06561],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99965,
+              "planta": 0.99972,
+              "frente": 0.99984
+            },
+            "caja_m": [0.68732, 0.06561, 0.22975]
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/mk18-mrm0lten-lod1.glb",
+          "sha256": "09c21673ead97fa26e8436d6a1bd062f8227c539d09924609abf441c84c834a4",
+          "bytes": 593000,
+          "triangulos": 27999,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 77102,
+            "orm": 122268,
+            "normal": 8500
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99989,
+            "planta": 0.99996,
+            "frente": 0.99999
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 4,
+            "infos": 1,
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 4,
+            "triangulos": 27999,
+            "caja_m": [0.68732, 0.22975, 0.06561],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99954,
+              "planta": 0.99974,
+              "frente": 0.99958
+            },
+            "caja_m": [0.68732, 0.06561, 0.22975]
+          }
+        }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/lateral.webp",
+          "sha256": "fa623b5b6a363656f44c0f3e3e0f00757f929ea157f543e735388fe6ea89d38d",
+          "bytes": 28042,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/tres-cuartos.webp",
+          "sha256": "bbafe2255099a9c54196107a8719c0449a16ce5b8f662f65c146e88bbc8c7657",
+          "bytes": 34996,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/mk18-mrm0lten/frontal.webp",
+          "sha256": "c330fcaa9258e23025a4e54f6ceee935efd138e677a2f0b444e1bf4043d10275",
+          "bytes": 14272,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
+    },
+    {
+      "slug": "glock-locarem",
+      "plataforma": "glock-17",
+      "titulo": "Pistola de polímero (silueta tipo Glock)",
+      "nombre_corto": "Pistola tipo Glock",
+      "descripcion": "Pistola de polímero con silueta tipo Glock",
+      "forma": "pistola",
+      "nivel": "T0",
+      "etiqueta_fidelidad": "ilustrativa",
+      "es_replica_exacta": false,
+      "medidas_verificadas": false,
+      "longitud_mm_verificada": null,
+      "aviso": "Imagen ilustrativa: forma genérica de un modelo 3D de licencia abierta, sin medidas verificadas. No es la réplica exacta de ninguna marca ni modelo comercial.",
+      "origen": {
+        "modelo": "High Poly Glock-18 (No-Textures)",
+        "autor": "locarem",
+        "plataforma": "OpenGameArt",
+        "url_ficha": "https://opengameart.org/content/high-poly-glock-18-no-textures",
+        "url_descarga": "https://opengameart.org/sites/default/files/Glock_HighPoly.obj",
+        "licencia": "CC0 1.0",
+        "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "fecha_verificacion": "2026-11-25",
+        "verificacion": "Ficha pública leída en vivo antes de descargar: «License(s): CC0». Se intentó volver a leer el 08-12-2026 y la web respondió 403 (no se insiste ni se sortea).",
+        "sha256": "5437aa4cbacfb9838c2ff06cabb13ccf68779ce8af4652a1672923772f35d089",
+        "bytes": 2074202
+      },
+      "derivada": "Derivada de «High Poly Glock-18 (No-Textures)» de locarem (CC0): internos borrados (cañón, cargador y barra del disparador); raíl de accesorios de una ranura propio; base del cargador alargada; estrías de corredera delanteras y traseras talladas por booleana; lomo de la empuñadura abombado; punteado de la empuñadura horneado en el mapa de normales; materiales propios horneados; malla unida, desenvuelta y comprimida para la web.",
+      "license_status": "cc0",
+      "atribucion_obligatoria": false,
+      "atribucion": "«High Poly Glock-18 (No-Textures)» de locarem (https://opengameart.org/content/high-poly-glock-18-no-textures), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, con estrías, raíl y empuñadura retocados.",
+      "publishable": false,
+      "estado_publicacion": "interno",
+      "revision_humana": null,
+      "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero la procedencia no está clara: no consta que locarem sea el autor original del modelo (no se revisó su historial ni si se calcó de un juego), y la ficha es de una variante G18 (selectora) de una marca registrada; solo se usa la forma. Queda no publicable hasta la revisión humana (docs/05 §5).",
+      "fuente_web": {
+        "registro": "catalogo/replicas-ilustrativas.json#glock-locarem (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
+        "glb_limpio": "assets-src/vistas/replicas-cc/_limpios/glock-locarem.glb",
+        "glb_limpio_sha256": "c22f99b74be81cd1132474d4f7bab5141564b1bdfa500bb226ab876116b5b282",
+        "glb_limpio_bytes": 5636040,
+        "hash_geometria": "f3b95f49f519a61c0691e6d3adb9f6804016113b19fef4f3080ec7ce206c7cea"
+      },
+      "sockets": [],
+      "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
+      "nota_aspecto": 6,
+      "nota_aspecto_comentario": "Forma de pistola de polímero correcta, estrías y punteado bien horneados. Armazón de 1.ª generación algo grueso y empuñadura corta frente a una Gen5; pieza de relleno.",
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem.glb",
+          "sha256": "96f8794713568ca2ab6fd6186d9761b4f7f95d0b0c397c4a9e98d2e861be4ab6",
+          "bytes": 475536,
+          "triangulos": 28416,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 24438,
+            "orm": 49504,
+            "normal": 29622
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 0.99998,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 28416,
+            "caja_m": [0.20007, 0.12164, 0.02093],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99984,
+              "planta": 0.9995,
+              "frente": 0.99997
+            },
+            "caja_m": [0.20007, 0.02093, 0.12164]
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/glock-locarem/glock-locarem-lod1.glb",
+          "sha256": "7860bb9a3eb2e09da319fe992e62caf6a5e9501c017dc17270587be0481aac73",
+          "bytes": 211780,
+          "triangulos": 14207,
+          "textura_lado_px": 512,
+          "bytes_texturas": {
+            "color": 9838,
+            "orm": 20586,
+            "normal": 5442
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99997,
+            "planta": 0.99993,
+            "frente": 0.99996
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 3,
+            "infos": 1,
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 3,
+            "triangulos": 14207,
+            "caja_m": [0.20007, 0.12164, 0.02093],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99984,
+              "planta": 0.99946,
+              "frente": 0.99994
+            },
+            "caja_m": [0.20007, 0.02093, 0.12164]
+          }
+        }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/glock-locarem/lateral.webp",
+          "sha256": "a2b6fe9450f654fe05b2bbe265949916e0854cf5ca22e0f5d267d01409719776",
+          "bytes": 27036,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/glock-locarem/tres-cuartos.webp",
+          "sha256": "2382f3652c17a2c0f5108808ed48701d59bf1c9e074fecaa970469030fb8c8eb",
+          "bytes": 30630,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/glock-locarem/frontal.webp",
+          "sha256": "f302b2a85157b935b887ee43f6c8efd4f6a7186f8cfadccd40ce3fa42bba29a9",
+          "bytes": 12192,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
+    },
+    {
+      "slug": "pistola-1911-solid3ddd",
+      "plataforma": "p1911",
+      "titulo": "Pistola tipo 1911 de acero (no es una Hi-Capa)",
+      "nombre_corto": "1911",
+      "descripcion": "Pistola de acero con silueta tipo 1911",
+      "forma": "pistola",
+      "nivel": "T0",
+      "etiqueta_fidelidad": "ilustrativa",
+      "es_replica_exacta": false,
+      "medidas_verificadas": false,
+      "longitud_mm_verificada": null,
+      "aviso": "Imagen ilustrativa: forma genérica de un modelo 3D de licencia abierta, sin medidas verificadas. No es la réplica exacta de ninguna marca ni modelo comercial.",
+      "origen": {
+        "modelo": "Colt Pistol M1911A1 Game Asset",
+        "autor": "solid3DDD",
+        "plataforma": "Sketchfab (archivo tomado de la copia del dataset Objaverse 1.0 en Hugging Face)",
+        "url_ficha": "https://sketchfab.com/3d-models/colt-pistol-m1911a1-game-asset-b2af7029a4694344a1290dee3cb7e6da",
+        "url_descarga": "https://huggingface.co/datasets/allenai/objaverse",
+        "licencia": "CC BY 4.0",
+        "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+        "fecha_verificacion": "2026-11-25",
+        "verificacion": "API pública de Sketchfab (campo license.slug), consultada en vivo antes de descargar. Se intentó volver a consultar el 08-12-2026 y no respondió en 30 s (no se insiste).",
+        "sha256": "01e00f53f242025f58d20a1ca221e410688e7ef96ae755f896e1f83df33b92df",
+        "bytes": 5136224
+      },
+      "derivada": "Derivada de «Colt Pistol M1911A1 Game Asset» de solid3DDD (CC BY 4.0): sin las texturas, materiales y UV del original; estrías traseras de corredera talladas por booleana; cachas de nogal con cuadriculado horneado en el mapa de normales; materiales propios horneados; malla unida, desenvuelta y comprimida para la web.",
+      "license_status": "cc-by",
+      "atribucion_obligatoria": true,
+      "pendientes": [
+        "TODO atribución: el GLB trae como autor «Danut_Stanciu (sketchfab.com/solidmodelsproject)» y este manifiesto dice «solid3DDD». NO cambiar hasta que Javi lo confirme en la ficha de Sketchfab."
+      ],
+      "atribucion": "«Colt Pistol M1911A1 Game Asset» de solid3DDD (https://sketchfab.com/3d-models/colt-pistol-m1911a1-game-asset-b2af7029a4694344a1290dee3cb7e6da), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificado: retexturizado, con estrías traseras talladas y cachas cuadriculadas.",
+      "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
+      "motivo_no_publicable": "Licencia CC BY 4.0 comprobada en la API de Sketchfab (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5, y el archivo se tomó de la copia de Objaverse, no de Sketchfab: hay que confirmar que es la misma versión que la ficha. El título del modelo nombra una marca (Colt): la atribución lo conserva porque CC BY obliga a citar el título, pero la ficha no usa ese nombre.",
+      "fuente_web": {
+        "registro": "catalogo/replicas-ilustrativas.json#pistola-1911-solid3ddd (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
+        "glb_limpio": "assets-src/vistas/replicas-cc/_limpios/pistola-1911-solid3ddd.glb",
+        "glb_limpio_sha256": "33610c225640844d75184b6718bb4816b68970c54a4fc8ec51b80e3586a3bb92",
+        "glb_limpio_bytes": 5535884,
+        "hash_geometria": "c377cd64fae5fc22e90e7202123709e3a5a954f4cf809dade8358c82b052a94b"
+      },
+      "sockets": [],
+      "sockets_nota": "El modelo de origen no trae nodos socket.*; no se inventan (T0, solo visor).",
+      "nota_aspecto": 6.5,
+      "nota_aspecto_comentario": "1911A1 limpia y creíble, cachas de nogal con veta. El cuadriculado apenas se ve a tamaño de visor; retén del cargador con madera (defecto heredado del modelo). No es una Hi-Capa.",
+      "web": {
+        "lod0": {
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd.glb",
+          "sha256": "645b7ef111f5c931459a721d09587a48e861e2aff12e088f49f5ef2c893497d7",
+          "bytes": 435988,
+          "triangulos": 16326,
+          "textura_lado_px": 1024,
+          "bytes_texturas": {
+            "color": 50226,
+            "orm": 77700,
+            "normal": 14136
+          },
+          "iou_silueta_blender": {
+            "lado": 1,
+            "planta": 1,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 0,
+            "infos": 1,
+            "mensajes": []
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 16323,
+            "caja_m": [0.22203, 0.14033, 0.03071],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.99978,
+              "planta": 0.99997,
+              "frente": 1
+            },
+            "caja_m": [0.22203, 0.03071, 0.14033]
+          }
+        },
+        "lod1": {
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/pistola-1911-solid3ddd-lod1.glb",
+          "sha256": "8f7043d8f2534bf8aa4d7daade4c711bb263113f957fb1e3dd4ea95531b2422b",
+          "bytes": 185804,
+          "triangulos": 8162,
+          "textura_lado_px": 512,
+          "bytes_texturas": {
+            "color": 19900,
+            "orm": 33336,
+            "normal": 3490
+          },
+          "iou_silueta_blender": {
+            "lado": 0.99953,
+            "planta": 0.99882,
+            "frente": 1
+          },
+          "gltf_validator": {
+            "errores": 0,
+            "avisos": 2,
+            "infos": 1,
+            "mensajes": [
+              "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE: Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations."
+            ]
+          },
+          "three_gltfloader": {
+            "ok": true,
+            "mallas": 2,
+            "triangulos": 8162,
+            "caja_m": [0.22202, 0.1403, 0.03071],
+            "avisos": 0,
+            "error": null
+          },
+          "blender_reimportado": {
+            "errores": [],
+            "iou_silueta": {
+              "lado": 0.9994,
+              "planta": 0.99866,
+              "frente": 1
+            },
+            "caja_m": [0.22202, 0.03071, 0.1403]
+          }
+        }
+      },
+      "vistas_2d": [
+        {
+          "vista": "lateral",
+          "descripcion": "lado izquierdo, boca a la izquierda (cámara en +Y de Blender)",
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/lateral.webp",
+          "sha256": "453e4e2ceffc56b179b1eb125be4b333ea02e9a0a23a2a1240c85767ac0a4d8d",
+          "bytes": 32718,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "tres-cuartos",
+          "descripcion": "tres cuartos del registro de réplicas ilustrativas",
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/tres-cuartos.webp",
+          "sha256": "a2be0688cea9e3b7f6761a2d9fb344d0ef5f7470f05071909017f198e133cb7d",
+          "bytes": 34430,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        },
+        {
+          "vista": "frontal",
+          "descripcion": "desde la boca",
+          "archivo": "assets-src/web/replicas/pistola-1911-solid3ddd/frontal.webp",
+          "sha256": "908aa195887207c610765ac7b34f45d1cc38e2b7d6dc3d035fd92d3aa87f13a0",
+          "bytes": 12686,
+          "ancho_px": 1200,
+          "alto_px": 800,
+          "fondo": "transparente"
+        }
+      ]
+    }
+  ]
+}

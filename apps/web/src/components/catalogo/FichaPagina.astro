@@ -1,9 +1,14 @@
 ---
 // Página de una ficha: meta, canonical y JSON-LD (lista blanca, solo cotas verificadas) más el cuerpo SSR.
-import { jsonLdProducto, serializarJsonLd } from '@taller6mm/domain';
+
+import { env } from 'cloudflare:workers';
+import { jsonLdProducto, ReplicasWebSchema, serializarJsonLd } from '@taller6mm/domain';
 import PaginaCatalogo from '../../layouts/PaginaCatalogo.astro';
 import { urlAbsoluta } from '../../lib/catalogo';
+import { datosVisor } from '../../lib/replicas-web';
 import { origenActual } from '../../lib/sitio';
+import replicasWeb from '../replicas/replicas-web.json';
+import { VisorReplica } from '../replicas/VisorReplica';
 import { type Ficha, FichaCatalogo } from './Ficha';
 
 interface Props {
@@ -15,10 +20,24 @@ interface Props {
 const { ficha, ruta, descripcion } = Astro.props;
 const canonical = urlAbsoluta(origenActual(Astro.url), ruta);
 const marca = ficha.tipo === 'platform' ? null : ficha.marca;
+// Visor 3D: solo réplicas cuyo activo se puede enseñar en este entorno (la base) y con archivos servibles (el manifiesto).
+const visor =
+  ficha.tipo === 'replica' && ficha.activo?.visible
+    ? datosVisor(ReplicasWebSchema.parse(replicasWeb), ficha.id, env.ENVIRONMENT)
+    : null;
 const jsonLd = serializarJsonLd(jsonLdProducto({ nombre: ficha.nombre, url: canonical, marca, cotas: ficha.cotas }));
 ---
 
 <PaginaCatalogo title={ficha.nombre} description={descripcion} canonical={canonical}>
   <script slot="head" is:inline type="application/ld+json" set:html={jsonLd} />
-  <FichaCatalogo ficha={ficha} />
+  <FichaCatalogo ficha={ficha}>
+    {visor ? <VisorReplica
+        client:visible
+        nombre={ficha.nombre}
+        forma={visor.forma}
+        nivel={ficha.tipo === 'replica' ? ficha.nivel : 'T0'}
+        modelo={visor.modelo}
+        vistas={visor.vistas}
+      /> : null}
+  </FichaCatalogo>
 </PaginaCatalogo>

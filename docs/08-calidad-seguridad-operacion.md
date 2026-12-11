@@ -104,6 +104,7 @@ Activos a proteger:
   - lockfile y pnpm sin scripts de instalación, salvo lista blanca;
   - Renovate con edad mínima de versión y OSV;
   - revisión de cada dependencia nueva por `revisor-seguridad`.
+- **Retirada de un modelo ya publicado** (caché inmutable de un año, `replicas/<sha12>/…`): la clave lleva el hash del contenido, así que un modelo servido puede seguir en cachés de navegador y de Cloudflare hasta un año. Para retirarlo: (1) pasar su asset a `interno` (migración o `UPDATE` con permiso; deja de listarse y de entrar en la lista blanca del Worker y devuelve 404 en origen); (2) borrar el objeto del bucket con `wrangler r2 object delete`; (3) purgar la caché de Cloudflare por URL (la ruta `/assets/replicas/<sha12>/…`); (4) quitarlo del manifiesto o dejarlo `interno` y regenerar `replicas-web.json`. Hasta la purga, las copias en caché del navegador de quien ya lo visitó pueden seguir mostrándolo: por eso un modelo con dudas de licencia no pasa a `publico` sin revisión humana. Los GLB nunca se sobrescriben en la misma clave.
 - **Logs**: JSON estructurado con id de petición, sin datos personales ni secretos, y con retención limitada.
 - **Divulgación responsable**: `/.well-known/security.txt` y `SECURITY.md`.
 
