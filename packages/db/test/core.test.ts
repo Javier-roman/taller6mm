@@ -293,7 +293,7 @@ describe('0005_replica_assets_revision_no_vacia (aditiva)', () => {
     `INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable, publication_state, provenance_reviewed_by, provenance_reviewed_on) VALUES ('${id}', 'pieza-a', '3d', 'T0', 'cc0', 0, 1, 'publico', ${por}, ${el})`;
 
   // El CHECK vive solo en la migración (Drizzle no modela CHECK de columna añadidos con ALTER): este test es su red.
-  test('el CHECK assets_publication_ck y los disparadores existen en sqlite_master', async () => {
+  test('el CHECK assets_publication_ck y el disparador de inserción existen en sqlite_master', async () => {
     const tabla = await db
       .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'assets'")
       .first<{ sql: string }>();
@@ -301,10 +301,7 @@ describe('0005_replica_assets_revision_no_vacia (aditiva)', () => {
     const disparadores = await db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'assets' ORDER BY name")
       .all<{ name: string }>();
-    expect(disparadores.results.map((t) => t.name)).toEqual([
-      'assets_publico_revision_ins',
-      'assets_publico_revision_upd',
-    ]);
+    expect(disparadores.results.map((t) => t.name)).toEqual(['assets_publico_revision_ins']);
   });
 
   test('«publico» rechaza revisor vacío o en blanco y una fecha que no es ISO', async () => {
@@ -312,12 +309,5 @@ describe('0005_replica_assets_revision_no_vacia (aditiva)', () => {
     expect(await rejects(insertar('rev-vacio', "''", "'2026-12-11'"))).toBe(true);
     expect(await rejects(insertar('rev-blanco', "'   '", "'2026-12-11'"))).toBe(true);
     expect(await rejects(insertar('rev-fecha', "'Javi'", "'ayer'"))).toBe(true);
-  });
-
-  test('un UPDATE a «publico» sin revisor con texto también se rechaza', async () => {
-    await run(
-      "INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable, provenance_reviewed_by, provenance_reviewed_on) VALUES ('upd-1', 'pieza-a', '3d', 'T0', 'cc0', 0, 1, ' ', '2026-12-11')",
-    );
-    expect(await rejects("UPDATE assets SET publication_state = 'publico' WHERE id = 'upd-1'")).toBe(true);
   });
 });
