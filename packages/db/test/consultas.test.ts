@@ -89,14 +89,14 @@ describe('leerParametros', () => {
 
 describe('buscar', () => {
   test('encuentra una plataforma por nombre, sin acentos ni mayúsculas, con ficha enlazada', async () => {
-    const r = await buscar(bases(), params('q=M4A1'));
+    const r = await buscar(bases(), params('q=M4A1'), 'local');
     const m4 = r.resultados.find((x) => x.id === 'm4a1');
     expect(m4).toMatchObject({ tipo: 'platform', href: '/plataformas/m4a1', isDemo: true });
   });
 
   test('«ak74» encuentra «AK-74» y «ak-74» también', async () => {
     for (const q of ['ak74', 'ak-74', 'AK 74']) {
-      const r = await buscar(bases(), params(`q=${encodeURIComponent(q)}`));
+      const r = await buscar(bases(), params(`q=${encodeURIComponent(q)}`), 'local');
       expect(
         r.resultados.some((x) => x.id === 'ak74'),
         q,
@@ -105,31 +105,31 @@ describe('buscar', () => {
   });
 
   test('nunca devuelve marcas ni interfaces (no tienen ficha)', async () => {
-    const r = await buscar(bases(), params('q=picatinny'));
+    const r = await buscar(bases(), params('q=picatinny'), 'local');
     for (const x of r.resultados) expect(['platform', 'replica', 'part']).toContain(x.tipo);
   });
 
   test('filtra por tipo, pagina y acota', async () => {
-    const todo = await buscar(bases(), params('tipo=part'));
+    const todo = await buscar(bases(), params('tipo=part'), 'local');
     expect(todo.total).toBe(135); // 140 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
     expect(todo.paginas).toBe(7);
-    const p7 = await buscar(bases(), params('tipo=part&pagina=7'));
+    const p7 = await buscar(bases(), params('tipo=part&pagina=7'), 'local');
     expect(p7.resultados).toHaveLength(15);
-    const fuera = await buscar(bases(), params('tipo=part&pagina=25'));
+    const fuera = await buscar(bases(), params('tipo=part&pagina=25'), 'local');
     expect(fuera.resultados).toEqual([]);
   });
 
   test('filtra por marca y por familia de plataforma', async () => {
-    const marca = await buscar(bases(), params('tipo=platform&marca=specna-arms'));
+    const marca = await buscar(bases(), params('tipo=platform&marca=specna-arms'), 'local');
     expect(marca.total).toBeGreaterThan(0);
     expect(marca.total).toBeLessThan(101);
-    const fam = await buscar(bases(), params('tipo=platform&plataforma=ak'));
+    const fam = await buscar(bases(), params('tipo=platform&plataforma=ak'), 'local');
     expect(fam.total).toBeGreaterThan(0);
     expect(fam.resultados.every((x) => x.tipo === 'platform')).toBe(true);
     // Las piezas no declaran plataforma: con el filtro puesto no se afirma nada de ellas.
-    expect((await buscar(bases(), params('tipo=part&plataforma=ak'))).total).toBe(0);
-    expect((await buscar(bases(), params('marca=no-existe'))).total).toBe(0);
+    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(0);
+    expect((await buscar(bases(), params('marca=no-existe'), 'local')).total).toBe(0);
   });
 
   test('relevancia: lo que un jugador espera sale el primero (bm25 ponderado)', async () => {
@@ -140,14 +140,14 @@ describe('buscar', () => {
       ['hicapa', 'hi-capa'],
       ['hi-capa', 'hi-capa'],
     ] as const) {
-      const r = await buscar(bases(), params(`q=${q}&tipo=platform`));
+      const r = await buscar(bases(), params(`q=${q}&tipo=platform`), 'local');
       expect(r.resultados[0]?.id, q).toBe(id);
     }
   });
 
   test('la paginación se hace en SQL: la página 2 no repite la 1 y el total no cambia', async () => {
-    const p1 = await buscar(bases(), params('tipo=platform'));
-    const p2 = await buscar(bases(), params('tipo=platform&pagina=2'));
+    const p1 = await buscar(bases(), params('tipo=platform'), 'local');
+    const p2 = await buscar(bases(), params('tipo=platform&pagina=2'), 'local');
     expect(p1.total).toBe(p2.total);
     const ids1 = new Set(p1.resultados.map((r) => r.id));
     expect(p2.resultados.every((r) => !ids1.has(r.id))).toBe(true);
@@ -164,11 +164,11 @@ describe('buscar', () => {
     });
     const b = { core: contando(env.CORE), busqueda: contando(env.BUSQUEDA) };
     const p = params('q=cache-prueba-m4&tipo=platform');
-    await buscar(b, p, 1_000);
+    await buscar(b, p, 'local', 1_000);
     const tras1 = lecturas;
-    await buscar(b, p, 2_000);
+    await buscar(b, p, 'local', 2_000);
     expect(lecturas).toBe(tras1);
-    await buscar(b, p, 1_000 + 61_000);
+    await buscar(b, p, 'local', 1_000 + 61_000);
     expect(lecturas).toBeGreaterThan(tras1);
     const f1 = await opcionesFiltros(b.core, 5_000);
     const tras2 = lecturas;
@@ -177,18 +177,18 @@ describe('buscar', () => {
   });
 
   test('sin coincidencias: lista vacía', async () => {
-    expect((await buscar(bases(), params('q=zzzzzqx'))).resultados).toEqual([]);
+    expect((await buscar(bases(), params('q=zzzzzqx'), 'local')).resultados).toEqual([]);
   });
 
   test('la consulta inyectada no altera nada', async () => {
-    const r = await buscar(bases(), params("q=' OR 1=1 --"));
+    const r = await buscar(bases(), params("q=' OR 1=1 --"), 'local');
     expect(r.total).toBe(0);
   });
 });
 
 describe('fichas', () => {
   test('pieza: nombre legible, nivel, activo no publicable y cotas con fuente o desconocidas', async () => {
-    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado', 'local');
     expect(f).not.toBeNull();
     if (!f) return;
     expect(f.isDemo).toBe(true);
@@ -203,23 +203,24 @@ describe('fichas', () => {
   });
 
   test('cotas pendientes de una pieza salen desconocidas', async () => {
-    const f = await cargarPieza(env.CORE, 'bloque-gas-bajo-perfil');
+    const f = await cargarPieza(env.CORE, 'bloque-gas-bajo-perfil', 'local');
     const pendiente = f?.cotas.find((c) => c.clave === 'altura_mira');
     expect(pendiente).toMatchObject({ conocida: false, texto: null });
   });
 
-  test('plataforma: familia, marcas y ninguna réplica inventada', async () => {
-    const f = await cargarPlataforma(env.CORE, 'm4a1');
+  test('plataforma: familia, marcas y solo las réplicas con modelo (Mk18), sin marca inventada', async () => {
+    const f = await cargarPlataforma(env.CORE, 'm4a1', 'local');
     expect(f?.familia).toBe('M4 / AR-15 y derivados');
     expect(f?.marcas.length).toBeGreaterThan(3);
-    expect(f?.replicas).toEqual([]);
+    expect(f?.replicas.map((r) => [r.id, r.nivel])).toEqual([['mk18-mrm0lten', 'T0']]);
+    expect(f?.replicas[0]?.titulo).not.toMatch(/desconocida/i);
   });
 
   test('slug inválido o inexistente: null', async () => {
     for (const s of ['no-existe', "x'--", '', 'A', '../x']) {
-      expect(await cargarPieza(env.CORE, s)).toBeNull();
-      expect(await cargarPlataforma(env.CORE, s)).toBeNull();
-      expect(await cargarReplica(env.CORE, s)).toBeNull();
+      expect(await cargarPieza(env.CORE, s, 'local')).toBeNull();
+      expect(await cargarPlataforma(env.CORE, s, 'local')).toBeNull();
+      expect(await cargarReplica(env.CORE, s, 'local')).toBeNull();
     }
   });
 
@@ -234,15 +235,17 @@ describe('fichas', () => {
                 ('replica', 't-cyma-m4', 'peso', NULL, 'mm', 'pending', '[]', NULL, NULL, 1)`,
       ),
     ]);
-    const f = await cargarReplica(env.CORE, 't-cyma-m4');
+    const f = await cargarReplica(env.CORE, 't-cyma-m4', 'local');
     expect(f).toMatchObject({ marca: 'Cyma', modelo: 'CM.TEST', mecanismo: 'AEG', nivel: 'T0' });
     expect(f?.plataforma.id).toBe('m4a1');
     expect(f?.cotas.map((c) => [c.clave, c.conocida, c.texto])).toEqual([
       ['longitud', true, '750 mm'],
       ['peso', false, null],
     ]);
-    expect((await cargarPlataforma(env.CORE, 'm4a1'))?.replicas).toEqual([{ id: 't-cyma-m4', titulo: 'Cyma CM.TEST' }]);
-    expect(await rutasDeFichas(env.CORE)).toContain('/replicas/t-cyma-m4');
+    expect((await cargarPlataforma(env.CORE, 'm4a1', 'local'))?.replicas.map((r) => r.titulo)).toContain(
+      'Cyma CM.TEST',
+    );
+    expect(await rutasDeFichas(env.CORE, 'local')).toContain('/replicas/t-cyma-m4');
   });
 });
 
@@ -280,13 +283,13 @@ describe('nombres editoriales y poses (B4)', () => {
         .first<string>('pose_of');
       expect(canon, p.id).toBeNull(); // la pieza no es a su vez una pose
     }
-    const plegado = await cargarPieza(env.CORE, 'acc-bipode-plegado');
+    const plegado = await cargarPieza(env.CORE, 'acc-bipode-plegado', 'local');
     expect(plegado?.poseDe).toBe('acc-bipode-desplegado');
-    const bipode = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    const bipode = await cargarPieza(env.CORE, 'acc-bipode-desplegado', 'local');
     expect(bipode?.poses).toEqual([{ id: 'acc-bipode-plegado', etiqueta: 'Plegado' }]);
-    const rutas = await rutasDeFichas(env.CORE);
+    const rutas = await rutasDeFichas(env.CORE, 'local');
     expect(rutas).not.toContain('/accesorios/acc-bipode-plegado');
-    const r = await buscar(bases(), params('q=bipode&tipo=part'));
+    const r = await buscar(bases(), params('q=bipode&tipo=part'), 'local');
     expect(r.resultados.map((x) => x.id)).not.toContain('acc-bipode-plegado');
     expect(r.resultados.map((x) => x.titulo)).toContain('Bípode de patas abatibles');
   });
@@ -294,7 +297,7 @@ describe('nombres editoriales y poses (B4)', () => {
 
 describe('interfaces sin afirmar lo que no se sabe (B1, B2 del diseño)', () => {
   test('las cotas de la norma van dentro de su interfaz, con su fuente y la cifra original, no en la tabla de la pieza', async () => {
-    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado', 'local');
     expect(f?.cotas.some((c) => c.clave.startsWith('picatinny.'))).toBe(false);
     const picatinny = f?.interfaces.find((i) => i.id.startsWith('picatinny'));
     expect(picatinny?.cotas.length).toBeGreaterThanOrEqual(3);
@@ -305,25 +308,26 @@ describe('interfaces sin afirmar lo que no se sabe (B1, B2 del diseño)', () => 
   });
 
   test('una interfaz propuesta sin ficha no enseña su id en bruto', async () => {
-    const f = await cargarPieza(env.CORE, 'receptor-superior-a3-forjado');
+    const f = await cargarPieza(env.CORE, 'receptor-superior-a3-forjado', 'local');
     const propuestas = f?.interfaces.filter((i) => i.estado === 'proposed') ?? [];
     expect(propuestas.length).toBeGreaterThan(0);
     for (const i of propuestas) expect(i.nombre, i.id).not.toMatch(/-/);
   });
 
   test('las cotas esperadas que faltan salen como desconocidas, sin número', async () => {
-    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    const f = await cargarPieza(env.CORE, 'acc-bipode-desplegado', 'local');
     const faltan = f?.cotas.filter((c) => !c.conocida) ?? [];
     expect(faltan.map((c) => c.etiqueta)).toEqual(expect.arrayContaining(['Longitud', 'Altura', 'Peso']));
     for (const c of faltan) expect(c.texto).toBeNull();
-    const m4 = await cargarPlataforma(env.CORE, 'm4a1');
+    const m4 = await cargarPlataforma(env.CORE, 'm4a1', 'local');
     expect(m4?.cotas.map((c) => c.etiqueta)).toEqual(expect.arrayContaining(['Longitud total', 'Peso']));
     expect(m4?.cotas.every((c) => !c.conocida)).toBe(true);
   });
 });
 
 describe('revisión de fidelidad: lo que ya no se afirma (R1, R3, R4, R6, R7, R10, D1, N4)', () => {
-  const ids = async (slug: string) => (await cargarPlataforma(env.CORE, slug))?.interfaces.map((i) => i.id) ?? [];
+  const ids = async (slug: string) =>
+    (await cargarPlataforma(env.CORE, slug, 'local'))?.interfaces.map((i) => i.id) ?? [];
 
   test('M4A1 sin Gearbox Ver. 7 ni KeyMod; AK-74 sin Picatinny ni 14 mm CCW; Hi-Capa sin raíl ni corte «tipo Glock»', async () => {
     const m4 = await ids('m4a1');
@@ -347,7 +351,7 @@ describe('revisión de fidelidad: lo que ya no se afirma (R1, R3, R4, R6, R7, R1
       'canon-ak74',
       'boca-embudo-aks74u',
     ]) {
-      const f = await cargarPieza(env.CORE, slug);
+      const f = await cargarPieza(env.CORE, slug, 'local');
       expect(
         f?.interfaces.map((i) => i.id),
         slug,
@@ -356,23 +360,23 @@ describe('revisión de fidelidad: lo que ya no se afirma (R1, R3, R4, R6, R7, R1
   });
 
   test('lo dudoso queda acotado con su matiz, no afirmado: M-LOK en la M4A1 y corte MOS en la Glock', async () => {
-    const m4 = (await cargarPlataforma(env.CORE, 'm4a1'))?.interfaces.find((i) => i.id === 'mlok');
+    const m4 = (await cargarPlataforma(env.CORE, 'm4a1', 'local'))?.interfaces.find((i) => i.id === 'mlok');
     expect(m4?.nota).toMatch(/Según guardamanos o variante/);
-    const glock = (await cargarPlataforma(env.CORE, 'glock-17'))?.interfaces.find(
+    const glock = (await cargarPlataforma(env.CORE, 'glock-17', 'local'))?.interfaces.find(
       (i) => i.id === 'corredera-glock-rmr',
     );
     expect(glock?.nota).toMatch(/MOS/);
   });
 
   test('los 222 mm son del arma completa: la pieza no los muestra y conserva la aclaración', async () => {
-    const f = await cargarPieza(env.CORE, 'armazon-hicapa');
+    const f = await cargarPieza(env.CORE, 'armazon-hicapa', 'local');
     const cota = f?.cotas.find((c) => c.clave === 'armazon.largo_total_referencia');
     expect(cota).toMatchObject({ conocida: false, texto: null });
     expect(cota?.nota).toMatch(/ARMA COMPLETA/);
   });
 
   test('las cotas de norma con solo Wikipedia son «citadas», M-LOK usa «intervalo de posicionamiento» y confianza baja', async () => {
-    const p = (await cargarPlataforma(env.CORE, 'm4a1'))?.interfaces;
+    const p = (await cargarPlataforma(env.CORE, 'm4a1', 'local'))?.interfaces;
     const picatinny = p?.find((i) => i.id === 'picatinny-mil-std-1913');
     expect(picatinny?.estado).toBe('pending');
     for (const c of picatinny?.cotas ?? []) {
@@ -396,11 +400,11 @@ describe('seguridad de las fichas (M2, B1)', () => {
         "INSERT INTO assets (id, part_id, view, level, license_status, license_text, publishable, is_demo) VALUES ('t-pieza-tp--3d', 't-pieza-tp', '3d', 'T2', 'third-party-reference', 'fotos de TIENDA-X, solo referencia', 0, 1)",
       ),
     ]);
-    const f = await cargarPieza(env.CORE, 't-pieza-tp');
+    const f = await cargarPieza(env.CORE, 't-pieza-tp', 'local');
     expect(f?.activo).toBeNull();
     expect(JSON.stringify(f)).not.toMatch(/TIENDA-X|third-party/);
     // Una pieza con asset propio sigue mostrando que hay un modelo interno, pero sin su licencia.
-    const propia = await cargarPieza(env.CORE, 'acc-bipode-desplegado');
+    const propia = await cargarPieza(env.CORE, 'acc-bipode-desplegado', 'local');
     expect(propia?.activo).toMatchObject({ vista: '3d', publicable: false });
     expect(Object.keys(propia?.activo ?? {})).not.toContain('licencia');
     expect(Object.keys(propia?.activo ?? {})).not.toContain('textoLicencia');
@@ -415,8 +419,8 @@ describe('seguridad de las fichas (M2, B1)', () => {
         "INSERT INTO replicas (id, platform_id, brand_id, model, level, source_url, source_checked_on, is_demo) VALUES ('t-r-ok', 'm4a1', 'cyma', 'OK', 'T0', 'https://example.com/ficha', '2026-12-01', 1)",
       ),
     ]);
-    expect((await cargarReplica(env.CORE, 't-r-js'))?.fuente).toBeNull();
-    expect((await cargarReplica(env.CORE, 't-r-ok'))?.fuente).toEqual({
+    expect((await cargarReplica(env.CORE, 't-r-js', 'local'))?.fuente).toBeNull();
+    expect((await cargarReplica(env.CORE, 't-r-ok', 'local'))?.fuente).toEqual({
       url: 'https://example.com/ficha',
       consultadaEl: '2026-12-01',
     });
@@ -434,8 +438,87 @@ describe('filtros y sitemap', () => {
     for (const canonica of ['kj-works', 'wolverine', 'jg']) expect(ids).toContain(canonica);
   });
   test('rutas del sitemap cubren plataformas y piezas', async () => {
-    const rutas = await rutasDeFichas(env.CORE);
+    const rutas = await rutasDeFichas(env.CORE, 'local');
     expect(rutas.filter((r) => r.startsWith('/plataformas/'))).toHaveLength(101);
     expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(135);
+  });
+});
+
+describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', () => {
+  const cinco = ['ak105-lamoot', 'akm-lamoot', 'glock-locarem', 'mk18-mrm0lten', 'pistola-1911-solid3ddd'];
+
+  test('las cinco están sembradas como T0, de demostración y en «preview», con su marca desconocida', async () => {
+    for (const slug of cinco) {
+      const f = await cargarReplica(env.CORE, slug, 'preview');
+      expect(f, slug).toMatchObject({ nivel: 'T0', isDemo: true, marca: null, mecanismo: null });
+      expect(
+        f?.cotas.filter((c) => c.conocida),
+        `${slug} sin cotas inventadas`,
+      ).toEqual([]);
+      expect(f?.activo, slug).toMatchObject({ vista: '3d', estado: 'preview', visible: true, publicable: false });
+    }
+  });
+
+  test('la marca centinela nunca sale en el nombre, en la ficha ni en los listados', async () => {
+    for (const slug of cinco) {
+      const f = await cargarReplica(env.CORE, slug, 'local');
+      expect(JSON.stringify(f), slug).not.toMatch(/sin-marca|Marca desconocida/);
+    }
+    const r = await buscar(bases(), params('tipo=replica'), 'preview');
+    expect(r.total).toBe(5);
+    expect(JSON.stringify(r.resultados)).not.toMatch(/sin-marca|Marca desconocida/);
+  });
+
+  test('la atribución exacta de las CC BY y el «derivada de» viajan con el activo visible', async () => {
+    const mk = await cargarReplica(env.CORE, 'mk18-mrm0lten', 'preview');
+    expect(mk?.activo?.licenciaModelo).toBe('cc-by');
+    expect(mk?.activo?.atribucion).toContain('MrM0lten');
+    expect(mk?.activo?.atribucion).toContain('CC BY 4.0');
+    expect(mk?.activo?.atribucion).toContain('Modificado');
+    expect(mk?.activo?.derivada).toMatch(/^Derivada de/);
+    const akm = await cargarReplica(env.CORE, 'akm-lamoot', 'preview');
+    expect(akm?.activo?.licenciaModelo).toBe('cc0');
+  });
+
+  test('en producción (o con un entorno desconocido) nada que no sea «publico» se ve: ficha, listados, búsqueda y sitemap', async () => {
+    for (const entorno of ['production', '', 'otra-cosa']) {
+      for (const slug of cinco) expect(await cargarReplica(env.CORE, slug, entorno), `${slug}/${entorno}`).toBeNull();
+      expect((await cargarPlataforma(env.CORE, 'm4a1', entorno))?.replicas).toEqual([]);
+      const rutas = await rutasDeFichas(env.CORE, entorno);
+      expect(rutas.filter((r) => r.startsWith('/replicas/'))).toEqual([]);
+      expect((await buscar(bases(), params('tipo=replica'), entorno)).total).toBe(0);
+      expect((await buscar(bases(), params('q=akm'), entorno)).resultados.map((x) => x.tipo)).not.toContain('replica');
+    }
+    expect(await rutasDeFichas(env.CORE, 'preview')).toContain('/replicas/akm-lamoot');
+  });
+
+  test('un activo «interno» no entrega atribución, licencia ni derivación en ningún entorno', async () => {
+    await env.CORE.prepare("UPDATE assets SET publication_state = 'interno' WHERE id = 'glock-locarem--3d'").run();
+    try {
+      const f = await cargarReplica(env.CORE, 'glock-locarem', 'local');
+      expect(f?.activo).toMatchObject({ estado: 'interno', visible: false });
+      expect(f?.activo).toMatchObject({ licenciaModelo: null, atribucion: null, derivada: null });
+    } finally {
+      await env.CORE.prepare("UPDATE assets SET publication_state = 'preview' WHERE id = 'glock-locarem--3d'").run();
+    }
+  });
+
+  test('«publico» (con revisión humana y sin demo) sí se ve en producción', async () => {
+    await env.CORE.batch([
+      env.CORE.prepare("INSERT INTO brands (id, name, is_demo) VALUES ('marca-real-t', 'Marca real T', 0)"),
+      env.CORE.prepare(
+        "INSERT INTO replicas (id, platform_id, brand_id, model, level, is_demo) VALUES ('t-publica', 'm4a1', 'marca-real-t', 'Modelo T', 'T0', 0)",
+      ),
+      env.CORE.prepare(
+        `INSERT INTO assets (id, replica_id, view, level, license_status, publishable, is_demo, publication_state, provenance_reviewed_by, provenance_reviewed_on, attribution)
+         VALUES ('t-publica--3d', 't-publica', '3d', 'T0', 'cc0', 1, 0, 'publico', 'Javi', '2026-12-11', 'Modelo propio')`,
+      ),
+    ]);
+    const f = await cargarReplica(env.CORE, 't-publica', 'production');
+    expect(f).toMatchObject({ nombre: 'Marca real T Modelo T', activo: { estado: 'publico', visible: true } });
+    expect(
+      (await rutasDeFichas(env.CORE, 'production', Date.now() + 700_000)).filter((r) => r.startsWith('/replicas/')),
+    ).toEqual(['/replicas/t-publica']);
+    expect((await cargarPlataforma(env.CORE, 'm4a1', 'production'))?.replicas.map((r) => r.id)).toEqual(['t-publica']);
   });
 });

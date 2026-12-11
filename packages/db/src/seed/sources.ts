@@ -155,6 +155,8 @@ export interface RawCatalog {
   familias: unknown;
   cotas: unknown;
   nombresPiezas: unknown;
+  /** `catalogo/replicas-web-assets.json`: las réplicas con modelo 3D web (preview). */
+  replicasWeb: unknown;
   /** nombre del archivo (sin .json) → contenido */
   piezas: Record<string, unknown>;
 }

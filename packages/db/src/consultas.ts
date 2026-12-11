@@ -11,7 +11,9 @@ import {
   type FidelityLevel,
   HttpsUrlSchema,
   isSlug,
+  MARCA_DESCONOCIDA,
   nombrePieza,
+  type PublicationState,
   SLUG_RE,
 } from '@taller6mm/domain';
 import { z } from 'zod';
@@ -42,6 +44,21 @@ const one = async <T>(db: Db, sql: string, ...values: unknown[]): Promise<T | nu
     .prepare(sql)
     .bind(...values)
     .first<T>();
+/**
+ * Entorno de la petición (`ENVIRONMENT`). Falla cerrado: solo `local` y `preview` ven lo que está en estado `preview`;
+ * cualquier otro valor (también uno desconocido o vacío) se trata como producción y solo ve lo `publico` (docs/05 §5).
+ */
+export type Entorno = 'local' | 'preview' | 'production' | (string & {});
+export const soloPublico = (entorno: Entorno | undefined): boolean => entorno !== 'local' && entorno !== 'preview';
+
+/** Réplica con un modelo publicado (estado `publico`, `publishable`): lo único que se ve en producción. */
+const REPLICA_PUBLICA = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.publication_state = 'publico' AND a.publishable = 1)`;
+const filtroReplicas = (entorno: Entorno | undefined) => (soloPublico(entorno) ? ` AND ${REPLICA_PUBLICA}` : '');
+
+/** Nombre visible: «Marca Modelo»; sin marca conocida, solo el modelo (nunca el texto de la marca centinela). */
+const nombreReplica = (marcaId: string, marca: string, modelo: string): string =>
+  marcaId === MARCA_DESCONOCIDA.id ? modelo : `${marca} ${modelo}`;
+
 const marks = (n: number) => Array.from({ length: n }, () => '?').join(',');
 const parseList = (raw: string): string[] => {
   try {
@@ -145,12 +162,12 @@ const rutaDe = (tipo: TipoBusqueda, id: string) =>
 const MAX_IDS_FILTRO = 70;
 
 /** Ids de cada tipo que pertenecen a una familia de plataformas (los que la base sabe asignar), acotados. */
-async function idsDeFamilia(core: Db, familia: string): Promise<Record<TipoBusqueda, string[]>> {
+async function idsDeFamilia(core: Db, familia: string, entorno: Entorno): Promise<Record<TipoBusqueda, string[]>> {
   const [platforms, replicas, parts] = await Promise.all([
     rows<{ id: string }>(core, 'SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT 70', familia),
     rows<{ id: string }>(
       core,
-      'SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ? ORDER BY r.id LIMIT 70',
+      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?${filtroReplicas(entorno)} ORDER BY r.id LIMIT 70`,
       familia,
     ),
     rows<{ id: string }>(
@@ -175,7 +192,13 @@ async function idsDeFamilia(core: Db, familia: string): Promise<Record<TipoBusqu
   return out;
 }
 
-async function hidratar(core: Db, tipo: TipoBusqueda, ids: string[], demo: Map<string, boolean>): Promise<Resultado[]> {
+async function hidratar(
+  core: Db,
+  tipo: TipoBusqueda,
+  ids: string[],
+  demo: Map<string, boolean>,
+  entorno: Entorno,
+): Promise<Resultado[]> {
   if (ids.length === 0) return [];
   const en = marks(ids.length);
   const base = (id: string) => ({ tipo, id, href: rutaDe(tipo, id), isDemo: demo.get(`${tipo}:${id}`) ?? true });
@@ -194,15 +217,22 @@ async function hidratar(core: Db, tipo: TipoBusqueda, ids: string[], demo: Map<s
     }));
   }
   if (tipo === 'replica') {
-    const filas = await rows<{ id: string; model: string; marca: string; plataforma: string; level: FidelityLevel }>(
+    const filas = await rows<{
+      id: string;
+      model: string;
+      marca_id: string;
+      marca: string;
+      plataforma: string;
+      level: FidelityLevel;
+    }>(
       core,
-      `SELECT r.id, r.model, b.name AS marca, p.name AS plataforma, r.level FROM replicas r
-       JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id IN (${en})`,
+      `SELECT r.id, r.model, b.id AS marca_id, b.name AS marca, p.name AS plataforma, r.level FROM replicas r
+       JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id IN (${en})${filtroReplicas(entorno)}`,
       ...ids,
     );
     return filas.map((f) => ({
       ...base(f.id),
-      titulo: `${f.marca} ${f.model}`,
+      titulo: nombreReplica(f.marca_id, f.marca, f.model),
       subtitulo: f.plataforma,
       nivel: f.level,
     }));
@@ -272,12 +302,24 @@ const cacheRutas = new CacheTtl<string[]>(600_000, 2);
 /** Peso de cada columna del índice en bm25: `kind`, `entity_id`, `is_demo` (sin texto), `name` 10, `brand` 1, `model` 1, `aliases` 20 (sinónimos curados y mecanismos). */
 const PESOS_BM25 = '0, 0, 0, 10, 1, 1, 20';
 
-export async function buscar(bases: Bases, params: ParametrosBusqueda, ahora = Date.now()): Promise<RespuestaBusqueda> {
-  const clave = JSON.stringify([params.q.toLowerCase(), params.tipo, params.marca, params.plataforma, params.pagina]);
-  return cacheBusqueda.obtener(bases.busqueda, clave, ahora, () => buscarSinCache(bases, params));
+export async function buscar(
+  bases: Bases,
+  params: ParametrosBusqueda,
+  entorno: Entorno,
+  ahora = Date.now(),
+): Promise<RespuestaBusqueda> {
+  const clave = JSON.stringify([
+    params.q.toLowerCase(),
+    params.tipo,
+    params.marca,
+    params.plataforma,
+    params.pagina,
+    soloPublico(entorno),
+  ]);
+  return cacheBusqueda.obtener(bases.busqueda, clave, ahora, () => buscarSinCache(bases, params, entorno));
 }
 
-async function buscarSinCache(bases: Bases, params: ParametrosBusqueda): Promise<RespuestaBusqueda> {
+async function buscarSinCache(bases: Bases, params: ParametrosBusqueda, entorno: Entorno): Promise<RespuestaBusqueda> {
   const vacia: RespuestaBusqueda = { resultados: [], total: 0, pagina: params.pagina, paginas: 0, truncada: false };
   const tipos = params.tipo ? [params.tipo] : [...TIPOS_BUSQUEDA];
 
@@ -300,13 +342,24 @@ async function buscarSinCache(bases: Bases, params: ParametrosBusqueda): Promise
     valores.push(match);
   }
   if (params.plataforma) {
-    const permitidos = await idsDeFamilia(bases.core, params.plataforma);
+    const permitidos = await idsDeFamilia(bases.core, params.plataforma, entorno);
     const grupos = tipos.filter((t) => permitidos[t].length > 0);
     if (grupos.length === 0) return vacia;
     condiciones.push(
       `(${grupos.map((t) => `(kind = ? AND entity_id IN (${marks(permitidos[t].length)}))`).join(' OR ')})`,
     );
     for (const t of grupos) valores.push(t, ...permitidos[t]);
+  }
+  // En producción solo las réplicas con modelo publicado: el índice las conoce todas, así que el total no debe contarlas.
+  if (soloPublico(entorno) && tipos.includes('replica')) {
+    const publicas = await rows<{ id: string }>(
+      bases.core,
+      `SELECT r.id AS id FROM replicas r WHERE ${REPLICA_PUBLICA} ORDER BY r.id LIMIT ${MAX_IDS_FILTRO}`,
+    );
+    condiciones.push(
+      publicas.length ? `(kind <> 'replica' OR entity_id IN (${marks(publicas.length)}))` : "kind <> 'replica'",
+    );
+    valores.push(...publicas.map((r) => r.id));
   }
   const donde = condiciones.join(' AND ');
 
@@ -338,6 +391,7 @@ async function buscarSinCache(bases: Bases, params: ParametrosBusqueda): Promise
         t,
         pagina.filter((c) => c.kind === t).map((c) => c.entity_id),
         demo,
+        entorno,
       ),
     ),
   );
@@ -383,6 +437,15 @@ export interface ActivoVista {
   publicable: boolean;
   /** Hay archivo en R2. */
   subido: boolean;
+  /** Estado de publicación (0004). */
+  estado: PublicationState;
+  /** El estado se puede enseñar en este entorno: `publico` siempre; `preview` solo fuera de producción. */
+  visible: boolean;
+  /** Licencia abierta del modelo de origen; solo con `visible`, nunca la de un activo interno. */
+  licenciaModelo: 'own' | 'ceded' | 'cc0' | 'cc-by' | null;
+  /** Atribución exacta y «derivada de…». Solo con `visible`: lo interno no llega a la respuesta. */
+  atribucion: string | null;
+  derivada: string | null;
 }
 
 export interface InterfazVista {
@@ -475,7 +538,7 @@ export interface FichaPlataforma extends FichaComun {
   variantes: string[];
   marcas: string[];
   interfaces: InterfazVista[];
-  replicas: { id: string; titulo: string }[];
+  replicas: { id: string; titulo: string; nivel: FidelityLevel }[];
   estado: 'verified' | 'pending';
   fuente: { url: string; consultadaEl: string | null } | null;
 }
@@ -483,7 +546,8 @@ export interface FichaPlataforma extends FichaComun {
 export interface FichaReplica extends FichaComun {
   tipo: 'replica';
   nivel: FidelityLevel;
-  marca: string;
+  /** `null` = fabricante desconocido (la marca centinela de la base nunca sale). */
+  marca: string | null;
   modelo: string;
   plataforma: { id: string; nombre: string };
   mecanismo: string | null;
@@ -511,31 +575,46 @@ const cotasDe = async (core: Db, subject: string, id: string): Promise<CotaVista
     )
   ).map(cotaDesdeFila);
 
-async function activoDe(core: Db, columna: 'part_id' | 'replica_id', id: string): Promise<ActivoVista | null> {
+async function activoDe(
+  core: Db,
+  columna: 'part_id' | 'replica_id',
+  id: string,
+  entorno: Entorno,
+): Promise<ActivoVista | null> {
   // M2 (revisión de seguridad): un asset de referencia de terceros (fotos de una tienda…) es interno y nunca se
-  // consulta desde la ficha pública; tampoco se leen ni se devuelven su licencia ni el texto de su licencia.
+  // consulta desde la ficha pública. De un asset interno no sale nada más que su existencia: la atribución, la
+  // licencia y la derivación solo viajan si el estado se puede enseñar en este entorno (docs/05 §5).
   const a = await one<{
     view: '2d' | '3d';
     level: FidelityLevel;
     publishable: number;
     r2_key: string | null;
+    publication_state: PublicationState;
+    license_status: 'own' | 'ceded' | 'cc0' | 'cc-by';
+    attribution: string | null;
+    derivation: string | null;
   }>(
     core,
-    `SELECT view, level, publishable, r2_key FROM assets
-     WHERE ${columna} = ? AND license_status <> 'third-party-reference' ORDER BY level DESC LIMIT 1`,
+    `SELECT view, level, publishable, r2_key, publication_state, license_status, attribution, derivation FROM assets
+     WHERE ${columna} = ? AND license_status <> 'third-party-reference' ORDER BY level DESC, id LIMIT 1`,
     id,
   );
-  return a
-    ? {
-        vista: a.view,
-        nivel: a.level,
-        publicable: a.publishable === 1,
-        subido: a.r2_key !== null,
-      }
-    : null;
+  if (!a) return null;
+  const visible = a.publication_state === 'publico' || (a.publication_state === 'preview' && !soloPublico(entorno));
+  return {
+    vista: a.view,
+    nivel: a.level,
+    publicable: a.publishable === 1,
+    subido: a.r2_key !== null,
+    estado: a.publication_state,
+    visible,
+    licenciaModelo: visible ? a.license_status : null,
+    atribucion: visible ? a.attribution : null,
+    derivada: visible ? a.derivation : null,
+  };
 }
 
-export async function cargarPieza(core: Db, slug: string): Promise<FichaPieza | null> {
+export async function cargarPieza(core: Db, slug: string, entorno: Entorno): Promise<FichaPieza | null> {
   if (!isSlug(slug)) return null;
   const p = await one<{
     id: string;
@@ -563,7 +642,7 @@ export async function cargarPieza(core: Db, slug: string): Promise<FichaPieza | 
        JOIN interfaces i ON i.id = pi.interface_id WHERE pi.part_id = ? ORDER BY pi.role, i.name`,
       p.id,
     ),
-    activoDe(core, 'part_id', p.id),
+    activoDe(core, 'part_id', p.id, entorno),
     rows<{ id: string; pose_label: string | null }>(
       core,
       'SELECT id, pose_label FROM parts WHERE pose_of = ? ORDER BY id LIMIT 20',
@@ -591,7 +670,7 @@ export async function cargarPieza(core: Db, slug: string): Promise<FichaPieza | 
   };
 }
 
-export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPlataforma | null> {
+export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno): Promise<FichaPlataforma | null> {
   if (!isSlug(slug)) return null;
   const p = await one<{
     id: string;
@@ -625,9 +704,10 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
        JOIN interfaces i ON i.id = x.interface_id WHERE x.platform_id = ? ORDER BY i.name`,
       p.id,
     ),
-    rows<{ id: string; model: string; marca: string }>(
+    rows<{ id: string; model: string; marca_id: string; marca: string; level: FidelityLevel }>(
       core,
-      'SELECT r.id, r.model, b.name AS marca FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ? ORDER BY b.name, r.model',
+      `SELECT r.id, r.model, b.id AS marca_id, b.name AS marca, r.level FROM replicas r JOIN brands b ON b.id = r.brand_id
+       WHERE r.platform_id = ?${filtroReplicas(entorno)} ORDER BY b.name, r.model`,
       p.id,
     ),
   ]);
@@ -641,7 +721,11 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
     variantes: parseList(p.variants),
     marcas: marcas.map((m) => m.name),
     interfaces: await interfacesVista(core, interfaces),
-    replicas: replicas.map((r) => ({ id: r.id, titulo: `${r.marca} ${r.model}` })),
+    replicas: replicas.map((r) => ({
+      id: r.id,
+      titulo: nombreReplica(r.marca_id, r.marca, r.model),
+      nivel: r.level,
+    })),
     estado: p.status,
     fuente: fuenteHttps(p.source_url, p.source_checked_on),
     notas: p.notes,
@@ -650,7 +734,7 @@ export async function cargarPlataforma(core: Db, slug: string): Promise<FichaPla
   };
 }
 
-export async function cargarReplica(core: Db, slug: string): Promise<FichaReplica | null> {
+export async function cargarReplica(core: Db, slug: string, entorno: Entorno): Promise<FichaReplica | null> {
   if (!isSlug(slug)) return null;
   const r = await one<{
     id: string;
@@ -661,24 +745,29 @@ export async function cargarReplica(core: Db, slug: string): Promise<FichaReplic
     source_checked_on: string | null;
     notes: string | null;
     is_demo: number;
+    marca_id: string;
     marca: string;
     platform_id: string;
     plataforma: string;
   }>(
     core,
     `SELECT r.id, r.model, r.mechanism, r.level, r.source_url, r.source_checked_on, r.notes, r.is_demo,
-            b.name AS marca, p.id AS platform_id, p.name AS plataforma
-     FROM replicas r JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id = ?`,
+            b.id AS marca_id, b.name AS marca, p.id AS platform_id, p.name AS plataforma
+     FROM replicas r JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id
+     WHERE r.id = ?${filtroReplicas(entorno)}`,
     slug,
   );
   if (!r) return null;
-  const [cotas, activo] = await Promise.all([cotasDe(core, 'replica', r.id), activoDe(core, 'replica_id', r.id)]);
+  const [cotas, activo] = await Promise.all([
+    cotasDe(core, 'replica', r.id),
+    activoDe(core, 'replica_id', r.id, entorno),
+  ]);
   return {
     tipo: 'replica',
     id: r.id,
-    nombre: `${r.marca} ${r.model}`,
+    nombre: nombreReplica(r.marca_id, r.marca, r.model),
     modelo: r.model,
-    marca: r.marca,
+    marca: r.marca_id === MARCA_DESCONOCIDA.id ? null : r.marca,
     nivel: r.level,
     plataforma: { id: r.platform_id, nombre: r.plataforma },
     mecanismo: r.mechanism,
@@ -693,11 +782,15 @@ export async function cargarReplica(core: Db, slug: string): Promise<FichaReplic
 const MAX_RUTAS_POR_TABLA = 5000;
 
 /** Fichas publicables para el sitemap: acotadas por tabla y en caché 10 min (A1). */
-export function rutasDeFichas(core: Db, ahora = Date.now()): Promise<string[]> {
-  return cacheRutas.obtener(core, 'rutas', ahora, async () => {
+export function rutasDeFichas(core: Db, entorno: Entorno, ahora = Date.now()): Promise<string[]> {
+  const publico = soloPublico(entorno);
+  return cacheRutas.obtener(core, publico ? 'rutas-publicas' : 'rutas', ahora, async () => {
     const [platforms, replicas, parts] = await Promise.all([
       rows<{ id: string }>(core, `SELECT id FROM platforms ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
-      rows<{ id: string }>(core, `SELECT id FROM replicas ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+      rows<{ id: string }>(
+        core,
+        `SELECT r.id AS id FROM replicas r WHERE 1 = 1${filtroReplicas(entorno)} ORDER BY r.id LIMIT ${MAX_RUTAS_POR_TABLA}`,
+      ),
       rows<{ id: string }>(core, `SELECT id FROM parts WHERE pose_of IS NULL ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
     ]);
     return [

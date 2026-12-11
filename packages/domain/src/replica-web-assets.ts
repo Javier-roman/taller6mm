@@ -28,6 +28,9 @@ export const RevisionHumanaSchema = z.object({
   nota: z.string().min(1),
 });
 
+/** Marca de las réplicas sin fabricante conocido: `replicas.brand_id` es obligatorio, y lo desconocido se dice, no se inventa. */
+export const MARCA_DESCONOCIDA = { id: 'sin-marca', nombre: 'Marca desconocida' } as const;
+
 const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/, 'SHA-256 en hexadecimal');
 const HttpsUrlSchema = z.string().regex(/^https:\/\/\S+$/, 'URL https');
 const SlugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Slug estable en minúsculas (ADR-0012)');

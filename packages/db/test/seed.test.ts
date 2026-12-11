@@ -53,7 +53,11 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(83);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM interfaces')).toBeGreaterThanOrEqual(89);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(140);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(0); // sin inventar réplicas
+    // Solo las cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida); ninguna inventada.
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(5);
+    expect(
+      await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id <> 'sin-marca' OR level <> 'T0'"),
+    ).toBe(0);
   });
 
   test('todo es is_demo = 1 (nada de ejemplo sin marcar)', async () => {
@@ -176,6 +180,14 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM assets WHERE publishable = 1 OR r2_key IS NOT NULL')).toBe(
       0,
     );
+    // Ningún activo sembrado es «publico»; los de las réplicas están en «preview» y los de las piezas, «interno».
+    expect(await count(env.CORE, "SELECT count(*) AS n FROM assets WHERE publication_state = 'publico'")).toBe(0);
+    expect(
+      await count(
+        env.CORE,
+        "SELECT count(*) AS n FROM assets WHERE replica_id IS NOT NULL AND publication_state = 'preview'",
+      ),
+    ).toBe(5);
   });
 
   test('las interfaces propuestas por piezas existen sin cotas ni fuente inventadas', async () => {

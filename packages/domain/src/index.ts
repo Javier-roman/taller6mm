@@ -50,6 +50,7 @@ export {
   money,
 } from './money.ts';
 export {
+  MARCA_DESCONOCIDA,
   PUBLICATION_STATES,
   type PublicationState,
   PublicationStateSchema,

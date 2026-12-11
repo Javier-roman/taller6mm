@@ -12,6 +12,8 @@ import {
   DimensionSchema,
   type FidelityLevel,
   type IsoDateSchema,
+  MARCA_DESCONOCIDA,
+  ReplicaWebAssetsManifestSchema,
 } from '@taller6mm/domain';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
@@ -182,6 +184,7 @@ function parseAll(raw: RawCatalog) {
     familias: FamiliasFileSchema.parse(raw.familias).familias,
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
     nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
+    replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -211,6 +214,8 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   for (const p of src.plataformas.plataformas)
     for (const b of cleanBrands(p.fabricantes)) platformBrandPairs.add(`${p.id}\t${noteBrand(b)}`);
   for (const f of src.familias) for (const b of cleanBrands(f.marcas_ejemplo)) noteBrand(b);
+  // Las réplicas con modelo 3D web no tienen fabricante conocido: se asocian a la marca «desconocida».
+  if (src.replicasWeb.length) brandNames.set(MARCA_DESCONOCIDA.id, MARCA_DESCONOCIDA.nombre);
   add(
     core.brands,
     [...brandNames].map(([id, name]) => ({ id, name, isDemo: true })),
@@ -347,6 +352,49 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
     ),
   );
 
+  // Réplicas ilustrativas con modelo 3D web (T0, solo preview): fabricante y mecanismo desconocidos, sin cotas.
+  const platformIds = new Set(src.plataformas.plataformas.map((p) => p.id));
+  const replicaRows: Insert<typeof core.replicas>[] = [];
+  const replicaAssetRows: Insert<typeof core.assets>[] = [];
+  for (const r of src.replicasWeb) {
+    if (!platformIds.has(r.plataforma)) throw new Error(`La réplica «${r.slug}» cuelga de una plataforma inexistente`);
+    // Las semillas son de demostración (is_demo = 1) y la base impide que lo demo sea `publico`: eso llega con datos reales.
+    if (r.estado_publicacion === 'publico')
+      throw new Error(`«${r.slug}»: una semilla de demostración no puede estar en estado «publico»`);
+    replicaRows.push({
+      id: r.slug,
+      platformId: r.plataforma,
+      brandId: MARCA_DESCONOCIDA.id,
+      model: r.titulo,
+      mechanism: null,
+      level: r.nivel,
+      sourceUrl: null,
+      sourceCheckedOn: null,
+      notes: r.aviso,
+      isDemo: true,
+    });
+    replicaAssetRows.push({
+      id: `${r.slug}--3d`,
+      partId: null,
+      replicaId: r.slug,
+      view: '3d',
+      level: r.nivel,
+      licenseStatus: r.license_status,
+      licenseText: r.origen.licencia,
+      sourceUrl: r.origen.url_ficha,
+      r2Key: null,
+      sha256: r.web.lod0.sha256,
+      publishable: false,
+      publicationState: r.estado_publicacion,
+      attribution: r.atribucion,
+      derivation: r.derivada,
+      provenanceReviewedBy: r.revision_humana?.revisor ?? null,
+      provenanceReviewedOn: r.revision_humana?.fecha ?? null,
+      isDemo: true,
+    });
+  }
+  add(core.replicas, replicaRows);
+
   // Piezas generadas, sus interfaces y sus activos (solo referencias).
   const counts = new Map<string, number>();
   for (const [, file] of src.piezas) for (const p of file.piezas) counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
@@ -395,6 +443,11 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
         r2Key: null,
         sha256: p.sha256_glb,
         publishable: false, // todo es es_demo: nunca publicable (principio 5)
+        publicationState: 'interno',
+        attribution: null,
+        derivation: null,
+        provenanceReviewedBy: null,
+        provenanceReviewedOn: null,
         isDemo: true,
       });
       for (const c of p.cotas) {
@@ -451,7 +504,7 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
     partRows.sort((a, b) => Number(a.poseOf !== null) - Number(b.poseOf !== null)),
   );
   add(core.partInterfaces, partInterfaceRows);
-  add(core.assets, assetRows);
+  add(core.assets, [...assetRows, ...replicaAssetRows]);
 
   // Cotas de interfaces estándar (de pulgadas a mm sin perder la cifra original en la nota).
   for (const i of src.interfaces)
@@ -558,6 +611,19 @@ export function buildSearchSeed(raw: RawCatalog): Seed {
   }
   for (const f of src.familias) for (const b of cleanBrands(f.marcas_ejemplo)) brands.set(slugify(b), b);
   for (const [id, name] of brands) row('brand', id, name, name, '', '');
+  // Réplicas con modelo 3D web: sin marca conocida; se buscan por su descripción y por el nombre de su plataforma.
+  for (const r of src.replicasWeb) {
+    const plataforma = src.plataformas.plataformas.find((p) => p.id === r.plataforma);
+    if (!plataforma) throw new Error(`La réplica «${r.slug}» cuelga de una plataforma inexistente`);
+    row(
+      'replica',
+      r.slug,
+      r.titulo,
+      '',
+      r.titulo,
+      [plataforma.nombre, ...(ALIAS_BUSQUEDA[plataforma.id] ?? [])].join(' '),
+    );
+  }
   for (const i of src.interfaces) row('interface', i.id, i.nombre, '', '', i.tipo);
   const counts = new Map<string, number>();
   for (const [, file] of src.piezas) for (const p of file.piezas) counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
