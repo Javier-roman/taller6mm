@@ -16,6 +16,8 @@
     "typecheck": "node scripts/run.mjs typecheck",
     "test": "node scripts/run.mjs test",
     "e2e": "node scripts/run.mjs e2e",
+    "vr": "node scripts/visual.mjs",
+    "vr:actualizar": "node scripts/visual.mjs --update",
     "lh": "node scripts/run.mjs lh",
     "size": "node scripts/run.mjs size",
     "db:migrate:local": "node scripts/db.mjs migrate",

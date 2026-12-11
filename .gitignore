@@ -81,3 +81,4 @@ assets-src/vistas/
 
 # Semillas SQL generadas por scripts/db-seed.mjs desde catalogo/
 packages/db/seeds/
+vr-resultados/
