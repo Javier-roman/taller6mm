@@ -40,18 +40,6 @@ export interface VisorHandle {
   destruir(): void;
 }
 
-/** ¿El navegador da un contexto WebGL2? (comprobación barata en un canvas desechable) */
-export function hayWebGL2(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return gl !== null;
-  } catch {
-    return false;
-  }
-}
-
 const VELOCIDAD_AUTOGIRO = 0.35; // rad/s ≈ una vuelta cada 18 s
 const SENSIBILIDAD = 0.006; // rad por píxel arrastrado
 
@@ -64,7 +52,7 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = NeutralToneMapping; // Khronos PBR Neutral: respeta el color de los materiales
-  renderer.toneMappingExposure = 1;
+  renderer.toneMappingExposure = 1.5;
   renderer.setClearColor(new Color(0x000000), 0);
 
   const escena = new Scene();
@@ -75,7 +63,7 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
   escena.environment = entornoTex;
   entorno.dispose();
   pmrem.dispose();
-  const luz = new DirectionalLight(0xffffff, 1.6);
+  const luz = new DirectionalLight(0xffffff, 2.4);
   luz.position.set(-1.5, 2.5, -2);
   escena.add(luz);
 

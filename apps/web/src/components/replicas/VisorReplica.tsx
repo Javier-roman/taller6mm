@@ -30,6 +30,16 @@ const CLAVE_PREFERENCIA = 't6-visor-modo';
 
 const prefiereMenosMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pantallaPequena = () => window.matchMedia('(max-width: 767px)').matches;
+/** ¿Hay WebGL2? Comprobación barata en un canvas desechable, ANTES de descargar three.js. */
+function hayWebGL2(): boolean {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return gl !== null;
+  } catch {
+    return false;
+  }
+}
 const ahorroDeDatos = () => {
   const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return c?.saveData === true;
@@ -60,13 +70,14 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
     setCarga('cargando');
     quiere3d.current = true;
     try {
-      const { crearVisor, hayWebGL2 } = await import('./visor3d');
       if (!hayWebGL2()) {
         setSinWebGL(true);
         setCarga('inactiva');
+        quiere3d.current = false;
         setAviso('Tu navegador no admite WebGL2, así que te enseñamos las vistas 2D.');
         return;
       }
+      const { crearVisor } = await import('./visor3d');
       const reducir = prefiereMenosMovimiento();
       const handle = await crearVisor({
         contenedor: contenedor.current,
@@ -161,7 +172,7 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
   // Un solo grupo de botones visible por modo; el otro no está en el árbol (no se mezclan los dos modos).
   return (
     <div className="flex flex-col gap-4" data-visor={en3d ? '3d' : '2d'} data-carga={carga}>
-      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-m border border-trazo-fuerte bg-negro-pavonado">
+      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-m border border-trazo-fuerte bg-carbon">
         {actual ? (
           <img
             src={actual.url}

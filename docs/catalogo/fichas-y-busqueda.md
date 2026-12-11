@@ -6,7 +6,7 @@ Rebanada C3 de la Fase 2 (`docs/10-roadmap.md`), sobre el esquema de C2 (ADR-001
 | Ruta | Qué es | Notas |
 |---|---|---|
 | `/plataformas/[slug]` | Ficha de plataforma (101 de demo) | La tabla `replicas` está vacía (ADR-0012), así que la plataforma es hoy la ficha con contenido real |
-| `/replicas/[slug]` | Ficha de réplica de fabricante | Lista para cuando haya modelos con fuente; hasta entonces toda ruta da 404 |
+| `/replicas/[slug]` | Ficha de réplica | Cinco réplicas ilustrativas con visor 3D (T0, solo preview; ver «Réplicas con visor 3D»); lo demás da 404 |
 | `/accesorios/[slug]` | Ficha de accesorio o pieza (140 de demo) | Cualquier fila de `parts` es una ficha (en demo todas son `kind = 'part'`) |
 | `/replicas`, `/accesorios` | Zonas «Armero» y «Accesorios» de La Armería | Redirigen a `/buscar?tipo=platform` y `/buscar?tipo=part` |
 | `/buscar` | Búsqueda con filtros de tipo, marca y plataforma | Formulario GET nativo, sin isla; `noindex, follow`; fuera del sitemap |
@@ -28,7 +28,7 @@ Rebanada C3 de la Fase 2 (`docs/10-roadmap.md`), sobre el esquema de C2 (ADR-001
 - Sin JOIN entre bases: FTS5 (`busqueda`) da hasta 500 candidatos y `core` los completa. Marcas e interfaces están indexadas pero no tienen ficha, así que no se devuelven.
 - Filtro de marca: columna `brand` del índice (marcas por plataforma). Filtro de plataforma: familia de plataformas.
 - **Falta un dato**: las 140 piezas no tienen `part_family_id` ni marca, así que no se puede decir para qué plataforma sirven. Con el filtro de plataforma puesto solo salen plataformas y réplicas, y la interfaz lo dice. No se deduce por prefijos de id.
-- Réplicas: el índice FTS no las incluye todavía (no hay filas); al dar de alta modelos habrá que reconstruirlo.
+- Réplicas: el índice FTS las incluye (`kind = 'replica'`, sin marca; se buscan por su descripción y el nombre de su plataforma). Al dar de alta más modelos hay que regenerar la semilla.
 
 ## Seguridad
 - Slugs validados con `^[a-z0-9][a-z0-9-]{0,79}$` antes de tocar D1; consultas siempre con parámetros enlazados.
@@ -119,3 +119,15 @@ Los 140 `display_name` de `catalogo/nombres-piezas.json` están revisados de ort
 - Capturas v3 (`docs/informes/capturas/fase-2-c3/v3-*.png`): sobre la build servida con `serve-web`, sin barra de Astro. **Sin el póster de La Armería**: los WebP de `assets-src/vistas/armeria` del checkout principal no coinciden con el manifiesto de esta rama y el bucket VISTAS local está vacío.
 - Tras el rebase sobre `main` la hoja global solo lleva el núcleo del sistema de diseño: `PaginaCatalogo.astro` importa `styles/sistema.css` después de `Base.astro` (el orden de las capas lo fija `global.css`). Sin ese import, las placas, chips y tablas salían sin estilo y ni los e2e ni axe lo detectaron: las capturas son la comprobación.
 - Dominio de producción: canonical y sitemap usan el origen de la petición hasta que se rellene `SITE_ORIGIN`.
+
+## Réplicas con visor 3D (MVP, solo preview; 11-12-2026)
+Decisión de Javi: «los 3D que tenemos, aunque sean justos, los ponemos». Detalle de los modelos en `docs/catalogo/replicas-web-assets.md`.
+
+- **Datos**: las cinco réplicas de `catalogo/replicas-web-assets.json` se siembran en `replicas` (slug = id estable, ADR-0012), T0, `is_demo`, fabricante desconocido (la marca centinela `sin-marca` nunca sale: ni en el nombre, ni en chips, ni en JSON-LD) y mecanismo `NULL`. Ninguna cota (todas desconocidas).
+- **Estado de publicación** (migración aditiva `0004`, columna `assets.publication_state` con CHECK): `interno` (no sale), `preview` (solo `local` y `preview`, con su atribución exacta y «derivada de») y `publico` (lo único que se ve en producción; la base exige `publishable`, no demo y revisión humana de procedencia con quién y cuándo). El esquema Zod del manifiesto lo repite. Las cinco están en `preview`. Falla cerrado: un entorno desconocido se trata como producción.
+- **Producción**: ficha, listas de plataforma, búsqueda (el total también), sitemap y archivos de R2 solo con `publico`. De un activo interno no sale atribución, licencia ni derivación.
+- **Servir**: mismo binding `VISTAS` (bucket dedicado, sin acceso público) con prefijo `replicas/<sha12>/<slug>/<archivo>`; ruta `/assets/replicas/<sha12>/<slug>/<archivo>` con lista blanca generada del manifiesto (`src/components/replicas/replicas-web.json`, sin procedencia interna) filtrada por entorno, caché inmutable y ETag. Se reutiliza el binding para no tocar `wrangler.jsonc` ni `validar-preview` (los buckets no cambian); los datos de producción nunca estarán en el bucket de preview.
+- **CSP**: `script-src` añade `'wasm-unsafe-eval'` (descompresor Meshopt, WebAssembly) y `img-src`/`connect-src` añaden `blob:` (texturas WebP incrustadas del GLB). Global, no por ruta (Astro 7 no ofrece CSP por ruta con hashes). Sin inline ni eval de JS.
+- **Visor** (`components/replicas/`): isla `client:visible`; HTML del servidor con la vista 2D; three.js directo (sin R3F/drei) cargado con `import()` solo si hay WebGL2; GLB con Meshopt, LOD1 por debajo de 768 px; giro y zoom con ratón, táctil, botones de 44 px y teclado (flechas, +/−, 0) con anuncios para lector de pantalla; giro automático solo con movimiento permitido y con botón para detenerlo; dibuja bajo demanda y se pausa fuera de pantalla. Vuelve a 2D sin WebGL2, si la carga falla o si el usuario lo elige (se recuerda). 2D y 3D nunca se ven a la vez (ADR-0009).
+- **Pruebas**: Vitest (`replicas-web.test.ts`, `orbita.test.ts`, consultas y seeds, migración 0004, dominio) y `e2e/replicas.spec.ts` (con binarios en el R2 local: `pnpm --filter @taller6mm/web replicas:local`; sin ellos se saltan las de 3D). Producción: Vitest y, a mano o con `E2E_PRODUCCION_URL`, un servidor con `--var ENVIRONMENT:production`.
+- **Pendiente**: revisión humana de procedencia (Glock, origen de MK18 y 1911) antes de pasar nada a `publico`; el texto `derivada` del Glock se limpió de «5 mm» (era un paso de modelado, no una cota con fuente); KTX2 en lugar de WebP.
