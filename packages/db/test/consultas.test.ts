@@ -234,6 +234,9 @@ describe('fichas', () => {
          VALUES ('replica', 't-cyma-m4', 'longitud', 750, 'mm', 'cited', '["https://example.com/ficha"]', 'low', '2026-12-01', 1),
                 ('replica', 't-cyma-m4', 'peso', NULL, 'mm', 'pending', '[]', NULL, NULL, 1)`,
       ),
+      env.CORE.prepare(
+        "INSERT INTO assets (id, replica_id, view, level, license_status, is_demo, publication_state) VALUES ('t-cyma-m4--3d', 't-cyma-m4', '3d', 'T0', 'own', 1, 'preview')",
+      ),
     ]);
     const f = await cargarReplica(env.CORE, 't-cyma-m4', 'local');
     expect(f).toMatchObject({ marca: 'Cyma', modelo: 'CM.TEST', mecanismo: 'AEG', nivel: 'T0' });
@@ -418,6 +421,12 @@ describe('seguridad de las fichas (M2, B1)', () => {
       env.CORE.prepare(
         "INSERT INTO replicas (id, platform_id, brand_id, model, level, source_url, source_checked_on, is_demo) VALUES ('t-r-ok', 'm4a1', 'cyma', 'OK', 'T0', 'https://example.com/ficha', '2026-12-01', 1)",
       ),
+      env.CORE.prepare(
+        "INSERT INTO assets (id, replica_id, view, level, license_status, is_demo, publication_state) VALUES ('t-r-js--3d', 't-r-js', '3d', 'T0', 'own', 1, 'preview')",
+      ),
+      env.CORE.prepare(
+        "INSERT INTO assets (id, replica_id, view, level, license_status, is_demo, publication_state) VALUES ('t-r-ok--3d', 't-r-ok', '3d', 'T0', 'own', 1, 'preview')",
+      ),
     ]);
     expect((await cargarReplica(env.CORE, 't-r-js', 'local'))?.fuente).toBeNull();
     expect((await cargarReplica(env.CORE, 't-r-ok', 'local'))?.fuente).toEqual({
@@ -492,14 +501,36 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
     expect(await rutasDeFichas(env.CORE, 'preview')).toContain('/replicas/akm-lamoot');
   });
 
-  test('un activo «interno» no entrega atribución, licencia ni derivación en ningún entorno', async () => {
+  test('una réplica solo con asset «interno» no se lista ni se abre en ningún entorno (ficha, plataforma, búsqueda, sitemap)', async () => {
     await env.CORE.prepare("UPDATE assets SET publication_state = 'interno' WHERE id = 'glock-locarem--3d'").run();
     try {
-      const f = await cargarReplica(env.CORE, 'glock-locarem', 'local');
-      expect(f?.activo).toMatchObject({ estado: 'interno', visible: false });
-      expect(f?.activo).toMatchObject({ licenciaModelo: null, atribucion: null, derivada: null });
+      for (const entorno of ['local', 'preview', 'production']) {
+        expect(await cargarReplica(env.CORE, 'glock-locarem', entorno), entorno).toBeNull();
+        const ids = (await cargarPlataforma(env.CORE, 'm4a1', entorno))?.replicas.map((r) => r.id) ?? [];
+        expect(ids, entorno).not.toContain('glock-locarem');
+      }
+      // Una sola consulta de rutas por clave de caché (la caché compartida haría ruido en los demás tests).
+      expect((await rutasDeFichas(env.CORE, 'preview', Date.now() + 700_000)).join(' ')).not.toContain('glock-locarem');
+      const r = await buscar(bases(), params('tipo=replica&q=glock'), 'preview');
+      expect(r.total).toBe(0);
     } finally {
       await env.CORE.prepare("UPDATE assets SET publication_state = 'preview' WHERE id = 'glock-locarem--3d'").run();
+    }
+  });
+
+  test('con varios assets, la ficha elige el que se puede enseñar en este entorno y no filtra los datos del interno', async () => {
+    await env.CORE.batch([
+      env.CORE.prepare(
+        `INSERT INTO assets (id, replica_id, view, level, license_status, is_demo, publication_state, attribution)
+         VALUES ('akm-lamoot--interno', 'akm-lamoot', '3d', 'T1', 'own', 1, 'interno', 'SECRETO INTERNO')`,
+      ),
+    ]);
+    try {
+      const f = await cargarReplica(env.CORE, 'akm-lamoot', 'preview');
+      expect(f?.activo).toMatchObject({ estado: 'preview', visible: true, nivel: 'T0' });
+      expect(JSON.stringify(f)).not.toContain('SECRETO INTERNO');
+    } finally {
+      await env.CORE.prepare("DELETE FROM assets WHERE id = 'akm-lamoot--interno'").run();
     }
   });
 

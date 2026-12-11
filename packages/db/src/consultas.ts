@@ -53,7 +53,11 @@ export const soloPublico = (entorno: Entorno | undefined): boolean => entorno !=
 
 /** Réplica con un modelo publicado (estado `publico`, `publishable`): lo único que se ve en producción. */
 const REPLICA_PUBLICA = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.publication_state = 'publico' AND a.publishable = 1)`;
-const filtroReplicas = (entorno: Entorno | undefined) => (soloPublico(entorno) ? ` AND ${REPLICA_PUBLICA}` : '');
+/** Fuera de producción: también las de modelo `preview`. Una réplica solo con asset `interno` (o sin asset) no se lista nunca. */
+const REPLICA_VISIBLE_PREVIEW = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.license_status <> 'third-party-reference' AND (a.publication_state = 'preview' OR (a.publication_state = 'publico' AND a.publishable = 1)))`;
+const replicaVisible = (entorno: Entorno | undefined) =>
+  soloPublico(entorno) ? REPLICA_PUBLICA : REPLICA_VISIBLE_PREVIEW;
+const filtroReplicas = (entorno: Entorno | undefined) => ` AND ${replicaVisible(entorno)}`;
 
 /** Nombre visible: «Marca Modelo»; sin marca conocida, solo el modelo (nunca el texto de la marca centinela). */
 const nombreReplica = (marcaId: string, marca: string, modelo: string): string =>
@@ -350,11 +354,12 @@ async function buscarSinCache(bases: Bases, params: ParametrosBusqueda, entorno:
     );
     for (const t of grupos) valores.push(t, ...permitidos[t]);
   }
-  // En producción solo las réplicas con modelo publicado: el índice las conoce todas, así que el total no debe contarlas.
-  if (soloPublico(entorno) && tipos.includes('replica')) {
+  // Solo las réplicas visibles en este entorno (producción: `publico`; fuera: también `preview`, nunca `interno`): el
+  // índice las conoce todas, así que el total no debe contar las demás.
+  if (tipos.includes('replica')) {
     const publicas = await rows<{ id: string }>(
       bases.core,
-      `SELECT r.id AS id FROM replicas r WHERE ${REPLICA_PUBLICA} ORDER BY r.id LIMIT ${MAX_IDS_FILTRO}`,
+      `SELECT r.id AS id FROM replicas r WHERE ${replicaVisible(entorno)} ORDER BY r.id LIMIT ${MAX_IDS_FILTRO}`,
     );
     condiciones.push(
       publicas.length ? `(kind <> 'replica' OR entity_id IN (${marks(publicas.length)}))` : "kind <> 'replica'",
@@ -596,7 +601,9 @@ async function activoDe(
   }>(
     core,
     `SELECT view, level, publishable, r2_key, publication_state, license_status, attribution, derivation FROM assets
-     WHERE ${columna} = ? AND license_status <> 'third-party-reference' ORDER BY level DESC, id LIMIT 1`,
+     WHERE ${columna} = ? AND license_status <> 'third-party-reference'
+     ORDER BY (${soloPublico(entorno) ? "publication_state = 'publico' AND publishable = 1" : "publication_state IN ('preview', 'publico')"}) DESC,
+              level DESC, id LIMIT 1`,
     id,
   );
   if (!a) return null;

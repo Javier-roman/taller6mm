@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReplicaWebAssetsManifestSchema } from '@taller6mm/domain';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const raiz = path.resolve(webDir, '..', '..');
@@ -18,6 +19,9 @@ const MANIFIESTO = path.join(raiz, 'catalogo', 'replicas-web-assets.json');
 const CACHE_INMUTABLE = 'public, max-age=31536000, immutable';
 const BUCKET_PREVIEW = 'taller6mm-vistas-preview';
 const BUCKET_LOCAL = 'taller6mm-vistas-local';
+const BUCKET_PRODUCCION = 'taller6mm-vistas';
+/** Nombre de archivo seguro para una línea de shell: sin `..`, comillas, espacios ni separadores. */
+const ARCHIVO_SEGURO = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const TIPOS = { '.glb': 'model/gltf-binary', '.webp': 'image/webp' };
 
 /** Datos mínimos para el Worker y las islas: sin procedencia, motivos ni ramas (solo slug, estado y archivos con hash). */
@@ -41,13 +45,27 @@ export function derivar(manifiesto) {
   return { esquema: 1, replicas };
 }
 
-const leerManifiesto = () => JSON.parse(readFileSync(MANIFIESTO, 'utf8'));
+/** Lee y valida el manifiesto con el esquema Zod del dominio (estado de publicación, revisión humana, atribución…). */
+const leerManifiesto = () => ReplicaWebAssetsManifestSchema.parse(JSON.parse(readFileSync(MANIFIESTO, 'utf8')));
+
+/**
+ * Estados que se pueden subir a cada bucket. `interno` no se sube nunca; el bucket de producción solo admite `publico`
+ * (que el esquema ya liga a `publishable` y a la revisión humana); cualquier otro bucket nuevo se trata como producción.
+ */
+export function estadosPermitidos(bucket) {
+  if (bucket === BUCKET_LOCAL || bucket.endsWith('-preview')) return ['preview', 'publico'];
+  return ['publico'];
+}
 
 /** Archivos del manifiesto con su ruta en disco, su clave en R2 y su tipo. */
-export function archivos(manifiesto) {
+export function archivos(manifiesto, estados = ['preview', 'publico']) {
   const out = [];
   for (const r of manifiesto.replicas) {
+    if (r.estado_publicacion === 'interno' || !estados.includes(r.estado_publicacion)) continue;
     for (const a of [r.web.lod0, r.web.lod1, ...r.vistas_2d]) {
+      const nombre = path.basename(a.archivo);
+      if (nombre.includes('..') || !ARCHIVO_SEGURO.test(nombre))
+        throw new Error(`Nombre de archivo no seguro: ${nombre}`);
       out.push({
         slug: r.slug,
         disco: path.join(raiz, a.archivo),
@@ -81,8 +99,8 @@ function main() {
     console.log(`Escrito ${path.relative(raiz, SALIDA)}`);
     return;
   }
-  const lista = archivos(manifiesto);
   if (cmd === 'local') {
+    const lista = archivos(manifiesto, estadosPermitidos(BUCKET_LOCAL));
     comprobarBinarios(lista);
     const persist = path.join(raiz, '.wrangler', 'state');
     for (const a of lista) {
@@ -119,12 +137,17 @@ function main() {
     const i = resto.indexOf('--bucket');
     const bucket = i >= 0 ? (resto[i + 1] ?? '') : BUCKET_PREVIEW;
     if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket)) throw new Error(`Nombre de bucket no válido: ${bucket}`);
+    if (bucket === BUCKET_PRODUCCION || !bucket.endsWith('-preview'))
+      console.error(`# AVISO: ${bucket} cuenta como producción: solo se listan las réplicas en estado «publico».`);
+    const lista = archivos(manifiesto, estadosPermitidos(bucket));
+    if (lista.length === 0)
+      throw new Error(`Nada que subir a ${bucket}: ninguna réplica tiene un estado admitido allí.`);
     comprobarBinarios(lista);
     console.log(
       `# Subida de ${lista.length} objetos de réplicas al bucket ${bucket} (ejecútalo tú, con tu sesión de wrangler).`,
     );
     console.log(
-      '# Desde apps/web. Objetos inmutables: la clave lleva el hash del contenido. Solo estado «preview»; no se sube a producción.',
+      '# Desde apps/web. Objetos inmutables: la clave lleva el hash del contenido. Nunca se listan las «interno»; a producción solo irían las «publico».',
     );
     for (const a of lista) {
       const rel = path.relative(webDir, a.disco).split(path.sep).join('/');

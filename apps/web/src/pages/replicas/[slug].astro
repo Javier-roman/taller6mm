@@ -11,6 +11,9 @@ export const prerender = false;
 const ficha = await cargarReplica(env.CORE, Astro.params['slug'] ?? '', env.ENVIRONMENT);
 if (!ficha) return Astro.rewrite('/404');
 Astro.response.headers.set('cache-control', CACHE_FICHA);
+// El descompresor Meshopt del visor 3D es WebAssembly: solo esta ruta necesita `'wasm-unsafe-eval'` en `script-src`
+// (no permite `eval` de JavaScript; los scripts en línea siguen yendo por hash). El resto del sitio no lo lleva.
+Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
 ---
 
 <FichaPagina

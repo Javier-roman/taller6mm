@@ -121,6 +121,20 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
     }
   });
 
+  test("'wasm-unsafe-eval' solo está en la CSP de la ficha de réplica, no en el resto del sitio", async ({
+    request,
+  }) => {
+    const scriptSrc = async (url: string) => {
+      const r = await request.get(url);
+      const csp = r.headers()['content-security-policy'] ?? '';
+      return csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
+    };
+    expect(await scriptSrc('/replicas/akm-lamoot')).toContain("'wasm-unsafe-eval'");
+    for (const otra of ['/', '/buscar', '/plataformas/m4a1', '/sistema']) {
+      expect(await scriptSrc(otra), otra).not.toContain('wasm-unsafe-eval');
+    }
+  });
+
   test('accesibilidad WCAG 2.2 AA de la ficha en su estado inicial', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('t6-visor-modo', '2d'));
     await page.goto('/replicas/pistola-1911-solid3ddd');

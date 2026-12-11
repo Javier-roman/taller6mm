@@ -39,6 +39,7 @@ describe('0001_catalogo', () => {
       '0002_partes_nombre_y_poses.sql',
       '0003_interfaz_nota.sql',
       '0004_replica_assets_publicacion.sql',
+      '0005_replica_assets_revision_no_vacia.sql',
     ]);
     const tables = await db
       .prepare(
@@ -284,5 +285,39 @@ describe('0004_replica_assets_publicacion (aditiva)', () => {
     expect(await rejects(insertar('pub-no-publishable', cols, `'cc0', 0, 0, ${revision}`))).toBe(true);
     expect(await rejects(insertar('pub-sin-revision', ', publication_state', "'cc0', 0, 1, 'publico'"))).toBe(true);
     expect(await rejects(insertar('pub-tercero', cols, `'third-party-reference', 0, 1, ${revision}`))).toBe(true);
+  });
+});
+
+describe('0005_replica_assets_revision_no_vacia (aditiva)', () => {
+  const insertar = (id: string, por: string, el: string) =>
+    `INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable, publication_state, provenance_reviewed_by, provenance_reviewed_on) VALUES ('${id}', 'pieza-a', '3d', 'T0', 'cc0', 0, 1, 'publico', ${por}, ${el})`;
+
+  // El CHECK vive solo en la migración (Drizzle no modela CHECK de columna añadidos con ALTER): este test es su red.
+  test('el CHECK assets_publication_ck y los disparadores existen en sqlite_master', async () => {
+    const tabla = await db
+      .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'assets'")
+      .first<{ sql: string }>();
+    expect(tabla?.sql).toContain('assets_publication_ck');
+    const disparadores = await db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'assets' ORDER BY name")
+      .all<{ name: string }>();
+    expect(disparadores.results.map((t) => t.name)).toEqual([
+      'assets_publico_revision_ins',
+      'assets_publico_revision_upd',
+    ]);
+  });
+
+  test('«publico» rechaza revisor vacío o en blanco y una fecha que no es ISO', async () => {
+    expect((await run(insertar('rev-ok', "'Javi'", "'2026-12-11'"))).success).toBe(true);
+    expect(await rejects(insertar('rev-vacio', "''", "'2026-12-11'"))).toBe(true);
+    expect(await rejects(insertar('rev-blanco', "'   '", "'2026-12-11'"))).toBe(true);
+    expect(await rejects(insertar('rev-fecha', "'Javi'", "'ayer'"))).toBe(true);
+  });
+
+  test('un UPDATE a «publico» sin revisor con texto también se rechaza', async () => {
+    await run(
+      "INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable, provenance_reviewed_by, provenance_reviewed_on) VALUES ('upd-1', 'pieza-a', '3d', 'T0', 'cc0', 0, 1, ' ', '2026-12-11')",
+    );
+    expect(await rejects("UPDATE assets SET publication_state = 'publico' WHERE id = 'upd-1'")).toBe(true);
   });
 });

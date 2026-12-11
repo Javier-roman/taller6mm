@@ -364,7 +364,9 @@ export const assets = sqliteTable(
      * Estado de publicación (0004): `interno` no sale de casa; `preview` se ve solo fuera de producción, con su atribución;
      * `publico` es lo único que se sirve en producción y exige `publishable` y la revisión humana de procedencia.
      * Las reglas cruzadas (`publico` ⇒ publishable, revisión y no demo; `preview` ⇒ no third-party) las comprueba un
-     * CHECK de columna en la migración 0004 (SQLite no admite añadir un CHECK de tabla sin reconstruirla).
+     * CHECK de columna en la migración 0004 (SQLite no admite añadir un CHECK de tabla sin reconstruirla) y dos disparadores
+     * en la 0005 (revisor con texto y fecha ISO). NINGUNO de los dos está en este esquema ni en el snapshot de drizzle-kit:
+     * `test/core.test.ts` comprueba en `sqlite_master` que siguen en la base. No los quites al regenerar migraciones.
      */
     publicationState: text('publication_state', { enum: ASSET_PUBLICATION }).notNull().default('interno'),
     /** Atribución exacta de la licencia (CC BY la exige; se da también en CC0). NULL = sin atribución. */
