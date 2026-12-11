@@ -1,6 +1,6 @@
 ---
 // Layout base: idioma, metadatos, fuentes (precarga solo IBM Plex Sans Condensed 400 y 600), hoja global y enlace
-// para saltar al contenido. Sin JS de cliente.
+// para saltar al contenido. Sin JS de cliente. Las fichas del catálogo añaden canonical, robots y JSON-LD.
 import '@taller6mm/ui/estilos/fuentes.css';
 import '../styles/global.css';
 import { BRAND } from '@taller6mm/ui/brand';
@@ -10,9 +10,13 @@ import { colors } from '@taller6mm/ui/tokens';
 interface Props {
   title: string;
   description: string;
+  /** URL absoluta canónica; solo las páginas indexables la llevan. */
+  canonical?: string;
+  /** Fuera del índice de buscadores (resultados de búsqueda). Los enlaces se siguen. */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, canonical, noindex = false } = Astro.props;
 ---
 
 <html lang="es">
@@ -21,9 +25,12 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{`${title} · ${BRAND.name}`}</title>
     <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content={colors['negro-pavonado']} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {FONT_PRELOADS.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <slot name="head" />
   </head>
   <body>
     <a class="t6-saltar" href="#contenido">Saltar al contenido</a>

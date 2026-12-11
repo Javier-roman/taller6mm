@@ -163,10 +163,10 @@
         },
         {
           "clave": "armazon.largo_total_referencia",
-          "valor_mm": 222.0,
-          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/55 (ficha oficial Hi-Capa 5.1 Government); largo total del arma, no del armazón",
-          "confianza": "alta",
-          "desconocido": false
+          "valor_mm": null,
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/55 (ficha oficial Hi-Capa 5.1 Government): 222 mm es el largo total del ARMA COMPLETA, no del armazón; se reserva para la réplica TM Hi-Capa 5.1 cuando se dé de alta (consulta 17-11-2026)",
+          "confianza": null,
+          "desconocido": true
         }
       ],
       "pendientes": [],
@@ -407,7 +407,7 @@
       "pendientes": [],
       "sockets": ["socket.armazon", "socket.mira_trasera", "socket.mira_delantera", "socket.canon"],
       "requiere": ["riel-corredera-pistola"],
-      "ofrece": ["cola-milano-mira-pistola", "rosca-m14x1-ccw"],
+      "ofrece": ["cola-milano-mira-pistola"],
       "calidad": "aceptable",
       "nota": "Serrados, ventana y bisel.",
       "notas_geometria": [
@@ -493,7 +493,7 @@
       "pendientes": [],
       "sockets": ["socket.armazon", "socket.mira_trasera", "socket.mira_delantera", "socket.canon"],
       "requiere": ["riel-corredera-pistola"],
-      "ofrece": ["cola-milano-mira-pistola", "rosca-m14x1-ccw"],
+      "ofrece": ["cola-milano-mira-pistola"],
       "calidad": "aceptable",
       "nota": "Silueta clásica con serrado.",
       "notas_geometria": [
@@ -577,7 +577,7 @@
       "pendientes": [],
       "sockets": ["socket.muzzle", "socket.recamara"],
       "requiere": ["alojamiento-canon-pistola"],
-      "ofrece": ["rosca-m14x1-ccw"],
+      "ofrece": [],
       "calidad": "aceptable",
       "nota": "Rosca de boca de 14 mm a izquierdas.",
       "notas_geometria": [
@@ -662,7 +662,7 @@
       "pendientes": [],
       "sockets": ["socket.muzzle", "socket.recamara"],
       "requiere": ["alojamiento-canon-pistola"],
-      "ofrece": ["rosca-m14x1-ccw"],
+      "ofrece": [],
       "calidad": "aceptable",
       "nota": "Rosca de boca de 14 mm a izquierdas.",
       "notas_geometria": [

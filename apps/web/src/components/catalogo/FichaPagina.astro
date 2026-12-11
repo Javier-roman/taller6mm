@@ -1,0 +1,24 @@
+---
+// Página de una ficha: meta, canonical y JSON-LD (lista blanca, solo cotas verificadas) más el cuerpo SSR.
+import { jsonLdProducto, serializarJsonLd } from '@taller6mm/domain';
+import PaginaCatalogo from '../../layouts/PaginaCatalogo.astro';
+import { urlAbsoluta } from '../../lib/catalogo';
+import { origenActual } from '../../lib/sitio';
+import { type Ficha, FichaCatalogo } from './Ficha';
+
+interface Props {
+  ficha: Ficha;
+  ruta: string;
+  descripcion: string;
+}
+
+const { ficha, ruta, descripcion } = Astro.props;
+const canonical = urlAbsoluta(origenActual(Astro.url), ruta);
+const marca = ficha.tipo === 'platform' ? null : ficha.marca;
+const jsonLd = serializarJsonLd(jsonLdProducto({ nombre: ficha.nombre, url: canonical, marca, cotas: ficha.cotas }));
+---
+
+<PaginaCatalogo title={ficha.nombre} description={descripcion} canonical={canonical}>
+  <script slot="head" is:inline type="application/ld+json" set:html={jsonLd} />
+  <FichaCatalogo ficha={ficha} />
+</PaginaCatalogo>

@@ -55,7 +55,7 @@ export interface AccesorioDemo extends MarcaDemo {
   readonly medidas: { readonly largoMm: number | null; readonly diametroMm: number | null };
 }
 
-export const ACCESORIOS_TOTAL = 186;
+export const ACCESORIOS_TOTAL = 135; // accesorios con ficha en el catálogo de demostración (140 piezas menos 5 poses)
 export const TIENDAS_TOTAL = 8;
 
 export const ACCESORIOS_MUESTRA: readonly AccesorioDemo[] = [

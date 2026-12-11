@@ -22,6 +22,7 @@
     "@astrojs/react": "catalog:",
     "@react-three/fiber": "catalog:",
     "@taller6mm/db": "workspace:*",
+    "@taller6mm/domain": "workspace:*",
     "@taller6mm/ui": "workspace:*",
     "astro": "catalog:",
     "drizzle-orm": "catalog:",

@@ -5,6 +5,16 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Fase 2 · Fichas y búsqueda del catálogo (C3, 2026-12-02)
+- Rutas SSR `/plataformas/[slug]`, `/replicas/[slug]` y `/accesorios/[slug]` con cotas con fuente (o «desconocida»),
+  nivel de fidelidad visible, DEMO, visor honesto «modelo 3D próximamente», compatibilidad desconocida, canonical y
+  JSON-LD con lista blanca. 404 útil con `noindex`.
+- `/buscar` (formulario GET, filtros de tipo, marca y plataforma, paginación) y `/api/buscar` (Zod, límite de ritmo,
+  respuesta acotada). FTS5 con expresión segura probada con entradas hostiles.
+- `sitemap.xml` y `robots.txt` dinámicos según el entorno; La Armería enlaza a fichas de demo desde Armero y Accesorios.
+- `serve-web.mjs` siembra el catálogo de demo antes de los e2e y Lighthouse; Lighthouse y e2e cubren las rutas nuevas.
+- Detalle y límites en `docs/catalogo/fichas-y-busqueda.md`.
+
 ### Fase 1 · S1.1 de La Armería: esqueleto y póster (2026-11-22)
 - `/` es ahora La Armería, prerenderizada: póster WebP como `<img>` en el HTML inicial (con `fetchpriority`, tamaño y
   texto alternativo), ocho zonas clicables encima, navegación HTML con roving tabindex (← → ↑ ↓ Inicio Fin), hoja de

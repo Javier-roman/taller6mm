@@ -115,6 +115,8 @@ export const platformInterfaces = sqliteTable(
     interfaceId: text('interface_id')
       .notNull()
       .references(() => interfaces.id),
+    /** Matiz de la relación («según variante»…); NULL = sin matiz. La relación en sí no guarda fuente. */
+    note: text('note'),
   },
   (t) => [
     primaryKey({ columns: [t.platformId, t.interfaceId] }),
@@ -254,6 +256,12 @@ export const parts = sqliteTable(
     /** Familia del generador paramétrico (`optica.red_dot_tubular`); NULL si no procede de uno. */
     generatorFamily: text('generator_family'),
     name: text('name').notNull(),
+    /** Nombre visible en es-ES (pasada editorial, `catalogo/nombres-piezas.json`); NULL = sin revisar, se muestra `name`. */
+    displayName: text('display_name'),
+    /** Si es una pose (plegado/abierta…) de otra pieza: su id. Una sola ficha por pieza; las poses no se listan. */
+    poseOf: text('pose_of').references((): AnySQLiteColumn => parts.id),
+    /** Etiqueta de la pose («Plegado», «Cerrada»). */
+    poseLabel: text('pose_label'),
     kind: text('kind', { enum: PART_KINDS }).notNull(),
     brandId: text('brand_id').references(() => brands.id),
     level: text('level', { enum: LEVELS }).notNull().default('T0'),

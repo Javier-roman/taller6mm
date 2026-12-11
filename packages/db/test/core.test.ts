@@ -33,7 +33,12 @@ describe('0001_catalogo', () => {
   test('se aplica tras 0000_meta, es idempotente y crea las tablas del catálogo', async () => {
     await applyD1Migrations(db, env.CORE_MIGRATIONS);
     const applied = await db.prepare('SELECT name FROM d1_migrations ORDER BY id').all<{ name: string }>();
-    expect(applied.results.map((r) => r.name)).toEqual(['0000_meta.sql', '0001_catalogo.sql']);
+    expect(applied.results.map((r) => r.name)).toEqual([
+      '0000_meta.sql',
+      '0001_catalogo.sql',
+      '0002_partes_nombre_y_poses.sql',
+      '0003_interfaz_nota.sql',
+    ]);
     const tables = await db
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\' AND name NOT LIKE 'sqlite%' ORDER BY name",
@@ -200,5 +205,37 @@ describe('activos: referencia al nivel y la licencia, sin binarios', () => {
 
   test('licencias y vistas fuera de la lista se rechazan', async () => {
     expect(await rejects(asset('lic', 'copyright-desconocido', 0, 1))).toBe(true);
+  });
+});
+
+describe('0002_partes_nombre_y_poses (aditiva)', () => {
+  test('añade solo columnas anulables a `parts` y no toca las de antes', async () => {
+    const columnas = await db
+      .prepare('SELECT name, "notnull" AS obligatoria FROM pragma_table_info(\'parts\')')
+      .all<{ name: string; obligatoria: number }>();
+    const porNombre = Object.fromEntries(columnas.results.map((c) => [c.name, c.obligatoria]));
+    for (const nueva of ['display_name', 'pose_of', 'pose_label']) expect(porNombre[nueva], nueva).toBe(0);
+    expect(porNombre['name']).toBe(1);
+    expect(porNombre['level']).toBe(1);
+  });
+
+  test('pose_of es una clave foránea a parts: no admite una pieza inexistente', async () => {
+    expect(
+      await rejects(
+        "INSERT INTO parts (id, name, kind, level, is_demo, pose_of) VALUES ('t-pose-huerfana', 'x', 'part', 'T0', 1, 'no-existe')",
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('0003_interfaz_nota (aditiva)', () => {
+  test('añade solo `note` anulable a platform_interfaces', async () => {
+    const columnas = await db
+      .prepare('SELECT name, "notnull" AS obligatoria FROM pragma_table_info(\'platform_interfaces\')')
+      .all<{ name: string; obligatoria: number }>();
+    const porNombre = Object.fromEntries(columnas.results.map((c) => [c.name, c.obligatoria]));
+    expect(porNombre['note']).toBe(0);
+    expect(porNombre['platform_id']).toBe(1);
+    expect(porNombre['interface_id']).toBe(1);
   });
 });

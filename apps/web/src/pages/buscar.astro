@@ -1,0 +1,50 @@
+---
+// /buscar: búsqueda del catálogo con filtros por tipo, marca y plataforma. SSR con un formulario GET
+// nativo (sin isla). `noindex,follow`: los resultados no se indexan, las fichas sí. Fuera del sitemap.
+import { env } from 'cloudflare:workers';
+import { buscar, leerParametros, opcionesFiltros } from '@taller6mm/db/consultas';
+import { Aviso } from '@taller6mm/ui/componentes';
+import { FormularioBusqueda, ListaResultados } from '../components/catalogo/Busqueda';
+import PaginaCatalogo from '../layouts/PaginaCatalogo.astro';
+import { basesDe, urlAbsoluta } from '../lib/catalogo';
+import { origenActual } from '../lib/sitio';
+
+export const prerender = false;
+
+
+const lectura = leerParametros(Astro.url.searchParams);
+const invalida = !lectura.success;
+const params = lectura.success ? lectura.data : { q: '', pagina: 1 };
+const bases = basesDe(env);
+const [filtros, respuesta] = await Promise.all([
+  opcionesFiltros(bases.core),
+  invalida ? Promise.resolve({ resultados: [], total: 0, pagina: 1, paginas: 0, truncada: false }) : buscar(bases, params),
+]);
+Astro.response.headers.set('cache-control', 'no-store');
+const canonical = urlAbsoluta(origenActual(Astro.url), '/buscar');
+---
+
+<PaginaCatalogo
+  title="Buscar en el catálogo"
+  description="Busca plataformas, réplicas y accesorios de airsoft por nombre, marca o tipo."
+  canonical={canonical}
+  noindex
+>
+  <div class="mx-auto flex max-w-pagina flex-col gap-8 px-4 py-8 tablet:px-8 tablet:py-12">
+    <header class="flex flex-col gap-3">
+      <h1 class="font-grabado text-3xl tracking-grabado text-hueso tablet:text-4xl">Buscar en el catálogo</h1>
+      <p class="max-w-lectura text-niebla">
+        Plataformas, réplicas y accesorios. Cada resultado lleva su ficha, con el nivel de fidelidad a la vista.
+      </p>
+    </header>
+    <FormularioBusqueda params={params} filtros={filtros} />
+    {
+      invalida && (
+        <Aviso tipo="aviso" titulo="Algún filtro no era válido">
+          Hemos ignorado la búsqueda: revisa el texto (máximo 80 caracteres), el tipo y el número de página.
+        </Aviso>
+      )
+    }
+    <ListaResultados params={params} respuesta={respuesta} />
+  </div>
+</PaginaCatalogo>
