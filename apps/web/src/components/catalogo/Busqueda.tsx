@@ -26,7 +26,7 @@ export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusq
           marcador="Todos"
           opciones={[
             { valor: 'platform', texto: 'Plataformas' },
-            { valor: 'replica', texto: 'Réplicas de fabricante' },
+            { valor: 'replica', texto: 'Réplicas' },
             { valor: 'part', texto: 'Accesorios y piezas' },
           ]}
         />

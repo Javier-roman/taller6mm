@@ -6,6 +6,12 @@
     "gzip": true
   },
   {
+    "name": "Visor 3D de las réplicas (chunk perezoso: three, GLTFLoader y Meshopt; solo se descarga al pedir el 3D)",
+    "path": "dist/client/_astro/visor3d*.js",
+    "limit": "200 kB",
+    "gzip": true
+  },
+  {
     "name": "CSS global (Base: tokens, base, núcleo de componentes y utilidades)",
     "path": "dist/client/_astro/Base.*.css",
     "limit": "12 kB",

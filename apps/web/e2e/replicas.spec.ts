@@ -47,13 +47,13 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
       expect(res?.status(), slug).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('[data-nivel="T0"]').first()).toBeVisible();
-      await expect(page.locator('[data-aviso-ilustrativo]')).toContainText('proporciones aproximadas, sin medidas');
+      await expect(page.locator('[data-aviso-ilustrativo]')).toContainText('Proporciones aproximadas, sin medidas');
       await expect(page.locator('[data-seccion-modelo]')).toContainText('no la réplica exacta');
       await expect(page.locator('[data-cota="conocida"]'), `${slug}: sin cotas conocidas`).toHaveCount(0);
       const html = await page.content();
       expect(html).not.toContain('sin-marca');
       expect(await page.locator('body').innerText()).not.toMatch(/(^|[^A-Za-z\d])\d+(?:[.,]\d+)?\s?mm\b/); // ninguna medida en mm sin fuente
-      await expect(page.locator('[data-estado-publicacion="preview"]')).toContainText('versión de pruebas');
+      await expect(page.locator('[data-estado-publicacion="preview"]')).toContainText('Solo en pruebas');
     }
   });
 
@@ -103,13 +103,17 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
     request,
   }) => {
     await page.goto('/plataformas/m4a1');
-    const enlace = page.getByRole('link', { name: /Mk18 de réplica/ });
+    const enlace = page.getByRole('main').getByRole('link', { name: 'Mk18', exact: true });
     await expect(enlace).toHaveAttribute('href', '/replicas/mk18-mrm0lten');
-    await expect(page.locator('li', { has: enlace }).locator('[data-nivel="T0"]')).toBeVisible();
+    await expect(
+      page
+        .locator('main li', { has: page.getByRole('link', { name: 'Mk18', exact: true }) })
+        .locator('[data-nivel="T0"]'),
+    ).toBeVisible();
     await page.goto('/buscar?tipo=replica');
     await expect(page.getByRole('status')).toContainText('5 resultados');
     await page.goto('/buscar?q=glock');
-    await expect(page.getByRole('link', { name: /silueta tipo Glock/ })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Glock 17', exact: true })).toBeVisible();
     const xml = await (await request.get('/sitemap.xml')).text();
     for (const slug of CINCO) expect(xml).toContain(`/replicas/${slug}`);
   });
@@ -180,7 +184,7 @@ test.describe('visor', () => {
     await page.goto('/replicas/akm-lamoot');
     await expect(page.locator('[data-visor-aviso]')).toContainText('WebGL2');
     await expect(page.locator('[data-visor="2d"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ver en 3D' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ver en 3D' })).toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('canvas')).toHaveCount(0);
     await sinInfracciones(page);
   });
@@ -271,7 +275,7 @@ test.describe('visor', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/replicas/glock-locarem');
     await expect(page.locator('[data-visor="3d"]')).toBeVisible({ timeout: 40_000 });
-    await expect(page.getByRole('button', { name: /giro/i })).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: /giro/i })).toHaveCount(0);
   });
 
   test('con el giro permitido, hay botón para detenerlo', async ({ page, request }) => {
@@ -280,10 +284,11 @@ test.describe('visor', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/replicas/glock-locarem');
     await expect(page.locator('[data-visor="3d"]')).toBeVisible({ timeout: 40_000 });
-    const boton = page.getByRole('button', { name: 'Detener giro' });
-    await expect(boton).toHaveAttribute('aria-pressed', 'true');
-    await boton.click();
-    await expect(page.getByRole('button', { name: 'Girar solo' })).toHaveAttribute('aria-pressed', 'false');
+    // Interruptor de etiqueta fija: cambia su estado, no su texto.
+    const interruptor = page.getByRole('switch', { name: 'Giro automático' });
+    await expect(interruptor).toHaveAttribute('aria-checked', 'true');
+    await interruptor.click();
+    await expect(interruptor).toHaveAttribute('aria-checked', 'false');
   });
 });
 
