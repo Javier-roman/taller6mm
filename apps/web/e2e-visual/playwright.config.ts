@@ -4,7 +4,7 @@
 // No forma parte de `pnpm e2e` (otro directorio y otra configuración).
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.VR_BASE_URL;
+const { VR_BASE_URL: baseURL, VR_OUT } = process.env;
 if (!baseURL) throw new Error('Falta VR_BASE_URL: usa `pnpm vr` (scripts/visual.mjs), no playwright a pelo.');
 
 export default defineConfig({
@@ -12,15 +12,12 @@ export default defineConfig({
   testMatch: '*.vr.ts',
   // Las líneas base viven junto a la prueba y no llevan sufijo de plataforma: solo existen las de Linux.
   snapshotPathTemplate: '{testDir}/linea-base/{arg}{ext}',
-  outputDir: process.env.VR_OUT ? `${process.env.VR_OUT}/test-results` : 'test-results',
+  outputDir: VR_OUT ? `${VR_OUT}/test-results` : 'test-results',
   // Un solo trabajador: el orden y la carga de CPU no influyen en el render.
   workers: 1,
   retries: 0,
   forbidOnly: true,
-  reporter: [
-    ['list'],
-    ['html', { open: 'never', outputFolder: process.env.VR_OUT ? `${process.env.VR_OUT}/informe` : 'informe' }],
-  ],
+  reporter: [['list'], ['html', { open: 'never', outputFolder: VR_OUT ? `${VR_OUT}/informe` : 'informe' }]],
   expect: {
     toHaveScreenshot: {
       animations: 'disabled',
