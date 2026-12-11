@@ -37,6 +37,24 @@ reglas de ingesta respetuosa.
 3. M3 en cuanto M2 esté verde.
 4. M4 cuando Javi tenga la VM; mientras tanto no se espera: se avanza con la trastienda y las réplicas.
 
+## Seguridad: qué se acepta en pruebas y qué hay que cerrar antes de abrir al público
+
+Decisión de Javi (11-12-2026): durante las pruebas se admite una postura de seguridad relajada, con la condición de que nada sea
+alcanzable desde internet. **Antes de abrir al público, todo lo siguiente debe estar cerrado y comprobado** (con el `revisor-seguridad`):
+
+| # | Pendiente | Estado el 11-12-2026 |
+|---|---|---|
+| 1 | Contraseña de root de Proxmox distinta, larga y en un gestor; 2FA del panel | **Pendiente (urgente, aunque sea en pruebas: servidor compartido)** |
+| 2 | Acceso SSH solo por clave, contraseña desactivada, y usuario sin privilegios para el trabajo diario | Claves generadas; instalación y prueba pendientes |
+| 3 | Conjunto `management` del cortafuegos de Proxmox con las IP mínimas | Hoy: la `.12` original y la puerta de Tailscale `.88` |
+| 4 | ACL de Tailscale: quién llega a qué (solo el panel y SSH del Proxmox, solo a las personas de confianza) | Pendiente |
+| 5 | Panel de Proxmox nunca publicado; la web pública sale por Cloudflare Tunnel desde una VM propia, no desde el host | Por hacer con la VM |
+| 6 | Cortafuegos de la VM web, actualizaciones automáticas, secretos fuera del repositorio | Por hacer |
+| 7 | Copias de seguridad externas y restauración ensayada | Por hacer |
+| 8 | `RITMO_SECRET` y `SITE_ORIGIN` por entorno; límite de ritmo global en el borde de Cloudflare | Por hacer |
+| 9 | Revisión de procedencia de las réplicas 3D antes de publicarlas (estado «pública») | Por hacer |
+| 10 | Retirar la excepción de credenciales de `CLAUDE.md` si ya no hace falta | Revisar al lanzar |
+
 ## Riesgos
 
 - **El servidor es un punto único de fallo.** Por eso el respaldo de Cloudflare se mantiene hasta M7 más unas semanas.
