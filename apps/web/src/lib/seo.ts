@@ -2,8 +2,9 @@
 // cierra y las cabeceras `X-Robots-Tag` también. No hay dominio de producción todavía: las URLs
 // absolutas usan el origen de la petición.
 
-const escapar = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+// Escape XML con una sola pasada y una tabla de entidades (sin cadena de reemplazos).
+const ENTIDADES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapar = (s: string) => s.replace(/[&<>"]/g, (c) => ENTIDADES[c] ?? c);
 
 export function robotsTxt(entorno: string, origen: string): string {
   if (entorno !== 'production') return 'User-agent: *\nDisallow: /\n';
