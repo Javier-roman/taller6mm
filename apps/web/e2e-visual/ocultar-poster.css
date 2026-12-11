@@ -1,0 +1,5 @@
+/* El póster es una imagen horneada que no existe en el CI: se oculta (no se enmascara: ocupa toda la sala y una
+   máscara taparía también la interfaz que hay encima). Queda el fondo de la sala y toda la interfaz. */
+html body .armeria .armeria-poster img {
+  visibility: hidden;
+}
