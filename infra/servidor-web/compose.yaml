@@ -1,0 +1,61 @@
+# Pila base del servidor web de Taller6mm. Etiquetas de versión concretas, nunca `latest`.
+# Todo lo interno escucha solo en 127.0.0.1; el acceso desde fuera pasa por Cloudflare (Tunnel) y por Tailscale.
+name: taller6mm
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ulimits:
+      nofile: { soft: 1048576, hard: 1048576 }
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # Caché y límites de ritmo: sin persistencia, con tope de memoria y expulsión de lo menos usado.
+    command:
+      ["redis-server", "--maxmemory", "1gb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - kuma_data:/app/data
+
+  netdata:
+    image: netdata/netdata:stable
+    restart: unless-stopped
+    pid: host
+    cap_add: [SYS_PTRACE, SYS_ADMIN]
+    security_opt: ["apparmor:unconfined"]
+    ports:
+      - "127.0.0.1:19999:19999"
+    volumes:
+      - netdata_config:/etc/netdata
+      - netdata_lib:/var/lib/netdata
+      - netdata_cache:/var/cache/netdata
+      - /etc/passwd:/host/etc/passwd:ro
+      - /etc/group:/host/etc/group:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  caddy_data:
+  caddy_config:
+  kuma_data:
+  netdata_config:
+  netdata_lib:
+  netdata_cache:
