@@ -29,7 +29,7 @@ services:
     image: louislam/uptime-kuma:1
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3001:3001"
+      - "100.69.98.21:3001:3001" # solo desde la red privada de Tailscale
     volumes:
       - kuma_data:/app/data
 
@@ -40,7 +40,7 @@ services:
     cap_add: [SYS_PTRACE, SYS_ADMIN]
     security_opt: ["apparmor:unconfined"]
     ports:
-      - "127.0.0.1:19999:19999"
+      - "100.69.98.21:19999:19999" # solo desde la red privada de Tailscale
     volumes:
       - netdata_config:/etc/netdata
       - netdata_lib:/var/lib/netdata
