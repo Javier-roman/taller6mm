@@ -21,17 +21,18 @@ Estado: **base lista** (11-12-2026). Esta carpeta es la fuente de verdad: los sc
 
 Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el PC de Javi, fuera del repositorio.
 
-## Copias de seguridad (restic cifrado → OneDrive de Javi)
+## Copias de seguridad (restic cifrado → Google Drive de Javi)
 
 `04-copias.sh` instala `restic` y `rclone`, genera la contraseña de cifrado en `/etc/taller6mm-backup/restic-password` (solo `root`, no sale de la VM)
-y deja un temporizador diario a las 03:30 **sin activar**. Se cifra antes de subir: OneDrive solo guarda datos ilegibles.
+y deja un temporizador diario a las 03:30 **sin activar**. Se cifra antes de subir: el almacén externo solo guarda datos ilegibles.
+El destino se llama `copias` en `rclone`; hoy apunta a Google Drive (cuenta personal, sin administrador de por medio). OneDrive del centro no sirve: pide aprobación de administrador.
 
-Activación (una vez, por Javi, porque requiere su cuenta de Microsoft):
-1. En la VM: `sudo rclone config` → `n` → nombre `onedrive` → almacenamiento `onedrive` → dejar en blanco `client_id` y `client_secret` → región `1` →
-   avanzado `n` → «Use web browser to automatically authenticate?» **`n`**. Muestra una orden `rclone authorize "onedrive" ...`.
-2. En el PC de Javi (con `rclone` instalado) ejecutar esa orden: abre el navegador, se inicia sesión y devuelve un texto largo (token). Pegarlo en la VM cuando lo pida.
-3. Elegir «OneDrive Personal» y la unidad que proponga; confirmar.
-4. Probar: `sudo /usr/local/sbin/taller6mm-backup` (la primera vez crea el repositorio cifrado en `taller6mm-copias/web-taller6mm`).
+Activación (una vez, por Javi, porque requiere su cuenta de Google):
+1. En la VM: `sudo rclone config` → `n` → nombre **`copias`** → almacenamiento **`drive`** → dejar en blanco `client_id` y `client_secret` → `scope`: **`3`** (`drive.file`: solo ve lo que crea `rclone`)
+   → `service_account_file` en blanco → avanzado `n` → «Use web browser to automatically authenticate?» **`n`**. Muestra una orden `rclone authorize "drive" "..."`.
+2. En el PC de Javi (con `rclone`) ejecutar esa orden: abre el navegador, se inicia sesión con la cuenta personal de Google y devuelve un texto largo (token). Pegarlo en la VM.
+3. «Configure this as a Shared Drive?» **`n`**; confirmar con `y`.
+4. Probar: `sudo /usr/local/sbin/taller6mm-backup` (la primera vez crea el repositorio cifrado en la carpeta `taller6mm-copias/web-taller6mm` del Drive).
 5. Activar: `sudo systemctl enable --now taller6mm-backup.timer`.
 6. **Copiar la contraseña de cifrado a un gestor de contraseñas:** `sudo cat /etc/taller6mm-backup/restic-password`. Sin ella las copias no se pueden restaurar.
 
