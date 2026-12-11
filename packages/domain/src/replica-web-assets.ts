@@ -12,6 +12,22 @@ export const REPLICA_WEB_BUDGETS = {
   minSilhouetteIoU: 0.99,
 } as const;
 
+/**
+ * Estado de publicación de un activo (ADR-0011, docs/05 §5). `interno`: no sale de casa. `preview`: se ve en el entorno de
+ * preview (cerrado a buscadores), con su atribución CC exacta. `publico`: lo único que se sirve en producción; exige la
+ * revisión humana de procedencia y que el activo no sea de demostración.
+ */
+export const PUBLICATION_STATES = ['interno', 'preview', 'publico'] as const;
+export const PublicationStateSchema = z.enum(PUBLICATION_STATES);
+export type PublicationState = z.infer<typeof PublicationStateSchema>;
+
+/** Revisión humana de procedencia: quién, cuándo y qué comprobó. Sin ella un activo nunca pasa a `publico`. */
+export const RevisionHumanaSchema = z.object({
+  revisor: z.string().min(1),
+  fecha: IsoDateSchema,
+  nota: z.string().min(1),
+});
+
 const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/, 'SHA-256 en hexadecimal');
 const HttpsUrlSchema = z.string().regex(/^https:\/\/\S+$/, 'URL https');
 const SlugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Slug estable en minúsculas (ADR-0012)');
@@ -71,6 +87,8 @@ export const ReplicaWebAssetSchema = z
     atribucion_obligatoria: z.boolean(),
     atribucion: z.string().min(1),
     publishable: z.boolean(),
+    estado_publicacion: PublicationStateSchema,
+    revision_humana: RevisionHumanaSchema.nullable(),
     motivo_no_publicable: z.string().min(1).nullable(),
     fuente_web: z.object({ glb_limpio_sha256: Sha256Schema, hash_geometria: Sha256Schema }),
     sockets: z.array(z.string().regex(/^socket\./)),
@@ -89,6 +107,19 @@ export const ReplicaWebAssetSchema = z
       issue('una referencia de terceros no se publica');
     if (r.publishable && r.motivo_no_publicable !== null) issue('publicable con motivo de no publicable');
     if (!r.publishable && r.motivo_no_publicable === null) issue('no publicable sin motivo');
+    // Estados de publicación: `publico` es la única puerta de producción y exige revisión humana de procedencia.
+    if (r.estado_publicacion === 'publico') {
+      if (!r.publishable) issue('«publico» exige publishable');
+      if (r.revision_humana === null) issue('«publico» exige la revisión humana de procedencia (docs/05 §5)');
+    } else {
+      if (r.publishable) issue('publishable solo con estado «publico»');
+      if (r.revision_humana !== null && r.estado_publicacion === 'interno')
+        issue('un activo interno no necesita revisión humana registrada');
+    }
+    if (r.estado_publicacion !== 'interno' && r.license_status === 'third-party-reference')
+      issue('una referencia de terceros se queda en «interno»');
+    if (r.estado_publicacion !== 'interno' && r.atribucion.trim() === '')
+      issue('«preview» y «publico» llevan su atribución exacta');
     const esperado = r.origen.licencia === 'CC0 1.0' ? 'cc0' : 'cc-by';
     if (r.license_status !== esperado) issue(`license_status ${r.license_status} no casa con ${r.origen.licencia}`);
     if (r.license_status === 'cc-by') {

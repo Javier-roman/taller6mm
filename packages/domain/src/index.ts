@@ -50,6 +50,9 @@ export {
   money,
 } from './money.ts';
 export {
+  PUBLICATION_STATES,
+  type PublicationState,
+  PublicationStateSchema,
   REPLICA_WEB_BUDGETS,
   type ReplicaWebAsset,
   ReplicaWebAssetSchema,

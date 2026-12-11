@@ -47,6 +47,8 @@
       "atribucion_obligatoria": false,
       "atribucion": "«High-poly AK-47» de Lamoot (https://opengameart.org/content/high-poly-ak-47), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, ajustado a una silueta y con freno de boca propio.",
       "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
       "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5: una etiqueta CC no prueba que quien lo subió tuviera los derechos. Ficha de 2010 sin más datos del autor.",
       "fuente_web": {
         "registro": "catalogo/replicas-ilustrativas.json#akm-lamoot (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
@@ -204,6 +206,8 @@
       "atribucion_obligatoria": false,
       "atribucion": "«High-poly AK-47» de Lamoot (https://opengameart.org/content/high-poly-ak-47), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, ajustado a una silueta y con culata, freno y raíl propios.",
       "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
       "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5. Además, el registro la desaconseja para las baldas (cargador y guardamanos de AK clásico).",
       "fuente_web": {
         "registro": "catalogo/replicas-ilustrativas.json#ak105-lamoot (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
@@ -361,6 +365,8 @@
       "atribucion_obligatoria": true,
       "atribucion": "«M4A1 Carbine» de MrM0lten (https://sketchfab.com/3d-models/m4a1-carbine-9bb8f18ad94d4b468e447a2d43bd08b9), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificado: retexturizado, ajustado a una silueta, con guardamanos, culata y cargador propios y simplificado para la web.",
       "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
       "motivo_no_publicable": "Licencia CC BY 4.0 comprobada en la API de Sketchfab (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5, y el archivo se tomó de la copia de Objaverse, no de Sketchfab: hay que confirmar que es la misma versión que la ficha.",
       "fuente_web": {
         "registro": "catalogo/replicas-ilustrativas.json#mk18-mrm0lten (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
@@ -518,6 +524,8 @@
       "atribucion_obligatoria": false,
       "atribucion": "«High Poly Glock-18 (No-Textures)» de locarem (https://opengameart.org/content/high-poly-glock-18-no-textures), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Modificado: retexturizado, con estrías, raíl y empuñadura retocados.",
       "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
       "motivo_no_publicable": "Licencia CC0 comprobada en la ficha (25-11-2026), pero la procedencia no está clara: no consta que locarem sea el autor original del modelo (no se revisó su historial ni si se calcó de un juego), y la ficha es de una variante G18 (selectora) de una marca registrada; solo se usa la forma. Queda no publicable hasta la revisión humana (docs/05 §5).",
       "fuente_web": {
         "registro": "catalogo/replicas-ilustrativas.json#glock-locarem (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
@@ -675,6 +683,8 @@
       "atribucion_obligatoria": true,
       "atribucion": "«Colt Pistol M1911A1 Game Asset» de solid3DDD (https://sketchfab.com/3d-models/colt-pistol-m1911a1-game-asset-b2af7029a4694344a1290dee3cb7e6da), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modificado: retexturizado, con estrías traseras talladas y cachas cuadriculadas.",
       "publishable": false,
+      "estado_publicacion": "preview",
+      "revision_humana": null,
       "motivo_no_publicable": "Licencia CC BY 4.0 comprobada en la API de Sketchfab (25-11-2026), pero falta la revisión humana de procedencia que exige docs/05 §5, y el archivo se tomó de la copia de Objaverse, no de Sketchfab: hay que confirmar que es la misma versión que la ficha. El título del modelo nombra una marca (Colt): la atribución lo conserva porque CC BY obliga a citar el título, pero la ficha no usa ese nombre.",
       "fuente_web": {
         "registro": "catalogo/replicas-ilustrativas.json#pistola-1911-solid3ddd (rama worktree-agent-ac4e4dcd983f98d5a, e31db71)",
