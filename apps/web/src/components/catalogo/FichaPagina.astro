@@ -31,6 +31,13 @@ const jsonLd = serializarJsonLd(jsonLdProducto({ nombre: ficha.nombre, url: cano
 <PaginaCatalogo title={ficha.nombre} description={descripcion} canonical={canonical}>
   <script slot="head" is:inline type="application/ld+json" set:html={jsonLd} />
   <FichaCatalogo ficha={ficha}>
-    {visor ? <VisorReplica client:visible nombre={ficha.nombre} modelo={visor.modelo} vistas={visor.vistas} /> : null}
+    {visor ? <VisorReplica
+        client:visible
+        nombre={ficha.nombre}
+        forma={visor.forma}
+        nivel={ficha.tipo === 'replica' ? ficha.nivel : 'T0'}
+        modelo={visor.modelo}
+        vistas={visor.vistas}
+      /> : null}
   </FichaCatalogo>
 </PaginaCatalogo>

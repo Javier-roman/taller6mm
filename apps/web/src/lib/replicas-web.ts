@@ -58,6 +58,8 @@ export async function servirReplica(
 }
 
 export interface DatosVisor {
+  /** Proporción del escenario: fusil 2:1, pistola 3:2. */
+  forma: 'fusil' | 'pistola';
   modelo: { lod0: string; lod1: string };
   vistas: { id: 'lateral' | 'tres-cuartos' | 'frontal'; etiqueta: string; url: string; ancho: number; alto: number }[];
 }
@@ -72,6 +74,7 @@ export function datosVisor(datos: ReplicasWeb, slug: string, entorno: string | u
   const r = datos.replicas[slug];
   if (!r || !estadosServibles(entorno).includes(r.estado)) return null;
   return {
+    forma: r.forma,
     modelo: { lod0: rutaReplica(slug, r.lod0), lod1: rutaReplica(slug, r.lod1) },
     vistas: (['tres-cuartos', 'lateral', 'frontal'] as const).map((id) => {
       const v = r.vistas[id];

@@ -179,6 +179,13 @@
     translate: 0 var(--trazo-fino);
   }
 
+  /* Activo (interruptor o conmutador con aria-pressed): borde y subrayado naranja señal, visible sin depender del color de relleno. */
+  .t6-boton[aria-pressed="true"],
+  .t6-boton[aria-pressed="true"]:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--naranja-senal);
+    box-shadow: inset 0 calc(-1 * var(--trazo-foco)) 0 var(--naranja-senal);
+  }
+
   .t6-boton[data-demo="foco"] {
     outline: var(--trazo-foco) solid var(--naranja-senal);
     outline-offset: var(--trazo-foco);

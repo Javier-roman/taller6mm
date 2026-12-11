@@ -37,6 +37,7 @@ export function derivar(manifiesto) {
     };
     replicas[r.slug] = {
       estado: r.estado_publicacion,
+      forma: r.forma,
       lod0: archivo(r.web.lod0),
       lod1: archivo(r.web.lod1),
       vistas: { lateral: vista('lateral'), 'tres-cuartos': vista('tres-cuartos'), frontal: vista('frontal') },

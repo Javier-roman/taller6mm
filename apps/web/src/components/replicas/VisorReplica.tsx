@@ -2,8 +2,21 @@
 // mezclan): las vistas 2D (WebP, alternativa ligera y lo que sale en el HTML del servidor) o el modelo 3D, que se carga con
 // `import()` perezoso (three.js y Meshopt no pesan en la página hasta que hacen falta). Vuelve a 2D si el navegador no admite
 // WebGL2, si la carga falla o si la persona lo prefiere. Teclado: flechas giran, +/− amplían, 0 restablece.
-import { Boton } from '@taller6mm/ui/componentes';
+import { Boton, InsigniaFidelidad } from '@taller6mm/ui/componentes';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { ESCENARIO } from './escenario';
+import './escenario.css';
+import {
+  Ampliar,
+  Cubo,
+  FlechaAbajo,
+  FlechaArriba,
+  FlechaDerecha,
+  FlechaIzquierda,
+  Imagen,
+  Reducir,
+  Restablecer,
+} from './iconos-visor';
 import { type Accion, accionDeTecla, anuncio, FACTOR_ZOOM, ORBITA_INICIAL, type Orbita, PASO_GIRO } from './orbita';
 import type { VisorHandle } from './visor3d';
 
@@ -17,6 +30,10 @@ export interface VistaVisor {
 
 export interface VisorReplicaProps {
   nombre: string;
+  /** Proporción del escenario: fusil 2:1, pistola 3:2. */
+  forma: 'fusil' | 'pistola';
+  /** Nivel de fidelidad (T0…), superpuesto en el escenario: la honestidad se dice una vez y a la vista. */
+  nivel: 'T0' | 'T1' | 'T2' | 'T3';
   /** Rutas del modelo: completa (escritorio) y reducida (pantallas pequeñas). */
   modelo: { lod0: string; lod1: string };
   /** Vistas 2D en el orden en que se ofrecen; la primera es la inicial. */
@@ -45,7 +62,7 @@ const ahorroDeDatos = () => {
   return c?.saveData === true;
 };
 
-export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorReplicaProps) {
+export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = true }: VisorReplicaProps) {
   const [vista, setVista] = useState(0);
   const [carga, setCarga] = useState<Carga>('inactiva');
   const [aviso, setAviso] = useState<string | null>(null);
@@ -83,6 +100,7 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
         contenedor: contenedor.current,
         url: pantallaPequena() ? modelo.lod1 : modelo.lod0,
         movimientoReducido: reducir,
+        escenario: ESCENARIO,
         alListo: () => undefined,
         alError: () => undefined,
         alDetenerGiro: () => setAutogiro(false),
@@ -169,10 +187,11 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
 
   const actual = vistas[vista] ?? vistas[0];
   const cargando = carga === 'cargando';
-  // Un solo grupo de botones visible por modo; el otro no está en el árbol (no se mezclan los dos modos).
+  const solo = 't6-boton--solo-icono';
+  // Un solo grupo de controles visible por modo; el otro no está en el árbol (no se mezclan los dos modos).
   return (
-    <div className="flex flex-col gap-4" data-visor={en3d ? '3d' : '2d'} data-carga={carga}>
-      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-m border border-trazo-fuerte bg-carbon">
+    <div className="flex flex-col gap-3" data-visor={en3d ? '3d' : '2d'} data-carga={carga}>
+      <div className="t6-escenario" data-escenario={ESCENARIO} data-forma={forma} data-visor-modo={en3d ? '3d' : '2d'}>
         {actual ? (
           <img
             src={actual.url}
@@ -198,71 +217,125 @@ export function VisorReplica({ nombre, modelo, vistas, auto3d = true }: VisorRep
           }
           data-visor-3d={en3d ? 'listo' : 'oculto'}
         />
+
+        <div className="t6-escenario__nivel">
+          <InsigniaFidelidad nivel={nivel} />
+        </div>
+
+        <fieldset className="t6-escenario__modo">
+          <legend className="t6-sr">Modo de visualización</legend>
+          <Boton
+            variante="fantasma"
+            icono={<Cubo />}
+            aria-label="Ver en 3D"
+            aria-pressed={en3d || cargando}
+            aria-disabled={sinWebGL || undefined}
+            title={sinWebGL ? 'Tu navegador no admite WebGL2' : undefined}
+            onClick={() => {
+              if (!sinWebGL && !en3d) void abrir3d();
+            }}
+          >
+            3D
+          </Boton>
+          <Boton variante="fantasma" icono={<Imagen />} aria-label="Ver en 2D" aria-pressed={!en3d} onClick={activar2d}>
+            2D
+          </Boton>
+        </fieldset>
+
         {cargando ? (
-          <p className="absolute inset-x-[0] bottom-3 text-center text-s text-niebla" role="status">
+          <p className="absolute inset-x-[0] bottom-16 text-center text-s text-niebla" role="status">
             Cargando el modelo 3D…
           </p>
         ) : null}
-      </div>
 
-      {en3d ? (
-        <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-[0]">
-          <legend className="t6-sr">Controles del visor 3D</legend>
-          <Boton
-            aria-label="Girar a la izquierda"
-            onClick={() => accion({ tipo: 'girar', dAzimut: -PASO_GIRO, dPolar: 0 })}
-          >
-            ←
-          </Boton>
-          <Boton
-            aria-label="Girar a la derecha"
-            onClick={() => accion({ tipo: 'girar', dAzimut: PASO_GIRO, dPolar: 0 })}
-          >
-            →
-          </Boton>
-          <Boton
-            aria-label="Girar hacia arriba"
-            onClick={() => accion({ tipo: 'girar', dAzimut: 0, dPolar: -PASO_GIRO })}
-          >
-            ↑
-          </Boton>
-          <Boton
-            aria-label="Girar hacia abajo"
-            onClick={() => accion({ tipo: 'girar', dAzimut: 0, dPolar: PASO_GIRO })}
-          >
-            ↓
-          </Boton>
-          <Boton aria-label="Ampliar" onClick={() => accion({ tipo: 'zoom', factor: FACTOR_ZOOM })}>
-            +
-          </Boton>
-          <Boton aria-label="Reducir" onClick={() => accion({ tipo: 'zoom', factor: 1 / FACTOR_ZOOM })}>
-            −
-          </Boton>
-          <Boton onClick={() => accion({ tipo: 'reiniciar' })}>Restablecer</Boton>
-          {!reducido ? (
-            <Boton aria-pressed={autogiro} onClick={alternarGiro}>
-              {autogiro ? 'Detener giro' : 'Girar solo'}
+        {en3d ? (
+          <fieldset className="t6-escenario__barra">
+            <legend className="t6-sr">Controles del visor 3D</legend>
+            <Boton
+              className={solo}
+              icono={<FlechaIzquierda />}
+              aria-label="Girar a la izquierda"
+              onClick={() => accion({ tipo: 'girar', dAzimut: -PASO_GIRO, dPolar: 0 })}
+            >
+              <span className="t6-sr">Girar a la izquierda</span>
             </Boton>
-          ) : null}
-          <Boton variante="laton" onClick={activar2d}>
-            Ver en 2D
-          </Boton>
-        </fieldset>
-      ) : (
-        <fieldset className="m-0 flex flex-wrap gap-2 border-0 p-[0]">
-          <legend className="t6-sr">Vistas 2D</legend>
-          {vistas.map((v, i) => (
-            <Boton key={v.id} aria-pressed={i === vista} onClick={() => setVista(i)}>
-              {v.etiqueta}
+            <Boton
+              className={solo}
+              icono={<FlechaDerecha />}
+              aria-label="Girar a la derecha"
+              onClick={() => accion({ tipo: 'girar', dAzimut: PASO_GIRO, dPolar: 0 })}
+            >
+              <span className="t6-sr">Girar a la derecha</span>
             </Boton>
-          ))}
-          {!sinWebGL ? (
-            <Boton variante="laton" cargando={cargando} textoCarga="Cargando 3D…" onClick={() => void abrir3d()}>
-              Ver en 3D
+            <Boton
+              className={solo}
+              icono={<FlechaArriba />}
+              aria-label="Girar hacia arriba"
+              onClick={() => accion({ tipo: 'girar', dAzimut: 0, dPolar: -PASO_GIRO })}
+            >
+              <span className="t6-sr">Girar hacia arriba</span>
             </Boton>
-          ) : null}
-        </fieldset>
-      )}
+            <Boton
+              className={solo}
+              icono={<FlechaAbajo />}
+              aria-label="Girar hacia abajo"
+              onClick={() => accion({ tipo: 'girar', dAzimut: 0, dPolar: PASO_GIRO })}
+            >
+              <span className="t6-sr">Girar hacia abajo</span>
+            </Boton>
+            <span className="t6-escenario__sep" aria-hidden="true" />
+            <Boton
+              className={solo}
+              icono={<Ampliar />}
+              aria-label="Ampliar"
+              onClick={() => accion({ tipo: 'zoom', factor: FACTOR_ZOOM })}
+            >
+              <span className="t6-sr">Ampliar</span>
+            </Boton>
+            <Boton
+              className={solo}
+              icono={<Reducir />}
+              aria-label="Reducir"
+              onClick={() => accion({ tipo: 'zoom', factor: 1 / FACTOR_ZOOM })}
+            >
+              <span className="t6-sr">Reducir</span>
+            </Boton>
+            <Boton
+              className={solo}
+              icono={<Restablecer />}
+              aria-label="Restablecer la vista"
+              onClick={() => accion({ tipo: 'reiniciar' })}
+            >
+              <span className="t6-sr">Restablecer la vista</span>
+            </Boton>
+            {!reducido ? (
+              <>
+                <span className="t6-escenario__sep" aria-hidden="true" />
+                {/* Etiqueta fija: lo que cambia es el interruptor, no el texto. */}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autogiro}
+                  className="t6-interruptor"
+                  onClick={alternarGiro}
+                >
+                  <span className="t6-interruptor__pista" aria-hidden="true" />
+                  Giro automático
+                </button>
+              </>
+            ) : null}
+          </fieldset>
+        ) : (
+          <fieldset className="t6-escenario__barra">
+            <legend className="t6-sr">Vistas 2D</legend>
+            {vistas.map((v, i) => (
+              <Boton key={v.id} aria-pressed={i === vista} onClick={() => setVista(i)}>
+                {v.etiqueta}
+              </Boton>
+            ))}
+          </fieldset>
+        )}
+      </div>
 
       {aviso ? (
         <p className="t6-mensaje t6-mensaje--desconocido" role="status" data-visor-aviso>

@@ -1,0 +1,191 @@
+/* Escenario del visor de réplicas (ver escenario.ts). Solo tokens de @taller6mm/ui. El fondo es el mismo para el 3D
+   (lienzo transparente) y para las vistas 2D (WebP con alfa): las dos cosas se ven sobre este mismo plano. */
+.t6-escenario {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  inline-size: 100%;
+  aspect-ratio: 2 / 1;
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+}
+
+.t6-escenario[data-forma="pistola"] {
+  aspect-ratio: 3 / 2;
+}
+
+@media (max-width: 47.99rem) {
+  .t6-escenario,
+  .t6-escenario[data-forma="pistola"] {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* B · penumbra: foco suave detrás de la pieza y sombra de contacto (en el 3D la dibuja la escena y gira con el modelo). */
+.t6-escenario[data-escenario="penumbra"] {
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 46%, color-mix(in oklab, var(--cota) 16%, var(--carbon)) 0%, transparent 70%),
+    var(--negro-pavonado);
+}
+
+.t6-escenario[data-escenario="penumbra"][data-visor-modo="2d"]::after {
+  position: absolute;
+  inset-block-end: 17%;
+  inset-inline: 22%;
+  block-size: 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.55) 0%, transparent 70%);
+  content: "";
+  z-index: -1;
+}
+
+/* A · plano de cotas: papel con retícula de tinta y esquinas de registro. Sin cifras de medida. */
+.t6-escenario[data-escenario="plano"] {
+  border-color: var(--tinta-papel);
+  background-color: var(--papel);
+  background-image:
+    linear-gradient(rgb(27 34 38 / 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(27 34 38 / 0.14) 1px, transparent 1px),
+    linear-gradient(rgb(27 34 38 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(27 34 38 / 0.07) 1px, transparent 1px);
+  background-size:
+    80px 80px,
+    80px 80px,
+    16px 16px,
+    16px 16px;
+}
+
+.t6-escenario[data-escenario="plano"][data-visor-modo="2d"]::after {
+  position: absolute;
+  inset-block-end: 17%;
+  inset-inline: 22%;
+  block-size: 5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(27 34 38 / 0.3) 0%, transparent 70%);
+  content: "";
+  z-index: -1;
+}
+
+.t6-escenario__lienzo {
+  position: absolute;
+  inset: 0;
+}
+
+/* Capas superpuestas (nivel, modo y controles) sobre fondo propio: se leen igual sobre oscuro que sobre papel. */
+.t6-escenario__nivel,
+.t6-escenario__modo,
+.t6-escenario__barra {
+  position: absolute;
+  z-index: 2;
+  background-color: color-mix(in oklab, var(--negro-pavonado) 90%, transparent);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+}
+
+.t6-escenario__nivel {
+  inset-block-start: var(--espacio-3);
+  inset-inline-start: var(--espacio-3);
+  display: flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-2);
+}
+
+.t6-escenario__modo {
+  inset-block-start: var(--espacio-3);
+  inset-inline-end: var(--espacio-3);
+  display: flex;
+  margin: 0;
+  padding: var(--espacio-1);
+  gap: var(--espacio-1);
+}
+
+.t6-escenario__barra {
+  inset-block-end: var(--espacio-3);
+  inset-inline: var(--espacio-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - var(--espacio-6));
+  padding: var(--espacio-1);
+  gap: var(--espacio-1);
+  min-inline-size: 0;
+}
+
+.t6-escenario__sep {
+  inline-size: var(--trazo-fino);
+  align-self: stretch;
+  margin-inline: var(--espacio-1);
+  background: var(--trazo-fuerte);
+}
+
+.t6-escenario .t6-boton {
+  box-shadow: none;
+}
+
+.t6-escenario .t6-boton--solo-icono {
+  padding-inline: var(--espacio-2);
+}
+
+/* Interruptor de etiqueta fija («Giro automático»): el estado lo da el interruptor, no el texto. */
+.t6-interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-block-size: var(--objetivo-tactil);
+  padding-inline: var(--espacio-3);
+  border: var(--trazo-fino) solid transparent;
+  border-radius: var(--radio-m);
+  background: transparent;
+  color: var(--hueso);
+  font-family: var(--fuente-interfaz);
+  font-size: var(--texto-s);
+  font-stretch: var(--anchura-semicondensada);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.t6-interruptor:hover {
+  border-color: var(--cota);
+}
+
+.t6-interruptor__pista {
+  position: relative;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 1.25rem;
+  border: var(--trazo-fino) solid var(--niebla);
+  border-radius: 999px;
+}
+
+.t6-interruptor__pista::after {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: calc(1.25rem - 6px);
+  block-size: calc(1.25rem - 6px);
+  border-radius: 50%;
+  background: var(--niebla);
+  content: "";
+  transition: translate var(--duracion-micro) var(--curva-mecanica);
+}
+
+.t6-interruptor[aria-checked="true"] .t6-interruptor__pista {
+  border-color: var(--naranja-senal);
+  background: color-mix(in oklab, var(--naranja-senal) 30%, transparent);
+}
+
+.t6-interruptor[aria-checked="true"] .t6-interruptor__pista::after {
+  translate: 1rem 0;
+  background: var(--naranja-senal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t6-interruptor__pista::after {
+    transition: none;
+  }
+}

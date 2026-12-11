@@ -5,12 +5,15 @@
 import {
   Box3,
   type BufferGeometry,
+  CanvasTexture,
   Color,
   DirectionalLight,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
+  PlaneGeometry,
   PMREMGenerator,
   Scene,
   Sphere,
@@ -21,12 +24,15 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { Escenario } from './escenario';
 import { type Accion, ampliar, aplicar, girar, ORBITA_INICIAL, type Orbita, posicion } from './orbita';
 
 export interface OpcionesVisor {
   contenedor: HTMLElement;
   url: string;
   movimientoReducido: boolean;
+  /** Escenario del visor: `penumbra` añade luz de recorte; en los dos hay sombra de contacto (ver `escenario.ts`). */
+  escenario: Escenario;
   /** Con la carga lista, el motor avisa; con un fallo, también (la isla vuelve a las vistas 2D). */
   alListo: () => void;
   alError: (motivo: string) => void;
@@ -66,6 +72,12 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
   const luz = new DirectionalLight(0xffffff, 2.4);
   luz.position.set(-1.5, 2.5, -2);
   escena.add(luz);
+  if (o.escenario === 'penumbra') {
+    // Luz de recorte desde detrás y arriba, fría (la del acento «cota»): despega la silueta negra del fondo en penumbra.
+    const recorte = new DirectionalLight(0x9cc3d0, 3.2);
+    recorte.position.set(1.5, 1.8, 2.2);
+    escena.add(recorte);
+  }
 
   const camara = new PerspectiveCamera(32, 1, 0.01, 100);
   let orbita: Orbita = { ...ORBITA_INICIAL };
@@ -93,10 +105,23 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
   caja.getCenter(centro);
   modelo.position.sub(centro); // centrado en el origen
   const fov = (camara.fov * Math.PI) / 180;
-  // Encuadre: la esfera del modelo entra entera en el lado más estrecho del lienzo (se recalcula al cambiar el tamaño).
+  const tam = caja.getSize(new Vector3());
+  const largo = Math.max(tam.x, tam.z);
+  const fondo = Math.min(tam.x, tam.z);
+
+  // Sombra de contacto: un óvalo borroso bajo el punto más bajo del modelo, que gira con él.
+  const sombra = crearSombra(tam.x, tam.z, o.escenario);
+  sombra.position.y = -tam.y / 2 - tam.y * 0.01;
+  escena.add(sombra);
+
+  // Encuadre: la réplica entera (largo y alto de su caja, con la profundidad a medias por si se ve en tres cuartos) cabe
+  // en el escenario con un margen; se recalcula al cambiar el tamaño del lienzo.
   const calcularRadio = () => {
-    const semiAnchoH = Math.atan(Math.tan(fov / 2) * camara.aspect);
-    return (esfera.radius / Math.sin(Math.min(fov / 2, semiAnchoH))) * 0.8;
+    const tg = Math.tan(fov / 2);
+    const semiAncho = largo / 2 + fondo * 0.25;
+    const semiAlto = tam.y / 2 + fondo * 0.15;
+    const d = Math.max(semiAncho / (tg * camara.aspect), semiAlto / tg) * 1.12 + fondo / 2;
+    return Math.max(d, esfera.radius * 0.5);
   };
 
   let pendiente = false;
@@ -238,4 +263,32 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
     },
     destruir: liberar,
   };
+}
+
+/** Textura radial (negro con alfa que se desvanece) y plano horizontal que la lleva: la sombra de contacto del visor. */
+function crearSombra(x: number, z: number, escenario: Escenario): Mesh {
+  const lado = 128;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lienzo.height = lado;
+  const ctx = lienzo.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(lado / 2, lado / 2, 0, lado / 2, lado / 2, lado / 2);
+    // Sobre papel la sombra es más ligera que en la penumbra, donde se hunde en el fondo.
+    const fuerza = escenario === 'plano' ? 0.35 : 0.6;
+    g.addColorStop(0, `rgba(0,0,0,${fuerza})`);
+    g.addColorStop(0.55, `rgba(0,0,0,${fuerza * 0.45})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, lado, lado);
+  }
+  const textura = new CanvasTexture(lienzo);
+  const malla = new Mesh(
+    new PlaneGeometry(1, 1),
+    new MeshBasicMaterial({ map: textura, transparent: true, depthWrite: false, toneMapped: false }),
+  );
+  malla.rotation.x = -Math.PI / 2;
+  // Los lados salen de la caja real del modelo (el largo va en X o en Z según el archivo), con un mínimo para que no sea una aguja.
+  const minimo = Math.max(x, z) * 0.16;
+  malla.scale.set(Math.max(x * 1.2, minimo), Math.max(z * 1.2, minimo), 1);
+  return malla;
 }

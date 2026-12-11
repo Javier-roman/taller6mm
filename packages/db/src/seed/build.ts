@@ -365,12 +365,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       id: r.slug,
       platformId: r.plataforma,
       brandId: MARCA_DESCONOCIDA.id,
-      model: r.titulo,
+      model: r.nombre_corto,
       mechanism: null,
       level: r.nivel,
       sourceUrl: null,
       sourceCheckedOn: null,
-      notes: r.aviso,
+      // La entradilla de la ficha (una línea). El aviso de «modelo ilustrativo» lo escribe la propia ficha.
+      notes: r.descripcion,
       isDemo: true,
     });
     replicaAssetRows.push({
@@ -618,10 +619,10 @@ export function buildSearchSeed(raw: RawCatalog): Seed {
     row(
       'replica',
       r.slug,
-      r.titulo,
+      r.nombre_corto,
       '',
-      r.titulo,
-      [plataforma.nombre, ...(ALIAS_BUSQUEDA[plataforma.id] ?? [])].join(' '),
+      r.nombre_corto,
+      [r.descripcion, plataforma.nombre, ...(ALIAS_BUSQUEDA[plataforma.id] ?? [])].join(' '),
     );
   }
   for (const i of src.interfaces) row('interface', i.id, i.nombre, '', '', i.tipo);

@@ -66,6 +66,12 @@ export const ReplicaWebAssetSchema = z
     slug: SlugSchema,
     plataforma: SlugSchema,
     titulo: z.string().min(1),
+    /** Nombre corto editorial (el H1 de la ficha): el de la plataforma que imita la silueta, sin marca. */
+    nombre_corto: z.string().min(1).max(24),
+    /** Entradilla de la ficha: una línea, sin cifras ni afirmaciones de exactitud. */
+    descripcion: z.string().min(1).max(75),
+    /** Forma general: decide la proporción del escenario del visor (fusil 2:1, pistola 3:2). */
+    forma: z.enum(['fusil', 'pistola']),
     nivel: FidelityLevelSchema,
     etiqueta_fidelidad: z.enum(['ilustrativa', 'aproximada', 'verificada']),
     es_replica_exacta: z.boolean(),
@@ -182,6 +188,7 @@ export const ReplicasWebSchema = z.object({
     SlugReplica,
     z.object({
       estado: PublicationStateSchema,
+      forma: z.enum(['fusil', 'pistola']),
       lod0: ArchivoWeb,
       lod1: ArchivoWeb,
       vistas: z.object({ lateral: VistaWeb, 'tres-cuartos': VistaWeb, frontal: VistaWeb }),

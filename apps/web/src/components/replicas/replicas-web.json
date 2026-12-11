@@ -3,6 +3,7 @@
   "replicas": {
     "ak105-lamoot": {
       "estado": "preview",
+      "forma": "fusil",
       "lod0": {
         "archivo": "ak105-lamoot.glb",
         "sha12": "c2179deed14b",
@@ -39,6 +40,7 @@
     },
     "akm-lamoot": {
       "estado": "preview",
+      "forma": "fusil",
       "lod0": {
         "archivo": "akm-lamoot.glb",
         "sha12": "e5b5fd14bfaa",
@@ -75,6 +77,7 @@
     },
     "glock-locarem": {
       "estado": "preview",
+      "forma": "pistola",
       "lod0": {
         "archivo": "glock-locarem.glb",
         "sha12": "96f879471356",
@@ -111,6 +114,7 @@
     },
     "mk18-mrm0lten": {
       "estado": "preview",
+      "forma": "fusil",
       "lod0": {
         "archivo": "mk18-mrm0lten.glb",
         "sha12": "bb01de595042",
@@ -147,6 +151,7 @@
     },
     "pistola-1911-solid3ddd": {
       "estado": "preview",
+      "forma": "pistola",
       "lod0": {
         "archivo": "pistola-1911-solid3ddd.glb",
         "sha12": "645b7ef111f5",

@@ -230,7 +230,7 @@ async function hidratar(
       level: FidelityLevel;
     }>(
       core,
-      `SELECT r.id, r.model, b.id AS marca_id, b.name AS marca, p.name AS plataforma, r.level FROM replicas r
+      `SELECT r.id, r.model, r.notes, b.id AS marca_id, b.name AS marca, p.name AS plataforma, r.level FROM replicas r
        JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id IN (${en})${filtroReplicas(entorno)}`,
       ...ids,
     );
@@ -543,7 +543,7 @@ export interface FichaPlataforma extends FichaComun {
   variantes: string[];
   marcas: string[];
   interfaces: InterfazVista[];
-  replicas: { id: string; titulo: string; nivel: FidelityLevel }[];
+  replicas: { id: string; titulo: string; descripcion: string | null; nivel: FidelityLevel }[];
   estado: 'verified' | 'pending';
   fuente: { url: string; consultadaEl: string | null } | null;
 }
@@ -711,7 +711,7 @@ export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno)
        JOIN interfaces i ON i.id = x.interface_id WHERE x.platform_id = ? ORDER BY i.name`,
       p.id,
     ),
-    rows<{ id: string; model: string; marca_id: string; marca: string; level: FidelityLevel }>(
+    rows<{ id: string; model: string; notes: string | null; marca_id: string; marca: string; level: FidelityLevel }>(
       core,
       `SELECT r.id, r.model, b.id AS marca_id, b.name AS marca, r.level FROM replicas r JOIN brands b ON b.id = r.brand_id
        WHERE r.platform_id = ?${filtroReplicas(entorno)} ORDER BY b.name, r.model`,
@@ -731,6 +731,7 @@ export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno)
     replicas: replicas.map((r) => ({
       id: r.id,
       titulo: nombreReplica(r.marca_id, r.marca, r.model),
+      descripcion: r.notes,
       nivel: r.level,
     })),
     estado: p.status,
