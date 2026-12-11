@@ -33,6 +33,8 @@ export interface OpcionesVisor {
   movimientoReducido: boolean;
   /** Escenario del visor: `penumbra` añade luz de recorte; en los dos hay sombra de contacto (ver `escenario.ts`). */
   escenario: Escenario;
+  /** Las pistolas se encuadran con un margen de ~12 % por lado; los fusiles, más ajustados (son muy apaisados). */
+  forma: 'fusil' | 'pistola';
   /** Con la carga lista, el motor avisa; con un fallo, también (la isla vuelve a las vistas 2D). */
   alListo: () => void;
   alError: (motivo: string) => void;
@@ -120,7 +122,8 @@ export async function crearVisor(o: OpcionesVisor): Promise<VisorHandle> {
     const tg = Math.tan(fov / 2);
     const semiAncho = largo / 2 + fondo * 0.25;
     const semiAlto = tam.y / 2 + fondo * 0.15;
-    const d = Math.max(semiAncho / (tg * camara.aspect), semiAlto / tg) * 1.18 + fondo / 2;
+    const d =
+      Math.max(semiAncho / (tg * camara.aspect), semiAlto / tg) * (o.forma === 'pistola' ? 1.5 : 1.18) + fondo / 2;
     return Math.max(d, esfera.radius * 0.5);
   };
 

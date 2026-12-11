@@ -101,6 +101,7 @@ export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = tr
         url: pantallaPequena() ? modelo.lod1 : modelo.lod0,
         movimientoReducido: reducir,
         escenario: ESCENARIO,
+        forma,
         alListo: () => undefined,
         alError: () => undefined,
         alDetenerGiro: () => setAutogiro(false),
@@ -188,6 +189,9 @@ export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = tr
   const actual = vistas[vista] ?? vistas[0];
   const cargando = carga === 'cargando';
   const solo = 't6-boton--solo-icono';
+  // Las pistolas son más altas que anchas: su lienzo empieza bajo el nivel y el conmutador 3D|2D (así nada las tapa).
+  const arriba = forma === 'pistola' ? 'top-[3.75rem]' : 'top-[0]';
+  const alto = forma === 'pistola' ? 'h-[calc(100%-8rem)]' : 'h-[calc(100%-4.25rem)]';
   // Un solo grupo de controles visible por modo; el otro no está en el árbol (no se mezclan los dos modos).
   return (
     <div className="flex flex-col gap-3" data-visor={en3d ? '3d' : '2d'} data-carga={carga}>
@@ -199,9 +203,7 @@ export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = tr
             height={actual.alto}
             alt={`${nombre}: vista ${actual.etiqueta.toLowerCase()}, imagen ilustrativa sin medidas`}
             className={
-              en3d
-                ? 'hidden'
-                : 'absolute inset-x-[0] top-[0] bottom-[4.25rem] h-[calc(100%-4.25rem)] w-full object-contain'
+              en3d ? 'hidden' : `absolute inset-x-[0] ${arriba} bottom-[4.25rem] w-full object-contain p-[2%] ${alto}`
             }
             decoding="async"
             data-vista2d={actual.id}
@@ -218,8 +220,8 @@ export function VisorReplica({ nombre, forma, nivel, modelo, vistas, auto3d = tr
           onKeyDown={alTeclado}
           className={
             en3d
-              ? 'absolute inset-x-[0] top-[0] bottom-[4.25rem] touch-pan-y cursor-grab'
-              : 'invisible pointer-events-none absolute inset-x-[0] top-[0] bottom-[4.25rem]'
+              ? `absolute inset-x-[0] ${arriba} bottom-[4.25rem] touch-pan-y cursor-grab`
+              : `invisible pointer-events-none absolute inset-x-[0] ${arriba} bottom-[4.25rem]`
           }
           data-visor-3d={en3d ? 'listo' : 'oculto'}
         />
