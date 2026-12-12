@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import math
+import runpy
 import sys
 import time
 from pathlib import Path
@@ -67,9 +68,8 @@ def reconstruir(a: dict, salida: Path):
     ruta_t.write_text(json.dumps(t, indent=1), encoding="utf-8")
     argv = sys.argv
     sys.argv = [argv[0], "--", "--trabajo", str(ruta_t)]
-    ns: dict = {"__name__": "replicas_cc", "__file__": a["script"]}
-    fuente = Path(a["script"]).read_text(encoding="utf-8")
-    exec(compile(fuente, a["script"], "exec"), ns)  # noqa: S102 - código del propio repo; su main() construye
+    # runpy ejecuta el script del propio repo con el mismo nombre de módulo y `__file__`, sin exec() sobre texto.
+    ns: dict = runpy.run_path(a["script"], run_name="replicas_cc")
     sys.argv = argv
     obs = [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.hide_render]
     meta = json.loads((build / "meta.json").read_text(encoding="utf-8"))
