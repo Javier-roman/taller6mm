@@ -6,7 +6,7 @@ Decisión de Javi (08-12-2026): «los 3D que tenemos, aunque sean justos, los po
 
 ## Tabla por réplica
 
-| Réplica (slug) | LOD0 escritorio | LOD1 móvil | IoU silueta mín. (LOD0 / LOD1) | Licencia | Atribución | ¿Publicable? | Nota 1-10 |
+| Réplica (slug) | LOD0 escritorio | LOD1 móvil | IoU web frente a la malla de origen (LOD0 / LOD1) | Licencia | Atribución | ¿Publicable? | Nota 1-10 |
 |---|---|---|---|---|---|---|---|
 | `akm-lamoot` | 736 KB · 31.790 tri · atlas 2048 | 371 KB · 15.895 tri | 0,9987 / 0,9987 | CC0 1.0 (Lamoot, OpenGameArt) | No obligatoria; se da igualmente | **No** | **7** |
 | `ak105-lamoot` | 792 KB · 39.446 tri · atlas 2048 | 416 KB · 19.723 tri | 0,9985 / 0,9985 | CC0 1.0 (Lamoot, OpenGameArt) | No obligatoria; se da igualmente | **No** | **5,5** |
@@ -35,8 +35,20 @@ Los hashes SHA-256 y pesos exactos de cada GLB y cada WebP están en el manifies
 
 - **Glock**: procedencia menos clara que las demás (no consta que locarem sea el autor original ni se revisó si se calcó de un juego); es una G18 selectora de una marca registrada (solo se usa la forma).
 - **Mk18 y 1911**: el archivo se tomó de la copia de Objaverse en Hugging Face, no de Sketchfab; hay que confirmar que es la misma versión que la ficha.
-- **1911**: el título del modelo nombra una marca (Colt). La atribución CC BY obliga a citar el título; la ficha no debe usar ese nombre como nombre del producto.
+- **1911**: el título del modelo de origen nombra una marca (Colt); la ficha no usa ese nombre como nombre del producto (se llama «1911»). **TODO de atribución, pendiente de que Javi lo confirme en Sketchfab:** el GLB de origen trae como autor «Danut_Stanciu (sketchfab.com/solidmodelsproject)» y el manifiesto dice «solid3DDD». No se ha cambiado nada hasta entonces (campo `pendientes` del manifiesto).
 - El 08-12-2026 se intentó volver a leer las fichas: OpenGameArt respondió 403 y la API de Sketchfab no respondió en 30 s. No se insistió ni se sorteó.
+
+**Esa columna NO mide fidelidad.** El IoU de la tabla compara la malla web (LOD0 y LOD1) con la malla de origen ya ajustada: solo dice que la compresión no deformó nada. La fidelidad real es el IoU contra la foto de referencia: AKM 0,822; Mk18 0,747; AK-105 0,7025; Glock 0,696; 1911 0,623 (todas muy por debajo de 0,95: por eso son T0 «ilustrativa»).
+
+### Tercera tanda: revisión de fidelidad (ADR-0011, 12-12-2026)
+- **Mk18** pasa a llamarse «Carabina AR corta con RIS» (nombre, entradilla y título del manifiesto): no se lee como un Mk18 concreto. El slug `mk18-mrm0lten` se queda: es el identificador estable (ADR-0012) y forma parte de las claves de R2 ya preparadas, y el enlace a la plataforma M4A1 sigue como referencia.
+- **Glock**: «Pistola tipo Glock» y estado `interno` hasta corregir la barra sobrante, el disparador y el ánima. No se sirve ni aparece en ficha, búsqueda ni sitemap; el enlace de plataforma se queda.
+- **AK-105**: `interno` (retirada de la preview): el modelo no se lee como un AK-105.
+- **AKM** se mantiene y el **1911** se mantiene como «1911» (con el TODO de atribución de arriba). Quedan tres réplicas visibles en preview: AKM, Carabina AR corta con RIS y 1911.
+- **El texto público ya no dice que la CC BY 4.0 obligue a citar el título del modelo**: la licencia exige atribución (autor, licencia, enlace y aviso de cambios), y el título se da por buena práctica, no por obligación.
+
+### Mejora pendiente: manchas blancas en los AK (diagnóstico, sin arreglar)
+Las manchas blancas que se ven en las culatas y cajones del AKM (y del AK-105) del visor vienen de una **luz sin oclusión**: el visor usa iluminación por imagen (IBL, `RoomEnvironment`) más una luz direccional, ninguna con oclusión ambiental, con exposición 1,5, y los GLB no llevan `occlusionTexture`. Las aristas y juntas reciben luz plena y queman a blanco. Camino de arreglo: hornear AO en el atlas y exportarlo como `occlusionTexture` (o bajar exposición y luz direccional), y comprobarlo con capturas a 1440 px. Pendiente; no se toca en esta tanda.
 
 Texto de atribución exacto (campo `atribucion`; va también en `asset.copyright` de cada GLB):
 
@@ -86,4 +98,4 @@ Fusiles con `--tex 2048 --margen_px 6`; Mk18 además con `--tris_lod0 56000`. Eq
 - El visor de las fichas (apps/web) no se ha tocado: lo lleva otro agente (C3). Antes de publicar nada: revisión humana de procedencia, `revisor-fidelidad` y capturas del visor real a 1440 px.
 
 ## Estado de publicación y subida (11-12-2026)
-Cada réplica lleva `estado_publicacion` (`interno`, `preview`, `publico`) y `revision_humana` en el manifiesto; hoy las cinco son `preview` con `publishable: false`. `publico` exige `publishable: true` y una revisión humana registrada (revisor, fecha, nota). Se sirven desde R2 con `pnpm --filter @taller6mm/web replicas:r2` (imprime los comandos de subida al bucket de preview; no ejecuta nada). Regenerar el JSON del Worker tras tocar el manifiesto: `pnpm --filter @taller6mm/web replicas:manifiesto` (un test lo comprueba).
+Cada réplica lleva `estado_publicacion` (`interno`, `preview`, `publico`) y `revision_humana` en el manifiesto; hoy tres (AKM, Carabina AR corta con RIS y 1911) son `preview` y dos (AK-105 y pistola tipo Glock) `interno`, todas con `publishable: false`. `publico` exige `publishable: true` y una revisión humana registrada (revisor, fecha, nota). Se sirven desde R2 con `pnpm --filter @taller6mm/web replicas:r2` (imprime los comandos de subida al bucket de preview; no ejecuta nada). Regenerar el JSON del Worker tras tocar el manifiesto: `pnpm --filter @taller6mm/web replicas:manifiesto` (un test lo comprueba).

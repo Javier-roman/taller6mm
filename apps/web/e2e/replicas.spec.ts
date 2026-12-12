@@ -19,6 +19,9 @@ const glb = (slug: string) => {
   return ruta(slug, r.lod0.archivo, r.lod0.sha12);
 };
 const CINCO = ['ak105-lamoot', 'akm-lamoot', 'glock-locarem', 'mk18-mrm0lten', 'pistola-1911-solid3ddd'];
+// Revisión de fidelidad (ADR-0011): AK-105 y la pistola tipo Glock están «interno» hasta corregirlas; en preview se ven tres.
+const VISIBLES = ['akm-lamoot', 'mk18-mrm0lten', 'pistola-1911-solid3ddd'];
+const RETIRADAS = ['ak105-lamoot', 'glock-locarem'];
 
 function vigilar(page: Page) {
   const errores: string[] = [];
@@ -39,10 +42,10 @@ async function hayBinarios(request: Page['request']) {
 }
 
 test.describe('ficha de réplica (HTML del servidor)', () => {
-  test('las cinco responden 200 con T0 visible, aviso de modelo ilustrativo y sin cotas ni marca inventadas', async ({
+  test('las tres visibles responden 200 con T0 visible, aviso de modelo ilustrativo y sin cotas ni marca inventadas', async ({
     page,
   }) => {
-    for (const slug of CINCO) {
+    for (const slug of VISIBLES) {
       const res = await page.goto(`/replicas/${slug}`);
       expect(res?.status(), slug).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);
@@ -90,7 +93,7 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
   test('sin JS el 2D sale ya en el HTML (imagen con dimensiones y texto alternativo)', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
-    await page.goto('/replicas/glock-locarem');
+    await page.goto('/replicas/pistola-1911-solid3ddd');
     const img = page.locator('img[data-vista2d]');
     await expect(img).toHaveAttribute('width', '1200');
     await expect(img).toHaveAttribute('height', '800');
@@ -103,19 +106,32 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
     request,
   }) => {
     await page.goto('/plataformas/m4a1');
-    const enlace = page.getByRole('main').getByRole('link', { name: 'Mk18', exact: true });
+    const enlace = page.getByRole('main').getByRole('link', { name: 'Carabina AR corta con RIS', exact: true });
     await expect(enlace).toHaveAttribute('href', '/replicas/mk18-mrm0lten');
     await expect(
       page
-        .locator('main li', { has: page.getByRole('link', { name: 'Mk18', exact: true }) })
+        .locator('main li', { has: page.getByRole('link', { name: 'Carabina AR corta con RIS', exact: true }) })
         .locator('[data-nivel="T0"]'),
     ).toBeVisible();
     await page.goto('/buscar?tipo=replica');
-    await expect(page.getByRole('status')).toContainText('5 resultados');
-    await page.goto('/buscar?q=glock');
-    await expect(page.getByRole('main').getByRole('link', { name: 'Glock 17', exact: true })).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('3 resultados');
+    await page.goto('/buscar?q=carabina');
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Carabina AR corta con RIS', exact: true }),
+    ).toBeVisible();
+    // La pistola tipo Glock está «interno»: ni aparece en la búsqueda ni tiene ficha.
+    await page.goto('/buscar?tipo=replica&q=glock');
+    await expect(page.locator('[data-estado-busqueda="vacio"]')).toBeVisible();
     const xml = await (await request.get('/sitemap.xml')).text();
-    for (const slug of CINCO) expect(xml).toContain(`/replicas/${slug}`);
+    for (const slug of VISIBLES) expect(xml).toContain(`/replicas/${slug}`);
+    for (const slug of RETIRADAS) expect(xml).not.toContain(`/replicas/${slug}`);
+  });
+
+  test('las retiradas («interno») dan 404 y su modelo no se sirve', async ({ page, request }) => {
+    for (const slug of RETIRADAS) {
+      expect((await page.goto(`/replicas/${slug}`))?.status(), slug).toBe(404);
+      expect((await request.get(glb(slug))).status(), `${slug} (modelo)`).toBe(404);
+    }
   });
 
   test('una réplica inexistente o con slug hostil da 404 con el marco del catálogo', async ({ page }) => {
@@ -273,7 +289,7 @@ test.describe('visor', () => {
     test.skip(!(await hayBinarios(request)), 'Faltan los binarios en el R2 local (pnpm replicas:local)');
     test.setTimeout(90_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/replicas/glock-locarem');
+    await page.goto('/replicas/pistola-1911-solid3ddd');
     await expect(page.locator('[data-visor="3d"]')).toBeVisible({ timeout: 40_000 });
     await expect(page.getByRole('switch', { name: /giro/i })).toHaveCount(0);
   });
@@ -282,7 +298,7 @@ test.describe('visor', () => {
     test.skip(!(await hayBinarios(request)), 'Faltan los binarios en el R2 local (pnpm replicas:local)');
     test.setTimeout(90_000);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/replicas/glock-locarem');
+    await page.goto('/replicas/pistola-1911-solid3ddd');
     await expect(page.locator('[data-visor="3d"]')).toBeVisible({ timeout: 40_000 });
     // Interruptor de etiqueta fija: cambia su estado, no su texto.
     const interruptor = page.getByRole('switch', { name: 'Giro automático' });
