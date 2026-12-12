@@ -8,10 +8,11 @@ describe('catalogo/replicas-web-assets.json', () => {
     expect(r.success ? [] : r.error.issues.map((i) => i.message)).toEqual([]);
   });
 
-  test('ninguna réplica es pública hasta la revisión humana de procedencia (docs/05 §5): todas «preview»', () => {
+  test('ninguna réplica es pública hasta la revisión humana de procedencia (docs/05 §5): solo AKM, Carabina AR y 1911 están en «preview» (AK-105 y la pistola tipo Glock, «interno»)', () => {
     for (const r of manifiesto.replicas) {
       expect(r.publishable, r.slug).toBe(false);
-      expect(r.estado_publicacion, r.slug).toBe('preview');
+      const interno = ['ak105-lamoot', 'glock-locarem'].includes(r.slug);
+      expect(r.estado_publicacion, r.slug).toBe(interno ? 'interno' : 'preview');
       expect(r.revision_humana, r.slug).toBeNull();
     }
   });

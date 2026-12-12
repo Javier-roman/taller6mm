@@ -208,7 +208,7 @@ describe('fichas', () => {
     expect(pendiente).toMatchObject({ conocida: false, texto: null });
   });
 
-  test('plataforma: familia, marcas y solo las réplicas con modelo (Mk18), sin marca inventada', async () => {
+  test('plataforma: familia, marcas y solo las réplicas con modelo (Carabina AR), sin marca inventada', async () => {
     const f = await cargarPlataforma(env.CORE, 'm4a1', 'local');
     expect(f?.familia).toBe('M4 / AR-15 y derivados');
     expect(f?.marcas.length).toBeGreaterThan(3);
@@ -455,9 +455,33 @@ describe('filtros y sitemap', () => {
 
 describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', () => {
   const cinco = ['ak105-lamoot', 'akm-lamoot', 'glock-locarem', 'mk18-mrm0lten', 'pistola-1911-solid3ddd'];
+  // Tercera tanda (revisor-fidelidad): AK-105 y la pistola tipo Glock se retiran de la preview («interno») hasta corregirlas.
+  const visibles = ['akm-lamoot', 'mk18-mrm0lten', 'pistola-1911-solid3ddd'];
+  const retiradas = ['ak105-lamoot', 'glock-locarem'];
 
-  test('las cinco están sembradas como T0, de demostración y en «preview», con su marca desconocida', async () => {
-    for (const slug of cinco) {
+  test('AK-105 y la pistola tipo Glock (internas) no se ven en ningún entorno: ficha, plataforma, búsqueda ni sitemap', async () => {
+    for (const entorno of ['local', 'preview', 'production']) {
+      for (const slug of retiradas)
+        expect(await cargarReplica(env.CORE, slug, entorno), `${slug}/${entorno}`).toBeNull();
+    }
+    const r = await buscar(bases(), params('tipo=replica&q=ak'), 'preview', Date.now() + 200_000);
+    expect(r.resultados.map((x) => x.id)).not.toContain('ak105-lamoot');
+    const rutas = await rutasDeFichas(env.CORE, 'preview', Date.now() + 1_500_000);
+    const delCatalogo = rutas.filter((x) => cinco.some((c) => x === `/replicas/${c}`)).sort(); // otros tests insertan filas propias
+    expect(delCatalogo).toEqual(visibles.map((v) => `/replicas/${v}`).sort());
+  });
+
+  test('los nombres cortos son honestos: «Carabina AR corta con RIS» (no «Mk18») y ninguno cita un modelo comercial', async () => {
+    const nombres = await Promise.all(
+      visibles.map(async (slug) => (await cargarReplica(env.CORE, slug, 'preview'))?.nombre),
+    );
+    expect(nombres).toEqual(['AKM', 'Carabina AR corta con RIS', '1911']);
+    const mk = await cargarReplica(env.CORE, 'mk18-mrm0lten', 'preview');
+    expect(JSON.stringify(mk)).not.toMatch(/Mk18/);
+  });
+
+  test('las tres visibles están sembradas como T0, de demostración y en «preview», con su marca desconocida', async () => {
+    for (const slug of visibles) {
       const f = await cargarReplica(env.CORE, slug, 'preview');
       expect(f, slug).toMatchObject({ nivel: 'T0', isDemo: true, marca: null, mecanismo: null });
       expect(
@@ -469,12 +493,12 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
   });
 
   test('la marca centinela nunca sale en el nombre, en la ficha ni en los listados', async () => {
-    for (const slug of cinco) {
+    for (const slug of visibles) {
       const f = await cargarReplica(env.CORE, slug, 'local');
       expect(JSON.stringify(f), slug).not.toMatch(/sin-marca|Marca desconocida/);
     }
     const r = await buscar(bases(), params('tipo=replica'), 'preview');
-    expect(r.total).toBe(5);
+    expect(r.total).toBe(3);
     expect(JSON.stringify(r.resultados)).not.toMatch(/sin-marca|Marca desconocida/);
   });
 

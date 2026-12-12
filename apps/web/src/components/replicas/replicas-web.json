@@ -2,7 +2,7 @@
   "esquema": 1,
   "replicas": {
     "ak105-lamoot": {
-      "estado": "preview",
+      "estado": "interno",
       "forma": "fusil",
       "lod0": {
         "archivo": "ak105-lamoot.glb",
@@ -76,7 +76,7 @@
       }
     },
     "glock-locarem": {
-      "estado": "preview",
+      "estado": "interno",
       "forma": "pistola",
       "lod0": {
         "archivo": "glock-locarem.glb",

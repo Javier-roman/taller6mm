@@ -101,7 +101,7 @@ describe('puerta de entorno', () => {
 
   it('en producción no hay ninguna ruta permitida mientras todo esté en «preview»', () => {
     expect(clavesPermitidas(datos, 'production').size).toBe(0);
-    expect(clavesPermitidas(datos, 'preview').size).toBe(25);
+    expect(clavesPermitidas(datos, 'preview').size).toBe(15); // AKM, Carabina AR y 1911 (AK-105 y la pistola tipo Glock, internas)
   });
 
   it('un interno nunca se sirve; un público se sirve en producción con sus 5 archivos', () => {
@@ -111,7 +111,7 @@ describe('puerta de entorno', () => {
     expect([...prod].every((k) => k.includes('/akm-lamoot/'))).toBe(true);
     const prev = clavesPermitidas(mezcla, 'preview');
     expect([...prev].some((k) => k.includes('/glock-locarem/'))).toBe(false);
-    expect(prev.size).toBe(20);
+    expect(prev.size).toBe(15);
   });
 });
 
@@ -188,7 +188,7 @@ describe('datosVisor', () => {
 
   it('cada ruta generada es una que el Worker acepta', () => {
     const permitidas = clavesPermitidas(datos, 'preview');
-    const v = datosVisor(datos, 'glock-locarem', 'preview');
+    const v = datosVisor(datos, 'pistola-1911-solid3ddd', 'preview');
     for (const ruta of [...Object.values(v?.modelo ?? {}), ...(v?.vistas.map((x) => x.url) ?? [])])
       expect(permitidas.has(claveReplica(ruta) ?? ''), ruta).toBe(true);
   });

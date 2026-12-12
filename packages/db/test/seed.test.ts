@@ -187,7 +187,7 @@ describe('core sembrado', () => {
         env.CORE,
         "SELECT count(*) AS n FROM assets WHERE replica_id IS NOT NULL AND publication_state = 'preview'",
       ),
-    ).toBe(5);
+    ).toBe(3); // AK-105 y la pistola tipo Glock están retiradas de la preview («interno»)
   });
 
   test('las interfaces propuestas por piezas existen sin cotas ni fuente inventadas', async () => {
