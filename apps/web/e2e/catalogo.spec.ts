@@ -9,7 +9,12 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 function vigilar(page: Page) {
   const errores: string[] = [];
   page.on('console', (m) => {
-    if (m.type() === 'error') errores.push(m.text());
+    if (m.type() !== 'error') return;
+    // Las vistas 2D de las réplicas viven en un R2 privado: en la CI el R2 local está vacío y dan 404 (en local, con
+    // `pnpm replicas:local`, existen). Solo se tolera ese 404 concreto; cualquier otro error de consola sigue fallando.
+    const url = m.location().url;
+    if (m.text().includes('status of 404') && /\/assets\/replicas\//.test(url)) return;
+    errores.push(m.text());
   });
   page.on('pageerror', (e) => errores.push(e.message));
   return errores;
@@ -180,8 +185,8 @@ test.describe('búsqueda', () => {
   test('estado vacío honesto y parámetros inválidos con aviso', async ({ page }) => {
     await page.goto('/buscar?q=zzzzzqx');
     await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('No hay resultados');
-    await page.goto('/buscar?tipo=replica');
-    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('Todavía no hay modelos concretos');
+    await page.goto('/buscar?tipo=replica&q=zzzzzqx');
+    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('Hoy solo hay unos pocos modelos');
     await page.goto('/buscar?pagina=999');
     await expect(page.getByText('Algún filtro no era válido')).toBeVisible();
   });

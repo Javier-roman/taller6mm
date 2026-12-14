@@ -15,7 +15,10 @@
     "zonas:css": "node scripts/armeria/zonas-poster.mjs",
     "vistas:manifiesto": "node scripts/armeria/vistas.mjs manifiesto",
     "vistas:local": "node scripts/armeria/vistas.mjs local",
-    "vistas:r2": "node scripts/armeria/vistas.mjs r2"
+    "vistas:r2": "node scripts/armeria/vistas.mjs r2",
+    "replicas:manifiesto": "node scripts/replicas/replicas.mjs manifiesto",
+    "replicas:local": "node scripts/replicas/replicas.mjs local",
+    "replicas:r2": "node scripts/replicas/replicas.mjs r2"
   },
   "dependencies": {
     "@astrojs/cloudflare": "catalog:",

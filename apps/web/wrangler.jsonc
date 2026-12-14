@@ -8,8 +8,11 @@
   // - production: configurado pero cerrado (sin workers.dev ni URLs de versión) hasta el lanzamiento.
   // El entorno se elige AL COMPILAR: `CLOUDFLARE_ENV=preview pnpm --filter @taller6mm/web build`
   // genera dist/server/wrangler.json ya resuelto y `wrangler deploy`/`wrangler preview` lo usan.
-  // Bindings mínimos: las bases D1 y VISTAS (R2, solo lectura: los pases de luz horneados de La Armería,
-  // que el Worker sirve en /assets/armeria/<hash>/* con Cache-Control inmutable, sin bucket público; ADR-0002).
+  // Bindings mínimos: las bases D1 y VISTAS (R2, solo lectura, bucket dedicado y sin acceso público; ADR-0002). Guarda
+  // los pases de luz horneados de La Armería (armeria/<hash>/*.webp) y, con prefijo `replicas/`, los GLB y vistas 2D de
+  // las fichas de réplica (replicas/<hash>/<slug>/*). El Worker sirve ambos con Cache-Control inmutable y una lista
+  // blanca; los de réplica además según su estado de publicación y el entorno: en producción solo `publico`
+  // (src/lib/replicas-web.ts). Un solo binding: sirve el mismo bucket por entorno y las Previews no tienen que cambiar.
   // La cola se añade con el código que la use (F3–F5).
   // Ids de preview: los de `wrangler d1 create` (03-11-2026). Los PENDIENTE_* de producción, en el lanzamiento.
   "$schema": "../../node_modules/wrangler/config-schema.json",

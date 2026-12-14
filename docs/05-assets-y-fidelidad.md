@@ -32,9 +32,9 @@ La primera fuente de cada ficha es la **web oficial del fabricante de la réplic
 
 ## 4. Convenciones técnicas
 - Datos en **mm**; escena en metros (1 unidad = 1 m).
-- **Ejes**: +X hacia la boca de cañón, +Y hacia arriba, +Z a la izquierda del tirador (regla de la mano derecha).
+- **Ejes**: +X hacia la boca de cañón, +Y hacia arriba, +Z a la derecha del tirador (regla de la mano derecha).
 - **Origen**: punto de referencia de cada plataforma (p. ej. el inicio del raíl superior del receptor), documentado por plataforma.
-- **Vistas estándar**: `izquierda` (cámara en +Z) y `derecha` (cámara en −Z). Nunca se espeja una pieza asimétrica para fabricar la otra vista.
+- **Vistas estándar**: `derecha` (cámara en +Z, a la derecha del tirador) e `izquierda` (cámara en −Z). Nunca se espeja una pieza asimétrica para fabricar la otra vista.
 - **Anclajes**: nodos vacíos `socket.<slotKey>` en el glTF, y coordenadas equivalentes en metadatos para T0 y T1.
 - **LODs y presupuestos**:
   - LOD0 para escritorio y LOD1 para móvil;
@@ -49,7 +49,7 @@ La primera fuente de cada ficha es la **web oficial del fabricante de la réplic
 | `propio` | Sí | Sí | Fotos, escaneos y modelos hechos por el proyecto |
 | `comunidad_licenciado` | Sí | Sí | Subidas de usuarios con licencia no exclusiva según los términos |
 | `cedido_tienda` / `cedido_marca` | Sí, según el acuerdo | Según el acuerdo | Permiso escrito archivado |
-| `cc0` / `cc_by` | Sí, con atribución si aplica | Sí | Guardar licencia y enlace |
+| `cc0` / `cc-by` | Sí, con atribución si aplica | Sí | Guardar licencia y enlace |
 | `referencia_interna` | **No** | Solo si la fuente no tiene opt-out de TDM o IA | Fotos de tiendas sin permiso: solo para medir y modelar; bucket privado; retención limitada (90 días) |
 | `prohibido` | No | No | Fuentes con opt-out o con condiciones que lo impiden |
 

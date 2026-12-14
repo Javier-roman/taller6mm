@@ -61,14 +61,41 @@ export interface CubetaVistas {
   get(clave: string): Promise<ObjetoVista | null>;
 }
 
-const ENCABEZADOS_BASE = { 'content-type': 'image/webp', 'cache-control': CACHE_INMUTABLE } as const;
-
 /** ¿El `If-None-Match` del cliente acepta esta ETag? (comparación débil, lista o `*`). */
 function coincide(ifNoneMatch: string | null, etag: string): boolean {
   if (!ifNoneMatch) return false;
   const limpia = (e: string) => e.trim().replace(/^W\//, '');
   const nuestra = limpia(etag);
   return ifNoneMatch.split(',').some((e) => limpia(e) === '*' || limpia(e) === nuestra);
+}
+
+/** Cabeceras comunes de un objeto inmutable de R2. */
+const encabezadosBase = (contentType: string) => ({ 'content-type': contentType, 'cache-control': CACHE_INMUTABLE });
+
+/**
+ * Sirve un objeto de R2 (clave ya validada contra su lista blanca) con ETag, 304 y caché inmutable. Devuelve null si no
+ * existe. Solo GET y HEAD. Lo comparten las vistas del póster y los modelos de las fichas de réplica.
+ */
+export async function servirObjeto(
+  request: Request,
+  cubeta: CubetaVistas,
+  clave: string,
+  contentType: string,
+): Promise<Response | null> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const objeto = await cubeta.get(clave);
+  if (!objeto) return null;
+  const cabeceras = { ...encabezadosBase(contentType), etag: objeto.httpEtag };
+  if (coincide(request.headers.get('if-none-match'), objeto.httpEtag)) {
+    await objeto.body?.cancel();
+    return new Response(null, { status: 304, headers: cabeceras });
+  }
+  const headers = { ...cabeceras, 'content-length': String(objeto.size) };
+  if (request.method === 'HEAD') {
+    await objeto.body?.cancel();
+    return new Response(null, { status: 200, headers });
+  }
+  return new Response(objeto.body, { status: 200, headers });
 }
 
 /**
@@ -84,17 +111,5 @@ export async function servirVista(
   const clave = claveVista(new URL(request.url).pathname);
   // Con lista de claves permitidas (el Worker siempre la pasa) no se consulta R2 por rutas desconocidas.
   if (!clave || (permitidas && !permitidas.has(clave))) return null;
-  const objeto = await cubeta.get(clave);
-  if (!objeto) return null;
-  const cabeceras = { ...ENCABEZADOS_BASE, etag: objeto.httpEtag };
-  if (coincide(request.headers.get('if-none-match'), objeto.httpEtag)) {
-    await objeto.body?.cancel();
-    return new Response(null, { status: 304, headers: cabeceras });
-  }
-  const headers = { ...cabeceras, 'content-length': String(objeto.size) };
-  if (request.method === 'HEAD') {
-    await objeto.body?.cancel();
-    return new Response(null, { status: 200, headers });
-  }
-  return new Response(objeto.body, { status: 200, headers });
+  return servirObjeto(request, cubeta, clave, 'image/webp');
 }

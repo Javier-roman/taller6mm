@@ -25,7 +25,11 @@ export default defineConfig({
   trailingSlash: 'never',
   security: {
     checkOrigin: true,
-    csp: { algorithm: 'SHA-256', directives: [...CSP_DIRECTIVES] },
+    csp: {
+      algorithm: 'SHA-256',
+      directives: [...CSP_DIRECTIVES],
+      // 'wasm-unsafe-eval' NO va aquí: solo lo añade la ruta /replicas/[slug] (Astro.csp.insertScriptResource).
+    },
   },
   server: { host: '127.0.0.1', port: 4321 },
   // Tailwind v4 sobre los tokens de @taller6mm/ui (src/styles/global.css).

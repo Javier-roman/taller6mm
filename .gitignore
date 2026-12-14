@@ -79,6 +79,9 @@ assets-src/calidad/
 # Vistas de la escalera de calidad (apps/pipeline): renders de revision interna, nunca se publican
 assets-src/vistas/
 
+# Versiones web de las réplicas (GLB con Meshopt y vistas 2D WebP): en git solo catalogo/replicas-web-assets.json
+assets-src/web/
+
 # Semillas SQL generadas por scripts/db-seed.mjs desde catalogo/
 packages/db/seeds/
 vr-resultados/

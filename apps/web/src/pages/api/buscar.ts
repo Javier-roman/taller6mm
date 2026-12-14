@@ -27,7 +27,9 @@ export const GET: APIRoute = async ({ url }) => {
     );
   }
   try {
-    return json(await buscar(basesDe(env), params.data), 200, { 'cache-control': 'public, max-age=30' });
+    return json(await buscar(basesDe(env), params.data, env.ENVIRONMENT), 200, {
+      'cache-control': 'public, max-age=30',
+    });
   } catch (error) {
     // Sin detalles en la respuesta ni datos personales en el log (docs/08 §6.3).
     console.error('api/buscar: fallo de consulta', error instanceof Error ? error.name : typeof error);

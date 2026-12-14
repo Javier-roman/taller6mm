@@ -21,6 +21,7 @@ export function loadCatalog(catalogDir: string): RawCatalog {
     familias: read('familias'),
     cotas: read('cotas-airsoft'),
     nombresPiezas: read('nombres-piezas'),
+    replicasWeb: read('replicas-web-assets'),
     piezas: Object.fromEntries(PIECE_FILES.map((name) => [name, read(name)])),
   };
 }

@@ -37,6 +37,9 @@ const PAGES = [
     path: '/accesorios/acc-bipode-desplegado',
     min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 },
   },
+  // Réplicas con visor 3D (MVP, solo preview): el 3D carga en diferido (`import()` + GLB) y no debe hundir el rendimiento.
+  { path: '/replicas/akm-lamoot', min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 } },
+  { path: '/replicas/mk18-mrm0lten', min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 } },
   { path: '/buscar?q=m4', min: { performance: 0.9, accessibility: 0.95, 'best-practices': 0.95, seo: 0.9 } },
 ];
 
@@ -45,6 +48,10 @@ const { values } = parseArgs({
     url: { type: 'string' },
     runs: { type: 'string', default: '3' },
     production: { type: 'boolean', default: false },
+    // Solo las páginas cuya ruta empiece por este prefijo (p. ej. --solo /replicas).
+    solo: { type: 'string' },
+    // Chromium con WebGL por software (SwiftShader): mide también el visor 3D de las fichas de réplica.
+    gl: { type: 'boolean', default: false },
   },
 });
 const runs = Number(values.runs);
@@ -113,7 +120,9 @@ try {
 
   const executable = (await playwrightChromium()) ?? chromePath();
   if (!executable) throw new Error('No encuentro Chromium: instala el de Playwright o define CHROME_PATH.');
-  const chromeFlags = ['--headless=new', '--disable-gpu'];
+  const chromeFlags = values.gl
+    ? ['--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+    : ['--headless=new', '--disable-gpu'];
   // En contenedores como root (la nube de Claude Code) Chromium no arranca con sandbox.
   if (process.platform === 'linux' && process.getuid?.() === 0) chromeFlags.push('--no-sandbox');
   chrome = await chromeLauncher.launch({ chromePath: executable, chromeFlags });
@@ -128,7 +137,7 @@ try {
 
   mkdirSync(outDir, { recursive: true });
   const summary = [];
-  for (const page of PAGES) {
+  for (const page of PAGES.filter((p) => !values.solo || p.path.startsWith(values.solo))) {
     const url = new URL(page.path, base).href;
     const results = [];
     for (let i = 0; i < runs; i++) {
