@@ -12,6 +12,8 @@ import {
   DimensionSchema,
   type FidelityLevel,
   type IsoDateSchema,
+  MARCA_DESCONOCIDA,
+  ReplicaWebAssetsManifestSchema,
 } from '@taller6mm/domain';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
@@ -21,6 +23,7 @@ import {
   CotasFileSchema,
   FamiliasFileSchema,
   InterfacesFileSchema,
+  NombresPiezasFileSchema,
   PiezasFileSchema,
   PlataformasFileSchema,
   type RawCatalog,
@@ -102,11 +105,21 @@ export function cleanBrands(raw: readonly string[]): string[] {
     const base = entry.replace(/\s*\(.*$/, '').trim();
     for (const name of base.split('/')) {
       const brand = name.trim();
-      if (brand && brand.toLowerCase() !== 'aftermarket') out.push(brand);
+      if (brand && brand.toLowerCase() !== 'aftermarket') out.push(MARCAS_ALIAS[brand] ?? brand);
     }
   }
-  return out;
+  return [...new Set(out)];
 }
+
+/** Una misma marca escrita de dos formas en el catálogo (revisión de diseño de C3, I9): se unifica al nombre habitual. */
+const MARCAS_ALIAS: Readonly<Record<string, string>> = {
+  KJW: 'KJ Works',
+  'Wolverine Airsoft': 'Wolverine',
+  'Jing Gong': 'JG',
+};
+
+/** Fuentes secundarias (enciclopedias): sirven para citar, no para dar por verificado. */
+const esFuenteSecundaria = (url: string | null | undefined): boolean => /(^|\.)wikipedia\.org\b/.test(url ?? '');
 
 const dim = (d: Dimension & { isDemo?: boolean }): Insert<typeof core.dimensions> => {
   const parsed = DimensionSchema.parse(d);
@@ -170,6 +183,8 @@ function parseAll(raw: RawCatalog) {
     plataformas: PlataformasFileSchema.parse(raw.plataformas),
     familias: FamiliasFileSchema.parse(raw.familias).familias,
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
+    nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
+    replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -199,6 +214,8 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   for (const p of src.plataformas.plataformas)
     for (const b of cleanBrands(p.fabricantes)) platformBrandPairs.add(`${p.id}\t${noteBrand(b)}`);
   for (const f of src.familias) for (const b of cleanBrands(f.marcas_ejemplo)) noteBrand(b);
+  // Las réplicas con modelo 3D web no tienen fabricante conocido: se asocian a la marca «desconocida».
+  if (src.replicasWeb.length) brandNames.set(MARCA_DESCONOCIDA.id, MARCA_DESCONOCIDA.nombre);
   add(
     core.brands,
     [...brandNames].map(([id, name]) => ({ id, name, isDemo: true })),
@@ -217,7 +234,8 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       name: i.nombre,
       kind: i.tipo,
       description: i.descripcion,
-      status: i.estado === 'verificado' ? 'verified' : 'pending',
+      // `verified` solo con fuente primaria: una norma que solo cita Wikipedia queda pendiente de fuente primaria.
+      status: i.estado === 'verificado' && !esFuenteSecundaria(i.fuente?.url) ? 'verified' : 'pending',
       sourceUrl: i.fuente?.url ?? null,
       sourceCheckedOn: i.fuente?.fecha_consulta ?? null,
       confidence: confidence(i.confianza),
@@ -281,7 +299,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   );
   add(
     core.platformInterfaces,
-    src.plataformas.plataformas.flatMap((p) => p.interfaces.map((interfaceId) => ({ platformId: p.id, interfaceId }))),
+    src.plataformas.plataformas.flatMap((p) =>
+      p.interfaces.map((interfaceId) => ({
+        platformId: p.id,
+        interfaceId,
+        note: p.interfaces_notas?.[interfaceId] ?? null,
+      })),
+    ),
   );
   add(
     core.platformBrands,
@@ -328,6 +352,50 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
     ),
   );
 
+  // Réplicas ilustrativas con modelo 3D web (T0, solo preview): fabricante y mecanismo desconocidos, sin cotas.
+  const platformIds = new Set(src.plataformas.plataformas.map((p) => p.id));
+  const replicaRows: Insert<typeof core.replicas>[] = [];
+  const replicaAssetRows: Insert<typeof core.assets>[] = [];
+  for (const r of src.replicasWeb) {
+    if (!platformIds.has(r.plataforma)) throw new Error(`La réplica «${r.slug}» cuelga de una plataforma inexistente`);
+    // Las semillas son de demostración (is_demo = 1) y la base impide que lo demo sea `publico`: eso llega con datos reales.
+    if (r.estado_publicacion === 'publico')
+      throw new Error(`«${r.slug}»: una semilla de demostración no puede estar en estado «publico»`);
+    replicaRows.push({
+      id: r.slug,
+      platformId: r.plataforma,
+      brandId: MARCA_DESCONOCIDA.id,
+      model: r.nombre_corto,
+      mechanism: null,
+      level: r.nivel,
+      sourceUrl: null,
+      sourceCheckedOn: null,
+      // La entradilla de la ficha (una línea). El aviso de «modelo ilustrativo» lo escribe la propia ficha.
+      notes: r.descripcion,
+      isDemo: true,
+    });
+    replicaAssetRows.push({
+      id: `${r.slug}--3d`,
+      partId: null,
+      replicaId: r.slug,
+      view: '3d',
+      level: r.nivel,
+      licenseStatus: r.license_status,
+      licenseText: r.origen.licencia,
+      sourceUrl: r.origen.url_ficha,
+      r2Key: null,
+      sha256: r.web.lod0.sha256,
+      publishable: false,
+      publicationState: r.estado_publicacion,
+      attribution: r.atribucion,
+      derivation: r.derivada,
+      provenanceReviewedBy: r.revision_humana?.revisor ?? null,
+      provenanceReviewedOn: r.revision_humana?.fecha ?? null,
+      isDemo: true,
+    });
+  }
+  add(core.replicas, replicaRows);
+
   // Piezas generadas, sus interfaces y sus activos (solo referencias).
   const counts = new Map<string, number>();
   for (const [, file] of src.piezas) for (const p of file.piezas) counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
@@ -341,11 +409,18 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       // Una misma id en dos archivos (culata plegable AK y AR) son piezas distintas: se desambigua.
       const id = (counts.get(p.id) ?? 0) > 1 ? `${p.id}--${set}` : p.id;
       const level: FidelityLevel = p.nivel_puerta ?? 'T0';
+      const nombre = src.nombres[id];
+      if (!nombre) throw new Error(`catalogo/nombres-piezas.json no tiene nombre para la pieza «${id}»`);
+      if (nombre.pose_de && !src.nombres[nombre.pose_de])
+        throw new Error(`La pose «${id}» apunta a una pieza que no existe: «${nombre.pose_de}»`);
       partRows.push({
         id,
         partFamilyId: familyIds.has(p.familia) ? p.familia : null,
         generatorFamily: p.familia,
         name: p.elemento ?? p.id,
+        displayName: nombre.nombre,
+        poseOf: nombre.pose_de ?? null,
+        poseLabel: nombre.pose ?? null,
         kind: 'part',
         brandId: null,
         level,
@@ -369,12 +444,24 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
         r2Key: null,
         sha256: p.sha256_glb,
         publishable: false, // todo es es_demo: nunca publicable (principio 5)
+        publicationState: 'interno',
+        attribution: null,
+        derivation: null,
+        provenanceReviewedBy: null,
+        provenanceReviewedOn: null,
         isDemo: true,
       });
       for (const c of p.cotas) {
         const url = /^(https:\/\/\S+)/.exec(c.fuente)?.[1];
+        // Lo que sigue a la URL en `fuente` es contexto de honestidad («largo total del arma, no del armazón»): se conserva.
+        const contexto = url
+          ? c.fuente
+              .slice(url.length)
+              .replace(/^[\s;:,]+/, '')
+              .trim()
+          : '';
         if (c.desconocido || c.valor_mm === null) {
-          dimensionRows.push(pending('part', id, c.clave, 'Desconocida en el catálogo de piezas.'));
+          dimensionRows.push(pending('part', id, c.clave, contexto || 'Desconocida en el catálogo de piezas.'));
         } else if (url) {
           const checkedOn: IsoDate = c.fecha ?? file.generado;
           dimensionRows.push(
@@ -390,7 +477,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
               sources: [url],
               confidence: confidence(c.confianza),
               checkedOn,
-              note: c.fecha ? null : 'Fecha = generación del catálogo de piezas, no de la consulta de la fuente.',
+              note:
+                [
+                  c.fecha ? null : 'Fecha = generación del catálogo de piezas, no de la consulta de la fuente.',
+                  contexto,
+                ]
+                  .filter(Boolean)
+                  .join(' ') || null,
             }),
           );
         } else {
@@ -406,9 +499,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       }
     }
   }
-  add(core.parts, partRows);
+  // Las poses referencian a su pieza: la pieza va antes (la FK se comprueba al final de cada INSERT por lotes).
+  add(
+    core.parts,
+    partRows.sort((a, b) => Number(a.poseOf !== null) - Number(b.poseOf !== null)),
+  );
   add(core.partInterfaces, partInterfaceRows);
-  add(core.assets, assetRows);
+  add(core.assets, [...assetRows, ...replicaAssetRows]);
 
   // Cotas de interfaces estándar (de pulgadas a mm sin perder la cifra original en la nota).
   for (const i of src.interfaces)
@@ -423,11 +520,19 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
           min: null,
           max: null,
           unit: 'mm',
-          status: i.estado === 'verificado' ? 'verified' : 'cited',
+          // Una cota con solo una fuente secundaria (Wikipedia) es «citada», no verificada (N4 de la revisión de fidelidad).
+          status: i.estado === 'verificado' && !esFuenteSecundaria(c.fuente) ? 'verified' : 'cited',
           sources: [c.fuente],
           confidence: confidence(c.confianza),
           checkedOn: c.fecha_consulta,
-          note: [inches ? `Publicado como ${c.valor} in.` : null, c.nota].filter(Boolean).join(' ') || null,
+          note:
+            [
+              inches ? `Publicado como ${c.valor} in.` : null,
+              c.nota,
+              i.id === 'picatinny-mil-std-1913' ? 'Pendiente de fuente primaria MIL-STD-1913.' : null,
+            ]
+              .filter(Boolean)
+              .join(' ') || null,
         }),
       );
     }
@@ -469,6 +574,23 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
 }
 
 /** Índice FTS5 de `busqueda`: nombre, marca, modelo (variantes) y alias de lo sembrado en `core`. */
+/**
+ * Sinónimos de búsqueda de las plataformas más buscadas (revisión de diseño de C3, B3): lo que un jugador teclea
+ * y el nombre del catálogo no dice tal cual. Son términos de búsqueda, no datos del producto.
+ */
+export const ALIAS_BUSQUEDA: Readonly<Record<string, readonly string[]>> = {
+  m4a1: ['M4', 'M4A1', 'carabina M4'],
+  akm: ['AK47', 'AK-47', 'Kalashnikov'],
+  ak74: ['AK74', 'AK-74'],
+  'glock-17': ['Glock', 'Glock17'],
+  'hi-capa': ['Hicapa', 'Hi Capa'],
+};
+
+/** «Hi-Capa» también se busca como «hicapa»: las palabras con guion, unidas, van como alias del índice. */
+export function palabrasUnidas(name: string): string[] {
+  return (name.match(/\p{L}+(?:-\p{L}+)+/gu) ?? []).map((w) => w.replaceAll('-', ''));
+}
+
 export function buildSearchSeed(raw: RawCatalog): Seed {
   const src = parseAll(raw);
   const rows: string[][] = [];
@@ -479,17 +601,41 @@ export function buildSearchSeed(raw: RawCatalog): Seed {
   for (const p of src.plataformas.plataformas) {
     const names = cleanBrands(p.fabricantes);
     for (const b of names) brands.set(slugify(b), b);
-    row('platform', p.id, p.nombre, names.join(' '), p.variantes.join(' '), p.mecanismos.join(' '));
+    row(
+      'platform',
+      p.id,
+      p.nombre,
+      names.join(' '),
+      p.variantes.join(' '),
+      [...p.mecanismos, ...palabrasUnidas(p.nombre), ...(ALIAS_BUSQUEDA[p.id] ?? [])].join(' '),
+    );
   }
   for (const f of src.familias) for (const b of cleanBrands(f.marcas_ejemplo)) brands.set(slugify(b), b);
   for (const [id, name] of brands) row('brand', id, name, name, '', '');
+  // Réplicas con modelo 3D web: sin marca conocida; se buscan por su descripción y por el nombre de su plataforma.
+  for (const r of src.replicasWeb) {
+    const plataforma = src.plataformas.plataformas.find((p) => p.id === r.plataforma);
+    if (!plataforma) throw new Error(`La réplica «${r.slug}» cuelga de una plataforma inexistente`);
+    row(
+      'replica',
+      r.slug,
+      r.nombre_corto,
+      '',
+      r.nombre_corto,
+      [r.descripcion, plataforma.nombre, ...(ALIAS_BUSQUEDA[plataforma.id] ?? [])].join(' '),
+    );
+  }
   for (const i of src.interfaces) row('interface', i.id, i.nombre, '', '', i.tipo);
   const counts = new Map<string, number>();
   for (const [, file] of src.piezas) for (const p of file.piezas) counts.set(p.id, (counts.get(p.id) ?? 0) + 1);
   for (const [set, file] of src.piezas)
     for (const p of file.piezas) {
       const id = (counts.get(p.id) ?? 0) > 1 ? `${p.id}--${set}` : p.id;
-      row('part', id, p.elemento ?? p.id, '', '', p.familia);
+      const nombre = src.nombres[id];
+      if (!nombre) throw new Error(`catalogo/nombres-piezas.json no tiene nombre para la pieza «${id}»`);
+      // Una sola entrada por pieza: las poses (plegado, abierta…) no se listan, viven en la ficha de su pieza.
+      if (nombre.pose_de) continue;
+      row('part', id, nombre.nombre, '', '', p.familia);
     }
 
   const statements = [`DELETE FROM \`${SEARCH_TABLE}\` WHERE \`is_demo\` = '1'`];

@@ -82,7 +82,7 @@
           "unidad": "mm",
           "fuente": "https://en.wikipedia.org/wiki/M-LOK",
           "fecha_consulta": "2026-11-11",
-          "confianza": "media",
+          "confianza": "baja",
           "nota": "≈ 1,260 in"
         },
         {
@@ -109,16 +109,17 @@
           "unidad": "mm",
           "fuente": "https://en.wikipedia.org/wiki/M-LOK",
           "fecha_consulta": "2026-11-11",
-          "confianza": "media",
+          "confianza": "baja",
           "nota": "≈ 0,094 in"
         },
         {
-          "nombre": "intervalo entre ranuras (paso)",
+          "nombre": "intervalo de posicionamiento",
           "valor": 20,
           "unidad": "mm",
           "fuente": "https://en.wikipedia.org/wiki/M-LOK",
           "fecha_consulta": "2026-11-11",
-          "confianza": "media"
+          "confianza": "baja",
+          "nota": "Intervalo de 20 mm entre posiciones de montaje; de centro a centro de ranura hay 40 mm (32 + 8)."
         }
       ],
       "estado": "verificado",
@@ -141,8 +142,8 @@
           "unidad": "in",
           "fuente": "https://en.wikipedia.org/wiki/KeyMod",
           "fecha_consulta": "2026-11-11",
-          "confianza": "media",
-          "nota": "aproximado (≈ 3/8 in)"
+          "confianza": "baja",
+          "nota": "La fuente dice «aproximadamente 3/8 in»; no publica cifra en mm."
         }
       ],
       "estado": "verificado",
@@ -256,7 +257,7 @@
       "id": "rosca-m11-ccw",
       "nombre": "Rosca de boca 11 mm antihoraria",
       "tipo": "rosca",
-      "descripcion": "Rosca habitual en pistolas GBB de gama Tokyo Marui y similares.",
+      "descripcion": "Rosca de boca de 11 mm a izquierdas. Qué modelos la llevan de serie está pendiente de fuente por fabricante.",
       "cotas": [],
       "estado": "pendiente",
       "fuente": null,
@@ -619,7 +620,7 @@
       "id": "gearbox-ver2",
       "nombre": "Gearbox Ver. 2",
       "tipo": "interno",
-      "descripcion": "Gearbox estándar de la mayoría de AEG tipo M4.",
+      "descripcion": "Gearbox estándar de las AEG tipo M4/AR-15 (solo AEG: GBBR y HPA no la llevan).",
       "cotas": [],
       "estado": "pendiente",
       "fuente": null,
@@ -641,7 +642,7 @@
       "id": "gearbox-ver7",
       "nombre": "Gearbox Ver. 7",
       "tipo": "interno",
-      "descripcion": "Variante de Ver. 2 con cableado distinto.",
+      "descripcion": "Gearbox de las AEG tipo M14 (carcasa distinta de la Ver. 2). Pendiente de fuente primaria.",
       "cotas": [],
       "estado": "pendiente",
       "fuente": null,

@@ -30,6 +30,24 @@ export function migrate() {
   return 0;
 }
 
+/**
+ * La semilla borra y reinserta en la D1 local (miniflare, SQLite en .wrangler/state). En Windows, si otro proceso
+ * tiene abierto ese archivo, SQLite puede fallar con SQLITE_IOERR_TRUNCATE de forma pasajera: se reintenta dos veces
+ * con una pausa (la semilla es idempotente: solo borra y reinserta lo is_demo).
+ */
+function conReintentos(ejecutar, intentos = 3, pausaMs = 2000) {
+  let codigo = 1;
+  for (let i = 1; i <= intentos; i++) {
+    codigo = ejecutar();
+    if (codigo === 0) return 0;
+    if (i < intentos) {
+      console.warn(`Intento ${i} de ${intentos} fallido; se reintenta en ${pausaMs / 1000} s.`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, pausaMs);
+    }
+  }
+  return codigo;
+}
+
 export function seed() {
   generateSeeds();
   let applied = 0;
@@ -40,7 +58,13 @@ export function seed() {
       .filter((f) => f.endsWith('.sql'))
       .sort()) {
       console.log(`\n▶ Semilla ${base}/${file}`);
-      if (wrangler(['d1', 'execute', binding, '--file', path.join(dir, file)]) !== 0) return 1;
+      if (conReintentos(() => wrangler(['d1', 'execute', binding, '--file', path.join(dir, file)])) !== 0) {
+        console.error(
+          `\nNo se pudo sembrar ${base}. Si el error es SQLITE_IOERR_TRUNCATE: en Windows otro proceso (astro dev, ` +
+            'wrangler dev o un e2e anterior) tiene abierta la base local de .wrangler/state. Páralo y repite.',
+        );
+        return 1;
+      }
       applied++;
     }
   }

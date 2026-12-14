@@ -12,7 +12,7 @@
 ## 2. Niveles de fidelidad (visibles para el usuario)
 | Nivel | Insignia | Qué es | Exigencia para publicar |
 |---|---|---|---|
-| T0 | Plano técnico | Silueta vectorial a escala con cotas, estética de plano de taller | Medidas clave de la ficha del fabricante; silueta trazada desde referencias |
+| T0 | Ilustrativa (ADR-0011) | Forma paramétrica propia que ilustra la pieza, a escala aproximada; puede no llevar cotas del fabricante. «Plano técnico» (silueta vectorial con cotas de ficha) es el subnivel que solo se muestra cuando de verdad hay cotas con fuente | Ninguna cota sin fuente; el nivel visible dice «ilustrativa»; lo desconocido, `null` + bandera |
 | T1 | Foto licenciada | Recorte de una foto **con licencia** (propia, de la comunidad o cedida por tienda o marca), calibrado a escala y con mapa de normales | IoU de silueta ≥ 0,95 en su vista; error de longitud total ≤ 1 % |
 | T2 | Modelo fiel | Modelo 3D propio, calibrado a las medidas, con materiales PBR propios | IoU ≥ 0,95 en al menos 2 vistas; cotas clave con error ≤ 1 % o ≤ 2 mm; anclajes verificados |
 | T3 | Escaneado y verificado | Fotogrametría o escaneo de una unidad real, o CAD oficial con licencia | Cotas clave ≤ 0,5 mm, verificadas con calibre; revisión humana |
@@ -32,9 +32,9 @@ La primera fuente de cada ficha es la **web oficial del fabricante de la réplic
 
 ## 4. Convenciones técnicas
 - Datos en **mm**; escena en metros (1 unidad = 1 m).
-- **Ejes**: +X hacia la boca de cañón, +Y hacia arriba, +Z a la izquierda del tirador (regla de la mano derecha).
+- **Ejes**: +X hacia la boca de cañón, +Y hacia arriba, +Z a la derecha del tirador (regla de la mano derecha).
 - **Origen**: punto de referencia de cada plataforma (p. ej. el inicio del raíl superior del receptor), documentado por plataforma.
-- **Vistas estándar**: `izquierda` (cámara en +Z) y `derecha` (cámara en −Z). Nunca se espeja una pieza asimétrica para fabricar la otra vista.
+- **Vistas estándar**: `derecha` (cámara en +Z, a la derecha del tirador) e `izquierda` (cámara en −Z). Nunca se espeja una pieza asimétrica para fabricar la otra vista.
 - **Anclajes**: nodos vacíos `socket.<slotKey>` en el glTF, y coordenadas equivalentes en metadatos para T0 y T1.
 - **LODs y presupuestos**:
   - LOD0 para escritorio y LOD1 para móvil;
@@ -49,7 +49,7 @@ La primera fuente de cada ficha es la **web oficial del fabricante de la réplic
 | `propio` | Sí | Sí | Fotos, escaneos y modelos hechos por el proyecto |
 | `comunidad_licenciado` | Sí | Sí | Subidas de usuarios con licencia no exclusiva según los términos |
 | `cedido_tienda` / `cedido_marca` | Sí, según el acuerdo | Según el acuerdo | Permiso escrito archivado |
-| `cc0` / `cc_by` | Sí, con atribución si aplica | Sí | Guardar licencia y enlace |
+| `cc0` / `cc-by` | Sí, con atribución si aplica | Sí | Guardar licencia y enlace |
 | `referencia_interna` | **No** | Solo si la fuente no tiene opt-out de TDM o IA | Fotos de tiendas sin permiso: solo para medir y modelar; bucket privado; retención limitada (90 días) |
 | `prohibido` | No | No | Fuentes con opt-out o con condiciones que lo impiden |
 
@@ -61,7 +61,8 @@ Reglas:
 > Aviso: usar internamente fotos de terceros para medir y generar geometría es una zona que hay que validar con un abogado de propiedad intelectual antes de producción (docs/09). La vía 100 % limpia es usar solo fuentes con permiso.
 
 ## 6. Pipelines
-### 6.1 T0 · Plano técnico (rápido, cubre todo el catálogo)
+### 6.1 T0 · Ilustrativa y plano técnico (rápido, cubre todo el catálogo)
+Enmienda de C3 (03-12-2026, ADR-0011): hoy las piezas de demo salen de parámetros de barrido y son «ilustrativas» sin cotas de fabricante; el «plano técnico» con cotas de la ficha es el objetivo cuando haya fuente. La insignia de `@taller6mm/ui` y `fidelityLabel` dicen lo mismo.
 1. Medidas de la ficha.
 2. Contorno: segmentación con SAM 2 (Apache-2.0) sobre una referencia y vectorización.
 3. Limpieza y escala.

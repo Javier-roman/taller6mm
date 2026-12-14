@@ -10,7 +10,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--espacio-1);
-    padding: var(--espacio-1) var(--espacio-2);
+    padding: var(--espacio-1) var(--espacio-3);
     border: var(--trazo-fino) solid color-mix(in oklab, var(--_tono) 55%, transparent);
     border-radius: var(--radio-s);
     background-color: color-mix(in oklab, var(--_tono) 12%, var(--carbon));
@@ -82,14 +82,14 @@
     display: inline-flex;
     align-items: center;
     gap: var(--espacio-1);
-    padding: var(--espacio-1) var(--espacio-2) var(--espacio-1) var(--espacio-4);
+    padding: var(--espacio-2) var(--espacio-3) var(--espacio-2) var(--espacio-6);
     background-color: var(--kraft);
     background-image: radial-gradient(
-      circle at var(--espacio-2) 50%,
+      circle at var(--espacio-4) 50%,
       var(--negro-pavonado) 0 var(--espacio-1),
       transparent calc(var(--espacio-1) + var(--trazo-fino))
     );
-    clip-path: polygon(var(--espacio-2) 0, 100% 0, 100% 100%, var(--espacio-2) 100%, 0 50%);
+    clip-path: polygon(var(--espacio-3) 0, 100% 0, 100% 100%, var(--espacio-3) 100%, 0 50%);
     color: var(--tinta-papel);
     font-family: var(--fuente-datos);
     font-size: var(--texto-l);
@@ -376,16 +376,16 @@
 
   .t6-ficha__nivel {
     position: absolute;
-    inset-block-start: var(--espacio-2);
-    inset-inline-start: var(--espacio-2);
+    inset-block-start: var(--espacio-3);
+    inset-inline-start: var(--espacio-3);
   }
 
   .t6-ficha__cuerpo {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--espacio-2);
-    padding: var(--espacio-4);
+    gap: var(--espacio-3);
+    padding: var(--espacio-6);
   }
 
   .t6-ficha__marca {

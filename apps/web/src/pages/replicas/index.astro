@@ -1,0 +1,6 @@
+---
+// /replicas (zona «Armero» de La Armería): lleva al listado del catálogo. Aún no hay modelos de fabricante,
+// así que enseña las plataformas; el estado vacío de réplicas está en /buscar?tipo=replica.
+export const prerender = false;
+return Astro.redirect('/buscar?tipo=platform', 302);
+---

@@ -33,7 +33,14 @@ describe('0001_catalogo', () => {
   test('se aplica tras 0000_meta, es idempotente y crea las tablas del catálogo', async () => {
     await applyD1Migrations(db, env.CORE_MIGRATIONS);
     const applied = await db.prepare('SELECT name FROM d1_migrations ORDER BY id').all<{ name: string }>();
-    expect(applied.results.map((r) => r.name)).toEqual(['0000_meta.sql', '0001_catalogo.sql']);
+    expect(applied.results.map((r) => r.name)).toEqual([
+      '0000_meta.sql',
+      '0001_catalogo.sql',
+      '0002_partes_nombre_y_poses.sql',
+      '0003_interfaz_nota.sql',
+      '0004_replica_assets_publicacion.sql',
+      '0005_replica_assets_revision_no_vacia.sql',
+    ]);
     const tables = await db
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\' AND name NOT LIKE 'sqlite%' ORDER BY name",
@@ -200,5 +207,107 @@ describe('activos: referencia al nivel y la licencia, sin binarios', () => {
 
   test('licencias y vistas fuera de la lista se rechazan', async () => {
     expect(await rejects(asset('lic', 'copyright-desconocido', 0, 1))).toBe(true);
+  });
+});
+
+describe('0002_partes_nombre_y_poses (aditiva)', () => {
+  test('añade solo columnas anulables a `parts` y no toca las de antes', async () => {
+    const columnas = await db
+      .prepare('SELECT name, "notnull" AS obligatoria FROM pragma_table_info(\'parts\')')
+      .all<{ name: string; obligatoria: number }>();
+    const porNombre = Object.fromEntries(columnas.results.map((c) => [c.name, c.obligatoria]));
+    for (const nueva of ['display_name', 'pose_of', 'pose_label']) expect(porNombre[nueva], nueva).toBe(0);
+    expect(porNombre['name']).toBe(1);
+    expect(porNombre['level']).toBe(1);
+  });
+
+  test('pose_of es una clave foránea a parts: no admite una pieza inexistente', async () => {
+    expect(
+      await rejects(
+        "INSERT INTO parts (id, name, kind, level, is_demo, pose_of) VALUES ('t-pose-huerfana', 'x', 'part', 'T0', 1, 'no-existe')",
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('0003_interfaz_nota (aditiva)', () => {
+  test('añade solo `note` anulable a platform_interfaces', async () => {
+    const columnas = await db
+      .prepare('SELECT name, "notnull" AS obligatoria FROM pragma_table_info(\'platform_interfaces\')')
+      .all<{ name: string; obligatoria: number }>();
+    const porNombre = Object.fromEntries(columnas.results.map((c) => [c.name, c.obligatoria]));
+    expect(porNombre['note']).toBe(0);
+    expect(porNombre['platform_id']).toBe(1);
+    expect(porNombre['interface_id']).toBe(1);
+  });
+});
+
+describe('0004_replica_assets_publicacion (aditiva)', () => {
+  const insertar = (id: string, extra: string, valores: string) =>
+    `INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable ${extra}) VALUES ('${id}', 'pieza-a', '3d', 'T0', ${valores})`;
+
+  test('añade columnas nuevas y las filas existentes quedan «interno» y sin atribución', async () => {
+    const columnas = await db
+      .prepare('SELECT name, "notnull" AS obligatoria FROM pragma_table_info(\'assets\')')
+      .all<{ name: string; obligatoria: number }>();
+    const porNombre = Object.fromEntries(columnas.results.map((c) => [c.name, c.obligatoria]));
+    expect(porNombre['publication_state']).toBe(1);
+    for (const nueva of ['attribution', 'derivation', 'provenance_reviewed_by', 'provenance_reviewed_on'])
+      expect(porNombre[nueva], nueva).toBe(0);
+    await run(
+      "INSERT INTO assets (id, part_id, view, level, license_status, is_demo) VALUES ('antes-0004', 'pieza-a', '3d', 'T0', 'own', 1)",
+    );
+    const fila = await db
+      .prepare("SELECT publication_state AS e, attribution AS a FROM assets WHERE id = 'antes-0004'")
+      .first<{ e: string; a: string | null }>();
+    expect(fila).toEqual({ e: 'interno', a: null });
+  });
+
+  test('un estado fuera de la lista se rechaza', async () => {
+    expect(await rejects(insertar('mal-estado', ', publication_state', "'cc0', 1, 0, 'oculto'"))).toBe(true);
+  });
+
+  test('«preview» admite CC con atribución, pero no una referencia de terceros', async () => {
+    expect(
+      (await run(insertar('prev-ok', ', publication_state, attribution', "'cc-by', 1, 0, 'preview', 'Atribución'")))
+        .success,
+    ).toBe(true);
+    expect(
+      await rejects(insertar('prev-tercero', ', publication_state', "'third-party-reference', 1, 0, 'preview'")),
+    ).toBe(true);
+  });
+
+  test('«publico» exige publishable, no ser demo, la revisión humana y una licencia propia o abierta', async () => {
+    const cols = ', publication_state, provenance_reviewed_by, provenance_reviewed_on';
+    const revision = "'publico', 'Javi', '2026-12-11'";
+    expect((await run(insertar('pub-ok', cols, `'cc0', 0, 1, ${revision}`))).success).toBe(true);
+    expect(await rejects(insertar('pub-demo', cols, `'cc0', 1, 1, ${revision}`))).toBe(true);
+    expect(await rejects(insertar('pub-no-publishable', cols, `'cc0', 0, 0, ${revision}`))).toBe(true);
+    expect(await rejects(insertar('pub-sin-revision', ', publication_state', "'cc0', 0, 1, 'publico'"))).toBe(true);
+    expect(await rejects(insertar('pub-tercero', cols, `'third-party-reference', 0, 1, ${revision}`))).toBe(true);
+  });
+});
+
+describe('0005_replica_assets_revision_no_vacia (aditiva)', () => {
+  const insertar = (id: string, por: string, el: string) =>
+    `INSERT INTO assets (id, part_id, view, level, license_status, is_demo, publishable, publication_state, provenance_reviewed_by, provenance_reviewed_on) VALUES ('${id}', 'pieza-a', '3d', 'T0', 'cc0', 0, 1, 'publico', ${por}, ${el})`;
+
+  // El CHECK vive solo en la migración (Drizzle no modela CHECK de columna añadidos con ALTER): este test es su red.
+  test('el CHECK assets_publication_ck y el disparador de inserción existen en sqlite_master', async () => {
+    const tabla = await db
+      .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'assets'")
+      .first<{ sql: string }>();
+    expect(tabla?.sql).toContain('assets_publication_ck');
+    const disparadores = await db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'assets' ORDER BY name")
+      .all<{ name: string }>();
+    expect(disparadores.results.map((t) => t.name)).toEqual(['assets_publico_revision_ins']);
+  });
+
+  test('«publico» rechaza revisor vacío o en blanco y una fecha que no es ISO', async () => {
+    expect((await run(insertar('rev-ok', "'Javi'", "'2026-12-11'"))).success).toBe(true);
+    expect(await rejects(insertar('rev-vacio', "''", "'2026-12-11'"))).toBe(true);
+    expect(await rejects(insertar('rev-blanco', "'   '", "'2026-12-11'"))).toBe(true);
+    expect(await rejects(insertar('rev-fecha', "'Javi'", "'ayer'"))).toBe(true);
   });
 });

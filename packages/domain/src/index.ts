@@ -19,11 +19,26 @@ export {
   type FidelityLevel,
   FidelityLevelSchema,
   fidelityLabel,
+  HttpsUrlSchema,
   IsoDateSchema,
   LICENSE_STATUSES,
   LicenseStatusSchema,
 } from './catalog.ts';
 export { CURRENCY_CODES, type CurrencyCode, CurrencyCodeSchema, minorUnitDigits } from './currency.ts';
+export {
+  type CotaFila,
+  type CotaVista,
+  conCotasEsperadas,
+  cotaDesdeFila,
+  etiquetaCota,
+  formatearValor,
+  isSlug,
+  type JsonLdEntrada,
+  jsonLdProducto,
+  nombrePieza,
+  SLUG_RE,
+  serializarJsonLd,
+} from './ficha.ts';
 export {
   addMoney,
   type Cents,
@@ -34,4 +49,18 @@ export {
   MoneySchema,
   money,
 } from './money.ts';
+export {
+  MARCA_DESCONOCIDA,
+  PUBLICATION_STATES,
+  type PublicationState,
+  PublicationStateSchema,
+  REPLICA_WEB_BUDGETS,
+  type ReplicasWeb,
+  ReplicasWebSchema,
+  type ReplicaWeb,
+  type ReplicaWebAsset,
+  ReplicaWebAssetSchema,
+  type ReplicaWebAssetsManifest,
+  ReplicaWebAssetsManifestSchema,
+} from './replica-web-assets.ts';
 export { isTenthOfMillimeter, type Millimeters, MillimetersSchema, mm } from './units.ts';

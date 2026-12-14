@@ -53,7 +53,11 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(83);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM interfaces')).toBeGreaterThanOrEqual(89);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(140);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(0); // sin inventar réplicas
+    // Solo las cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida); ninguna inventada.
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(5);
+    expect(
+      await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id <> 'sin-marca' OR level <> 'T0'"),
+    ).toBe(0);
   });
 
   test('todo es is_demo = 1 (nada de ejemplo sin marcar)', async () => {
@@ -103,7 +107,7 @@ describe('core sembrado', () => {
     expect(row).toEqual({
       value: 5.23,
       unit: 'mm',
-      status: 'verified',
+      status: 'cited', // solo Wikipedia: citada, no verificada (N4 de la revisión de fidelidad)
       sources: '["https://en.wikipedia.org/wiki/Picatinny_rail"]',
       confidence: 'medium',
       checked_on: '2026-11-11',
@@ -176,6 +180,14 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM assets WHERE publishable = 1 OR r2_key IS NOT NULL')).toBe(
       0,
     );
+    // Ningún activo sembrado es «publico»; los de las réplicas están en «preview» y los de las piezas, «interno».
+    expect(await count(env.CORE, "SELECT count(*) AS n FROM assets WHERE publication_state = 'publico'")).toBe(0);
+    expect(
+      await count(
+        env.CORE,
+        "SELECT count(*) AS n FROM assets WHERE replica_id IS NOT NULL AND publication_state = 'preview'",
+      ),
+    ).toBe(3); // AK-105 y la pistola tipo Glock están retiradas de la preview («interno»)
   });
 
   test('las interfaces propuestas por piezas existen sin cotas ni fuente inventadas', async () => {

@@ -78,7 +78,7 @@ export const ZONAS: readonly Zona[] = [
     id: 'accesorios',
     nombre: 'Almacén de accesorios',
     rotulo: 'Accesorios',
-    dato: '186 accesorios · 8 tiendas',
+    dato: '135 accesorios · 8 tiendas',
     descripcion: 'Maletines y cajas etiquetadas con todos los accesorios del mercado.',
     ruta: '/accesorios',
     estanteria: 'izquierda',

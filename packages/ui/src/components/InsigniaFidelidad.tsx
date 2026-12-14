@@ -5,7 +5,13 @@ import { IconoDesconocido } from './iconos.tsx';
 import { cx } from './util.ts';
 
 export const NIVELES_FIDELIDAD = {
-  T0: { nombre: 'Plano técnico', descripcion: 'Silueta vectorial a escala con las cotas del fabricante.' },
+  // Un solo vocabulario (ADR-0011, `fidelityLabel`): T0 es «ilustrativa». «Plano técnico» solo se dice cuando de
+  // verdad se muestra un plano con cotas de fuente (revisión de diseño de C3, I2).
+  T0: {
+    nombre: 'Ilustrativa',
+    descripcion:
+      'Forma generada con parámetros propios: ilustra la pieza, no es la pieza real ni lleva cotas del fabricante.',
+  },
   T1: { nombre: 'Foto licenciada', descripcion: 'Foto con licencia, recortada y calibrada a escala.' },
   T2: { nombre: 'Modelo fiel', descripcion: 'Modelo 3D propio, calibrado a las medidas reales.' },
   T3: { nombre: 'Escaneado y verificado', descripcion: 'Escaneo o CAD oficial, con cotas verificadas a calibre.' },

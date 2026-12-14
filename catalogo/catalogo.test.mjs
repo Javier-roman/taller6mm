@@ -59,7 +59,7 @@ test('ninguna cota sin fuente, URL, fecha y confianza', () => {
       assert.ok(c.unidad, `${i.id}: cota «${c.nombre}» sin unidad`);
       assert.ok(esUrl(c.fuente), `${i.id}: cota «${c.nombre}» sin URL de fuente`);
       assert.match(c.fecha_consulta ?? '', ISO, `${i.id}: cota «${c.nombre}» sin fecha`);
-      assert.ok(['alta', 'media'].includes(c.confianza), `${i.id}: cota «${c.nombre}» sin confianza`);
+      assert.ok(['alta', 'media', 'baja'].includes(c.confianza), `${i.id}: cota «${c.nombre}» sin confianza`);
     }
     if (i.estado === 'pendiente') assert.equal(i.cotas.length, 0, `${i.id}: pendiente no puede llevar cotas`);
   }

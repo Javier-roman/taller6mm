@@ -433,7 +433,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--espacio-2);
-    padding: var(--espacio-1) var(--espacio-2) var(--espacio-1) var(--espacio-1);
+    padding: var(--espacio-2) var(--espacio-3) var(--espacio-2) var(--espacio-2);
     border: var(--trazo-fino) solid var(--_borde);
     border-radius: var(--radio-s);
     background-color: var(--negro-pavonado);

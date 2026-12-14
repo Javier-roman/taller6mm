@@ -580,3 +580,18 @@
 .armeria__cifras dd {
   font-size: var(--texto-2xl);
 }
+
+/* Enlaces a las fichas del catálogo (C3): filas de 44 px. */
+.armeria__enlaces-fichas {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.armeria__enlaces-fichas a {
+  display: flex;
+  align-items: center;
+  min-height: var(--objetivo-tactil);
+}

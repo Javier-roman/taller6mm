@@ -1,0 +1,1 @@
+ALTER TABLE `platform_interfaces` ADD `note` text;

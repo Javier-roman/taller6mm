@@ -367,6 +367,9 @@ importers:
       '@taller6mm/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@taller6mm/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@taller6mm/ui':
         specifier: workspace:*
         version: link:../../packages/ui

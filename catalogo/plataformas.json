@@ -139,7 +139,6 @@
       "interfaces": [
         "picatinny-mil-std-1913",
         "mlok",
-        "kmod",
         "rosca-m14x1-ccw",
         "tubo-culata-mil-spec",
         "tubo-culata-comercial",
@@ -148,14 +147,16 @@
         "anclaje-correa-qd-picatinny",
         "anclaje-linterna-picatinny",
         "gearbox-ver2",
-        "gearbox-ver7",
         "municion-bb-6mm"
       ],
       "pozo_cargador": "pozo-stanag-m4",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "mlok": "Según guardamanos o variante: no es dotación de la M4A1 de serie."
+      }
     },
     {
       "id": "m16",
@@ -358,13 +359,7 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["LCT", "E&L", "GHK", "Cyma", "Classic Army", "Specna Arms", "G&G", "APS"],
       "variantes": ["AK-74", "AK-74M", "AKS-74", "AKS-74U (Krinkov)", "AK-105"],
-      "interfaces": [
-        "picatinny-mil-std-1913",
-        "rosca-m14x1-ccw",
-        "montaje-culata-ak",
-        "montaje-culata-ak-plegable-lateral",
-        "gearbox-ver3"
-      ],
+      "interfaces": ["montaje-culata-ak", "montaje-culata-ak-plegable-lateral", "gearbox-ver3"],
       "pozo_cargador": "pozo-ak",
       "estado": "pendiente",
       "fuente": null,
@@ -1311,12 +1306,15 @@
         "Novritsch"
       ],
       "variantes": ["G17", "G18C", "G19", "G22", "G23", "G26 (compacta)", "G34", "G45"],
-      "interfaces": ["rosca-m11-ccw", "rail-pistola-glock-universal", "corredera-glock-rmr", "municion-bb-6mm"],
+      "interfaces": ["rail-pistola-glock-universal", "corredera-glock-rmr", "municion-bb-6mm"],
       "pozo_cargador": "pozo-glock-gbb",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "corredera-glock-rmr": "Solo en los modelos con corte de óptica (MOS), no en la Glock genérica."
+      }
     },
     {
       "id": "glock-kits",
@@ -1325,12 +1323,15 @@
       "mecanismos": ["GBB"],
       "fabricantes": ["AW Custom", "Guns Modify", "5KU", "Wolverine"],
       "variantes": ["chasis y correderas aftermarket"],
-      "interfaces": ["rosca-m11-ccw", "rail-pistola-glock-universal", "corredera-glock-rmr"],
+      "interfaces": ["rail-pistola-glock-universal", "corredera-glock-rmr"],
       "pozo_cargador": "pozo-glock-gbb",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "corredera-glock-rmr": "Solo en los modelos con corte de óptica (MOS), no en la Glock genérica."
+      }
     },
     {
       "id": "p1911",
@@ -1364,7 +1365,7 @@
       "mecanismos": ["GBB", "CO2"],
       "fabricantes": ["Tokyo Marui", "WE", "AW Custom", "KJW", "Stark Arms", "Army Armament"],
       "variantes": ["Hi-Capa 5.1", "4.3", "3.8", "7.0", "Dual Stainless"],
-      "interfaces": ["rosca-m11-ccw", "rail-pistola-glock-universal", "corredera-glock-rmr"],
+      "interfaces": [],
       "pozo_cargador": "pozo-hi-capa",
       "estado": "pendiente",
       "fuente": null,
