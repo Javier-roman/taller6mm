@@ -15,7 +15,8 @@ Qué hace:
    guardamanos, y TODAS las texturas (los rótulos ficticios del autor iban en ellas).
 2. Sustituye los dientes del raíl superior por un Picatinny generado con las cotas de `familias/estandares.py`
    (docs/05 §6.3.4: las piezas estándar se generan por código).
-3. Genera desde cero la culata de la réplica de Javi (su foto propia es la única referencia de esa forma).
+3. Toma la culata de triángulo abierto de otra base CC BY (ver `CULATA_CC`), la ajusta a la caja de la culata en
+   la foto propia de Javi y le añade las cachas laterales de su réplica (única geometría propia).
 4. Exporta un GLB por pieza con nodos `socket.*` y la atribución en `extras`, más el montaje.
 5. Renderiza (Cycles, 32 muestras, CPU) y mide el IoU de silueta contra la foto con `validacion.iou_silueta`;
    el nivel lo decide `realismo.decidir_nivel`.
@@ -31,6 +32,7 @@ import argparse
 import contextlib
 import hashlib
 import importlib.util
+import itertools
 import json
 import math
 import sys
@@ -109,6 +111,33 @@ MATERIALES = {
 
 MALLAS_FUERA = ("acog", "gps", "bullets", "bolt carrier", "magazine", "belt")  # accesorios y mecanismo
 
+# Culata telescópica de triángulo abierto (tipo CTR): modelo de terceros CC BY, no se esculpe desde cero.
+# Se toma solo la malla de la culata; el resto del fusil de ese modelo no se usa aquí.
+CULATA_CC = {
+    "titulo": "AR-15 M4 M16 HK416 Rifle Project",
+    "autor": "Socksthecat",
+    "url": "https://sketchfab.com/3d-models/ar-15-m4-m16-hk416-rifle-project-db5e293a11114626be2d4f45f1d94664",
+    "licencia": "CC BY 4.0",
+    "url_licencia": "https://creativecommons.org/licenses/by/4.0/",
+    "licencia_verificada": "2026-11-13 (API pública de Sketchfab: slug «by», descargable)",
+    "sha256": "926940fba1b7db4dfa014e95df6f3fc5373ae8990757733255cd4718384de38a",
+    "cambios": "solo la malla de la culata, sin texturas, reescalada por ejes a la caja de la foto propia",
+}
+CULATA_CC_RUTA = RAIZ / "assets-src" / "raw" / "modelos-cc" / "socksthecat-rifle.glb"
+CULATA_CC_MALLA = "Object_10"
+CULATA_CC_Y_CANTONERA = 0.22  # la isla que empieza detrás de este plano (unidades del modelo) es la goma
+CULATA_CC_MM_POR_M_ANCHO = 1000.0  # el ancho no se ve en la foto lateral: se deja a la escala del autor
+CULATA_CC_SEMIANCHO_PALANCA = 0.0095  # islas más estrechas que esto: palanca y pestillo interiores
+# Caja de la culata en la foto de Javi (px del recorte): de ahí salen las proporciones (confianza baja).
+CULATA_FOTO_CAJA_PX = (30.0, 143.0, 350.0, 368.0)  # u_trasera, v_arriba, u_delantera, v_abajo
+# Cachas laterales (compartimentos) que distinguen la culata de Javi de una CTR: geometría propia añadida
+# sobre la base CC. Semiancho ESTIMADO en sus fotos de campo (confianza baja, sin calibre).
+CACHA_SEMIANCHO_MM = 27.0
+CACHA_ARRIBA_PX = ((55, 143), (324, 149))
+CACHA_ABAJO_PX = ((58, 232), (120, 242), (165, 248), (300, 246), (324, 247))
+CACHA_ESTACIONES_PX = (50, 72, 120, 165, 230, 300, 324)
+CACHA_MORRO_PX = (346, 205, 228)  # u del morro y su franja vertical (v arriba, v abajo)
+
 
 def _estandares():
     """Carga `familias/estandares.py` por ruta (el paquete `familias` importa build123d, que Blender no trae)."""
@@ -170,49 +199,6 @@ def objeto(
     ob = bpy.data.objects.new(nombre, me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
-
-
-def aplicar_booleana(ob: bpy.types.Object, otro: bpy.types.Object, operacion: str) -> None:
-    mod = ob.modifiers.new("b", "BOOLEAN")
-    mod.operation = operacion
-    mod.solver = "EXACT"
-    mod.object = otro
-    grafo = bpy.context.evaluated_depsgraph_get()
-    grafo.update()
-    nueva = bpy.data.meshes.new_from_object(ob.evaluated_get(grafo))
-    ob.modifiers.clear()
-    vieja = ob.data
-    ob.data = nueva
-    bpy.data.meshes.remove(vieja)
-    bpy.data.objects.remove(otro)
-
-
-def prisma(
-    perfil: list[tuple[float, float]], y0: float, y1: float, bisel: float = 0.0, seg: int = 2
-) -> bmesh.types.BMesh:
-    """Extruye un perfil lateral (x, z) en mm entre dos planos y = cte y bisela el canto de las dos tapas."""
-    bm = bmesh.new()
-    a = [bm.verts.new((x, y0, z)) for x, z in perfil]
-    b = [bm.verts.new((x, y1, z)) for x, z in perfil]
-    n = len(perfil)
-    bm.faces.new(a)
-    bm.faces.new(list(reversed(b)))
-    for i in range(n):
-        bm.faces.new((a[i], b[i], b[(i + 1) % n], a[(i + 1) % n]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    if bisel > 0:
-        canto = [e for e in bm.edges if abs(e.verts[0].co.y - e.verts[1].co.y) < 1e-6]
-        bmesh.ops.bevel(bm, geom=canto, offset=bisel, segments=seg, profile=0.5, affect="EDGES", clamp_overlap=True)
-    return bm
-
-
-def cilindro(p0: Vector, p1: Vector, radio: float, seg: int = 32) -> bmesh.types.BMesh:
-    bm = bmesh.new()
-    eje = p1 - p0
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=radio, radius2=radio, depth=eje.length)
-    giro = eje.to_track_quat("Z", "Y").to_matrix().to_4x4()
-    bmesh.ops.transform(bm, matrix=Matrix.Translation((p0 + p1) / 2) @ giro, verts=bm.verts)
-    return bm
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -376,61 +362,12 @@ def unir(destino: bmesh.types.BMesh, origen: bmesh.types.BMesh) -> None:
 
 
 # ----------------------------------------------------------------------------------------------------------
-# 3. Culata de la réplica de Javi, desde cero: perfil trazado sobre SU foto (px del recorte)
+# 3. Culata: base CC BY de triángulo abierto, ajustada a la foto propia, con cachas laterales añadidas
 # ----------------------------------------------------------------------------------------------------------
-# Ninguna base CC trae esta forma (culata telescópica con compartimentos laterales y cantonera de goma), así
-# que se modela aquí. El perfil lateral sale de la foto; los ANCHOS no se ven en una foto lateral: son
-# estimaciones de forma, de confianza baja, hasta tener una vista trasera o un calibre.
+# La culata trazada desde cero sobre la foto (oleada 1, primera tanda) se retiró: era un perfil extruido,
+# sin volumen real. Regla: no se esculpe desde cero lo que ya existe con licencia abierta.
 
-CULATA_CONTORNO_PX = [
-    (324, 149), (176, 147), (97, 145), (55, 143), (45, 147), (38, 154), (31, 173), (30, 191), (41, 229),
-    (51, 277), (56, 317), (57, 353), (61, 360), (72, 366), (96, 368), (127, 367), (135, 362), (137, 339),
-    (142, 332), (147, 331), (217, 300), (235, 293), (245, 291), (266, 277), (283, 270), (292, 263),
-    (303, 258), (313, 252), (335, 252), (341, 246), (350, 226), (350, 207), (322, 207),
-]  # fmt: skip
-CULATA_FUNDA_PX = [
-    (324, 149), (176, 147), (97, 145), (55, 143), (45, 147), (38, 154), (31, 173), (30, 191), (41, 229),
-    (58, 232), (120, 242), (165, 248), (300, 246), (324, 247),
-]  # fmt: skip
-CULATA_COLUMNA_PX = [
-    (41, 229), (51, 277), (56, 317), (57, 353), (61, 360), (72, 366), (96, 368), (127, 367), (135, 362),
-    (137, 339), (128, 300), (122, 262), (120, 242), (58, 232),
-]  # fmt: skip
-CULATA_LOBULOS_PX = [
-    (222, 250), (240, 222), (300, 215), (322, 207), (350, 207), (350, 226), (339, 250), (313, 252),
-    (245, 291), (235, 293), (224, 290), (218, 270),
-]  # fmt: skip
-CULATA_VENTANA_PX = [
-    (124, 266),
-    (150, 262),
-    (204, 257),
-    (212, 262),
-    (190, 279),
-    (157, 295),
-    (134, 303),
-    (123, 295),
-]
-CULATA_RANURA_CORREA_PX = ((139, 318), (170, 302))  # eje de la ranura de la correa
-CULATA_QD_PX = (72, 278)  # anclaje QD de correa
-CULATA_PALANCA_PX = [
-    (128, 254),
-    (140, 254),
-    (150, 270),
-    (150, 296),
-    (146, 300),
-    (142, 285),
-    (134, 268),
-]
-CULATA_GOMA_PX = 8.0  # grosor de la cantonera de goma, medido en la foto
-# Semianchos en mm: ESTIMADOS (confianza baja).
-CULATA_SEMIANCHO = {
-    "alma": 8.0,
-    "funda": 19.0,
-    "columna": 20.0,
-    "lobulos": 24.0,
-    "goma": 21.0,
-    "palanca": 3.0,
-}
+CULATA_QD_PX = (72, 278)  # anclaje QD de correa en la foto (px del recorte)
 
 
 def foto_a_mm(u: float, v: float) -> tuple[float, float]:
@@ -443,97 +380,111 @@ def foto_a_mm(u: float, v: float) -> tuple[float, float]:
     return (du * c + dv * s) / REGISTRO["kx"], -(-du * s + dv * c) / REGISTRO["kz"]
 
 
-def _temporal(bm: bmesh.types.BMesh) -> bpy.types.Object:
-    me = bpy.data.meshes.new("tmp")
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new("tmp", me)
-    bpy.context.scene.collection.objects.link(ob)
-    return ob
+def _interpolar(puntos: tuple[tuple[float, float], ...], u: float) -> float:
+    for (u0, v0), (u1, v1) in itertools.pairwise(puntos):
+        if u <= u1:
+            return v0 + (v1 - v0) * (u - u0) / (u1 - u0)
+    return puntos[-1][1]
 
 
-def construir_culata(eje_z_mm: float, radio_tubo_mm: float) -> tuple[bmesh.types.BMesh, int]:
-    """Culata en mm canónicos. Índices de material: 0 cuerpo, 1 goma, 2 palanca. Devuelve (malla, vaciados)."""
-
-    trasera = CULATA_CONTORNO_PX[4:13]  # canto trasero: ahí va la cantonera de goma, no el cuerpo
-
-    def mm(pts: list[tuple[float, float]], *, sin_goma: bool = False) -> list[tuple[float, float]]:
-        return [foto_a_mm(u + CULATA_GOMA_PX if sin_goma and (u, v) in trasera else u, v) for u, v in pts]
-
-    a = CULATA_SEMIANCHO
-    cuerpo = _temporal(prisma(mm(CULATA_CONTORNO_PX, sin_goma=True), -a["alma"], a["alma"], 1.0))
-    for clave, perfil, bisel in (
-        ("funda", CULATA_FUNDA_PX, 5.0),
-        ("columna", CULATA_COLUMNA_PX, 3.0),
-        ("lobulos", CULATA_LOBULOS_PX, 3.5),
-    ):
-        aplicar_booleana(
-            cuerpo,
-            _temporal(prisma(mm(perfil, sin_goma=True), -a[clave], a[clave], bisel, 3)),
-            "UNION",
-        )
-    qx, qz = foto_a_mm(*CULATA_QD_PX)
-    aplicar_booleana(
-        cuerpo,
-        _temporal(
-            cilindro(
-                Vector((qx, -a["columna"] - 1.2, qz)),
-                Vector((qx, a["columna"] + 1.2, qz)),
-                6.5,
-            )
-        ),
-        "UNION",
-    )
-
-    # Vaciados: ventana triangular, ranura de correa, alojamientos QD y entrada del tubo (solo visual).
-    aplicar_booleana(cuerpo, _temporal(prisma(mm(CULATA_VENTANA_PX), -40, 40)), "DIFFERENCE")
-    (x0, z0), (x1, z1) = (foto_a_mm(*p) for p in CULATA_RANURA_CORREA_PX)
-    eje = Vector((x1 - x0, 0, z1 - z0)).normalized()
-    normal = Vector((-eje.z, 0, eje.x)) * 1.8
-    capsula = [(x0 - eje.x * 1.8, z0 - eje.z * 1.8)]
-    capsula += [
-        (x0 - normal.x, z0 - normal.z),
-        (x1 - normal.x, z1 - normal.z),
-        (x1 + eje.x * 1.8, z1 + eje.z * 1.8),
-    ]
-    capsula += [(x1 + normal.x, z1 + normal.z), (x0 + normal.x, z0 + normal.z)]
-    aplicar_booleana(cuerpo, _temporal(prisma(capsula, -40, 40)), "DIFFERENCE")
-    for lado in (-1, 1):
-        fondo = Vector((qx, lado * (a["columna"] - 4.0), qz))
-        aplicar_booleana(
-            cuerpo,
-            _temporal(cilindro(fondo, Vector((qx, lado * 30.0, qz)), 4.6)),
-            "DIFFERENCE",
-        )
-    frente_x = foto_a_mm(350, 207)[0]
-    aplicar_booleana(
-        cuerpo,
-        _temporal(
-            cilindro(
-                Vector((frente_x - 150, 0, eje_z_mm)),
-                Vector((frente_x + 5, 0, eje_z_mm)),
-                radio_tubo_mm + 0.4,
-                40,
-            )
-        ),
-        "DIFFERENCE",
-    )
-
-    # Cantonera de goma: la franja trasera del contorno, como malla aparte con su material.
-    goma_px = trasera + [(u + CULATA_GOMA_PX, v) for u, v in reversed(trasera)]
+def _cachas(semiancho_base: float) -> bmesh.types.BMesh:
+    """Cachas laterales: sección con mejilla inclinada, pared vertical y canto inferior, y morro afilado."""
     bm = bmesh.new()
-    bm.from_mesh(cuerpo.data)
-    bpy.data.objects.remove(cuerpo)
-    for indice, parte in (
-        (1, prisma(mm(goma_px), -a["goma"], a["goma"], 2.5, 3)),
-        (2, prisma(mm(CULATA_PALANCA_PX), -a["palanca"], a["palanca"], 0.8)),
-    ):
-        antes = len(bm.faces)
-        unir(bm, parte)
-        bm.faces.ensure_lookup_table()
-        for cara in bm.faces[antes:]:
+    for lado in (-1.0, 1.0):
+        anillos = []
+        for u in CACHA_ESTACIONES_PX:
+            x, zt = foto_a_mm(u, _interpolar(CACHA_ARRIBA_PX, u))
+            zb = foto_a_mm(u, _interpolar(CACHA_ABAJO_PX, u))[1]
+            alto, yi, yo = zt - zb, semiancho_base - 3.0, CACHA_SEMIANCHO_MM
+            seccion = [
+                (yi, zt - 1.5),
+                (yo - 1.5, zt - 0.36 * alto),
+                (yo, zt - 0.36 * alto - 2.5),
+                (yo, zb + 5.0),
+                (yo - 5.0, zb),
+                (yi, zb),
+            ]
+            anillos.append([bm.verts.new((x, lado * y, z)) for y, z in seccion])
+        um, va, vb = CACHA_MORRO_PX
+        (xm, za), zb = foto_a_mm(um, va), foto_a_mm(um, vb)[1]
+        yi = semiancho_base - 2.0
+        anillos.append(
+            [
+                bm.verts.new((xm, lado * y, z))
+                for y, z in (
+                    (yi, za),
+                    (yi + 1.0, za - 1),
+                    (yi + 1.5, za - 2),
+                    (yi + 1.5, zb + 2),
+                    (yi + 1.0, zb),
+                    (yi, zb),
+                )
+            ]
+        )
+        for a, b in itertools.pairwise(anillos):
+            for i in range(6):
+                bm.faces.new((a[i], a[(i + 1) % 6], b[(i + 1) % 6], b[i]))
+        bm.faces.new(anillos[0])
+        bm.faces.new(anillos[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def construir_culata_cc(ruta: Path, eje_z_mm: float, con_cachas: bool) -> tuple[bmesh.types.BMesh, dict[str, float]]:
+    """Culata de la base CC BY, en mm canónicos de la plataforma. Materiales: 0 cuerpo, 1 goma, 2 palanca.
+
+    Se ajusta a la caja de la culata en la foto propia con una escala por eje (las proporciones de la base no
+    son las de la réplica de Javi); el ancho conserva la escala propia del modelo. No se inventa ninguna cota.
+    """
+    if hashlib.sha256(ruta.read_bytes()).hexdigest() != CULATA_CC["sha256"]:
+        raise SystemExit(f"La culata {ruta} no coincide con el SHA-256 del manifiesto: no se usa.")
+    bpy.ops.import_scene.gltf(filepath=str(ruta))
+    origen = bpy.data.objects[CULATA_CC_MALLA]
+    bm = bmesh.new()
+    bm.from_mesh(origen.data)
+    bm.transform(origen.matrix_world)
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith("m4."):
+            continue
+        bpy.data.objects.remove(ob)
+    for bloque in (bpy.data.images, bpy.data.textures):
+        for dato in list(bloque):
+            bloque.remove(dato)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)  # el importador parte los vértices por costuras
+    bm.faces.ensure_lookup_table()
+    bm.faces.index_update()
+    for isla in _islas(bm):
+        cs = [v.co for c in isla for v in c.verts]
+        indice = 0
+        if min(c.y for c in cs) >= CULATA_CC_Y_CANTONERA:
+            indice = 1
+        elif max(abs(c.x) for c in cs) <= CULATA_CC_SEMIANCHO_PALANCA:
+            indice = 2
+        for cara in isla:
             cara.material_index = indice
-    return bm, 5  # ventana, ranura, dos alojamientos QD y entrada del tubo
+    cs = [v.co.copy() for v in bm.verts]
+    y0, y1 = min(c.y for c in cs), max(c.y for c in cs)  # la boca queda hacia -Y en el modelo
+    z0, z1 = min(c.z for c in cs), max(c.z for c in cs)
+    semiancho = max(abs(c.x) for c in cs)
+    u_tras, v_arr, u_del, v_aba = CULATA_FOTO_CAJA_PX
+    x_tras, x_del = foto_a_mm(u_tras, (v_arr + v_aba) / 2)[0], foto_a_mm(u_del, (v_arr + v_aba) / 2)[0]
+    z_arr, z_aba = foto_a_mm((u_tras + u_del) / 2, v_arr)[1], foto_a_mm((u_tras + u_del) / 2, v_aba)[1]
+    sx, sz = (x_del - x_tras) / (y1 - y0), (z_arr - z_aba) / (z1 - z0)
+    for v in bm.verts:
+        x, y, z = v.co
+        v.co = Vector((x_del - (y - y0) * sx, x * CULATA_CC_MM_POR_M_ANCHO, z_arr - (z1 - z) * sz))
+    ajuste = {
+        "mm_por_m_largo": round(sx, 1),
+        "mm_por_m_alto": round(sz, 1),
+        "largo_mm": round(x_del - x_tras, 1),
+        "alto_mm": round(z_arr - z_aba, 1),
+        "ancho_mm": round(2 * semiancho * CULATA_CC_MM_POR_M_ANCHO, 1),
+        "eje_tubo_modelo_menos_base_mm": round(z_arr - (z1 - 0.0653) * sz - eje_z_mm, 1),
+    }
+    if con_cachas:
+        unir(bm, _cachas(semiancho * CULATA_CC_MM_POR_M_ANCHO))
+        ajuste["ancho_con_cachas_mm"] = 2 * CACHA_SEMIANCHO_MM
+    return bm, ajuste
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -551,7 +502,8 @@ MATERIAL_PIEZA = {
     "tubo_culata": "mat.anodizado_negro",
     "pistolete": "mat.polimero_negro",
     "culata_car": "mat.polimero_negro",
-    "culata_str": "mat.polimero_fde",
+    "culata_ctr": "mat.polimero_fde",
+    "culata_ctr_cachas": "mat.polimero_fde",
 }
 
 
@@ -568,7 +520,8 @@ def definir_sockets() -> None:
         pistolete=((-0.66 - BASE_Y_ORIGEN) * u, 0.0, (-0.53 - BASE_Z_ORIGEN) * u),
         tubo_culata=(anillo, 0.0, eje),
         culata_car=((-2.51 - BASE_Y_ORIGEN) * u, 0.0, eje),
-        culata_str=((-2.51 - BASE_Y_ORIGEN) * u, 0.0, eje),
+        culata_ctr=((-2.51 - BASE_Y_ORIGEN) * u, 0.0, eje),
+        culata_ctr_cachas=((-2.51 - BASE_Y_ORIGEN) * u, 0.0, eje),
     )
     SOCKETS["receptor_superior"] = [
         ("rail.top", (0.0, 0.0, 0.0), (0, 0, 1), (1, 0, 0), "picatinny-mil-std-1913"),
@@ -590,8 +543,9 @@ def definir_sockets() -> None:
     SOCKETS["pistolete"] = []
     SOCKETS["culata_car"] = []
     qx, qz = foto_a_mm(*CULATA_QD_PX)
-    qd = (qx, -CULATA_SEMIANCHO["columna"], qz)
-    SOCKETS["culata_str"] = [("sling.qd", qd, (0, -1, 0), (1, 0, 0), "anclaje-correa-qd-socket")]
+    qd = (qx, -18.0, qz)  # sobre el flanco derecho de la columna trasera (estimado)
+    for nombre in ("culata_ctr", "culata_ctr_cachas"):
+        SOCKETS[nombre] = [("sling.qd", qd, (0, -1, 0), (1, 0, 0), "anclaje-correa-qd-socket")]
     _ = largo_rail
 
 
@@ -679,7 +633,7 @@ def render_piezas(ruta: Path, objetos: dict[str, bpy.types.Object]) -> None:
     bpy.ops.render.render(write_still=True)
 
 
-def renders_cycles(carpeta: Path, visibles: list[bpy.types.Object]) -> None:
+def renders_cycles(carpeta: Path, visibles: list[bpy.types.Object], cuales: list[str]) -> None:
     """Lateral derecho, lateral izquierdo, perspectiva y trasera con Cycles (32 muestras, CPU)."""
     esc = bpy.context.scene
     esc.render.engine = "CYCLES"
@@ -723,6 +677,8 @@ def renders_cycles(carpeta: Path, visibles: list[bpy.types.Object]) -> None:
         "trasera": camara("cam.trasera", (centro.x - 820, -560, centro.z + 300), centro, focal=70),
     }
     for nombre, cam in vistas.items():
+        if nombre not in cuales:
+            continue
         esc.camera = cam
         esc.render.filepath = str(carpeta / f"m4_cuerpo_{nombre}.png")
         bpy.ops.render.render(write_still=True)
@@ -960,10 +916,12 @@ def main() -> None:
     args.add_argument("--sin-cycles", action="store_true", help="solo silueta y comparación (rápido)")
     args.add_argument(
         "--culata",
-        choices=("str", "car"),
-        default="str",
+        choices=("ctr_cachas", "ctr", "car"),
+        default="ctr_cachas",
         help="culata del montaje que se compara",
     )
+    args.add_argument("--culata-cc", type=Path, default=CULATA_CC_RUTA, help="modelo CC BY del que sale la culata")
+    args.add_argument("--vistas", default="lateral,izquierda,perspectiva,trasera", help="vistas de Cycles")
     op = args.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     op.salida.mkdir(parents=True, exist_ok=True)
     op.renders.mkdir(parents=True, exist_ok=True)
@@ -979,11 +937,14 @@ def main() -> None:
     )
     objetos = {n: objeto(f"m4.{n}", bm, MATERIAL_PIEZA[n], soldar_mm=0.02) for n, bm in mallas.items()}
 
-    malla_culata, vaciados_culata = construir_culata(ORIGEN_PIEZA["tubo_culata"][2], 0.131 * MM_POR_UNIDAD)
-    objetos["culata_str"] = objeto(
-        "m4.culata_str", malla_culata, "mat.polimero_fde", extra=("mat.goma_negra", "mat.polimero_negro")
-    )
-    vaciados = {"culata_str": vaciados_culata}
+    eje_tubo = ORIGEN_PIEZA["tubo_culata"][2]
+    extra = ("mat.goma_negra", "mat.polimero_negro")
+    vaciados = {"culata_ctr": 2, "culata_ctr_cachas": 2}  # ventana triangular y ranura de correa
+    ajuste_cc = {}
+    for nombre, con_cachas in (("culata_ctr", False), ("culata_ctr_cachas", True)):
+        malla_cc, ajuste_cc[nombre] = construir_culata_cc(op.culata_cc, eje_tubo, con_cachas)
+        objetos[nombre] = objeto(f"m4.{nombre}", malla_cc, "mat.polimero_fde", extra=extra)
+    print("CULATA CC", json.dumps(ajuste_cc, ensure_ascii=False))
 
     # Cada pieza queda con su origen en el punto de montaje y colocada en la plataforma.
     for nombre, ob in objetos.items():
@@ -996,45 +957,58 @@ def main() -> None:
     objetos["pistolete"].data.transform(giro)
     bpy.context.view_layer.update()
 
-    otra = "culata_car" if op.culata == "str" else "culata_str"
-    objetos[otra].hide_render = True
-    visibles = [ob for n, ob in objetos.items() if n != otra]
+    # Se monta una culata cada vez: la elegida da las medidas del conjunto y las demás se miden aparte, con
+    # el mismo registro, para poder compararlas.
+    culatas = [n for n in objetos if n.startswith("culata_")]
+    montada = f"culata_{op.culata}"
+
+    def montar(nombre: str) -> None:
+        for n in culatas:
+            objetos[n].hide_render = n != nombre
+
+    montar(montada)
+    visibles = [ob for n, ob in objetos.items() if n not in culatas or n == montada]
     render_silueta(op.renders / "m4_cuerpo_silueta.png")
     render_piezas(op.renders / "m4_cuerpo_piezas.png", objetos)
     medidas = comparar(op.foto, op.renders / "m4_cuerpo_silueta.png", op.renders, op.ajustar)
     print("IOU", json.dumps(medidas, ensure_ascii=False))
-    # La otra culata se mide aparte, con el mismo registro, para poder comparar las dos.
-    objetos[otra].hide_render, objetos[f"culata_{op.culata}"].hide_render = False, True
-    render_silueta(op.renders / "m4_cuerpo_silueta_otra_culata.png")
-    medidas_otra = comparar(
-        op.foto, op.renders / "m4_cuerpo_silueta_otra_culata.png", op.renders, False, "_otra_culata"
-    )
-    objetos[otra].hide_render, objetos[f"culata_{op.culata}"].hide_render = True, False
-    print(f"IOU con {otra}", json.dumps(medidas_otra, ensure_ascii=False))
+    medidas_de = {montada: medidas}
+    for otra in culatas:
+        if otra == montada:
+            continue
+        montar(otra)
+        silueta = op.renders / f"m4_cuerpo_silueta_{otra}.png"
+        render_silueta(silueta)
+        medidas_de[otra] = comparar(op.foto, silueta, op.renders, False, f"_{otra}")
+        print(f"IOU con {otra}", json.dumps(medidas_de[otra], ensure_ascii=False))
+    montar(montada)
 
     zona_de = {
         "receptor_superior": "receptores",
         "receptor_inferior": "receptores",
         "pistolete": "pistolete",
     }
+    procedencia = {"culata_ctr": CULATA_CC, "culata_ctr_cachas": CULATA_CC}
     informe = {
         "base": BASE,
+        "base_culata": CULATA_CC,
+        "ajuste_culata_cc": ajuste_cc,
         "escala_px_mm": round(KX_COTA, 4),
         "mm_por_unidad_base": round(MM_POR_UNIDAD, 2),
         "iou": medidas,
-        "iou_con_la_otra_culata": medidas_otra,
-        "culata_del_montaje": f"culata_{op.culata}",
+        "iou_por_culata": {n: m for n, m in medidas_de.items() if n != montada},
+        "culata_del_montaje": montada,
         "piezas": [],
     }
     for nombre, ob in objetos.items():
         if nombre == "tubo_culata":
             continue
-        propia = nombre == "culata_str"
+        fuente = procedencia.get(nombre, BASE)
         ficha = nivel_de(
             nombre,
             ob,
-            (medidas_otra if nombre == otra else medidas)[zona_de.get(nombre, "culata")],
-            "propio" if propia else "cc_by",
+            medidas_de.get(nombre, medidas)[zona_de.get(nombre, "culata")],
+            "cc_by" if fuente else "propio",
             vaciados.get(nombre, 0),
         )
         informe["piezas"].append(ficha)
@@ -1043,9 +1017,9 @@ def main() -> None:
         ob["publicable_3d"] = ficha["publicable_3d"]
         ob["license_status"] = ficha["license_status_malla"]
         ob["atribucion"] = (
-            ""
-            if propia
-            else f"«{BASE['titulo']}» de {BASE['autor']}, {BASE['licencia']}, {BASE['url']}; {BASE['cambios']}"
+            f"«{fuente['titulo']}» de {fuente['autor']}, {fuente['licencia']}, {fuente['url']}; {fuente['cambios']}"
+            if fuente
+            else ""
         )
         ob["origen_en_plataforma_mm"] = [round(v, 2) for v in ORIGEN_PIEZA[nombre]]
         ob["escala"] = "confianza baja: una sola cota (paso Picatinny) medida en una foto oblicua"
@@ -1056,7 +1030,7 @@ def main() -> None:
         json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     if not op.sin_cycles:
-        renders_cycles(op.renders, visibles)
+        renders_cycles(op.renders, visibles, op.vistas.split(","))
 
 
 if __name__ == "__main__":
