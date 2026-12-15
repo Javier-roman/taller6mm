@@ -82,7 +82,7 @@ test.describe('sin sesión', () => {
     page.on('pageerror', (e) => errores.push(e.message));
     await page.goto('/trastienda/entrar');
     await expect(page).toHaveTitle(/Entrar · Taller6mm/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Entrar' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Acceso a la Trastienda' })).toBeVisible();
     await page.keyboard.press('Tab'); // «Saltar al contenido»
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Correo')).toBeFocused();

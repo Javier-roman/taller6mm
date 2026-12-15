@@ -18,18 +18,20 @@ const hasta = sesionExpiraEn
 
 <Trastienda title="Quién soy">
   <h1 class="mb-6 font-rotulo text-3xl uppercase tracking-rotulo text-hueso">Quién soy</h1>
-  <dl class="grid max-w-entradilla grid-cols-[auto_1fr] gap-x-8 gap-y-3 border border-acero bg-carbon p-6" data-quien-soy>
+  <div class="t6-placa max-w-entradilla">
+  <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3" data-quien-soy>
     <dt class="text-niebla">Correo</dt>
-    <dd class="text-hueso" data-campo="correo">{usuario.email}</dd>
+    <dd class="font-datos text-hueso" data-campo="correo">{usuario.email}</dd>
     <dt class="text-niebla">Rol</dt>
     <dd class="text-hueso" data-campo="rol">{rol}</dd>
     <dt class="text-niebla">Sesión válida hasta</dt>
-    <dd class="text-hueso"><time datetime={sesionExpiraEn} data-campo="expira">{hasta}</time> (UTC)</dd>
+    <dd class="text-hueso"><time class="font-datos" datetime={sesionExpiraEn} data-campo="expira">{hasta}</time> (UTC)</dd>
     <dt class="text-niebla">Entorno</dt>
     <dd class="text-hueso">{ambiente}</dd>
   </dl>
-  <p class="mt-6 max-w-entradilla text-niebla">
+  <p class="mt-6 text-s text-niebla">
     Aquí llegarán las listas y la edición del catálogo. Por ahora la Trastienda solo comprueba quién entra y deja
     constancia de cada acceso.
   </p>
+  </div>
 </Trastienda>

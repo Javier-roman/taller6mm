@@ -19,9 +19,9 @@ const { csrf } = Astro.locals;
 ---
 
 <Trastienda title="Entrar">
-  <div class="max-w-lectura">
-    <h1 class="mb-2 font-rotulo text-3xl uppercase tracking-rotulo text-hueso">Entrar</h1>
-    <p class="mb-6 text-niebla">Acceso solo para el personal de la Trastienda.</p>
+  <div class="t6-placa max-w-lectura">
+    <h1 class="mb-2 font-rotulo text-3xl uppercase tracking-rotulo text-hueso">Acceso a la Trastienda</h1>
+    <p class="mb-6 text-niebla">Solo para el personal. Los dos campos son obligatorios.</p>
     {error && <Aviso tipo="error" titulo={error} viva className="mb-6" />}
     <form method="post" action="/trastienda/entrar" class="flex flex-col gap-6" autocomplete="on">
       <input type="hidden" name="csrf" value={csrf} />
