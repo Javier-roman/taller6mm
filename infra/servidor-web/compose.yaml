@@ -18,7 +18,7 @@ services:
       SITE_ORIGIN: ${WEB_SITE_ORIGIN:-} # https://… del dominio público; vacío = origen de la petición
       # Única IP de la que la web se fía para X-Forwarded-For/Proto/Host: la fija de Caddy en la red interna (M3b).
       TRUSTED_PROXIES: ${WEB_TRUSTED_PROXIES:-172.29.80.2}
-    # Secretos (RITMO_SECRET…) en un archivo que no se versiona; sin él, el servidor avisa y usa una sal aleatoria.
+    # Secretos (RITMO_SECRET, TRASTIENDA_SECRET: sin este último /trastienda responde 404; ver docs/runbooks/trastienda-acceso.md) en un archivo que no se versiona; sin él, el servidor avisa y usa una sal aleatoria.
     env_file:
       - path: ./web.env
         required: false

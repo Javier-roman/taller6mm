@@ -25,7 +25,7 @@ Estado: **base lista** (11-12-2026); proxy y copias de M3b hechos en local el 15
 sistema de archivos de solo lectura, sin capacidades, volumen `web_datos` con SQLite y `objetos/`) y la herramienta de un solo uso `web-preparar`
 (perfil `herramientas`: migra y siembra). **No está desplegado**: la VM no se toca hasta M4. Se valida en local con
 `docker compose -f infra/servidor-web/compose.yaml config` y `caddy validate`. Variables: `WEB_ENVIRONMENT` (`preview` por defecto; cualquier valor
-desconocido cuenta como `production`), `WEB_SITE_ORIGIN` y, para secretos como `RITMO_SECRET`, un archivo `web.env` (ignorado por git) junto al compose.
+desconocido cuenta como `production`), `WEB_SITE_ORIGIN` y, para secretos como `RITMO_SECRET` y `TRASTIENDA_SECRET` (≥ 32 caracteres; la Trastienda no existe sin él), un archivo `web.env` (ignorado por git) junto al compose.
 
 Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el PC de Javi, fuera del repositorio.
 
