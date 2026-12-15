@@ -85,8 +85,10 @@ describe('proceso jobs real', () => {
     const muertos = () =>
       db.consultar<{ n: number }>(`SELECT count(*) AS n FROM cola_mensajes WHERE estado = 'muerto'`)[0]?.n === 1;
     expect(await p.espera(muertos)).toBe(true);
+    // El proceso marca «muerto» en la base ANTES de escribir su línea de registro: se espera a la línea, no se lee de golpe
+    // (en un runner lento la lectura inmediata llegaba antes que el stdout del hijo).
+    expect(await p.espera(() => p.salida().includes('"msg":"mensaje_muerto"'))).toBe(true);
     expect(p.salida().match(/"msg":"mensaje_fallido"/g)?.length).toBe(4); // intentos 1-4 reintentan; el 5.º es «muerto»
-    expect(p.salida()).toContain('"msg":"mensaje_muerto"');
     expect((await fetch(`http://127.0.0.1:${p.puerto}/health`)).status).toBe(200);
 
     db.exec('ALTER TABLE ingesta_recibida_x RENAME TO ingesta_recibida'); // se repara y sigue funcionando
