@@ -3,13 +3,13 @@
 // podría agotar el cupo diario. Es un freno de mejor esfuerzo por isolate (ver src/lib/ritmo.ts).
 
 import { defineMiddleware } from 'astro:middleware';
-import { env } from 'cloudflare:workers';
+import { entorno } from '#entorno';
 import { frenarSiProcede, limiteDeRuta, secretoDeRitmo } from './lib/ritmo';
 
 export const onRequest = defineMiddleware(async ({ request, url }, next) => {
   const limite = limiteDeRuta(url.pathname);
   if (limite) {
-    const secreto = secretoDeRitmo((env as { RITMO_SECRET?: string }).RITMO_SECRET);
+    const secreto = secretoDeRitmo(entorno().RITMO_SECRET);
     const frenada = await frenarSiProcede(request, limite, secreto);
     if (frenada) return frenada;
   }

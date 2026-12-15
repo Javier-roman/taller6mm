@@ -1,11 +1,13 @@
 ---
 // Ficha de réplica: SSR. Hoy son las cinco réplicas ilustrativas con modelo 3D (T0, sin fabricante ni medidas
 // conocidos; ADR-0011). En producción solo existen las de estado `publico`. Slug inválido o inexistente: 404.
-import { env } from 'cloudflare:workers';
+
 import { cargarReplica } from '@taller6mm/db/consultas';
+import { entorno } from '#entorno';
 import FichaPagina from '../../components/catalogo/FichaPagina.astro';
 import { CACHE_FICHA } from '../../lib/catalogo';
 
+const env = entorno();
 export const prerender = false;
 
 const ficha = await cargarReplica(env.CORE, Astro.params['slug'] ?? '', env.ENVIRONMENT);

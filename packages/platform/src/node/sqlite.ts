@@ -19,11 +19,15 @@ function comprobar(valores: unknown[]): ValorSql[] {
 const plana = <T>(fila: unknown): T => ({ ...(fila as object) }) as T;
 
 class Enlazada implements SentenciaEnlazada {
-  constructor(
-    readonly bd: BaseDeDatosNode,
-    readonly sentencia: StatementSync,
-    readonly valores: ValorSql[],
-  ) {}
+  // Sin «parameter properties»: Node ejecuta este archivo tal cual (strip-types) desde los scripts de arranque.
+  readonly bd: BaseDeDatosNode;
+  readonly sentencia: StatementSync;
+  readonly valores: ValorSql[];
+  constructor(bd: BaseDeDatosNode, sentencia: StatementSync, valores: ValorSql[]) {
+    this.bd = bd;
+    this.sentencia = sentencia;
+    this.valores = valores;
+  }
   async all<T = unknown>() {
     return { results: this.sentencia.all(...this.valores).map((f) => plana<T>(f)) };
   }
@@ -88,6 +92,14 @@ export class BaseDeDatosNode implements AlmacenDatos {
   /** Varias sentencias seguidas (migraciones, semillas). No forma parte del contrato: D1 las aplica con `wrangler`. */
   exec(sql: string): void {
     this.#db.exec(sql);
+  }
+
+  /** Filas de una consulta sin parámetros, síncrono (para herramientas de arranque como las migraciones). */
+  consultar<T = unknown>(sql: string): T[] {
+    return this.#db
+      .prepare(sql)
+      .all()
+      .map((f) => ({ ...(f as object) }) as T);
   }
 
   close(): void {

@@ -2,10 +2,11 @@
 // Estado del entorno y de las tres bases D1, leído en el servidor (antes era el inicio provisional de S2/S3).
 // El humo del despliegue de las Previews lo comprueba aquí; el inicio es La Armería (Fase 1).
 
-import { env } from 'cloudflare:workers';
 import { BRAND } from '@taller6mm/ui/brand';
+import { entorno } from '#entorno';
 import { readAllBases } from '../lib/status';
 
+const env = entorno();
 export const prerender = false;
 
 const bases = await readAllBases(env);

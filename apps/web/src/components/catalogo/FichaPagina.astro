@@ -1,8 +1,8 @@
 ---
 // Página de una ficha: meta, canonical y JSON-LD (lista blanca, solo cotas verificadas) más el cuerpo SSR.
 
-import { env } from 'cloudflare:workers';
 import { jsonLdProducto, ReplicasWebSchema, serializarJsonLd } from '@taller6mm/domain';
+import { entorno } from '#entorno';
 import PaginaCatalogo from '../../layouts/PaginaCatalogo.astro';
 import { urlAbsoluta } from '../../lib/catalogo';
 import { datosVisor } from '../../lib/replicas-web';
@@ -11,6 +11,7 @@ import replicasWeb from '../replicas/replicas-web.json';
 import { VisorReplica } from '../replicas/VisorReplica';
 import { type Ficha, FichaCatalogo } from './Ficha';
 
+const env = entorno();
 interface Props {
   ficha: Ficha;
   ruta: string;
