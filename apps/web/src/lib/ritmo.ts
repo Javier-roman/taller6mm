@@ -7,20 +7,14 @@
 //     guarda ni se registra, y el hash de un día no sirve al siguiente (docs/08 §6.3);
 //   - IPv6 se agrupa por /64: rotar dentro de un /64 no da claves nuevas;
 //   - el mapa está acotado y, al llenarse, expulsa las entradas más antiguas (nunca se vacía entero).
-export interface Ventana {
-  limite: number;
-  /** Duración de la ventana en ms. */
-  duracionMs: number;
-}
+//   - detrás de la interfaz `LimitadorRitmo` (@taller6mm/platform): en Cloudflare, este contador en memoria; en el servidor
+//     Node, `LimitadorRitmoSqlite` (compartido entre procesos y reinicios), que elige `entorno().limitadorRitmo`.
+import type { LimitadorRitmo, VentanaRitmo, VeredictoRitmo } from '@taller6mm/platform';
 
-export interface Veredicto {
-  permitido: boolean;
-  restantes: number;
-  /** Segundos hasta que la ventana se reinicia (para `Retry-After`). */
-  reintentarEn: number;
-}
+export type Ventana = VentanaRitmo;
+export type Veredicto = VeredictoRitmo;
 
-export class LimiteDeRitmo {
+export class LimiteDeRitmo implements LimitadorRitmo {
   readonly #ventana: Ventana;
   readonly #maxClaves: number;
   readonly #contadores = new Map<string, { inicio: number; usos: number }>();
@@ -107,29 +101,51 @@ export async function claveDeCliente(request: Request, secreto: string, ahora = 
   return [...new Uint8Array(firma).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** 60 búsquedas por minuto y cliente: con caché y SQL acotado, cada una cuesta pocas lecturas de D1. */
-export const limiteBusqueda = new LimiteDeRitmo({ limite: 60, duracionMs: 60_000 });
-/** 120 fichas por minuto y cliente. */
-export const limiteFichas = new LimiteDeRitmo({ limite: 120, duracionMs: 60_000 });
-/** 10 sitemaps por minuto y cliente. */
-export const limiteSitemap = new LimiteDeRitmo({ limite: 10, duracionMs: 60_000 });
+export type NombreLimite = 'busqueda' | 'fichas' | 'sitemap';
+/** 60 búsquedas por minuto y cliente (con caché y SQL acotado, cada una cuesta pocas lecturas); 120 fichas; 10 sitemaps. */
+export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
+  busqueda: { limite: 60, duracionMs: 60_000 },
+  fichas: { limite: 120, duracionMs: 60_000 },
+  sitemap: { limite: 10, duracionMs: 60_000 },
+};
+export const limiteBusqueda = new LimiteDeRitmo(VENTANAS.busqueda);
+export const limiteFichas = new LimiteDeRitmo(VENTANAS.fichas);
+export const limiteSitemap = new LimiteDeRitmo(VENTANAS.sitemap);
+const EN_MEMORIA: Readonly<Record<NombreLimite, LimiteDeRitmo>> = {
+  busqueda: limiteBusqueda,
+  fichas: limiteFichas,
+  sitemap: limiteSitemap,
+};
 
 /** Qué límite corresponde a una ruta pública que consulta D1 (`null`: ninguno). */
-export function limiteDeRuta(pathname: string): LimiteDeRitmo | null {
-  if (pathname === '/buscar' || pathname === '/api/buscar') return limiteBusqueda;
-  if (pathname === '/sitemap.xml') return limiteSitemap;
-  if (/^\/(?:plataformas|replicas|accesorios)\/[^/]+$/.test(pathname)) return limiteFichas;
+export function nombreLimiteDeRuta(pathname: string): NombreLimite | null {
+  if (pathname === '/buscar' || pathname === '/api/buscar') return 'busqueda';
+  if (pathname === '/sitemap.xml') return 'sitemap';
+  if (/^\/(?:plataformas|replicas|accesorios)\/[^/]+$/.test(pathname)) return 'fichas';
   return null;
+}
+
+/** Contador en memoria de la ruta (el del isolate de Cloudflare); `null`: ninguno. */
+export function limiteDeRuta(pathname: string): LimiteDeRitmo | null {
+  const nombre = nombreLimiteDeRuta(pathname);
+  return nombre && EN_MEMORIA[nombre];
 }
 
 /** Respuesta 429 si el cliente se pasó del límite; `null` si puede seguir. Sin datos personales en el cuerpo. */
 export async function frenarSiProcede(
   request: Request,
-  limite: LimiteDeRitmo,
+  limite: LimitadorRitmo,
   secreto: string,
   ahora = Date.now(),
 ): Promise<Response | null> {
-  const v = limite.comprobar(await claveDeCliente(request, secreto, ahora), ahora);
+  let v: Veredicto;
+  try {
+    v = await limite.comprobar(await claveDeCliente(request, secreto, ahora), ahora);
+  } catch (error) {
+    // Falla abierto: que el almacén del límite (p. ej. un disco lleno) no tire la web. Sin IP ni clave en el log.
+    console.error('ritmo: no se pudo comprobar el límite', error instanceof Error ? error.name : typeof error);
+    return null;
+  }
   if (v.permitido) return null;
   return new Response('Demasiadas consultas seguidas. Espera un momento y vuelve a intentarlo.', {
     status: 429,

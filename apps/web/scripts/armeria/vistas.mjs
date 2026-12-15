@@ -6,6 +6,7 @@
 //
 //   node scripts/armeria/vistas.mjs manifiesto        recalcula hashes y escribe el manifiesto
 //   node scripts/armeria/vistas.mjs local             copia el conjunto a public/assets/armeria/<hash>/ (desarrollo, e2e)
+//   node scripts/armeria/vistas.mjs node [--datos dir]  vuelca el conjunto al almacén del servidor Node (<dir>/objetos/armeria/<hash>/)
 //   node scripts/armeria/vistas.mjs r2 [--bucket b]   IMPRIME los comandos de subida a R2; no ejecuta nada remoto
 //
 // La subida la ejecuta una persona con su sesión de wrangler (preview: taller6mm-vistas-preview). Este script
@@ -14,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { almacenObjetosEnFicheros, volcarObjetos } from '../../../../packages/platform/src/node/index.ts';
 import { CACHE_INMUTABLE, hashConjunto } from '../../src/lib/vistas.ts';
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
@@ -79,6 +81,23 @@ async function comando(cmd, args) {
     return;
   }
 
+  if (cmd === 'node') {
+    // Servidor Node (ADR-0013): misma clave que en R2 (`armeria/<hash>/<archivo>`), en la carpeta de volumen.
+    const datos = path.resolve(typeof args.datos === 'string' ? args.datos : path.join(raiz, '.datos', 'web'));
+    const r = await volcarObjetos(
+      almacenObjetosEnFicheros(path.join(datos, 'objetos')),
+      reales.map((a) => ({
+        clave: `armeria/${m.hash}/${a.nombre}`,
+        origen: path.join(origen, a.nombre),
+        sha256: a.sha256,
+      })),
+    );
+    console.log(
+      `✔ vistas ${m.hash}: ${r.copiados} objetos copiados y ${r.sinCambios} sin cambios en ${path.relative(raiz, path.join(datos, 'objetos'))}`,
+    );
+    return;
+  }
+
   if (cmd === 'r2') {
     const bucket = typeof args.bucket === 'string' ? args.bucket : BUCKET_PREVIEW;
     if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(bucket)) throw new Error(`Nombre de bucket no válido: ${bucket}`);
@@ -96,7 +115,7 @@ async function comando(cmd, args) {
     return;
   }
 
-  throw new Error(`Orden desconocida «${cmd}». Usa: manifiesto | local | r2`);
+  throw new Error(`Orden desconocida «${cmd}». Usa: manifiesto | local | node | r2`);
 }
 
 const [cmd = '', ...resto] = process.argv.slice(2);

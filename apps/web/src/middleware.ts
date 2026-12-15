@@ -4,12 +4,15 @@
 
 import { defineMiddleware } from 'astro:middleware';
 import { entorno } from '#entorno';
-import { frenarSiProcede, limiteDeRuta, secretoDeRitmo } from './lib/ritmo';
+import { frenarSiProcede, limiteDeRuta, nombreLimiteDeRuta, secretoDeRitmo } from './lib/ritmo';
 
 export const onRequest = defineMiddleware(async ({ request, url }, next) => {
-  const limite = limiteDeRuta(url.pathname);
-  if (limite) {
-    const secreto = secretoDeRitmo(entorno().RITMO_SECRET);
+  const nombre = nombreLimiteDeRuta(url.pathname);
+  if (nombre) {
+    const ent = entorno();
+    const limite = ent.limitadorRitmo?.(nombre) ?? limiteDeRuta(url.pathname);
+    if (!limite) return next();
+    const secreto = secretoDeRitmo(ent.RITMO_SECRET);
     const frenada = await frenarSiProcede(request, limite, secreto);
     if (frenada) return frenada;
   }

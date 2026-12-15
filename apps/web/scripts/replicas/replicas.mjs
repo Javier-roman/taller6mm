@@ -8,10 +8,11 @@
 // Los binarios (GLB y WebP) viven en assets-src/web/replicas/<slug>/ (ignorados por git, nunca en el repo).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ReplicaWebAssetsManifestSchema } from '@taller6mm/domain';
+import { almacenObjetosEnFicheros, volcarObjetos } from '../../../../packages/platform/src/node/index.ts';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const raiz = path.resolve(webDir, '..', '..');
@@ -93,7 +94,7 @@ function wranglerBin() {
   return path.join(webDir, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 }
 
-function main() {
+async function main() {
   const [cmd, ...resto] = process.argv.slice(2);
   const manifiesto = leerManifiesto();
   if (cmd === 'manifiesto') {
@@ -142,12 +143,13 @@ function main() {
     const datos = path.resolve(i >= 0 ? (resto[i + 1] ?? '') : path.join(raiz, '.datos', 'web'));
     const lista = archivos(manifiesto, estadosPermitidos(BUCKET_LOCAL));
     comprobarBinarios(lista);
-    for (const a of lista) {
-      const destino = path.join(datos, 'objetos', ...a.clave.split('/'));
-      mkdirSync(path.dirname(destino), { recursive: true });
-      copyFileSync(a.disco, destino);
-    }
-    console.log(`✔ ${lista.length} objetos copiados a ${path.relative(raiz, path.join(datos, 'objetos'))}`);
+    const r = await volcarObjetos(
+      almacenObjetosEnFicheros(path.join(datos, 'objetos')),
+      lista.map((a) => ({ clave: a.clave, origen: a.disco, sha256: a.sha256 })),
+    );
+    console.log(
+      `✔ réplicas: ${r.copiados} objetos copiados y ${r.sinCambios} sin cambios en ${path.relative(raiz, path.join(datos, 'objetos'))}`,
+    );
     return;
   }
   if (cmd === 'r2') {
@@ -177,4 +179,8 @@ function main() {
   throw new Error('Orden desconocida. Usa: manifiesto | local | node | r2');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  main().catch((e) => {
+    console.error(`✘ ${e instanceof Error ? e.message : String(e)}`);
+    process.exit(1);
+  });

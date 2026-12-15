@@ -69,3 +69,28 @@ propio; el configurador embebible para tiendas (visión de producto) no depende 
 2. ¿SAI y conexión estable en el sitio donde está el servidor? ¿Subida de la línea?
 3. Destino **externo** de las copias (por ejemplo R2 gratuito de 10 GB o un disco aparte en otra ubicación).
 4. Quién crea la VM (Ubuntu Server 24.04 LTS, 4 vCPU, 8 GB, 100 GB) y cómo me das acceso por SSH (clave dedicada, usuario sin privilegios, con permiso expreso por uso).
+
+## Addendum (15-12-2026, M3a): SQLite en Node, objetos en volumen y límite de ritmo
+
+**`node:sqlite` frente a `better-sqlite3`: se mantiene `node:sqlite`.** Comprobado en la documentación oficial de Node 26
+(`nodejs.org/docs/latest-v26.x/api/sqlite.html`): estabilidad **1.2, «release candidate»** (desde la v25.7.0), sin la opción
+`--experimental-sqlite` y sin aviso de cambios de API. Los cambios que figuran en la serie 26.x (`setAuthorizer`, `prepare()` sin sentencias,
+`undefined` enlazado como `NULL`, DEP0210/0211: `DatabaseSync` y `StatementSync` pasan a ser alias obsoletos de `Database` y `Statement`) no nos afectan o
+son de documentación: nuestro envoltorio rechaza `undefined` y solo usa `DatabaseSync` (los tipos de `@types/node` 26.6 aún no declaran `Database`).
+Motivos: cero dependencias nativas (`strictDepBuilds` bloquea las compilaciones y `better-sqlite3` obligaría a una excepción y a binarios por plataforma),
+la versión de Node va fijada en `.node-version` y en el contenedor, y todo lo que toca SQLite pasa por `BaseDeDatosNode` (un solo archivo) y se cubre con la
+batería compartida del paquete `platform`, las consultas del catálogo (FTS5 incluido) y los e2e contra el servidor Node. Si una actualización de Node rompiera la
+API, se cambia solo `packages/platform/src/node/sqlite.ts`. **Se revisa** al subir de versión de Node y cuando `node:sqlite` pase a estabilidad 2; renombrar a `Database`
+cuando los tipos lo declaren.
+
+**Límite de ritmo.** `LimitadorRitmo` (contrato de `@taller6mm/platform`) tiene dos implementaciones: el contador en memoria del isolate (Cloudflare) y
+`LimitadorRitmoSqlite` (Node): ventana fija por (limitador, clave) en una única sentencia atómica `INSERT … ON CONFLICT DO UPDATE … RETURNING` sobre `ritmo.sqlite`
+(base propia, WAL, para no competir con `core`). Es compartido entre procesos y sobrevive a reinicios. Falla abierto (si la base falla se registra el tipo de error y la
+petición pasa). **Qué falta frente al Durable Object:** no es global entre máquinas (por servidor), la ventana es fija (en el cambio de ventana caben hasta 2× el límite),
+cuesta una escritura a disco por petición limitada, y no hay ventana deslizante ni cuotas por usuario autenticado; con un solo nodo web basta, y un límite global
+fuerte seguirá siendo una regla del borde de Cloudflare. La IP del cliente (`cf-connecting-ip`) sigue pendiente de M3b.
+
+**Objetos.** El volumen `objetos/` usa las mismas claves que R2 (`armeria/<hash>/…`, `replicas/<sha12>/<slug>/…`); el servidor aplica la misma lista blanca por entorno,
+los mismos tipos MIME, ETag/304, caché inmutable y cabeceras de seguridad. `pnpm web:node:objetos` (y `--objetos` de `web:node:preparar`) lo rellena de forma repetible
+y comprobando el SHA-256 del manifiesto; solo copia a disco local.
+

@@ -1,5 +1,16 @@
-import { describe, expect, test } from 'vitest';
-import { agruparIp, claveDeCliente, LimiteDeRitmo, limiteDeRuta, limiteFichas, limiteSitemap } from './ritmo';
+import { BaseDeDatosNode, LimitadorRitmoSqlite } from '@taller6mm/platform/node';
+import { describe, expect, test, vi } from 'vitest';
+import {
+  agruparIp,
+  claveDeCliente,
+  frenarSiProcede,
+  LimiteDeRitmo,
+  limiteDeRuta,
+  limiteFichas,
+  limiteSitemap,
+  nombreLimiteDeRuta,
+  VENTANAS,
+} from './ritmo';
 
 describe('LimiteDeRitmo', () => {
   test('permite hasta el límite y luego bloquea con Retry-After', () => {
@@ -83,5 +94,38 @@ describe('limiteDeRuta (A1)', () => {
     expect(limiteDeRuta('/')).toBeNull();
     expect(limiteDeRuta('/sistema')).toBeNull();
     expect(limiteDeRuta('/estado')).toBeNull();
+  });
+});
+
+describe('límite de ritmo detrás de la interfaz (M3a)', () => {
+  const peticion = new Request('https://x.test/buscar', { headers: { 'cf-connecting-ip': '203.0.113.9' } });
+
+  test('cada ruta tiene un nombre y una ventana', () => {
+    expect(nombreLimiteDeRuta('/api/buscar')).toBe('busqueda');
+    expect(nombreLimiteDeRuta('/sitemap.xml')).toBe('sitemap');
+    expect(nombreLimiteDeRuta('/replicas/algo')).toBe('fichas');
+    expect(nombreLimiteDeRuta('/')).toBeNull();
+    expect(VENTANAS.sitemap.limite).toBe(10);
+  });
+
+  test('con el limitador SQLite se responde 429 con Retry-After al pasarse', async () => {
+    const l = new LimitadorRitmoSqlite(new BaseDeDatosNode(), 'sitemap', { limite: 2, duracionMs: 60_000 });
+    expect(await frenarSiProcede(peticion, l, 's', 0)).toBeNull();
+    expect(await frenarSiProcede(peticion, l, 's', 1)).toBeNull();
+    const r = await frenarSiProcede(peticion, l, 's', 2);
+    expect(r?.status).toBe(429);
+    expect(r?.headers.get('retry-after')).toBe('60');
+  });
+
+  test('si el almacén del límite falla, la petición pasa (falla abierto) y no se registra la IP', async () => {
+    const roto = {
+      comprobar() {
+        throw new Error('disco lleno 203.0.113.9');
+      },
+    };
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await frenarSiProcede(peticion, roto, 's', 0)).toBeNull();
+    expect(JSON.stringify(log.mock.calls)).not.toContain('203.0.113.9');
+    log.mockRestore();
   });
 });

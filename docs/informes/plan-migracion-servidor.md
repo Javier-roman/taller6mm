@@ -91,13 +91,22 @@ Referencia en Cloudflare: 207 pasan y 1 falla (`sistema.spec.ts`, pestañas), qu
 **Riesgos y pendientes para M3/M4.**
 - **IP del cliente.** El límite de ritmo lee `cf-connecting-ip`. Detrás de Cloudflare Tunnel llega; con Caddy expuesto directamente sería falsificable (solo
   frena peor, no abre nada) y sin la cabecera todas las visitas cuentan como `anon`. Decidirlo con el dominio y el túnel (M4).
-- **Límite de ritmo por proceso.** Sigue en memoria, como en un isolate. Con un solo contenedor basta; la tabla SQLite de ADR-0013 llega con la trastienda.
+- **Límite de ritmo.** Resuelto en M3a con `LimitadorRitmoSqlite` (ver el addendum de ADR-0013); sigue sin ser global entre máquinas.
 - **`checkOrigin` y HTTPS.** Con `allowedDomains` abierto Astro respeta `X-Forwarded-Proto/Host` de Caddy; sin HTTPS delante, los POST futuros darían 403.
   Caddy debe filtrar por dominio (hoy escucha en `:80`) antes de publicar.
 - **Imágenes.** El destino Node usa el servicio por defecto de Astro (`sharp`, no instalado: `allowBuilds.sharp: false`); hoy ninguna página usa `/_image`
   en servidor (el compositor del nivel B va en cliente). Revisarlo si se añaden `<Image>`.
-- **Objetos.** `replicas.mjs node` copia los binarios al volumen; las vistas de La Armería siguen yendo como estáticos de `public/` en la build.
+- **Objetos.** Resuelto en M3a: `pnpm web:node:objetos` vuelca vistas de La Armería y modelos de réplica al volumen (ver el addendum de ADR-0013).
 - **Durable Objects, colas y cron** siguen sin equivalente (M3/M4). `node:sqlite` sigue en «release candidate» (ver M1).
+
+## M3a: datos y objetos propios del servidor (hecho, 15-12-2026)
+
+- `pnpm web:node:preparar` es repetible: migra las tres bases (lo ya aplicado no se toca), aplica cada semilla `is_demo` en una transacción y comprueba la integridad
+  (`integrity_check`, `foreign_key_check`). Prueba: `packages/db/test-node/preparar.test.ts` (dos pasadas, sin semilla y con datos reales intactos).
+- `pnpm web:node:objetos` vuelca al volumen las vistas de La Armería y los modelos de réplica por la capa `AlmacenObjetos` (`volcarObjetos`: valida la clave,
+  comprueba el SHA-256, escribe de forma atómica y no reescribe lo idéntico). Prueba de la cadena de servicio desde disco: `apps/web/src/lib/servidor-volumen.test.ts`.
+- Límite de ritmo en SQLite (`ritmo.sqlite`) detrás de `LimitadorRitmo`, y decisión `node:sqlite` (se mantiene): addendum de ADR-0013.
+- Fuera de M3a, para **M3b**: IP real del cliente y filtrado de dominios en Caddy, colas y cron, copias de los volúmenes (incluido `ritmo.sqlite`, que no necesita copia).
 
 ## Lo que sigue funcionando igual
 
