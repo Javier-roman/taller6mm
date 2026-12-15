@@ -111,7 +111,7 @@ export function bateriaAuth(nombre: string, crear: () => Promise<AlmacenDatos>):
       expect(sesion?.usuario.email).toBe(correo);
       const inicios = await auditoria(db, 'sesion.inicio');
       expect(inicios).toHaveLength(1);
-      expect(inicios[0]?.ip_hash).toMatch(/^[0-9a-f]{32}$/);
+      expect(inicios[0]?.['ip_hash']).toMatch(/^[0-9a-f]{32}$/);
       expect(JSON.stringify(await auditoria(db))).not.toContain('198.51.100.7');
     });
 
