@@ -22,6 +22,7 @@ export function loadCatalog(catalogDir: string): RawCatalog {
     cotas: read('cotas-airsoft'),
     nombresPiezas: read('nombres-piezas'),
     replicasWeb: read('replicas-web-assets'),
+    semillaM4Tanda1: read('semilla-m4-tanda1'),
     piezas: Object.fromEntries(PIECE_FILES.map((name) => [name, read(name)])),
   };
 }

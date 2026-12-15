@@ -17,6 +17,7 @@ import {
 } from '@taller6mm/domain';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
+import type { z } from 'zod';
 import { SEARCH_TABLE } from '../busqueda.ts';
 import * as core from '../core.ts';
 import {
@@ -27,6 +28,7 @@ import {
   PiezasFileSchema,
   PlataformasFileSchema,
   type RawCatalog,
+  SemillaM4Tanda1Schema,
 } from './sources.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
@@ -156,6 +158,28 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
     note,
   });
 
+/** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
+type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number];
+export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
+  const unit = c.unidad === 'count' ? 'count' : 'mm';
+  if (c.valor === null) return { ...pending(subjectType, subjectId, c.clave, c.nota), unit } as const;
+  const inches = c.unidad === 'in';
+  return dim({
+    subjectType,
+    subjectId,
+    key: c.clave,
+    value: inches ? Number((c.valor * 25.4).toFixed(2)) : c.valor,
+    min: null,
+    max: null,
+    unit,
+    status: 'cited',
+    sources: [c.fuente ?? ''],
+    confidence: confidence(c.confianza),
+    checkedOn: c.fecha_consulta as IsoDate,
+    note: [inches ? `Publicado como ${c.valor} in.` : null, c.nota].filter(Boolean).join(' ') || null,
+  });
+}
+
 // --- Construcción ---------------------------------------------------------------------------------
 
 const DEMO_CLEANUP = [
@@ -185,6 +209,7 @@ function parseAll(raw: RawCatalog) {
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
     nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
     replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
+    semilla: SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1),
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -214,6 +239,13 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   for (const p of src.plataformas.plataformas)
     for (const b of cleanBrands(p.fabricantes)) platformBrandPairs.add(`${p.id}\t${noteBrand(b)}`);
   for (const f of src.familias) for (const b of cleanBrands(f.marcas_ejemplo)) noteBrand(b);
+  for (const b of src.semilla.marcas) noteBrand(b);
+  /** La marca de una réplica o accesorio de la semilla debe estar declarada en `marcas` (no se crean al vuelo). */
+  const declaredBrand = (name: string) => {
+    const id = slugify(name);
+    if (!brandNames.has(id)) throw new Error(`La marca «${name}» no está declarada en la semilla`);
+    return id;
+  };
   // Las réplicas con modelo 3D web no tienen fabricante conocido: se asocian a la marca «desconocida».
   if (src.replicasWeb.length) brandNames.set(MARCA_DESCONOCIDA.id, MARCA_DESCONOCIDA.nombre);
   add(
@@ -394,6 +426,24 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       isDemo: true,
     });
   }
+  // Réplicas de la semilla de fichas citadas: fuente de fabricante en cada una; T0 hasta que haya modelo; siempre demo.
+  const dimensionRowsSemilla: Insert<typeof core.dimensions>[] = [];
+  for (const r of src.semilla.replicas) {
+    if (!platformIds.has(r.plataforma)) throw new Error(`La réplica «${r.id}» cuelga de una plataforma inexistente`);
+    replicaRows.push({
+      id: r.id,
+      platformId: r.plataforma,
+      brandId: declaredBrand(r.marca),
+      model: r.modelo,
+      mechanism: r.mecanismo,
+      level: 'T0',
+      sourceUrl: r.fuente.url,
+      sourceCheckedOn: r.fuente.fecha_consulta,
+      notes: r.notas,
+      isDemo: true,
+    });
+    for (const c of r.cotas) dimensionRowsSemilla.push(cotaSemilla('replica', r.id, c));
+  }
   add(core.replicas, replicaRows);
 
   // Piezas generadas, sus interfaces y sus activos (solo referencias).
@@ -499,6 +549,30 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
       }
     }
   }
+  // Accesorios de la semilla de fichas citadas.
+  for (const a of src.semilla.accesorios) {
+    if (!familyIds.has(a.familia)) throw new Error(`El accesorio «${a.id}» cuelga de una familia inexistente`);
+    partRows.push({
+      id: a.id,
+      partFamilyId: a.familia,
+      generatorFamily: null,
+      name: a.nombre,
+      displayName: a.nombre,
+      poseOf: null,
+      poseLabel: null,
+      kind: a.tipo === 'part' ? 'part' : a.tipo,
+      brandId: declaredBrand(a.marca),
+      level: 'T0',
+      parameters: null,
+      notes: a.notas,
+      isDemo: true,
+    });
+    for (const interfaceId of new Set(a.requiere))
+      partInterfaceRows.push({ partId: a.id, interfaceId, role: 'requires' });
+    for (const interfaceId of new Set(a.ofrece)) partInterfaceRows.push({ partId: a.id, interfaceId, role: 'offers' });
+    for (const c of a.cotas) dimensionRows.push(cotaSemilla('part', a.id, c));
+  }
+  dimensionRows.push(...dimensionRowsSemilla);
   // Las poses referencian a su pieza: la pieza va antes (la FK se comprueba al final de cada INSERT por lotes).
   add(
     core.parts,
@@ -625,6 +699,19 @@ export function buildSearchSeed(raw: RawCatalog): Seed {
       [r.descripcion, plataforma.nombre, ...(ALIAS_BUSQUEDA[plataforma.id] ?? [])].join(' '),
     );
   }
+  // Réplicas y accesorios de la semilla de fichas citadas.
+  for (const r of src.semilla.replicas) {
+    const plataforma = src.plataformas.plataformas.find((p) => p.id === r.plataforma);
+    row(
+      'replica',
+      r.id,
+      `${r.marca} ${r.modelo}`,
+      r.marca,
+      r.modelo,
+      [plataforma?.nombre ?? '', r.mecanismo ?? ''].join(' '),
+    );
+  }
+  for (const a of src.semilla.accesorios) row('part', a.id, a.nombre, a.marca, a.modelo, a.familia);
   for (const i of src.interfaces) row('interface', i.id, i.nombre, '', '', i.tipo);
   const counts = new Map<string, number>();
   for (const [, file] of src.piezas) for (const p of file.piezas) counts.set(p.id, (counts.get(p.id) ?? 0) + 1);

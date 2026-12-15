@@ -1,0 +1,1220 @@
+{
+  "esquema": "semilla-m4-tanda1/v1",
+  "titulo": "Semilla Fase 2, tanda 1: réplicas M4/AR AEG y accesorios con ficha oficial citada",
+  "generado": "2026-12-15",
+  "nota": "Datos de ejemplo (is_demo) hasta verificación humana. Solo fichas públicas de fabricante, a ritmo bajo y respetando robots.txt. Lo que no está en la fuente es null con bandera. Sin textos ni imágenes ajenas: solo hechos (cotas, URL, fecha). Marcas y modelos como nombres referenciales.",
+  "fuentes_descartadas": [
+    {
+      "fuente": "icsbb.com (ICS)",
+      "motivo": "robots.txt con Content-Signal ai-train=no y Disallow: / para agentes no listados: no se procesa."
+    },
+    {
+      "fuente": "classicarmy.com (Classic Army)",
+      "motivo": "Las fichas devuelven 404 (la web cambió de plataforma); sin datos."
+    },
+    {
+      "fuente": "magpul.com",
+      "motivo": "robots.txt responde 403: se descarta."
+    },
+    {
+      "fuente": "unitytactical.com (fichas de producto)",
+      "motivo": "Las fichas responden 403: se descarta."
+    },
+    {
+      "fuente": "specna-arms.com",
+      "motivo": "Redirige a un tercero (onlyairsoft.com), que es una tienda: no es ficha del fabricante."
+    },
+    {
+      "fuente": "G&G Armament",
+      "motivo": "No se localizó el dominio oficial de fichas."
+    },
+    {
+      "fuente": "aps-concept.com product_id=53 y 61",
+      "motivo": "Producto retirado («Product not found!»)."
+    },
+    {
+      "fuente": "holosun.com/products/hs403b",
+      "motivo": "404."
+    }
+  ],
+  "marcas": ["Tokyo Marui", "APS", "Holosun", "Vector Optics", "Vortex Optics", "Streamlight", "SureFire"],
+  "replicas": [
+    {
+      "id": "tokyo-marui-m4a1-carbine-next-gen",
+      "plataforma": "m4a1",
+      "marca": "Tokyo Marui",
+      "modelo": "M4A1 Carbine (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/202",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante (electric/nextgeneration/202). Peso publicado: 2.970 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 777,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/202",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 861,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/202",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 con el stock extendido, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 364,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/202",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 82,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/202",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-sopmod-m4-next-gen",
+      "plataforma": "m4a1",
+      "marca": "Tokyo Marui",
+      "modelo": "SOPMOD M4 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante (electric/nextgeneration/201). Peso publicado: 3.270 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 803,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 878,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 con el stock extendido, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 364,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 82,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-m4a1-carbine-standard",
+      "plataforma": "m4a1",
+      "marca": "Tokyo Marui",
+      "modelo": "M4A1 Carbine (Standard Type, スタンダードタイプ)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante (electric/standard/40). Peso publicado: 2.950 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 767,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 851,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 con el stock extendido, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 364,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 68,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-m4-s-system-standard",
+      "plataforma": "m4a1",
+      "marca": "Tokyo Marui",
+      "modelo": "M4 S-System (Standard Type)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/37",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante (electric/standard/37). Peso publicado: 3.400 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 768,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/37",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 850,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/37",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 con el stock extendido, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 364,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/37",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 68,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/37",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-m4a1-mws",
+      "plataforma": "mws",
+      "marca": "Tokyo Marui",
+      "modelo": "M4A1 MWS (gas blowback)",
+      "mecanismo": "GBBR",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante (gas/machinegun/409). Es GBBR, no AEG: entra porque comparte plataforma de accesorios AR. Peso publicado: 2.970 g con cargador vacío.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 777,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 854,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "全長 con el stock a su máxima extensión."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 250,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 35,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "35 + 1 (una en la recámara)."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-m4a1-evolt",
+      "plataforma": "m4a1",
+      "marca": "Tokyo Marui",
+      "modelo": "M4A1 Carbine (EVOLT, エボルト)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante (electric/evolt/527). La ficha recoge dos configuraciones (cañón de 14,5 in y de 11,5 in) con un único valor de «銃身長»; peso publicado: 2.700 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída) · configuración 14,5 in",
+          "valor": 777,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "【14.5インチ】全長."
+        },
+        {
+          "clave": "longitud total (culata extendida) · configuración 14,5 in",
+          "valor": 858,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "【14.5インチ】全長 con el stock a su máxima extensión."
+        },
+        {
+          "clave": "longitud total (culata retraída) · configuración 11,5 in",
+          "valor": 660,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "【11.5インチ】全長."
+        },
+        {
+          "clave": "longitud total (culata extendida) · configuración 11,5 in",
+          "valor": 742,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "【11.5インチ】全長 con el stock a su máxima extensión."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 229,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "銃身長 de la ficha: un único valor para las dos configuraciones, sin aclarar a cuál se refiere."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 81,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "装弾数."
+        }
+      ]
+    },
+    {
+      "id": "aps-m4a1-style-ebb-v2",
+      "plataforma": "m4a1",
+      "marca": "APS",
+      "modelo": "M4A1 Style EBB V2 Gear Box",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://aps-concept.com/index.php?product_id=43&route=product%2Fproduct",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2,99 kg. Cuerpo y cargador metálicos; culata, empuñadura y guardamanos de plástico. Energía publicada: 7,4 V a 11,1 V LiPo (conector mini Tamiya). Caja de cambios «Silver Gear Box» con casquillos de 8 mm (la ficha no dice versión V2/V3 de forma inequívoca: el nombre incluye «V2»).",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha publica «Length 84cm(L) x 23cm(H) x 7cm(W)» sin aclarar si son medidas de la réplica o del embalaje, y otros modelos del mismo catálogo con 84 cm son de longitud muy distinta: no se usa."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha publica «Length 84cm(L) x 23cm(H) x 7cm(W)» sin aclarar si son medidas de la réplica o del embalaje, y otros modelos del mismo catálogo con 84 cm son de longitud muy distinta: no se usa."
+        },
+        {
+          "clave": "longitud del cañón exterior",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica la longitud del cañón."
+        },
+        {
+          "clave": "diámetro del cañón interno (publicado)",
+          "valor": 6.04,
+          "unidad": "mm",
+          "fuente": "https://aps-concept.com/index.php?product_id=43&route=product%2Fproduct",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "«Inner barrel size: 6.04mm»: el diámetro, no la longitud."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 300,
+          "unidad": "count",
+          "fuente": "https://aps-concept.com/index.php?product_id=43&route=product%2Fproduct",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "«Magazine Capacity : 300 Rounds»."
+        }
+      ]
+    },
+    {
+      "id": "aps-m4-cqb-style-kompetitor",
+      "plataforma": "m4a1",
+      "marca": "APS",
+      "modelo": "M4 CQB Style Kompetitor Black",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=62",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2,8 kg. Cuerpo de plástico y guardamanos RIS con 4 raíles incluido; caja de cambios «HYBRiD». Energía publicada: 8,4 V Ni-MH.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha publica «Length 84cm(L) x 23cm(H) x 7cm(W)» sin aclarar si son medidas de la réplica o del embalaje, y otros modelos del mismo catálogo con 84 cm son de longitud muy distinta: no se usa."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha publica «Length 84cm(L) x 23cm(H) x 7cm(W)» sin aclarar si son medidas de la réplica o del embalaje, y otros modelos del mismo catálogo con 84 cm son de longitud muy distinta: no se usa."
+        },
+        {
+          "clave": "longitud del cañón exterior",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica la longitud del cañón."
+        },
+        {
+          "clave": "diámetro del cañón interno (publicado)",
+          "valor": 6.08,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=62",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "«Inner barrel size: 6.08mm»: el diámetro, no la longitud."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 300,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=62",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "«Magazine Capacity : 300 Rounds»."
+        },
+        {
+          "clave": "raíles del guardamanos RIS (publicados)",
+          "valor": 4,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=62",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "«The included tactical RIS Hand Guard has 4 RIS Rails»: número de raíles, sin longitud."
+        }
+      ]
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "holosun-hs407k-x2",
+      "nombre": "Holosun HS407K-X2",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS407K-X2",
+      "tipo": "accessory",
+      "requiere": ["huella-holosun-k"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs407k-x2",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Montaje directo «Holosun K Footprint». Peso publicado: 1 oz. Reticle de la ficha: 6 MOA; el título de la página dice «2 MOA» (incoherencia de la fuente: no se usa).",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 1.6,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407k-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 0.98,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407k-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 0.95,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407k-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 0.58,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407k-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Window size .58\" × 0.77\"."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 0.77,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407k-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Window size .58\" × 0.77\"."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs407c-x2",
+      "nombre": "Holosun HS407C-X2",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS407C-X2",
+      "tipo": "accessory",
+      "requiere": ["huella-rmr"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs407c-x2",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Huella RMR: sobre una M4 necesita una montura o adaptador a Picatinny (pieza aparte). Peso publicado: 1,5 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 1.78,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.15,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.15,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 0.91,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Window size 0.91\" × 0.63\"."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 0.63,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x2",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Window size 0.91\" × 0.63\"."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs515gm",
+      "nombre": "Holosun HS515GM",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS515GM",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs515gm",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Montaje directo a raíl Picatinny (QD). Peso publicado: 3,74 oz. Hay otra página de Holosun con 2,73 × 1,53 × 1,61 in: se usa la ficha del producto.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 2.75,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515gm",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.43,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515gm",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.63,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515gm",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ventana · diámetro",
+          "valor": 0.78,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515gm",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": null
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs510c",
+      "nombre": "Holosun HS510C",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS510C",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs510c",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Montaje directo a raíl Picatinny (QD). Peso publicado: 4,94 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 3.3,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs510c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.68,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs510c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.78,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs510c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 0.91,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs510c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Window size 0.91\" × 1.26\"."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 1.26,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs510c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Window size 0.91\" × 1.26\"."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hm3x",
+      "nombre": "Holosun HM3X",
+      "familia": "magnificador",
+      "marca": "Holosun",
+      "modelo": "HM3X",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hm3x",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Aumento 3x con montura abatible QD a raíl Picatinny. Peso publicado: 9,8 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 4,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.7,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 2.5,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "La ficha publica «Body» como tres cifras sin etiquetar el eje; se asigna el orden largo × ancho × alto, que es el habitual de esa ficha."
+        },
+        {
+          "clave": "distancia de ojo",
+          "valor": 70,
+          "unidad": "mm",
+          "fuente": "https://www.holosun.com/products/hm3x",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Eye Relief «70mm»."
+        }
+      ]
+    },
+    {
+      "id": "vector-optics-scrapper-1x22",
+      "nombre": "Vector Optics Scrapper 1x22 (SCRD-45)",
+      "familia": "red-dot",
+      "marca": "Vector Optics",
+      "modelo": "Scrapper 1x22 (SCRD-45)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913", "weaver"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.vectoroptics.com/red-dot-sight/Scrapper-1x22-Red-Dot-Sight-SCRD-45.html",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Raíl «Weaver & picatinny». Peso neto publicado: 140 g. Rango de ajuste: la ficha dice «≥ 90 MOA» en la tabla y «más de 45 MOA» en el resumen (incoherente: no se usa).",
+      "cotas": [
+        {
+          "clave": "altura de la base al centro del punto",
+          "valor": 40.4,
+          "unidad": "mm",
+          "fuente": "https://www.vectoroptics.com/red-dot-sight/Scrapper-1x22-Red-Dot-Sight-SCRD-45.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "«Co-Witness Design: 40.4mm /1.59 in Height from Base to Red Dot Center»."
+        },
+        {
+          "clave": "diámetro del objetivo",
+          "valor": 22,
+          "unidad": "mm",
+          "fuente": "https://www.vectoroptics.com/red-dot-sight/Scrapper-1x22-Red-Dot-Sight-SCRD-45.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Objective Lens Dia."
+        },
+        {
+          "clave": "largo del cuerpo",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica la longitud."
+        }
+      ]
+    },
+    {
+      "id": "vector-optics-scrapper-1x25",
+      "nombre": "Vector Optics Scrapper 1x25 (SCRD-46)",
+      "familia": "red-dot",
+      "marca": "Vector Optics",
+      "modelo": "Scrapper 1x25 (SCRD-46)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913", "weaver"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.vectoroptics.com/red-dot-sight/Scrapper-1x25-Red-Dot-Sight-SCRD-46.html",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Raíl «Weaver & picatinny». Peso neto publicado: 190 g.",
+      "cotas": [
+        {
+          "clave": "diámetro del objetivo",
+          "valor": 25,
+          "unidad": "mm",
+          "fuente": "https://www.vectoroptics.com/red-dot-sight/Scrapper-1x25-Red-Dot-Sight-SCRD-46.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Objective Lens Dia."
+        },
+        {
+          "clave": "altura de la base al centro del punto",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha consultada no la publica."
+        },
+        {
+          "clave": "largo del cuerpo",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica la longitud."
+        }
+      ]
+    },
+    {
+      "id": "vortex-crossfire-red-dot",
+      "nombre": "Vortex Crossfire Red Dot",
+      "familia": "red-dot",
+      "marca": "Vortex Optics",
+      "modelo": "Crossfire Red Dot",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://vortexoptics.com/vortex-crossfire-2-moa-red-dot.html",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Peso publicado: 5,2 oz; montura «Skeletonized». La ficha no indica interfaz de montaje ni objetivo: sin interfaz asignada.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 2.5,
+          "unidad": "in",
+          "fuente": "https://vortexoptics.com/vortex-crossfire-2-moa-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length «2.5 inches»."
+        }
+      ]
+    },
+    {
+      "id": "vortex-sparc-ii-red-dot",
+      "nombre": "Vortex SPARC II Red Dot",
+      "familia": "red-dot",
+      "marca": "Vortex Optics",
+      "modelo": "SPARC II Red Dot",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Peso publicado: 5,9 oz. La ficha no indica la interfaz de montaje: sin interfaz asignada.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 3.1,
+          "unidad": "in",
+          "fuente": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length «3.1 inches»."
+        },
+        {
+          "clave": "diámetro del objetivo",
+          "valor": 22,
+          "unidad": "mm",
+          "fuente": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Objective Lens Diameter «22 mm»."
+        },
+        {
+          "clave": "altura de montura disponible · 18 mm",
+          "valor": 18,
+          "unidad": "mm",
+          "fuente": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "Una de las cuatro alturas de montura citadas en la descripción de la página."
+        },
+        {
+          "clave": "altura de montura disponible · 21 mm",
+          "valor": 21,
+          "unidad": "mm",
+          "fuente": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "Una de las cuatro alturas de montura citadas en la descripción de la página."
+        },
+        {
+          "clave": "altura de montura disponible · 37 mm",
+          "valor": 37,
+          "unidad": "mm",
+          "fuente": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "Una de las cuatro alturas de montura citadas en la descripción de la página."
+        },
+        {
+          "clave": "altura de montura disponible · 40 mm",
+          "valor": 40,
+          "unidad": "mm",
+          "fuente": "https://vortexoptics.com/vortex-sparc-2-red-dot.html",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "Una de las cuatro alturas de montura citadas en la descripción de la página."
+        }
+      ]
+    },
+    {
+      "id": "streamlight-tlr-1-hl",
+      "nombre": "Streamlight TLR-1 HL",
+      "familia": "linterna",
+      "marca": "Streamlight",
+      "modelo": "TLR-1 HL",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.streamlight.com/products/detail/tlr-1-hl",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Incluye llaves para raíles tipo Glock y MIL-STD-1913 (Picatinny). 1.000 lúmenes; peso máximo publicado: 122,47 g.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 86.1,
+          "unidad": "mm",
+          "fuente": "https://www.streamlight.com/products/detail/tlr-1-hl",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length (Max) «3.39 inches (8.61 centimeters)»."
+        }
+      ]
+    },
+    {
+      "id": "streamlight-tlr-1-hl-x",
+      "nombre": "Streamlight TLR-1 HL-X",
+      "familia": "linterna",
+      "marca": "Streamlight",
+      "modelo": "TLR-1 HL-X",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.streamlight.com/products/detail/tlr-1-hl-x",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "1.500 lúmenes con SL-B9; peso máximo publicado: 147,13 g. La ficha dice «llaves para raíles de pistolas completas y compactas»: no cita Picatinny, sin interfaz asignada.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 87.6,
+          "unidad": "mm",
+          "fuente": "https://www.streamlight.com/products/detail/tlr-1-hl-x",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length (max) «3.45 inches (8.76 centimeters)»."
+        }
+      ]
+    },
+    {
+      "id": "streamlight-protac-rail-mount-hl-x",
+      "nombre": "Streamlight ProTac Rail Mount HL-X",
+      "familia": "linterna",
+      "marca": "Streamlight",
+      "modelo": "ProTac Rail Mount HL-X",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913", "mlok"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.streamlight.com/products/detail/protac-rail-mount-hl-x",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Montura fija para Picatinny o la montura M-LOK incluida. 1.000 lúmenes; peso máximo publicado: 195,61 g.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 137.9,
+          "unidad": "mm",
+          "fuente": "https://www.streamlight.com/products/detail/protac-rail-mount-hl-x",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length (Max) «5.43 inches (13.79 centimeters)»."
+        }
+      ]
+    },
+    {
+      "id": "surefire-m600df",
+      "nombre": "SureFire M600DF Scout Light",
+      "familia": "linterna",
+      "marca": "SureFire",
+      "modelo": "M600DF Scout Light",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.surefire.com/m600df-scout-light-weaponlight/",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Montura M75 de tornillo a raíl MIL-STD-1913. 1.500 lúmenes (SF18650B); peso con baterías: 146 g.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 141,
+          "unidad": "mm",
+          "fuente": "https://www.surefire.com/m600df-scout-light-weaponlight/",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length «5.56 in (14.1 cm)»."
+        },
+        {
+          "clave": "diámetro del bisel",
+          "valor": 1.125,
+          "unidad": "in",
+          "fuente": "https://www.surefire.com/m600df-scout-light-weaponlight/",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Bezel diameter «1.125 in (2.9 cm)»."
+        }
+      ]
+    },
+    {
+      "id": "surefire-m300c",
+      "nombre": "SureFire M300C WeaponLight",
+      "familia": "linterna",
+      "marca": "SureFire",
+      "modelo": "M300C WeaponLight",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://surefire.com/products/product/illumination/weapon-lights/m300c",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Montura M75 integral a raíl MIL-STD-1913. 500 lúmenes; peso con baterías: 116 g.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 104,
+          "unidad": "mm",
+          "fuente": "https://surefire.com/products/product/illumination/weapon-lights/m300c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Length «4.1 in (10.4 cm)»."
+        },
+        {
+          "clave": "diámetro del bisel",
+          "valor": 1.125,
+          "unidad": "in",
+          "fuente": "https://surefire.com/products/product/illumination/weapon-lights/m300c",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "Bezel diameter «1.125 in (2.9 cm)»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-m4a1-mws-spare-magazine",
+      "nombre": "Tokyo Marui M4A1 MWS Spare Magazine (M4A1 MWS用スペアマガジン)",
+      "familia": "cargador-gbbr",
+      "marca": "Tokyo Marui",
+      "modelo": "M4A1 MWS Spare Magazine (M4A1 MWS用スペアマガジン)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/362",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Cargador de gas para la M4A1 MWS. La página no publica dimensiones; la compatibilidad con otras réplicas queda pendiente.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 35,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/1/362",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "alta",
+          "nota": "装弾数35発."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El fabricante no publica la longitud del cargador."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-gas-m4a1-20-round-short-magazine",
+      "nombre": "Tokyo Marui Gas M4A1 20-Round Short Magazine (ガスM4A1シリーズ用20連ショートマガジン)",
+      "familia": "cargador-gbbr",
+      "marca": "Tokyo Marui",
+      "modelo": "Gas M4A1 20-Round Short Magazine (ガスM4A1シリーズ用20連ショートマガジン)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Dato leído solo en el listado de opciones del fabricante, no en una ficha propia: confianza media. Sin dimensiones.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 20,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/1",
+          "fecha_consulta": "2026-12-15",
+          "confianza": "media",
+          "nota": "20連 según el listado de opciones de Tokyo Marui (sin página de detalle consultada)."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El fabricante no publica la longitud del cargador."
+        }
+      ]
+    },
+    {
+      "id": "aps-slim-buffer-tube-asr-m4",
+      "nombre": "APS Slim Buffer Tube for ASR M4 AEG",
+      "familia": "tubo-culata",
+      "marca": "APS",
+      "modelo": "Slim Buffer tube for ASR M4 AEG (EE111)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://aps-concept.com/index.php?product_id=1737&route=product%2Fproduct",
+        "fecha_consulta": "2026-12-15"
+      },
+      "notas": "Ficha oficial. «Suitable for ASR / TM series AEG». La ficha da «diameter: 26.5cm, long: 12.5cm» para el compartimento: 26,5 cm de diámetro es imposible, así que ninguna cifra se usa.",
+      "cotas": [
+        {
+          "clave": "longitud del compartimento",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "Cifras de la ficha incoherentes (diámetro 26,5 cm)."
+        },
+        {
+          "clave": "diámetro del compartimento",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "Cifras de la ficha incoherentes (diámetro 26,5 cm)."
+        }
+      ]
+    }
+  ]
+}
