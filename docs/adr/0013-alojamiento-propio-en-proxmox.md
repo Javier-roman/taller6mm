@@ -3,6 +3,14 @@
 - **Estado:** Propuesta (11-12-2026). Pendiente del OK de Javi sobre los puntos de la sección «Decisiones abiertas».
 - **Modifica:** ADR-0001 (stack de plataforma) y ADR-0008 (entornos). Los demás apartados de ambos siguen vigentes.
 
+## Estado de M1 (capa de plataforma, 15-12-2026)
+
+La decisión sigue en **Propuesta**; M1 no depende de ella porque no cambia el despliegue actual. Hecho en la rama `feat/m1-capa-plataforma`:
+paquete `@taller6mm/platform` con las interfaces `AlmacenDatos` (forma de D1), `AlmacenObjetos`, `Cola` y `Reloj`; implementación de
+Cloudflare (D1 tal cual, R2 y Queues por adaptador) y de Node (`node:sqlite`, sistema de ficheros, cola en tabla); una misma batería
+de pruebas contra ambas, y las consultas del catálogo (43 pruebas) ejecutadas también sobre SQLite con las migraciones y semillas reales.
+Detalle y pendientes en `docs/informes/plan-migracion-servidor.md` (sección «Estado de M1»).
+
 ## Contexto
 
 Javi dispone de un servidor Proxmox propio, potente, con capacidad de sobra para una web exigente y para servir al público. La idea es

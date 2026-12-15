@@ -16,17 +16,11 @@ import {
   type PublicationState,
   SLUG_RE,
 } from '@taller6mm/domain';
+import type { LectorDatos } from '@taller6mm/platform';
 import { z } from 'zod';
 
-/** Lo mínimo de D1 que se usa aquí (facilita los tests con dobles; `D1Database` lo cumple). */
-export interface Db {
-  prepare(query: string): {
-    bind(...values: unknown[]): {
-      all<T = unknown>(): Promise<{ results: T[] }>;
-      first<T = unknown>(): Promise<T | null>;
-    };
-  };
-}
+/** Lo mínimo de la base que se usa aquí: la capa de plataforma (`LectorDatos`), que D1 y SQLite de Node cumplen. */
+export type Db = LectorDatos;
 export interface Bases {
   core: Db;
   busqueda: Db;

@@ -8,6 +8,8 @@
 // public/assets/armeria/ (scripts/armeria/vistas.mjs local) o el 404 de Astro hacen el resto.
 // Lógica pura, sin E/S propia: se prueba con un bucket falso (vistas.test.ts).
 
+import type { LectorObjetos, ObjetoLeido } from '@taller6mm/platform';
+
 export const PREFIJO_VISTAS = '/assets/armeria';
 /** Un año e `immutable`: la ruta cambia cuando cambia el contenido. */
 export const CACHE_INMUTABLE = 'public, max-age=31536000, immutable';
@@ -51,15 +53,9 @@ export async function hashConjunto(sha256PorArchivo: Readonly<Record<string, str
   return hex.slice(0, LONGITUD_HASH);
 }
 
-/** Lo mínimo que usamos de `R2ObjectBody`, para probar sin workerd. */
-export interface ObjetoVista {
-  readonly body: ReadableStream<Uint8Array> | null;
-  readonly httpEtag: string;
-  readonly size: number;
-}
-export interface CubetaVistas {
-  get(clave: string): Promise<ObjetoVista | null>;
-}
+/** Lo mínimo de un objeto del almacén (`R2ObjectBody` lo cumple): contrato de `@taller6mm/platform`. */
+export type ObjetoVista = ObjetoLeido;
+export type CubetaVistas = LectorObjetos;
 
 /** ¿El `If-None-Match` del cliente acepta esta ETag? (comparación débil, lista o `*`). */
 function coincide(ifNoneMatch: string | null, etag: string): boolean {
