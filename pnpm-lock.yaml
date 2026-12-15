@@ -370,6 +370,9 @@ importers:
       '@taller6mm/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@taller6mm/platform':
+        specifier: workspace:*
+        version: link:../../packages/platform
       '@taller6mm/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -467,6 +470,9 @@ importers:
       '@taller6mm/domain':
         specifier: workspace:*
         version: link:../domain
+      '@taller6mm/platform':
+        specifier: workspace:*
+        version: link:../platform
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(@opentelemetry/api@1.9.1)

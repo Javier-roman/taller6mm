@@ -25,6 +25,8 @@ export interface SentenciaEnlazada {
   all<T = unknown>(): Promise<{ results: T[] }>;
   /** Primera fila, o `null` (nunca `undefined`) si no hay ninguna. */
   first<T = unknown>(): Promise<T | null>;
+  /** Valor de una columna de la primera fila (como `first(columna)` de D1), o `null` si no hay fila. */
+  first<T = unknown>(columna: string): Promise<T | null>;
   run(): Promise<ResultadoEjecucion>;
 }
 /** Lo mínimo que usan las consultas de solo lectura (facilita los dobles en los tests). */

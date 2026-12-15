@@ -27,9 +27,14 @@ class Enlazada implements SentenciaEnlazada {
   async all<T = unknown>() {
     return { results: this.sentencia.all(...this.valores).map((f) => plana<T>(f)) };
   }
-  async first<T = unknown>(): Promise<T | null> {
+  async first<T = unknown>(columna?: string): Promise<T | null> {
     const fila = this.sentencia.get(...this.valores);
-    return fila === undefined ? null : plana<T>(fila);
+    if (fila === undefined) return null;
+    const plano = plana<Record<string, unknown>>(fila);
+    if (columna === undefined) return plano as T;
+    // D1 lanza si la columna no existe; aquí también (no se devuelve undefined en silencio).
+    if (!(columna in plano)) throw new Error(`No existe la columna ${columna}`);
+    return plano[columna] as T;
   }
   async run(): Promise<ResultadoEjecucion> {
     return this.ejecutar();

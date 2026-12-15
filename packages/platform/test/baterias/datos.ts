@@ -34,6 +34,12 @@ export function probarAlmacenDatos(nombre: string, fabrica: () => Promise<Almace
       expect(await db.prepare('SELECT slug FROM piezas WHERE slug = ?').bind('a').first()).toEqual({ slug: 'a' });
     });
 
+    test('first(columna) devuelve el valor de esa columna, o null sin filas', async () => {
+      const db = await preparar();
+      expect(await db.prepare('SELECT count(*) AS n FROM piezas').first<number>('n')).toBe(0);
+      expect(await db.prepare('SELECT mm FROM piezas WHERE id = ?').bind(9).first<number>('mm')).toBeNull();
+    });
+
     test('los parámetros enlazados neutralizan la inyección', async () => {
       const db = await preparar();
       const hostil = `x'); DROP TABLE piezas; --`;

@@ -1,9 +1,10 @@
 // Puente entre el Worker y las consultas del catálogo: bases D1 y URLs absolutas.
 import type { Bases } from '@taller6mm/db/consultas';
+import type { AlmacenDatos } from '@taller6mm/platform';
 
 interface Bindings {
-  CORE: D1Database;
-  BUSQUEDA: D1Database;
+  CORE: AlmacenDatos;
+  BUSQUEDA: AlmacenDatos;
 }
 
 export const basesDe = (env: Bindings): Bases => ({ core: env.CORE, busqueda: env.BUSQUEDA });

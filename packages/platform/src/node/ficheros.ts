@@ -10,18 +10,25 @@ const esNoExiste = (e: unknown): boolean =>
   typeof e === 'object' && e !== null && 'code' in e && (e.code === 'ENOENT' || e.code === 'ENOTDIR');
 
 /** Flujo web con contrapresión a partir de un flujo de Node (`Readable.toWeb` devuelve un tipo incompatible con el global). */
-function aFlujoWeb(origen: AsyncIterable<Buffer>): ReadableStream<Uint8Array> {
-  const it = origen[Symbol.asyncIterator]();
-  return new ReadableStream<Uint8Array>({
-    async pull(control) {
-      const r = await it.next();
-      if (r.done) control.close();
-      else control.enqueue(new Uint8Array(r.value));
+function aFlujoWeb(abrir: () => AsyncIterable<Buffer>): ReadableStream<Uint8Array> {
+  // El archivo se abre en la primera lectura: quien solo mira la ETag (o cancela) no deja un descriptor abierto
+  // (en Windows eso bloquearía el renombrado de la siguiente escritura).
+  let it: AsyncIterator<Buffer> | undefined;
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(control) {
+        it ??= abrir()[Symbol.asyncIterator]();
+        const r = await it.next();
+        if (r.done) control.close();
+        else control.enqueue(new Uint8Array(r.value));
+      },
+      async cancel() {
+        await it?.return?.();
+      },
+      // highWaterMark 0: no lee por adelantado, así que no abre el archivo hasta que alguien pide datos.
     },
-    async cancel() {
-      await it.return?.();
-    },
-  });
+    { highWaterMark: 0 },
+  );
 }
 
 export function almacenObjetosEnFicheros(raiz: string): AlmacenObjetos {
@@ -64,7 +71,7 @@ export function almacenObjetosEnFicheros(raiz: string): AlmacenObjetos {
     async get(clave): Promise<ObjetoLeido | null> {
       const m = await meta(clave);
       if (!m) return null;
-      return { body: aFlujoWeb(createReadStream(m.ruta)), httpEtag: m.httpEtag, size: m.size };
+      return { body: aFlujoWeb(() => createReadStream(m.ruta)), httpEtag: m.httpEtag, size: m.size };
     },
     async head(clave) {
       const m = await meta(clave);
@@ -76,7 +83,20 @@ export function almacenObjetosEnFicheros(raiz: string): AlmacenObjetos {
       // Escritura atómica: nadie lee un objeto a medias.
       const temporal = `${ruta}.${process.pid}.${Date.now()}.tmp`;
       await writeFile(temporal, valor);
-      await rename(temporal, ruta);
+      // En Windows, renombrar sobre un archivo que alguien está leyendo da EPERM un instante: se reintenta.
+      for (let intento = 1; ; intento++) {
+        try {
+          await rename(temporal, ruta);
+          break;
+        } catch (e) {
+          const code = typeof e === 'object' && e !== null && 'code' in e ? e.code : undefined;
+          if (intento >= 5 || (code !== 'EPERM' && code !== 'EBUSY')) {
+            await rm(temporal, { force: true });
+            throw e;
+          }
+          await new Promise((r) => setTimeout(r, 20 * intento));
+        }
+      }
     },
     async delete(clave) {
       await rm(rutaDe(clave), { force: true });
