@@ -46,17 +46,19 @@ export default defineConfig({
     },
   ],
   // Con E2E_BASE_URL no se lanza nada: el servidor ya está en marcha.
-  webServer: E2E_BASE_URL
-    ? undefined
+  ...(E2E_BASE_URL
+    ? {}
     : {
-        command:
-          E2E_TARGET === 'node'
-            ? `node ../../scripts/web-node.mjs e2e ${PORT}`
-            : `node ../../scripts/serve-web.mjs ${PORT}`,
-        url: `http://127.0.0.1:${PORT}/`,
-        reuseExistingServer: !CI,
-        timeout: 120_000,
-        stdout: 'ignore',
-        stderr: 'pipe',
-      },
+        webServer: {
+          command:
+            E2E_TARGET === 'node'
+              ? `node ../../scripts/web-node.mjs e2e ${PORT}`
+              : `node ../../scripts/serve-web.mjs ${PORT}`,
+          url: `http://127.0.0.1:${PORT}/`,
+          reuseExistingServer: !CI,
+          timeout: 120_000,
+          stdout: 'ignore' as const,
+          stderr: 'pipe' as const,
+        },
+      }),
 });
