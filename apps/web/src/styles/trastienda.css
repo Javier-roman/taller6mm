@@ -1,0 +1,5 @@
+/*
+ * Hoja de la Trastienda. Reutiliza el sistema de diseño (placas, controles, datos) pero con nombre propio: así su chunk no
+ * entra en el patrón `sistema.*.css` del presupuesto de /sistema y solo lo cargan las páginas /trastienda*.
+ */
+@import "./sistema.css";
