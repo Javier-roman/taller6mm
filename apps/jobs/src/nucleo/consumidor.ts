@@ -33,8 +33,10 @@ export interface OpcionesConsumidor<T> {
   plazoManejadorMs: number;
   /** Espera entre vueltas cuando la cola está vacía. */
   esperaVaciaMs?: number;
-  /** Espera inyectable (tests): por defecto `setTimeout`. Debe poder cancelarse con la señal. */
+  /** Espera de las vueltas (tests): por defecto `setTimeout`. Debe poder cancelarse con la señal. */
   dormir?: (ms: number, signal?: AbortSignal) => Promise<void>;
+  /** Temporizador del plazo del manejador (tests): aparte de `dormir` para poder falsear cada uno por separado. */
+  dormirPlazo?: (ms: number, signal?: AbortSignal) => Promise<void>;
 }
 
 export interface Consumidor {
@@ -65,13 +67,14 @@ export function crearConsumidor<T>(o: OpcionesConsumidor<T>): Consumidor {
   const tope = o.retrocesoMaxSeg ?? 900;
   const espera = o.esperaVaciaMs ?? 1000;
   const dormir = o.dormir ?? dormirReal;
+  const dormirPlazo = o.dormirPlazo ?? dormirReal;
   const parada = new AbortController();
   let bucle: Promise<void> | undefined;
   let vuelta: Promise<number> | undefined;
 
   const tratar = async (m: MensajeCola<T>): Promise<void> => {
     const plazo = new AbortController();
-    const cortar = dormir(o.plazoManejadorMs, plazo.signal).then(() => {
+    const cortar = dormirPlazo(o.plazoManejadorMs, plazo.signal).then(() => {
       if (plazo.signal.aborted) return;
       plazo.abort();
       throw new Error(`plazo del manejador agotado (${o.plazoManejadorMs} ms)`);

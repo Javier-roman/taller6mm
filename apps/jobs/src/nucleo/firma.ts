@@ -53,7 +53,8 @@ export async function firmar(secreto: string, datos: DatosFirma): Promise<string
 export async function verificarFirma(secreto: string, datos: DatosFirma, firma: string): Promise<boolean> {
   if (!firma.startsWith('v1=')) return false;
   const bytes = deHex(firma.slice(3));
-  if (!bytes || bytes.length !== 32) return false;
+  if (!bytes) return false;
+  if (bytes.length !== 32) return false;
   const k = await importar(secreto, 'verify');
   return crypto.subtle.verify('HMAC', k, bytes, codificador.encode(cadena(datos)));
 }

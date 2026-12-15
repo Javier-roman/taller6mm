@@ -61,7 +61,7 @@ export function crearApiIngesta(deps: DepsIngesta): Hono<{ Bindings: Conexion }>
     c.header('cache-control', 'no-store');
 
     // 1. Límite de ritmo ANTES de gastar CPU en criptografía. Por IP de conexión.
-    const ritmo = await deps.limitador.comprobar(c.env.ip ?? 'desconocida', ahora);
+    const ritmo = await deps.limitador.comprobar(c.env?.ip ?? 'desconocida', ahora);
     if (!ritmo.permitido) {
       c.header('retry-after', String(ritmo.reintentarEn));
       return falla(c, 429, 'rate_limited');
