@@ -25,6 +25,39 @@ antes de que se extienda, y por eso este plan empieza por ahí.
 | M6 | **Preview en el servidor**, en paralelo a la de Cloudflare, durante semanas; ensayo de restauración de copias | Sí | Agente |
 | M7 | **Producción**: VM aparte, revisión del `revisor-seguridad`, prueba de carga y corte con respaldo en Cloudflare | Sí | Javi decide la fecha |
 
+## Estado de M1 (15-12-2026): hecho en `feat/m1-capa-plataforma`, sin PR
+
+**Paquete `@taller6mm/platform`** (`packages/platform`). La entrada `.` es pura y apta para Workers; las implementaciones que usan `node:*` están
+solo en `./node` (nunca se reexportan desde la raíz, para no romper el bundle del Worker).
+
+| Interfaz | Cloudflare (hoy) | Node (servidor propio) |
+|---|---|---|
+| `AlmacenDatos` (forma de D1: `prepare/bind/all/first/run`, `batch` transaccional) | `D1Database` tal cual (`desdeD1`, comprobado por tipos) | `BaseDeDatosNode` sobre `node:sqlite` |
+| `AlmacenObjetos` (`get/head/put/delete/list`, claves validadas con Zod) | `desdeR2(bucket)` | `almacenObjetosEnFicheros(raiz)` (escritura atómica, ETag entre comillas, sin escapar de la raíz) |
+| `Cola<T>` / `ColaConsumible<T>` (envío con retraso, reintentos, intentos máximos, muertos, cuerpos validados con Zod) | `colaDeCloudflare` + `mensajesDeLote` (productor y consumidor push) | `colaEnBaseDeDatos`: una tabla `cola_mensajes` sobre cualquier `AlmacenDatos` (también D1) |
+| `Reloj` (`ahora()`, `relojSistema`, `relojManual`) | `relojSistema` | `relojSistema` |
+
+**Pruebas.** Una sola batería (`test/baterias/*`) que ejecutan dos configuraciones de Vitest: `vitest.workers.config.ts` (D1 y R2 reales de
+miniflare en workerd) y `vitest.node.config.ts` (SQLite y disco): 42 + 43 pruebas. Además, `packages/db/vitest.node.config.ts` ejecuta el mismo
+`test/consultas.test.ts` de C3 (búsqueda FTS5 incluida, 43 pruebas) contra SQLite de Node con las migraciones y semillas reales, mediante un
+shim de `cloudflare:test`/`cloudflare:workers`. Esto adelanta lo esencial de M3: FTS5 y el SQL del catálogo se comportan igual.
+
+**Migrado (sin cambio de comportamiento):** el tipo `Db` de `consultas.ts` (ahora `LectorDatos`), `CubetaVistas`/`ObjetoVista` de `lib/vistas.ts`
+y `Bindings` de `lib/catalogo.ts` (pasa de `D1Database` a `AlmacenDatos`). Solo tipos: `wrangler.jsonc` y el código en ejecución no cambian.
+
+**Dejado a propósito para M2** (cambiar ahí implica el adaptador de Astro, no la capa): los 11 archivos que importan `env` de `cloudflare:workers`
+(`worker.ts`, `middleware.ts`, `lib/sitio.ts`, `pages/{estado,buscar,robots.txt,sitemap.xml}`, `pages/{plataformas,replicas,accesorios}/[slug].astro`,
+`pages/api/buscar.ts`, `components/catalogo/FichaPagina.astro`) y el `queue()`/`scheduled()` del Worker `jobs` (hoy no hay colas ni cron con lógica).
+Los Durable Objects (límite de ritmo) no tienen interfaz todavía: se decidirá con la tabla SQLite de ADR-0013 cuando se toque `ritmo.ts`.
+
+**Notas y riesgos.**
+- `node:sqlite` está en Node 26 como **«release candidate» (estabilidad 1.2), no estable**. No añade dependencias; si preocupa, `better-sqlite3`
+  (compilación nativa, hoy bloqueada por `strictDepBuilds`) sustituiría solo a `node/sqlite.ts`. Hay que decidirlo antes de M4.
+- El doble de Cloudflare Queues es una simulación: prueba nuestro adaptador, no el servicio. La cola real no se ha ejercitado (no hay binding).
+- La tabla `cola_mensajes` vive en el paquete (`crearEsquemaCola`); no hay migración en `packages/db` mientras nada la use.
+- En Windows, `rename` sobre un archivo abierto da `EPERM`; el almacén de ficheros abre perezosamente y reintenta. Linux no tiene el problema.
+- Cron: pasa a temporizadores de systemd en M4; no se abstrae ahora.
+
 ## Lo que sigue funcionando igual
 
 Better Auth, Turnstile, Resend, Zod, Drizzle, el sistema de diseño, el pipeline (que además pasa a correr en el mismo servidor con GPU) y las
