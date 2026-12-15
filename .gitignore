@@ -1,6 +1,7 @@
 # Dependencias y artefactos de build
 node_modules/
 dist/
+dist-node/
 build/
 .astro/
 .wrangler/
@@ -85,3 +86,5 @@ assets-src/web/
 # Semillas SQL generadas por scripts/db-seed.mjs desde catalogo/
 packages/db/seeds/
 vr-resultados/
+.datos/
+infra/servidor-web/web.env

@@ -1,11 +1,13 @@
 ---
 // Ficha de accesorio o pieza: SSR. Cualquier fila de `parts` es una ficha (en el catálogo de demostración
 // todas son `kind = 'part'`). Slug inválido o inexistente: 404.
-import { env } from 'cloudflare:workers';
+
 import { cargarPieza } from '@taller6mm/db/consultas';
+import { entorno } from '#entorno';
 import FichaPagina from '../../components/catalogo/FichaPagina.astro';
 import { CACHE_FICHA } from '../../lib/catalogo';
 
+const env = entorno();
 export const prerender = false;
 
 const ficha = await cargarPieza(env.CORE, Astro.params['slug'] ?? '', env.ENVIRONMENT);

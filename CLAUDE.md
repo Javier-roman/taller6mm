@@ -72,6 +72,7 @@ docs              Especificación, ADRs, informes de fase, runbooks, referencias
 ## Comandos (los crea la Fase 0; mantenlos al día)
 - `pnpm dev` · `pnpm build` · `pnpm verify` (lint + typecheck + test + build) · `pnpm e2e` · `pnpm lh` · `pnpm size`
 - `pnpm db:migrate:local` · `pnpm db:seed:local` · `pnpm db:reset:local`. Lo remoto, solo con permiso explícito.
+- Servidor Node (ADR-0013, M2): `pnpm web:node` (build + SQLite en `.datos/web` + servidor), `pnpm web:node:preparar`, `pnpm web:contenedor` (Docker). e2e contra él: `E2E_TARGET=node pnpm --filter @taller6mm/web e2e` (tras `build:node`) o `E2E_BASE_URL=http://…`.
 - `pnpm --filter @taller6mm/crawler crawl --source <id>` trabaja contra fixtures; `--live` solo con permiso de Javi.
 
 ## Convenciones

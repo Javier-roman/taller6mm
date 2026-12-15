@@ -1,0 +1,23 @@
+# Contexto de build de Docker: solo código y catálogo. Nada de secretos, dependencias ni artefactos locales.
+.git
+.claude
+**/node_modules
+**/dist
+**/dist-node
+**/.astro
+**/.turbo
+**/.wrangler
+.wrangler
+.datos
+assets-src
+docs
+infra
+**/test-results
+**/playwright-report
+**/.lighthouseci
+# Secretos
+**/.env*
+**/.dev*
+**/*.pem
+**/*.key
+CLAUDE.local.md
