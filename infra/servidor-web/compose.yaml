@@ -35,7 +35,7 @@ services:
 
   # Proceso de trabajos (ADR-0013, M3c): cron en proceso, consumidor de la cola de ingesta y API interna firmada (HMAC).
   # SIN desplegar todavía. NO publica puertos y Caddy no le enruta nada (los /internal/* reciben 404 en el borde): solo es
-  # alcanzable desde contenedores de la red interna (`http://jobs:8081`). Cómo llega el crawler de GitHub Actions es decisión
+  # alcanzable desde contenedores de la red `jobs` (`http://jobs:8081`, interna y sin salida). Cómo llega el crawler de GitHub Actions es decisión
   # de M4 (túnel o Tailscale), no de este archivo. UN solo proceso: no se escala a réplicas (ver README, «Jobs»).
   jobs:
     build:
@@ -54,7 +54,8 @@ services:
       # El MISMO volumen que la web: jobs.sqlite (cola, cron, claves) vive junto a core/mercado y las copias de M3b la cubren;
       # mercado.sqlite lo escribirá este proceso en la Fase 4. Contrapartida: ve toda la carpeta de datos (README).
       - web_datos:/datos
-    networks: [interna]
+    # Red propia SIN salida a internet ni vecinos (internal: true): nadie habla con jobs hasta M4 (túnel o Tailscale se unirán aquí).
+    networks: [jobs]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -141,6 +142,8 @@ services:
 
 # Red solo de Caddy y la web: lo demás (Redis, Kuma, Netdata) no comparte red con ellos.
 networks:
+  jobs:
+    internal: true
   interna:
     ipam:
       config:

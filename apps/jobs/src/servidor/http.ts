@@ -30,7 +30,12 @@ async function leerCuerpo(req: IncomingMessage, max: number): Promise<Buffer | '
 }
 
 function responder(res: ServerResponse, estado: number, cuerpo: string): void {
-  res.writeHead(estado, { 'content-type': 'application/json', 'cache-control': 'no-store', connection: 'close' });
+  res.writeHead(estado, {
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+    connection: 'close',
+    'x-content-type-options': 'nosniff',
+  });
   res.end(cuerpo);
 }
 
@@ -38,6 +43,15 @@ export function crearServidorHttp(app: Aplicacion, o: OpcionesHttp): Server {
   const servidor = createServer({ maxHeaderSize: 16 * 1024 }, async (req, res) => {
     try {
       const metodo = req.method ?? 'GET';
+      // Antes de reservar memoria: solo se lee el cuerpo de POST /internal/ingest, y con Content-Length honesto y dentro del tope.
+      if (!SIN_CUERPO.has(metodo)) {
+        if (metodo !== 'POST' || (req.url ?? '').split('?')[0] !== '/internal/ingest') {
+          return responder(res, 404, '{"error":"not_found"}');
+        }
+        const declarado = Number(req.headers['content-length']);
+        if (!Number.isInteger(declarado) || declarado < 0) return responder(res, 411, '{"error":"length_required"}');
+        if (declarado > o.maxCuerpo) return responder(res, 413, '{"error":"payload_too_large"}');
+      }
       const cuerpo = SIN_CUERPO.has(metodo) ? Buffer.alloc(0) : await leerCuerpo(req, o.maxCuerpo);
       if (cuerpo === 'grande') return responder(res, 413, '{"error":"payload_too_large"}');
       const cabeceras = new Headers();
@@ -56,6 +70,7 @@ export function crearServidorHttp(app: Aplicacion, o: OpcionesHttp): Server {
       respuesta.headers.forEach((v, k) => {
         salida[k] = v;
       });
+      salida['x-content-type-options'] = 'nosniff';
       res.writeHead(respuesta.status, salida);
       res.end(Buffer.from(await respuesta.arrayBuffer()));
     } catch {
@@ -66,7 +81,8 @@ export function crearServidorHttp(app: Aplicacion, o: OpcionesHttp): Server {
   });
   // Un cliente lento o que no termina de mandar no retiene el proceso.
   servidor.headersTimeout = 10_000;
-  servidor.requestTimeout = 30_000;
+  servidor.requestTimeout = 10_000;
+  servidor.maxConnections = 64; // sin tope, muchas subidas lentas sin autenticar agotarían la memoria del contenedor
   servidor.keepAliveTimeout = 5_000;
   servidor.maxRequestsPerSocket = 100;
   servidor.on('clientError', (_e, socket) => {

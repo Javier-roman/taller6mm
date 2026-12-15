@@ -97,11 +97,11 @@ export function crearApiIngesta(deps: DepsIngesta): Hono<{ Bindings: Conexion }>
     if (!valida) return falla(c, 401, 'unauthorized');
 
     // 4. Anti-reenvío: solo tras verificar la firma (un atacante sin clave no puede llenar la tabla de nonces).
-    // El nonce se recuerda el doble de la ventana: cubre el desfase en ambos sentidos.
+    // El nonce se recuerda hasta que su marca deja de ser válida (marca + ventana).
     await deps.db.prepare('DELETE FROM ingesta_nonces WHERE caduca <= ?').bind(ahora).run();
     const nuevo = await deps.db
       .prepare('INSERT INTO ingesta_nonces (nonce, caduca) VALUES (?, ?) ON CONFLICT (nonce) DO NOTHING')
-      .bind(nonce, ahora + VENTANA_MARCA_SEG * 2000)
+      .bind(nonce, (marca + VENTANA_MARCA_SEG + 1) * 1000) // ligado a la marca: nunca caduca antes que ella
       .run();
     if (nuevo.meta.changes === 0) return falla(c, 401, 'unauthorized');
 

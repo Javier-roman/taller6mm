@@ -42,10 +42,18 @@ export interface ConfigJobs {
 
 const MIN_SECRETO = 32;
 
+function entero(valor: string, nombre: string, min: number, max: number): number {
+  const n = Number(valor);
+  if (!Number.isInteger(n) || n < min || n > max) throw new Error(`${nombre} debe ser un entero entre ${min} y ${max}`);
+  return n;
+}
+
 /** Lee la configuración de las variables de entorno. Falla (lanza) con valores peligrosos; nunca imprime secretos. */
 export function configDesdeEntorno(env: NodeJS.ProcessEnv): ConfigJobs {
   const environment = env['ENVIRONMENT'] || 'production';
   const secretos = [env['INGEST_SECRET'], env['INGEST_SECRET_PREVIOUS']].filter((s): s is string => Boolean(s));
+  if (env['INGEST_SECRET_PREVIOUS'] && !env['INGEST_SECRET'])
+    throw new Error('INGEST_SECRET_PREVIOUS exige INGEST_SECRET');
   for (const s of secretos) {
     if (s.length < MIN_SECRETO) throw new Error(`INGEST_SECRET debe tener al menos ${MIN_SECRETO} caracteres`);
   }
@@ -63,8 +71,12 @@ export function configDesdeEntorno(env: NodeJS.ProcessEnv): ConfigJobs {
     puerto,
     secretos,
     relojFactor: factor,
-    ...(env['JOBS_INTERVALO_CRON_MS'] ? { intervaloCronMs: Number(env['JOBS_INTERVALO_CRON_MS']) } : {}),
-    ...(env['JOBS_RETROCESO_BASE_SEG'] ? { retrocesoBaseSeg: Number(env['JOBS_RETROCESO_BASE_SEG']) } : {}),
+    ...(env['JOBS_INTERVALO_CRON_MS']
+      ? { intervaloCronMs: entero(env['JOBS_INTERVALO_CRON_MS'], 'JOBS_INTERVALO_CRON_MS', 10, 3_600_000) }
+      : {}),
+    ...(env['JOBS_RETROCESO_BASE_SEG']
+      ? { retrocesoBaseSeg: entero(env['JOBS_RETROCESO_BASE_SEG'], 'JOBS_RETROCESO_BASE_SEG', 1, 3600) }
+      : {}),
   };
 }
 

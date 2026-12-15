@@ -70,6 +70,13 @@ describe('proceso jobs (Node)', () => {
     expect(n.status).toBe(404);
   });
 
+  test('un cuerpo en otra ruta o método se rechaza antes de leerlo', async () => {
+    const { jobs } = await levantar();
+    const r = await fetch(`http://127.0.0.1:${jobs.puerto}/otra`, { method: 'POST', body: 'x' });
+    expect(r.status).toBe(404);
+    expect(r.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+
   test('un cuerpo enorme se corta con 413 sin pasar por la aplicación', async () => {
     const { jobs } = await levantar();
     // Cortar la subida a medias puede dejar al cliente sin leer el 413 (conexión reseteada): ambas cosas son un rechazo.

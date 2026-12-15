@@ -86,7 +86,7 @@
 		}
 
 		# La API interna de `jobs` (firma HMAC) nunca sale por aquí, ni aunque un día se enrute por error lo demás. 404 sin pistas.
-		handle /internal/* {
+		handle /internal* {
 			header X-Content-Type-Options nosniff
 			header Cache-Control no-store
 			respond 404
