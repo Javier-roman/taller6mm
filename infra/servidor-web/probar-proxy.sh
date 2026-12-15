@@ -40,7 +40,9 @@ case "$codigos" in
   *) mal "no hubo 429: se aceptó una IP falsificada ($codigos)" ;;
 esac
 otro="$(MSYS_NO_PATHCONV=1 docker run --rm --network "$RED" curlimages/curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' http://172.29.80.2/plataformas/m4a1)"
-espera "otro cliente (otra IP) no comparte la cuenta del bloqueado" "$otro" 200
+# Lo que importa es que NO reciba 429: sin semilla la ficha da 404 y con semilla 200, y ambos prueban que su cuenta es aparte.
+[ "$otro" != 429 ] && [ -n "$otro" ] && [ "$otro" != 000 ] && ok "otro cliente (otra IP) no comparte la cuenta del bloqueado ($otro)" \
+  || mal "otro cliente (otra IP) comparte la cuenta del bloqueado: recibido $otro"
 
 echo "Registro (sin datos personales)"
 log="$(docker compose -p "$PROYECTO" logs caddy --no-log-prefix --since 2m 2>&1 | grep 'handled request' | tail -50)"
