@@ -52,12 +52,11 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM platform_families')).toBeGreaterThanOrEqual(20);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(83);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM interfaces')).toBeGreaterThanOrEqual(89);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(140);
-    // Solo las cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida); ninguna inventada.
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(5);
-    expect(
-      await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id <> 'sin-marca' OR level <> 'T0'"),
-    ).toBe(0);
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(157);
+    // Cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida) y ocho de la semilla de fichas citadas.
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(13);
+    expect(await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id = 'sin-marca'")).toBe(5);
+    expect(await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE level <> 'T0'")).toBe(0);
   });
 
   test('todo es is_demo = 1 (nada de ejemplo sin marcar)', async () => {
@@ -174,9 +173,16 @@ describe('core sembrado', () => {
     expect(
       await count(
         env.CORE,
-        'SELECT count(*) AS n FROM parts p WHERE NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
+        'SELECT count(*) AS n FROM parts p WHERE generator_family IS NOT NULL AND NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
     ).toBe(0);
+    // Los 17 accesorios de la semilla de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
+    expect(
+      await count(
+        env.CORE,
+        'SELECT count(*) AS n FROM parts p WHERE NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
+      ),
+    ).toBe(17);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM assets WHERE publishable = 1 OR r2_key IS NOT NULL')).toBe(
       0,
     );

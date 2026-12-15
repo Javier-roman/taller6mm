@@ -6,5 +6,5 @@ import { defineConfig } from 'vitest/config';
 const shim = path.join(import.meta.dirname, 'test-node', 'shim-cloudflare-test.ts');
 export default defineConfig({
   resolve: { alias: { 'cloudflare:test': shim, 'cloudflare:workers': shim } },
-  test: { include: ['test/consultas.test.ts', 'test-node/preparar.test.ts'] },
+  test: { include: ['test/consultas.test.ts', 'test-node/**/*.test.ts'] },
 });

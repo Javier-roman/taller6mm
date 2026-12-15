@@ -142,6 +142,67 @@ export const NombresPiezasFileSchema = z.object({
   ),
 });
 
+/**
+ * `catalogo/semilla-m4-tanda1.json` (Fase 2): réplicas y accesorios con ficha citada de fabricante.
+ * Una cota con valor trae fuente https, confianza y fecha; sin esas tres cosas el archivo no valida.
+ */
+const CotaSemilla = z
+  .object({
+    clave: z.string().min(1),
+    valor: z.number().nonnegative().nullable(),
+    unidad: z.enum(['mm', 'in', 'count']),
+    fuente: z.string().url().startsWith('https://').nullable(),
+    fecha_consulta: Fecha.nullable(),
+    confianza: SpanishConfidence.nullable(),
+    nota: z.string().nullable(),
+  })
+  .superRefine((c, ctx) => {
+    const conocida = c.valor !== null;
+    if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
+      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
+    if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
+      ctx.addIssue({
+        code: 'custom',
+        message: `«${c.clave}»: una cota desconocida no lleva fuente, fecha ni confianza`,
+      });
+  });
+const FuenteSemilla = z.object({ url: z.string().url().startsWith('https://'), fecha_consulta: Fecha });
+
+export const SemillaM4Tanda1Schema = z.object({
+  esquema: z.literal('semilla-m4-tanda1/v1'),
+  generado: Fecha,
+  fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
+  marcas: z.array(z.string()),
+  replicas: z.array(
+    z.object({
+      id: z.string(),
+      plataforma: z.string(),
+      marca: z.string(),
+      modelo: z.string(),
+      mecanismo: z.string().nullable(),
+      fuente: FuenteSemilla,
+      notas: z.string(),
+      cotas: z.array(CotaSemilla),
+    }),
+  ),
+  accesorios: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      familia: z.string(),
+      marca: z.string(),
+      modelo: z.string(),
+      tipo: z.enum(['accessory', 'consumable', 'part']),
+      requiere: z.array(z.string()),
+      ofrece: z.array(z.string()),
+      fuente: FuenteSemilla,
+      notas: z.string(),
+      cotas: z.array(CotaSemilla),
+    }),
+  ),
+});
+export type SemillaM4Tanda1 = z.infer<typeof SemillaM4Tanda1Schema>;
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -159,4 +220,6 @@ export interface RawCatalog {
   replicasWeb: unknown;
   /** nombre del archivo (sin .json) → contenido */
   piezas: Record<string, unknown>;
+  /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
+  semillaM4Tanda1: unknown;
 }
