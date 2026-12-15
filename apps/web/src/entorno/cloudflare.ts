@@ -16,5 +16,6 @@ export function entorno(): EntornoWeb {
     SITE_ORIGIN: extra.SITE_ORIGIN,
     RITMO_SECRET: extra.RITMO_SECRET,
     reloj: relojSistema,
+    limitadorRitmo: undefined, // el contador en memoria del isolate (lib/ritmo.ts)
   };
 }

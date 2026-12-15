@@ -2,7 +2,8 @@
 // plataforma, expresado con los contratos de `@taller6mm/platform` y sin saber si corren en Cloudflare o en Node.
 // Hay UNA función de composición por destino (`cloudflare.ts` y `node.ts`); el alias `#entorno` (astro.config.mjs) elige
 // cuál entra en la build según `TALLER6MM_TARGET`, de modo que el código de Node nunca llega al Worker ni al revés.
-import type { AlmacenDatos, LectorObjetos, Reloj } from '@taller6mm/platform';
+import type { AlmacenDatos, LectorObjetos, LimitadorRitmo, Reloj } from '@taller6mm/platform';
+import type { NombreLimite } from '../lib/ritmo';
 
 export interface EntornoWeb {
   /** Las tres bases (`core`, `mercado` y `busqueda`), con la forma de D1. */
@@ -16,4 +17,6 @@ export interface EntornoWeb {
   readonly SITE_ORIGIN: string | undefined;
   readonly RITMO_SECRET: string | undefined;
   readonly reloj: Reloj;
+  /** Límite de ritmo propio de la plataforma (en Node, SQLite compartido). Sin él se usa el contador en memoria del isolate. */
+  readonly limitadorRitmo: ((nombre: NombreLimite) => LimitadorRitmo) | undefined;
 }

@@ -3,14 +3,17 @@
 // (ignorado por git): core.sqlite, mercado.sqlite, busqueda.sqlite y objetos/.
 //   node scripts/web-node.mjs build              build de Astro para Node (apps/web/dist-node) y compilación del servidor
 //   node scripts/web-node.mjs preparar [--semilla] [--objetos]   migra las tres bases; con --semilla, el catálogo is_demo;
-//                                                con --objetos, copia los modelos de réplica (si están los binarios)
+//                                                con --objetos, vuelca vistas y modelos (si están los binarios).
+//                                                Repetible: lo ya aplicado no se toca y la semilla sustituye solo lo is_demo.
+//   node scripts/web-node.mjs objetos            solo vuelca a <datos>/objetos las vistas de La Armería y los modelos de réplica
+//                                                (`pnpm web:node:objetos`); idempotente, solo lectura del repo y sin red
 //   node scripts/web-node.mjs servir [puerto]    arranca el servidor ya compilado (ENVIRONMENT=local salvo que se fije otro)
 //   node scripts/web-node.mjs todo [puerto]      build + preparar --semilla --objetos + servir  (`pnpm web:node`)
 //   node scripts/web-node.mjs e2e [puerto]      preparar --semilla --objetos + servir, sin compilar (lo usa Playwright con E2E_TARGET=node)
 //   node scripts/web-node.mjs contenedor [puerto]  lo mismo pero en Docker: imagen apps/web/Dockerfile (`pnpm web:contenedor`)
 // Solo local: no toca nada remoto.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { migrarCarpeta } from '../packages/platform/src/node/migraciones.ts';
@@ -48,10 +51,24 @@ export function preparar(datos, { semilla = false } = {}) {
       bd.exec('PRAGMA journal_mode = WAL');
       const r = migrarCarpeta(bd, path.join(root, 'packages', 'db', 'migrations', base));
       console.log(`${base}: ${r.aplicadas.length} migraciones aplicadas, ${r.yaAplicadas} ya estaban`);
+      // Cada semilla en una transacción: si falla a medias, la base queda como estaba (nada de catálogo a medio borrar).
       for (const f of seeds[base] ?? []) {
-        bd.exec(readFileSync(f, 'utf8'));
+        bd.exec('BEGIN');
+        try {
+          bd.exec(readFileSync(f, 'utf8'));
+          bd.exec('COMMIT');
+        } catch (error) {
+          bd.exec('ROLLBACK');
+          throw new Error(
+            `Semilla ${base}/${path.basename(f)} fallida: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
         console.log(`${base}: semilla ${path.basename(f)}`);
       }
+      const roto = [...bd.consultar('PRAGMA integrity_check'), ...bd.consultar('PRAGMA foreign_key_check')].filter(
+        (f) => (f.integrity_check !== undefined ? f.integrity_check !== 'ok' : true),
+      );
+      if (roto.length > 0) throw new Error(`${base}: la comprobación de integridad falló (${JSON.stringify(roto[0])})`);
     } finally {
       bd.close();
     }
@@ -68,15 +85,22 @@ function build() {
   });
 }
 
+/** Vuelca a `<datos>/objetos` las vistas de La Armería y los modelos de réplica. Los binarios viven fuera del repo
+ * (assets-src, ignorado): sin ellos la web sigue funcionando con la alternativa 2D. Devuelve true si copió todo. */
 function objetos(datos) {
-  // Los binarios viven fuera del repo (assets-src/web, ignorado): sin ellos las fichas funcionan con la alternativa 2D.
-  const r = spawnSync(
-    process.execPath,
-    [path.join(webDir, 'scripts', 'replicas', 'replicas.mjs'), 'node', '--datos', datos],
-    { cwd: webDir, stdio: 'inherit', env: quietEnv },
-  );
-  if (r.status !== 0)
-    console.warn('Sin modelos de réplica (faltan los binarios de assets-src/web): la web sigue sin ellos.');
+  const tareas = [
+    ['vistas de La Armería', path.join(webDir, 'scripts', 'armeria', 'vistas.mjs'), ['node', '--datos', datos]],
+    ['modelos de réplica', path.join(webDir, 'scripts', 'replicas', 'replicas.mjs'), ['node', '--datos', datos]],
+  ];
+  let todo = true;
+  for (const [nombre, script, args] of tareas) {
+    const r = spawnSync(process.execPath, [script, ...args], { cwd: webDir, stdio: 'inherit', env: quietEnv });
+    if (r.status !== 0) {
+      console.warn(`Sin ${nombre} (faltan los binarios o no coinciden con el manifiesto): la web sigue sin ellos.`);
+      todo = false;
+    }
+  }
+  return todo;
 }
 
 function servir(puerto, datos) {
@@ -145,6 +169,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (resto.includes('--objetos')) objetos(datos);
       return 0;
     },
+    objetos: () => {
+      mkdirSync(path.join(datos, 'objetos'), { recursive: true });
+      return objetos(datos) ? 0 : 1;
+    },
     servir: () => {
       servir(puerto, datos);
     },
@@ -156,6 +184,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       servir(puerto, datos);
     },
     e2e: () => {
+      // Un arranque limpio del límite de ritmo: su estado vive en disco y no debe pasar de una ejecución de pruebas a otra.
+      for (const f of ['ritmo.sqlite', 'ritmo.sqlite-wal', 'ritmo.sqlite-shm'])
+        rmSync(path.join(datos, f), { force: true });
       preparar(datos, { semilla: true });
       objetos(datos);
       servir(puerto, datos);
@@ -164,7 +195,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   };
   if (!comandos[orden]) {
     console.error(
-      'Uso: node scripts/web-node.mjs <build|preparar|servir|todo|e2e|contenedor> [puerto] [--semilla] [--objetos]',
+      'Uso: node scripts/web-node.mjs <build|preparar|objetos|servir|todo|e2e|contenedor> [puerto] [--semilla] [--objetos]',
     );
     process.exit(2);
   }
