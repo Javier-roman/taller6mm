@@ -29,7 +29,8 @@
     "web:node": "node scripts/web-node.mjs todo",
     "web:node:preparar": "node scripts/web-node.mjs preparar --semilla --objetos",
     "web:node:objetos": "node scripts/web-node.mjs objetos",
-    "web:contenedor": "node scripts/web-node.mjs contenedor"
+    "web:contenedor": "node scripts/web-node.mjs contenedor",
+    "infra:copias:probar": "node scripts/probar-copias.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

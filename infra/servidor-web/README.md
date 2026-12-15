@@ -1,6 +1,6 @@
 # Servidor web de Taller6mm (VM en el Proxmox de Javi)
 
-Estado: **base lista** (11-12-2026). Esta carpeta es la fuente de verdad: los scripts son repetibles y se ejecutan en la VM como `root`.
+Estado: **base lista** (11-12-2026); proxy y copias de M3b hechos en local el 15-12-2026 (sin desplegar). Esta carpeta es la fuente de verdad: los scripts son repetibles y se ejecutan en la VM como `root`.
 
 ## La máquina
 
@@ -29,6 +29,33 @@ desconocido cuenta como `production`), `WEB_SITE_ORIGIN` y, para secretos como `
 
 Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el PC de Javi, fuera del repositorio.
 
+## Proxy: Caddy delante de la web (M3b, sin desplegar)
+
+- **Host filtrado.** Caddy solo atiende los hosts de `SITE_HOSTS` (espacios entre ellos; por defecto `localhost 127.0.0.1`); cualquier otro recibe **421 vacío**, también en `/salud`.
+  En la VM se pone la IP privada o de Tailscale desde la que se entra (variable de entorno de `docker compose`); con dominio, el dominio. No hay ningún dominio dado de alta.
+- **Cabeceras.** Las de seguridad (HSTS, CSP, X-Frame-Options, Permissions-Policy…) las pone **solo la web** (`apps/web/src/lib/security-headers.ts`); Caddy no las repite en lo que proxifica
+  (sin duplicados ni contradicciones) y solo pone `nosniff`, `no-store` y una CSP cerrada en lo que genera él (421, `/salud` y errores). Se quitan `Server` y `Via`. Compresión zstd/gzip.
+- **Límites.** Cabeceras de hasta 16 KB; leer cabeceras 10 s, cuerpo 30 s, escribir 3 min (un `.glb` por una línea lenta), inactividad 2 min; cuerpo de petición de 1 MB como máximo
+  (se corta al leerlo: hoy no hay subidas, y cada endpoint nuevo con cuerpo debe validar su propio tamaño). Salud activa de la web cada 5 s; si cae, 502 sin detalles.
+- **Registro sin datos personales (RGPD).** Una IP es un dato personal y para operar no hace falta entera: se registra truncada (/24 en IPv4, /48 en IPv6, que sirve para ver abusos por zonas),
+  sin cabeceras (cookies, User-Agent), sin cadena de consulta (lo que la gente busca) y sin puerto. Quedan método, ruta, estado, tamaño y duración. La retención la limita el registro de Docker (`02-ajustes-carga.sh`).
+  Si algún día hace falta la IP completa (un abuso concreto), se amplía temporalmente y se anota.
+- **Publicación.** Caddy escucha solo en `CADDY_ESCUCHA` (por defecto `127.0.0.1`; en la VM, la IP privada o de Tailscale). Nunca `0.0.0.0`: Docker publica saltándose `ufw`.
+- **Red.** `web` y `caddy` comparten la red `interna` (`172.29.80.0/24`, Caddy con la IP fija `.2`; las automáticas salen de `.128/25`). Redis, Kuma y Netdata no están en ella. Caddy ya no publica el 443 (no hay TLS en la VM: lo termina el túnel); si el rango choca con otra red, cambiar subred, IP de Caddy y `WEB_TRUSTED_PROXIES` a la vez.
+
+### IP del cliente y proxy de confianza
+
+La web **solo cree** `X-Forwarded-For/Proto/Host/Port` si la conexión TCP viene de una IP de `TRUSTED_PROXIES` (`WEB_TRUSTED_PROXIES` en el compose: la IP fija de Caddy). Si no, descarta esas cabeceras y usa la IP de la conexión.
+Con proxy de confianza recorre `X-Forwarded-For` de derecha a izquierda y toma la primera dirección que no es de confianza (lo que el cliente antepone a la izquierda no cuenta).
+El servidor fija luego una cabecera interna (`x-taller6mm-ip`) que borra de cada petición entrante antes de escribirla; el límite de ritmo lee esa y no `cf-connecting-ip` (que en Node es falsificable). En Cloudflare no cambia nada. Código: `apps/web/src/lib/ip-cliente.ts`.
+Caddy no confía en nadie: lo que el cliente mande en `X-Forwarded-For` lo sustituye por la IP real de la conexión.
+**Qué cambia con túnel o dominio:** con Cloudflare Tunnel delante, a Caddy le llega la IP de `cloudflared`; habrá que añadir en el Caddyfile `trusted_proxies static <rangos de cloudflared>` y `client_ip_headers Cf-Connecting-Ip`
+(así `{client_ip}` y el registro enmascarado usan la IP real), y `SITE_HOSTS` con el dominio. Caddy ya reenvía una sola IP (`header_up X-Forwarded-For {client_ip}`) y la web sigue fiándose solo de Caddy. Con otro proxy delante de Caddy, igual: declararlo en Caddy, nunca en la web.
+Detrás de Docker Desktop (pruebas en Windows) todos los clientes del anfitrión se ven como la puerta de enlace de la red; en la VM Linux se ve la IP real.
+
+Prueba de humo en local (compose levantado con otro nombre de proyecto, sin tocar nada remoto): `CADDY_PUERTO_HTTP=8088 docker compose -p t6mm-prueba up -d web caddy` (tras `--profile herramientas run --rm web-preparar`) y `infra/servidor-web/probar-proxy.sh t6mm-prueba`
+(Host válido/inválido, cabeceras sin duplicar, cabeceras de IP falsificadas ignoradas, otro cliente aparte, registro sin datos personales). Después, `docker compose -p t6mm-prueba down -v`.
+
 ## Copias de seguridad (restic cifrado → Google Drive de Javi)
 
 `04-copias.sh` instala `restic` y `rclone`, genera la contraseña de cifrado en `/etc/taller6mm-backup/restic-password` (solo `root`, no sale de la VM)
@@ -44,11 +71,32 @@ Activación (una vez, por Javi, porque requiere su cuenta de Google):
 5. Activar: `sudo systemctl enable --now taller6mm-backup.timer`.
 6. **Copiar la contraseña de cifrado a un gestor de contraseñas:** `sudo cat /etc/taller6mm-backup/restic-password`. Sin ella las copias no se pueden restaurar.
 
-Contenido: configuración del servidor (`/opt/taller6mm`, SSH, cortafuegos), volúmenes de Docker y `/var/lib/taller6mm` (donde irán los volcados de la base de datos).
+Contenido: configuración del servidor (`/opt/taller6mm`, SSH, cortafuegos), los **volcados de las bases** (`/var/lib/taller6mm/volcados`) y los volúmenes de Docker (en ellos van los **objetos**: modelos y vistas, archivos inmutables con el hash en la ruta).
 Retención: 7 diarias, 4 semanales y 6 mensuales. Verificación de lectura cada domingo.
 
-Restaurar: `set -a; . /etc/taller6mm-backup/env; set +a; export RCLONE_CONFIG=/root/.config/rclone/rclone.conf; restic snapshots; restic restore latest --target /restauracion`.
-**Ensayar la restauración antes de publicar** (ver la lista de seguridad del plan de migración).
+### Bases SQLite: qué se copia y cómo (M3b)
+
+Los scripts viven en `copias/` y `04-copias.sh` los instala (`taller6mm-backup`, `taller6mm-dump-db`, `taller6mm-restore-db`; instala también `sqlite3`).
+- **Nunca se copia una base viva.** Con WAL, el `.sqlite`, el `-wal` y el `-shm` solo cuadran juntos; una copia a pelo puede salir corrupta. `volcar-bases.sh` hace `VACUUM INTO` (lectura con instantánea, no bloquea a la web)
+  a un archivo temporal, pasa `integrity_check` y guarda su SHA-256; solo si **todas** salen bien sustituye los volcados anteriores. Si el volcado falla, `taller6mm-backup` no hace la copia. Los `*.sqlite*` vivos del volumen se excluyen de restic.
+- **`core` y `mercado`:** datos de verdad, se copian. **`busqueda`:** índice FTS5 derivado de `core`; reconstruible, pero hoy no hay una orden que lo regenere con datos reales y pesa poco, así que se copia (más barato que un error al restaurar).
+  **`ritmo`:** contadores de una ventana de segundos o minutos; **no se copia**, se crea sola al arrancar.
+- **Objetos:** `objetos/` va con los volúmenes; son archivos inmutables, no necesitan volcado. Si se pierden, `pnpm web:node:objetos` los vuelve a generar desde los binarios de origen.
+- **Prueba automática de ida y vuelta:** `pnpm infra:copias:probar` (contenedor Alpine desechable, repositorio restic temporal en carpeta efímera, contraseña generada en el momento y solo en una variable de entorno del proceso, sin credenciales reales).
+  Hace copia con `core` escribiéndose sin parar, borra todo, restaura, y comprueba `integrity_check`, recuentos, la tabla FTS5, las sumas de los objetos, que la copia no contiene bases vivas y que un volcado dañado se rechaza sin tocar el destino.
+
+### Runbook: restaurar la web desde la copia
+
+1. Parar la web: `cd /opt/taller6mm/servidor-web && docker compose stop web`.
+2. Cargar el entorno de restic y elegir la instantánea: `set -a; . /etc/taller6mm-backup/env; set +a; export RCLONE_CONFIG=/root/.config/rclone/rclone.conf; restic snapshots`.
+3. Restaurar a una carpeta aparte (no sobre el sistema vivo): `restic restore <id|latest> --target /restauracion`.
+4. Bases: `taller6mm-restore-db /restauracion/var/lib/taller6mm/volcados` (comprueba SHA-256 e `integrity_check` de cada volcado **antes** de tocar nada, borra los `-wal/-shm` viejos y deja el propietario del usuario `node`).
+   El destino por defecto es el volumen `taller6mm_web_datos`.
+5. Objetos (si hacen falta): si la web pudo estar comprometida, restaurar sobre un **volumen nuevo y vacío** (`docker volume rm`/`create`) y no sobre el viejo, porque lo escribía el contenedor (enlaces simbólicos); `cp -a --no-dereference` desde `/restauracion/var/lib/docker/volumes/taller6mm_web_datos/_data/objetos/` y `chown -R 1000:1000`.
+6. Arrancar y comprobar: `docker compose up -d web`, `curl -s http://127.0.0.1/salud` (con un Host de `SITE_HOSTS`) y una ficha del catálogo. Borrar `/restauracion`.
+7. **Ensayo:** repetir esto en la VM de preview antes de publicar y apuntar la fecha. La prueba local no sustituye al ensayo con el almacén real.
+
+Restaurar a mano la configuración (SSH, cortafuegos…): `restic restore latest --target /restauracion` y copiar lo necesario. **Ensayar la restauración antes de publicar** (ver la lista de seguridad del plan de migración).
 
 ## Primera medida de carga (proxy vacío, `k6` en la propia VM)
 
@@ -56,4 +104,5 @@ Restaurar: `set -a; . /etc/taller6mm-backup/env; set +a; export RCLONE_CONFIG=/r
 
 ## Pendiente
 
-Aplicación (adaptador Node de Astro), base de datos SQLite con copia continua, Cloudflare Tunnel, copias externas, pruebas de carga sobre la aplicación real y revisión de seguridad antes de abrir al público (ver `docs/informes/plan-migracion-servidor.md`).
+Colas y cron en Node (M3c), Cloudflare Tunnel y dominio (ajustar Caddy como indica «IP del cliente»), activar y ensayar las copias externas con el almacén real, pruebas de carga sobre la aplicación real y revisión de seguridad
+antes de abrir al público (ver `docs/informes/plan-migracion-servidor.md`).

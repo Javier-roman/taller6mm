@@ -11,6 +11,7 @@
 import { createServer, type IncomingMessage, type OutgoingHttpHeaders, type ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 import { entorno } from '../entorno/node';
+import { proxiesDeConfianza, resolverCliente, sanearCabeceras } from '../lib/ip-cliente';
 import { baseHeaders, mergeCsp, staticHeaders } from '../lib/security-headers';
 import { conCabeceras, respuestaInterna, servirObjetosPublicos } from '../lib/servidor-comun';
 
@@ -96,11 +97,24 @@ async function main(): Promise<void> {
   const astro = await cargarAstro();
 
   const ent = ambiente.ENVIRONMENT;
+  // Proxies de confianza (IPs o CIDR, separados por comas). Vacío = nadie: se usa la IP de la conexión y se descartan las
+  // cabeceras de proxy. Con Caddy en el compose, su IP fija en la red interna (ver infra/servidor-web/compose.yaml).
+  const confianza = proxiesDeConfianza(process.env['TRUSTED_PROXIES']);
+  console.log(`web: proxies de confianza ${confianza.vacio ? 'ninguno' : 'configurados'}`);
   const fallo = (res: ServerResponse) => {
     if (res.headersSent) res.destroy();
     else void escribir(respuestaInternaSegura(ent), res);
   };
   const servidor = createServer((req, res) => {
+    // Antes de nada: las cabeceras de proxy solo valen si la conexión viene de un proxy de confianza.
+    const reenviado = req.headers['x-forwarded-for'];
+    sanearCabeceras(
+      req.headers,
+      resolverCliente(
+        { remota: req.socket.remoteAddress, reenviadoPor: Array.isArray(reenviado) ? reenviado.join(',') : reenviado },
+        confianza,
+      ),
+    );
     const ruta = (req.url ?? '/').split('?')[0] ?? '/';
     if (ruta === '/salud') {
       conSeguridad(res, ent);

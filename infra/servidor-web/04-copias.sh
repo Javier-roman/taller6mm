@@ -4,8 +4,9 @@
 # El temporizador queda DESACTIVADO hasta que Javi autorice el destino (ver README, sección «Copias»).
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
+AQUI="$(cd "$(dirname "$0")" && pwd)"
 
-apt-get install -y -qq restic rclone >/dev/null
+apt-get install -y -qq restic rclone sqlite3 >/dev/null
 install -d -m 700 /etc/taller6mm-backup /root/.config/rclone
 
 # Contraseña del repositorio cifrado: se genera una vez y no sale de la VM. Javi la copia a su gestor de contraseñas.
@@ -21,30 +22,11 @@ RESTIC_PASSWORD_FILE=/etc/taller6mm-backup/restic-password
 EOF
 chmod 600 /etc/taller6mm-backup/env
 
-cat > /usr/local/sbin/taller6mm-backup <<'EOF'
-#!/usr/bin/env bash
-# Copia diaria cifrada del servidor web. Falla con un mensaje claro si OneDrive no está autorizado.
-set -euo pipefail
-set -a; . /etc/taller6mm-backup/env; set +a
-if ! rclone listremotes --config /root/.config/rclone/rclone.conf 2>/dev/null | grep -q '^copias:'; then
-  echo "El destino de copias no está autorizado todavía: ejecuta 'sudo rclone config' (ver infra/servidor-web/README.md, «Copias»)." >&2
-  exit 2
-fi
-export RCLONE_CONFIG=/root/.config/rclone/rclone.conf
-restic cat config >/dev/null 2>&1 || restic init
-# Si existe, se vuelca la base de datos de forma consistente antes de copiar.
-if [ -x /usr/local/sbin/taller6mm-dump-db ]; then /usr/local/sbin/taller6mm-dump-db; fi
-restic backup --one-file-system --exclude-caches --tag diaria \
-  --exclude /var/lib/docker/volumes/taller6mm_netdata_cache \
-  /opt/taller6mm /etc/ssh /etc/ufw /etc/fail2ban /etc/taller6mm-backup/env /var/lib/taller6mm \
-  /var/lib/docker/volumes 2>&1 | tail -6 || true
-restic forget --tag diaria --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
-# Una vez por semana, verificación de que los datos se pueden leer.
-if [ "$(date +%u)" = "7" ]; then restic check --read-data-subset=5%; fi
-echo "copia terminada: $(date -Is)"
-EOF
-chmod 750 /usr/local/sbin/taller6mm-backup
-install -d -m 750 /var/lib/taller6mm
+# Los scripts viven en el repositorio (copias/) y se instalan tal cual; así lo que se prueba en local (pnpm infra:copias:probar) es lo que corre.
+install -m 750 "$AQUI/copias/copia.sh" /usr/local/sbin/taller6mm-backup
+install -m 750 "$AQUI/copias/volcar-bases.sh" /usr/local/sbin/taller6mm-dump-db
+install -m 750 "$AQUI/copias/restaurar-bases.sh" /usr/local/sbin/taller6mm-restore-db
+install -d -m 750 /var/lib/taller6mm /var/lib/taller6mm/volcados
 
 cat > /etc/systemd/system/taller6mm-backup.service <<'EOF'
 [Unit]

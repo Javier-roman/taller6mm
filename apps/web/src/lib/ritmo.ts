@@ -85,9 +85,17 @@ export function secretoDeRitmo(configurado: string | undefined): string {
   return secretoLocal;
 }
 
+/** Cabecera con la IP del cliente en Cloudflare. En el servidor Node es otra, que el propio servidor fija (lib/ip-cliente.ts). */
+export const CABECERA_IP_CLOUDFLARE = 'cf-connecting-ip';
+
 /** Clave de cliente: HMAC-SHA-256(secreto, `día UTC|IP agrupada`), truncado a 16 hex. Sin IP (local), `anon`. */
-export async function claveDeCliente(request: Request, secreto: string, ahora = Date.now()): Promise<string> {
-  const ip = request.headers.get('cf-connecting-ip');
+export async function claveDeCliente(
+  request: Request,
+  secreto: string,
+  ahora = Date.now(),
+  cabeceraIp: string = CABECERA_IP_CLOUDFLARE,
+): Promise<string> {
+  const ip = request.headers.get(cabeceraIp);
   if (!ip) return 'anon';
   const dia = new Date(ahora).toISOString().slice(0, 10);
   const clave = await crypto.subtle.importKey(
@@ -137,10 +145,11 @@ export async function frenarSiProcede(
   limite: LimitadorRitmo,
   secreto: string,
   ahora = Date.now(),
+  cabeceraIp: string = CABECERA_IP_CLOUDFLARE,
 ): Promise<Response | null> {
   let v: Veredicto;
   try {
-    v = await limite.comprobar(await claveDeCliente(request, secreto, ahora), ahora);
+    v = await limite.comprobar(await claveDeCliente(request, secreto, ahora, cabeceraIp), ahora);
   } catch (error) {
     // Falla abierto: que el almacén del límite (p. ej. un disco lleno) no tire la web. Sin IP ni clave en el log.
     console.error('ritmo: no se pudo comprobar el límite', error instanceof Error ? error.name : typeof error);

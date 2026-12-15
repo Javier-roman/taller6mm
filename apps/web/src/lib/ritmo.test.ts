@@ -60,6 +60,7 @@ describe('agruparIp (M1)', () => {
 
 describe('claveDeCliente (B2)', () => {
   const peticion = (ip: string) => new Request('https://x.test', { headers: { 'cf-connecting-ip': ip } });
+  const peticionCon = (cab: string, ip: string) => new Request('https://x.test', { headers: { [cab]: ip } });
   const dia1 = Date.parse('2026-12-02T10:00:00Z');
   const dia2 = Date.parse('2026-12-03T10:00:00Z');
 
@@ -80,6 +81,25 @@ describe('claveDeCliente (B2)', () => {
 
   test('sin IP, clave anónima', async () => {
     expect(await claveDeCliente(new Request('https://x.test'), 's')).toBe('anon');
+  });
+
+  test('con otra cabecera (servidor Node) ignora cf-connecting-ip, que ahí no es de fiar', async () => {
+    const r = new Request('https://x.test', {
+      headers: { 'cf-connecting-ip': '203.0.113.7', 'x-taller6mm-ip': '198.51.100.1' },
+    });
+    const propia = await claveDeCliente(r, 's', dia1, 'x-taller6mm-ip');
+    expect(propia).toBe(
+      await claveDeCliente(peticionCon('x-taller6mm-ip', '198.51.100.1'), 's', dia1, 'x-taller6mm-ip'),
+    );
+    expect(propia).not.toBe(await claveDeCliente(r, 's', dia1));
+    expect(
+      await claveDeCliente(
+        new Request('https://x.test', { headers: { 'cf-connecting-ip': '1.2.3.4' } }),
+        's',
+        dia1,
+        'x-taller6mm-ip',
+      ),
+    ).toBe('anon');
   });
 });
 

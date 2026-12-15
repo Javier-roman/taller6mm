@@ -8,6 +8,7 @@
 import path from 'node:path';
 import { type LimitadorRitmo, relojSistema } from '@taller6mm/platform';
 import { almacenObjetosEnFicheros, BaseDeDatosNode, LimitadorRitmoSqlite } from '@taller6mm/platform/node';
+import { CABECERA_IP_NODE } from '../lib/ip-cliente';
 import { type NombreLimite, VENTANAS } from '../lib/ritmo';
 import type { EntornoWeb } from './tipos';
 
@@ -36,6 +37,7 @@ export function entorno(): EntornoWeb {
     SITE_ORIGIN: process.env['SITE_ORIGIN'] || undefined,
     RITMO_SECRET: process.env['RITMO_SECRET'] || undefined,
     reloj: relojSistema,
+    cabeceraIpCliente: CABECERA_IP_NODE,
     limitadorRitmo: (nombre) => {
       let l = limitadores.get(nombre);
       if (!l) {
