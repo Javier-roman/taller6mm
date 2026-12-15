@@ -3,8 +3,19 @@
 // build:node` antes; el script prepara SQLite en .datos/web); E2E_BASE_URL=http://host:puerto prueba un servidor ya en
 // marcha (p. ej. el contenedor) sin lanzar ninguno.
 // Móvil (390 px) y escritorio (1440 px), como pide CLAUDE.md.
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+
+// Trastienda (T1): credenciales y secreto GENERADOS en cada ejecución (nada fijo en el repo). El proceso principal evalúa esta
+// configuración antes de lanzar el servidor y los trabajadores, que heredan el entorno. Con E2E_BASE_URL (servidor ya en marcha)
+// no se conocen las cuentas del servidor: las pruebas de la Trastienda se saltan salvo que se pasen E2E_ADMIN_EMAIL/PASSWORD.
+process.env.E2E_TRASTIENDA_EXTERNA = process.env.E2E_BASE_URL && !process.env.E2E_ADMIN_PASSWORD ? '1' : '';
+process.env.E2E_ADMIN_EMAIL ??= `admin-${randomBytes(4).toString('hex')}@ejemplo.test`;
+process.env.E2E_ADMIN_PASSWORD ??= `Tx-${randomBytes(18).toString('base64url')}`;
+process.env.TRASTIENDA_SECRET ??= randomBytes(32).toString('base64url');
+// Node: el servidor confía en el proxy local para leer la IP simulada de cada prueba (X-Forwarded-For).
+process.env.E2E_TRUSTED_PROXIES ??= '127.0.0.1';
 
 // E2E_PORT permite varias copias del repo (worktrees) sin que una reutilice el servidor de otra.
 const { CI, CLAUDE_CODE_REMOTE, E2E_BASE_URL, E2E_PORT, E2E_TARGET, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } = process.env;
@@ -33,7 +44,7 @@ export default defineConfig({
         viewport: { width: 390, height: 844 },
         isMobile: false,
         // IP propia por proyecto: el límite de ritmo de /buscar cuenta por cliente (en Cloudflare la fija el borde).
-        extraHTTPHeaders: { 'cf-connecting-ip': '198.51.100.1' },
+        extraHTTPHeaders: { 'cf-connecting-ip': '198.51.100.1', 'x-forwarded-for': '198.51.100.1' },
       },
     },
     {
@@ -41,7 +52,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },
-        extraHTTPHeaders: { 'cf-connecting-ip': '198.51.100.2' },
+        extraHTTPHeaders: { 'cf-connecting-ip': '198.51.100.2', 'x-forwarded-for': '198.51.100.2' },
       },
     },
   ],

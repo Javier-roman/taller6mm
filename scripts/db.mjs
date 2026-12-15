@@ -22,6 +22,9 @@ const wrangler = (args) =>
     env: { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' },
   });
 
+/** Ejecuta un archivo SQL contra una D1 local (solo para preparar las pruebas e2e: cuentas de la Trastienda). */
+export const ejecutarArchivo = (binding, archivo) => wrangler(['d1', 'execute', binding, '--file', archivo]);
+
 export function migrate() {
   for (const [base, binding] of BASES) {
     console.log(`\n▶ Migraciones de ${base}`);

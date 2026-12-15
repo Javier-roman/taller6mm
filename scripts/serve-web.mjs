@@ -4,7 +4,8 @@
 // Requiere `pnpm build` antes. Uso: node scripts/serve-web.mjs [puerto]
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { migrate, persistTo, seed } from './db.mjs';
+import { ejecutarArchivo, migrate, persistTo, seed } from './db.mjs';
+import { sembrarCuentasD1 } from './e2e-trastienda.mjs';
 import { bin, quietEnv, root } from './run.mjs';
 
 const port = process.argv[2] ?? '4321';
@@ -14,9 +15,28 @@ const webDir = path.join(root, 'apps', 'web');
 // La semilla borra y reinserta solo lo is_demo, así que repetirla es inocuo.
 if (migrate() !== 0 || seed() !== 0) process.exit(1);
 
+// E2E de la Trastienda: las cuentas (con contraseñas generadas por Playwright) entran por un SQL temporal que se borra al acabar.
+const { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, TRASTIENDA_SECRET } = process.env;
+if (
+  E2E_ADMIN_EMAIL &&
+  E2E_ADMIN_PASSWORD &&
+  (await sembrarCuentasD1(E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, ejecutarArchivo)) !== 0
+)
+  process.exit(1);
+
 const child = spawn(
   process.execPath,
-  [bin('wrangler', 'bin/wrangler.js', webDir), 'dev', '--ip', '127.0.0.1', '--port', port, '--persist-to', persistTo],
+  [
+    bin('wrangler', 'bin/wrangler.js', webDir),
+    'dev',
+    '--ip',
+    '127.0.0.1',
+    '--port',
+    port,
+    '--persist-to',
+    persistTo,
+    ...(TRASTIENDA_SECRET ? ['--var', `TRASTIENDA_SECRET:${TRASTIENDA_SECRET}`] : []),
+  ],
   { cwd: webDir, stdio: 'inherit', env: quietEnv },
 );
 child.on('exit', (code) => process.exit(code ?? 0));
