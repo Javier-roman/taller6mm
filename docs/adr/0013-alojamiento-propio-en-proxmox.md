@@ -88,9 +88,15 @@ cuando los tipos lo declaren.
 (base propia, WAL, para no competir con `core`). Es compartido entre procesos y sobrevive a reinicios. Falla abierto (si la base falla se registra el tipo de error y la
 petición pasa). **Qué falta frente al Durable Object:** no es global entre máquinas (por servidor), la ventana es fija (en el cambio de ventana caben hasta 2× el límite),
 cuesta una escritura a disco por petición limitada, y no hay ventana deslizante ni cuotas por usuario autenticado; con un solo nodo web basta, y un límite global
-fuerte seguirá siendo una regla del borde de Cloudflare. La IP del cliente (`cf-connecting-ip`) sigue pendiente de M3b.
+fuerte seguirá siendo una regla del borde de Cloudflare. La IP del cliente se resolvió en M3b (ver abajo).
 
 **Objetos.** El volumen `objetos/` usa las mismas claves que R2 (`armeria/<hash>/…`, `replicas/<sha12>/<slug>/…`); el servidor aplica la misma lista blanca por entorno,
 los mismos tipos MIME, ETag/304, caché inmutable y cabeceras de seguridad. `pnpm web:node:objetos` (y `--objetos` de `web:node:preparar`) lo rellena de forma repetible
 y comprobando el SHA-256 del manifiesto; solo copia a disco local.
 
+## Addendum (15-12-2026, M3b): IP del cliente, proxy y copias
+
+En Node, la IP del cliente es la de la conexión TCP; solo si esa conexión viene de un proxy de `TRUSTED_PROXIES` (lista explícita, vacía por defecto) se interpreta `X-Forwarded-For`, de derecha a izquierda, y se conservan `X-Forwarded-Proto/Host`.
+El servidor reescribe las cabeceras y fija una interna (`x-taller6mm-ip`) que el límite de ritmo lee; el cliente nunca la fija. Alternativa descartada: confiar en `cf-connecting-ip` también en Node (falsificable sin Cloudflare delante).
+Caddy filtra por `SITE_HOSTS` (421), no repite las cabeceras de seguridad de la web y registra con la IP truncada (/24, /48), sin cabeceras ni consulta (RGPD). Las bases SQLite se copian solo mediante volcados consistentes (`VACUUM INTO`);
+las bases vivas no entran en restic. Detalle en `infra/servidor-web/README.md`.

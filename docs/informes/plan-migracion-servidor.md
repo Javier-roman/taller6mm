@@ -108,6 +108,19 @@ Referencia en Cloudflare: 207 pasan y 1 falla (`sistema.spec.ts`, pestañas), qu
 - Límite de ritmo en SQLite (`ritmo.sqlite`) detrás de `LimitadorRitmo`, y decisión `node:sqlite` (se mantiene): addendum de ADR-0013.
 - Fuera de M3a, para **M3b**: IP real del cliente y filtrado de dominios en Caddy, colas y cron, copias de los volúmenes (incluido `ritmo.sqlite`, que no necesita copia).
 
+## M3b: proxy, IP del cliente y copias de las bases (hecho en local, 15-12-2026)
+
+Rama `feat/m3b-caddy-y-copias`, solo infraestructura del servidor; nada desplegado (detalle y runbooks en `infra/servidor-web/README.md`).
+
+- **IP del cliente.** `apps/web/src/lib/ip-cliente.ts`: las cabeceras de proxy solo se creen si la conexión viene de `TRUSTED_PROXIES` (en el compose, la IP fija de Caddy); si no se descartan, y el límite de ritmo
+  lee una cabecera interna que el servidor borra y vuelve a poner en cada petición (`EntornoWeb.cabeceraIpCliente`; en Cloudflare sigue siendo `cf-connecting-ip`). 13 pruebas unitarias (IPv4, IPv6, CIDR, `::ffff:`, cadenas con IP falsa a la izquierda, saneado de cabeceras)
+  más la prueba con compose: 125 peticiones con `X-Forwarded-For`/`CF-Connecting-IP` falsificados distintos cuentan como un solo cliente (120 × 200 y 429 después); otro contenedor con otra IP no comparte la cuenta.
+- **Caddy.** Filtro de Host por `SITE_HOSTS` (421 vacío), cabeceras de seguridad solo de la web (sin duplicados), compresión, cuerpo máximo de 1 MB, tiempos de espera, red interna con IP fija, registro con IP truncada y sin cabeceras ni consulta. `infra/servidor-web/probar-proxy.sh`.
+- **Copias.** `copias/`: volcado consistente (`VACUUM INTO`) de `core`, `mercado` y `busqueda`; `ritmo` excluida; los `.sqlite` vivos fuera de restic; restauración con verificación previa; `pnpm infra:copias:probar` hace el ciclo completo con repositorio y contraseña efímeros.
+- **Queda para M3c:** colas y cron en Node (en la VM, temporizadores de systemd o un proceso `jobs`), y de M4: túnel, dominio, ensayo de restauración con el almacén real, revisión del `revisor-seguridad`.
+- **Riesgos abiertos.** (1) El tope de 1 MB de Caddy corta el cuerpo al leerlo, no lo rechaza de antemano: cada endpoint con cuerpo debe validar su tamaño. (2) El rango `172.29.80.0/24` puede chocar con otra red de la VM. (3) Detrás de Docker Desktop la IP de pruebas es la de la puerta de enlace.
+  (4) La restauración está probada con bases sintéticas más un volcado del volumen real; falta ensayarla en la VM. (5) Revisión del `revisor-seguridad` pendiente.
+
 ## Lo que sigue funcionando igual
 
 Better Auth, Turnstile, Resend, Zod, Drizzle, el sistema de diseño, el pipeline (que además pasa a correr en el mismo servidor con GPU) y las
