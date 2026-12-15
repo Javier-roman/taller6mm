@@ -1,9 +1,10 @@
 // GET /api/buscar: búsqueda del catálogo en JSON. Solo lectura y pública, sin datos personales.
 // Validación con Zod (parámetros acotados), respuesta acotada (≤ 20 filas) y límite de ritmo por cliente
 // (src/middleware.ts, que cubre también HEAD, porque ambos consultan D1).
-import { env } from 'cloudflare:workers';
+
 import { buscar, leerParametros } from '@taller6mm/db/consultas';
 import type { APIRoute } from 'astro';
+import { entorno } from '#entorno';
 import { basesDe } from '../../lib/catalogo';
 
 export const prerender = false;
@@ -27,7 +28,7 @@ export const GET: APIRoute = async ({ url }) => {
     );
   }
   try {
-    return json(await buscar(basesDe(env), params.data, env.ENVIRONMENT), 200, {
+    return json(await buscar(basesDe(entorno()), params.data, entorno().ENVIRONMENT), 200, {
       'cache-control': 'public, max-age=30',
     });
   } catch (error) {

@@ -25,7 +25,10 @@
     "db:reset:local": "node scripts/db.mjs reset",
     "prepare": "node scripts/hooks.mjs",
     "ia:uso": "node scripts/ia-uso.mjs",
-    "ia:gemini": "node scripts/gemini.mjs"
+    "ia:gemini": "node scripts/gemini.mjs",
+    "web:node": "node scripts/web-node.mjs todo",
+    "web:node:preparar": "node scripts/web-node.mjs preparar --semilla --objetos",
+    "web:contenedor": "node scripts/web-node.mjs contenedor"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

@@ -3,11 +3,12 @@
 // (que escribe en el R2 SIMULADO de wrangler) y sin ejecutar nada remoto: `r2` solo IMPRIME los comandos.
 //   node scripts/replicas/replicas.mjs manifiesto   regenera src/components/replicas/replicas-web.json desde catalogo/
 //   node scripts/replicas/replicas.mjs local        sube los binarios al R2 local (taller6mm-vistas-local) para dev y e2e
+//   node scripts/replicas/replicas.mjs node [--datos dir]   copia los binarios a <dir>/objetos/ (servidor Node; por defecto .datos/web)
 //   node scripts/replicas/replicas.mjs r2 [--bucket b]   IMPRIME los comandos de subida (preview por defecto), con --remote
 // Los binarios (GLB y WebP) viven en assets-src/web/replicas/<slug>/ (ignorados por git, nunca en el repo).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ReplicaWebAssetsManifestSchema } from '@taller6mm/domain';
@@ -134,6 +135,21 @@ function main() {
     );
     return;
   }
+  if (cmd === 'node') {
+    // Servidor Node (ADR-0013): el almacén de objetos es una carpeta con las MISMAS claves y la misma lista de estados que
+    // el R2 local; el servidor aplica además su lista blanca por entorno al servirlos.
+    const i = resto.indexOf('--datos');
+    const datos = path.resolve(i >= 0 ? (resto[i + 1] ?? '') : path.join(raiz, '.datos', 'web'));
+    const lista = archivos(manifiesto, estadosPermitidos(BUCKET_LOCAL));
+    comprobarBinarios(lista);
+    for (const a of lista) {
+      const destino = path.join(datos, 'objetos', ...a.clave.split('/'));
+      mkdirSync(path.dirname(destino), { recursive: true });
+      copyFileSync(a.disco, destino);
+    }
+    console.log(`✔ ${lista.length} objetos copiados a ${path.relative(raiz, path.join(datos, 'objetos'))}`);
+    return;
+  }
   if (cmd === 'r2') {
     const i = resto.indexOf('--bucket');
     const bucket = i >= 0 ? (resto[i + 1] ?? '') : BUCKET_PREVIEW;
@@ -158,7 +174,7 @@ function main() {
     }
     return;
   }
-  throw new Error('Orden desconocida. Usa: manifiesto | local | r2');
+  throw new Error('Orden desconocida. Usa: manifiesto | local | node | r2');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

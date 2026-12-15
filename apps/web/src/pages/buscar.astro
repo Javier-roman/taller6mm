@@ -1,10 +1,11 @@
 ---
 // /buscar: búsqueda del catálogo con filtros por tipo, marca y plataforma. SSR con un formulario GET
 // nativo (sin isla). `noindex,follow`: los resultados no se indexan, las fichas sí. Fuera del sitemap.
-import { env } from 'cloudflare:workers';
+
 import { buscar, leerParametros, opcionesFiltros } from '@taller6mm/db/consultas';
 import { ReplicasWebSchema } from '@taller6mm/domain';
 import { Aviso } from '@taller6mm/ui/componentes';
+import { entorno } from '#entorno';
 import { FormularioBusqueda, ListaResultados } from '../components/catalogo/Busqueda';
 import replicasWeb from '../components/replicas/replicas-web.json';
 import PaginaCatalogo from '../layouts/PaginaCatalogo.astro';
@@ -12,6 +13,7 @@ import { basesDe, urlAbsoluta } from '../lib/catalogo';
 import { datosVisor } from '../lib/replicas-web';
 import { origenActual } from '../lib/sitio';
 
+const env = entorno();
 export const prerender = false;
 
 
