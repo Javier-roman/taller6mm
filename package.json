@@ -30,6 +30,8 @@
     "web:node:preparar": "node scripts/web-node.mjs preparar --semilla --objetos",
     "web:node:objetos": "node scripts/web-node.mjs objetos",
     "web:contenedor": "node scripts/web-node.mjs contenedor",
+    "jobs:node": "node scripts/jobs-node.mjs servir",
+    "jobs:contenedor": "node scripts/jobs-node.mjs contenedor",
     "infra:copias:probar": "node scripts/probar-copias.mjs"
   },
   "devDependencies": {
