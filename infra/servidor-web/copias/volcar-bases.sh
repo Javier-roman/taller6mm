@@ -5,10 +5,12 @@
 #
 #   DATOS_DIR     carpeta del volumen con las bases        (defecto: el volumen de Docker `taller6mm_web_datos`)
 #   VOLCADOS_DIR  carpeta de salida                        (defecto: /var/lib/taller6mm/volcados)
-#   BASES         bases a volcar, separadas por espacios   (defecto: core mercado busqueda)
+#   BASES         bases a volcar, separadas por espacios   (defecto: core mercado busqueda jobs)
 #
 # Qué se vuelca y qué no:
 #   core, mercado   datos de verdad (catálogo, comunidad, historial de precios): se copian.
+#   jobs            cola de ingesta (lotes aceptados y aún sin procesar), estado del cron y claves de idempotencia del proceso `jobs` (M3c): se copia.
+#                   Un lote aceptado (202) pero no procesado solo existe ahí: sin copia se perdería al fallar el disco.
 #   busqueda        índice FTS5 derivado de `core`. Reconstruible, pero hoy no hay una orden que lo regenere con datos reales
 #                   y pesa poco: se copia (más barato que un error al restaurar).
 #   ritmo           contadores de límite de ritmo de la última ventana (segundos o minutos): NO se copia; se crea sola al arrancar.
@@ -16,7 +18,7 @@ set -euo pipefail
 
 DATOS_DIR="${DATOS_DIR:-/var/lib/docker/volumes/taller6mm_web_datos/_data}"
 VOLCADOS_DIR="${VOLCADOS_DIR:-/var/lib/taller6mm/volcados}"
-BASES="${BASES:-core mercado busqueda}"
+BASES="${BASES:-core mercado busqueda jobs}"
 
 command -v sqlite3 >/dev/null || { echo "Falta sqlite3 (apt install sqlite3)." >&2; exit 2; }
 install -d -m 700 "$VOLCADOS_DIR"

@@ -100,3 +100,19 @@ En Node, la IP del cliente es la de la conexión TCP; solo si esa conexión vien
 El servidor reescribe las cabeceras y fija una interna (`x-taller6mm-ip`) que el límite de ritmo lee; el cliente nunca la fija. Alternativa descartada: confiar en `cf-connecting-ip` también en Node (falsificable sin Cloudflare delante).
 Caddy filtra por `SITE_HOSTS` (421), no repite las cabeceras de seguridad de la web y registra con la IP truncada (/24, /48), sin cabeceras ni consulta (RGPD). Las bases SQLite se copian solo mediante volcados consistentes (`VACUUM INTO`);
 las bases vivas no entran en restic. Detalle en `infra/servidor-web/README.md`.
+
+## Addendum (15-12-2026, M3c): cron, cola e ingesta interna en Node
+
+`apps/jobs` corre en Node con un planificador de cron en proceso, un consumidor de la cola en SQLite (`colaEnBaseDeDatos`) y la API interna firmada; el código de negocio (`apps/jobs/src/nucleo`) es el mismo que usará el Worker. Alternativas descartadas: temporizadores de systemd (un proceso por trabajo, sin exclusión mutua ni estado en la base común) y una librería de cron (una dependencia de servidor más para ~100 líneas de lógica que además queda probada con reloj falso).
+
+**Lo que NO equivale a Cloudflare Queues y Cron:**
+- **Un solo proceso, sin escala horizontal.** La exclusión mutua del cron es en memoria y la cola solo es segura entre consumidores gracias al `UPDATE … RETURNING` atómico de SQLite; dos procesos `jobs` ejecutarían los crons dos veces. Cloudflare reparte y escala solo.
+- **Cron sin garantía de puntualidad ni de ejecución:** se mira cada 15 s; si el proceso estuvo parado se ejecuta UNA vez el último hueco perdido (no uno por hueco), y un trabajo diario cuyo hueco cae durante una parada no se recupera. Cloudflare tampoco reintenta un cron fallido, pero sí lo dispara aunque el código se haya redesplegado.
+- **Entrega «al menos una vez» con arrendamiento de 60 s:** los manejadores deben ser idempotentes (hoy lo es: clave única). Sin reparto por lotes ni `max_batch_timeout`; los mensajes muertos se quedan en la tabla (no hay cola de mensajes muertos aparte) y solo se ven en el registro y en `muertos()`.
+- **Escritura a disco por mensaje** y una sola base (`jobs.sqlite`) con un solo escritor a la vez; con volumen alto de lotes habría que medirlo.
+- **Orden:** FIFO por visibilidad, pero un reintento adelanta o retrasa el orden respecto a mensajes posteriores (igual que en Queues).
+- **Reloj:** el reloj acelerado existe solo con `ENVIRONMENT=local` y nunca afecta a la marca de tiempo ni a los nonces de la API.
+
+**Cuándo revisarlo:** si se necesita más de un nodo, si la cola supera unos miles de mensajes por minuto, si un trabajo programado debe ejecutarse sí o sí tras una parada (pasar a registro por trabajo con recuperación explícita), o si se vuelve a Cloudflare para jobs (el código común y `mensajesDeLote` ya lo permiten).
+
+La API interna no sale por Caddy (`/internal/*` → 404) y el servicio no publica puertos: cómo llega el crawler de GitHub Actions (túnel con ruta propia o Tailscale) se decide en M4. Detalle operativo en `infra/servidor-web/README.md`.

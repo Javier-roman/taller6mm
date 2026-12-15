@@ -33,6 +33,36 @@ services:
     pids_limit: 200
     stop_grace_period: 15s
 
+  # Proceso de trabajos (ADR-0013, M3c): cron en proceso, consumidor de la cola de ingesta y API interna firmada (HMAC).
+  # SIN desplegar todavía. NO publica puertos y Caddy no le enruta nada (los /internal/* reciben 404 en el borde): solo es
+  # alcanzable desde contenedores de la red interna (`http://jobs:8081`). Cómo llega el crawler de GitHub Actions es decisión
+  # de M4 (túnel o Tailscale), no de este archivo. UN solo proceso: no se escala a réplicas (ver README, «Jobs»).
+  jobs:
+    build:
+      context: ../..
+      dockerfile: apps/jobs/Dockerfile
+      target: jobs
+    image: taller6mm-jobs:${JOBS_TAG:-dev}
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: ${JOBS_ENVIRONMENT:-preview} # local | preview | production (cualquier otro valor cuenta como production)
+    # INGEST_SECRET (≥ 32 caracteres) en un archivo que no se versiona; sin él, /internal/ingest responde 503 (falla cerrado).
+    env_file:
+      - path: ./jobs.env
+        required: false
+    volumes:
+      # El MISMO volumen que la web: jobs.sqlite (cola, cron, claves) vive junto a core/mercado y las copias de M3b la cubren;
+      # mercado.sqlite lo escribirá este proceso en la Fase 4. Contrapartida: ve toda la carpeta de datos (README).
+      - web_datos:/datos
+    networks: [interna]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    stop_grace_period: 40s # el proceso espera al lote en curso (hasta 25 s) antes de cerrar
+
   # Herramienta de un solo uso: migra (y, con --semilla, siembra el catálogo is_demo) las bases del volumen.
   #   docker compose --profile herramientas run --rm web-preparar            (solo migraciones)
   #   docker compose --profile herramientas run --rm web-preparar --semilla  (preview: con catálogo de demostración)

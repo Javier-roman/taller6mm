@@ -117,9 +117,20 @@ Rama `feat/m3b-caddy-y-copias`, solo infraestructura del servidor; nada desplega
   más la prueba con compose: 125 peticiones con `X-Forwarded-For`/`CF-Connecting-IP` falsificados distintos cuentan como un solo cliente (120 × 200 y 429 después); otro contenedor con otra IP no comparte la cuenta.
 - **Caddy.** Filtro de Host por `SITE_HOSTS` (421 vacío), cabeceras de seguridad solo de la web (sin duplicados), compresión, cuerpo máximo de 1 MB, tiempos de espera, red interna con IP fija, registro con IP truncada y sin cabeceras ni consulta. `infra/servidor-web/probar-proxy.sh`.
 - **Copias.** `copias/`: volcado consistente (`VACUUM INTO`) de `core`, `mercado` y `busqueda`; `ritmo` excluida; los `.sqlite` vivos fuera de restic; restauración con verificación previa; `pnpm infra:copias:probar` hace el ciclo completo con repositorio y contraseña efímeros.
-- **Queda para M3c:** colas y cron en Node (en la VM, temporizadores de systemd o un proceso `jobs`), y de M4: túnel, dominio, ensayo de restauración con el almacén real, revisión del `revisor-seguridad`.
+- **M3c (hecho, ver abajo):** colas y cron en Node con un proceso `jobs`. **Queda para M4:** túnel, dominio, ensayo de restauración con el almacén real, revisión del `revisor-seguridad`.
 - **Riesgos abiertos.** (1) El tope de 1 MB de Caddy corta el cuerpo al leerlo, no lo rechaza de antemano: cada endpoint con cuerpo debe validar su tamaño. (2) El rango `172.29.80.0/24` puede chocar con otra red de la VM. (3) Detrás de Docker Desktop la IP de pruebas es la de la puerta de enlace.
   (4) La restauración está probada con bases sintéticas más un volcado del volumen real; falta ensayarla en la VM. (5) Revisión del `revisor-seguridad` pendiente.
+
+## M3c: cron, cola e ingesta interna en Node (hecho en local, 15-12-2026)
+
+Rama `feat/m3c-jobs-node`; nada desplegado. `apps/jobs` corre sin Cloudflare como proceso Node (`apps/jobs/src/servidor/node.ts`, empaquetado con Vite en una imagen sin `node_modules`), con la lógica compartida en `apps/jobs/src/nucleo/`. El Worker no cambia (sigue siendo `/health`; su prueba en workerd pasa igual).
+
+- **Planificador** (`planificador.ts`, `cron.ts`): parser propio de cron de 5 campos en UTC (sin dependencias nuevas), exclusión mutua en memoria, registro en `cron_ejecuciones`, recuperación de huecos con UNA ejecución, y trabajos que se quedaron `en_curso` por un corte pasan a `interrumpido`. En wrangler no había crons declarados todavía: se mapea el único cron de ADR-0008 (`*/15 * * * *`) a `despachar`, que decide por frecuencia (docs/07 §6); hoy solo existe la limpieza diaria de claves de idempotencia y nonces.
+- **Consumidor** (`consumidor.ts`) sobre `colaEnBaseDeDatos`: concurrencia acotada, retroceso exponencial, muertos tras 5 entregas, plazo por manejador (`AbortSignal`), cierre ordenado. Un manejador que falla o se cuelga nunca tumba el proceso.
+- **API interna** (`ingesta.ts`, `firma.ts`): hasta ahora no existía en el código (solo en docs/04 §5); se implementa EL contrato documentado, sin inventar otro, y la firma vive en un único módulo que usarán el crawler y jobs. Verificación con `crypto.subtle.verify` (tiempo constante), ventana ±5 min, nonce de un solo uso, idempotencia (200 duplicado / 409 conflicto), 1 MiB, límite de ritmo SQLite, 401 uniforme, 503 si falta el secreto. El consumidor solo deja un recibo (`ingesta_recibida`); la escritura en `mercado` es de la Fase 4.
+- **Contenedor y copias**: servicio `jobs` en el compose (sin puertos, `/internal/*` 404 en Caddy), `jobs.sqlite` en el volumen compartido y añadida al volcado de M3b y a su prueba de restauración.
+- **Pruebas**: 61 en Node (cron, planificador con reloj falso, consumidor, API, proceso en el mismo hilo y proceso real con reloj acelerado) + 3 en workerd.
+- **Riesgos abiertos**: (1) revisión del `revisor-seguridad` pendiente; (2) cómo llega el crawler a `jobs` (M4); (3) un solo proceso (ver addendum); (4) la API firmada acepta cualquier `elementos` como objetos libres: el esquema por fuente llega con la ingesta real; (5) `node:sqlite` sigue en RC.
 
 ## Lo que sigue funcionando igual
 
