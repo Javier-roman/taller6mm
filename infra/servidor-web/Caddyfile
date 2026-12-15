@@ -1,4 +1,5 @@
-# Proxy base. De momento solo responde que el servidor está listo; cuando exista la web se añade su `reverse_proxy`.
+# Proxy base. `/salud` responde que el servidor está listo; el resto va a la web (contenedor `web`, puerto 8080).
+# Caddy añade X-Forwarded-For/Proto/Host al proxy. La web no se publica hasta el despliegue (M4); la VM no se toca en M2.
 {
 	auto_https off
 	servers {
@@ -17,5 +18,13 @@
 		-Server
 	}
 	respond /salud "ok" 200
-	respond "taller6mm-web: servidor listo (sin aplicación todavía)" 200
+	reverse_proxy web:8080 {
+		# Si la web no responde, Caddy da 502 sin mostrar nada interno.
+		health_uri /salud
+		health_interval 30s
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 30s
+		}
+	}
 }

@@ -4,7 +4,10 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "types": []
+    "types": [],
+    "paths": {
+      "#entorno": ["./src/entorno/cloudflare.ts"]
+    }
   },
   "include": [
     ".astro/types.d.ts",
@@ -15,5 +18,5 @@
     "*.config.ts",
     "*.config.mjs"
   ],
-  "exclude": ["dist"]
+  "exclude": ["dist", "dist-node"]
 }

@@ -49,6 +49,7 @@ catalog:
   # Web
   astro: 7.4.7
   "@astrojs/cloudflare": 14.4.3
+  "@astrojs/node": 11.1.15
   "@astrojs/react": 7.1.2
   "@astrojs/check": 0.9.12
   react: 19.3.1

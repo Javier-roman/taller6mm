@@ -11,6 +11,12 @@ Cloudflare (D1 tal cual, R2 y Queues por adaptador) y de Node (`node:sqlite`, si
 de pruebas contra ambas, y las consultas del catálogo (43 pruebas) ejecutadas también sobre SQLite con las migraciones y semillas reales.
 Detalle y pendientes en `docs/informes/plan-migracion-servidor.md` (sección «Estado de M1»).
 
+## Estado de M2 (adaptador Node y contenedor, 15-12-2026)
+
+Hecho en `feat/m2-adaptador-node` (apilada sobre M1, sin desplegar): la web se compila para Node con `TALLER6MM_TARGET=node`, hay `apps/web/Dockerfile`,
+un servicio `web` en `infra/servidor-web/compose.yaml` y el e2e corre contra el servidor Node y el contenedor. Cloudflare sigue siendo el destino por
+defecto y no cambia. Detalle, resultados y riesgos en `docs/informes/plan-migracion-servidor.md` (sección «Estado de M2»).
+
 ## Contexto
 
 Javi dispone de un servidor Proxmox propio, potente, con capacidad de sobra para una web exigente y para servir al público. La idea es
