@@ -10,6 +10,8 @@ declare global {
       sesionExpiraEn?: string;
       /** Token CSRF para los formularios de la página (ligado a la sesión o a la cookie del formulario de entrada). */
       csrf?: string;
+      /** Formulario `urlencoded` de una mutación, ya leído por el middleware con tope de tamaño (las páginas no releen el cuerpo). */
+      formulario?: URLSearchParams;
       /** Identificador de la petición en la auditoría. */
       requestId?: string;
     }

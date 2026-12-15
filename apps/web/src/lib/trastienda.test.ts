@@ -14,6 +14,8 @@ describe('rutas', () => {
   test('solo /trastienda y lo que cuelga de ella', () => {
     expect(esRutaTrastienda('/trastienda')).toBe(true);
     expect(esRutaTrastienda('/trastienda/api/yo')).toBe(true);
+    expect(esRutaTrastienda('/trastienda.html')).toBe(true);
+    expect(esRutaTrastienda('/trastienda/entrar.html')).toBe(true);
     expect(esRutaTrastienda('/trastiendaX')).toBe(false);
     expect(esRutaTrastienda('/')).toBe(false);
   });

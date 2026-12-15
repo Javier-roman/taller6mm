@@ -17,7 +17,7 @@ import {
 } from '@taller6mm/auth';
 import type { APIContext, MiddlewareNext } from 'astro';
 import { entorno } from '#entorno';
-import { limiteEnMemoria } from './ritmo';
+import { limiteEnMemoria, type NombreLimite } from './ritmo';
 import {
   atributosCookie,
   CUERPO_MAX,
@@ -85,19 +85,40 @@ async function auditarDenegacion(
   }
 }
 
-async function tokenDelFormulario(request: Request): Promise<string | null> {
-  const cabecera = request.headers.get('x-csrf-token');
-  if (cabecera) return cabecera;
+/**
+ * Lee UNA vez el cuerpo de un formulario `application/x-www-form-urlencoded` contando bytes: pasado `CUERPO_MAX` se corta y se
+ * responde 413, también con `Transfer-Encoding: chunked` (sin `Content-Length`; revisión de seguridad M3). Otros tipos (multipart…) no se
+ * aceptan en la Trastienda: el resultado es `null` y el CSRF falla. El resultado va a `locals.formulario` y las páginas no vuelven a leer el cuerpo.
+ */
+async function leerFormulario(request: Request): Promise<URLSearchParams | 'grande' | null> {
   const tipo = request.headers.get('content-type') ?? '';
-  if (!/^(?:application\/x-www-form-urlencoded|multipart\/form-data)\b/i.test(tipo)) return null;
-  const largo = Number(request.headers.get('content-length') ?? '0');
-  if (!Number.isFinite(largo) || largo > CUERPO_MAX) return null;
+  if (!/^application\/x-www-form-urlencoded\b/i.test(tipo) || !request.body) return null;
+  const declarado = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(declarado) && declarado > CUERPO_MAX) return 'grande';
+  const lector = request.body.getReader();
+  const trozos: Uint8Array[] = [];
+  let total = 0;
   try {
-    const valor = (await request.clone().formData()).get('csrf');
-    return typeof valor === 'string' ? valor : null;
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > CUERPO_MAX) {
+        await lector.cancel();
+        return 'grande';
+      }
+      trozos.push(value);
+    }
   } catch {
     return null;
   }
+  const bytes = new Uint8Array(total);
+  let desplazamiento = 0;
+  for (const t of trozos) {
+    bytes.set(t, desplazamiento);
+    desplazamiento += t.byteLength;
+  }
+  return new URLSearchParams(new TextDecoder().decode(bytes));
 }
 
 /** Middleware de todo /trastienda. Devuelve `null` si la ruta no es de la Trastienda (el middleware general sigue). */
@@ -140,12 +161,30 @@ async function gestionar(ctx: APIContext, next: MiddlewareNext): Promise<Respons
     return lectura ? redireccion(RUTA_ENTRAR) : noEncontrada();
   }
 
+  // Ya con sesión, la entrada no tiene sentido (con cualquier método: no se abre una segunda sesión encima de la actual; revisión B3).
+  if (sesion && ruta === RUTA_ENTRAR) return redireccion('/trastienda');
+
   if (!lectura) {
-    const motivo = !origenPermitido(request.headers, ctx.url.host) ? 'origen' : null;
-    const enlace = sesion?.sesionId ?? cookies.get(modo.csrf)?.value;
-    const csrfOk = motivo === null && (await csrfValido(secreto, enlace, await tokenDelFormulario(request)));
-    if (motivo || !csrfOk) {
-      await auditarDenegacion(ctx, secreto, motivo ?? 'csrf', sesion?.usuario.id ?? null);
+    let motivo: string | null = !origenPermitido(request.headers, ctx.url.host) ? 'origen' : null;
+    let token: string | null = request.headers.get('x-csrf-token');
+    if (motivo === null) {
+      const formulario = await leerFormulario(request);
+      if (formulario === 'grande') {
+        await auditarDenegacion(ctx, secreto, 'cuerpo_grande', sesion?.usuario.id ?? null);
+        return new Response('Solicitud demasiado grande.', {
+          status: 413,
+          headers: { 'content-type': 'text/plain; charset=utf-8' },
+        });
+      }
+      if (formulario) {
+        locals.formulario = formulario;
+        token ??= formulario.get('csrf');
+      }
+      const enlace = sesion?.sesionId ?? cookies.get(modo.csrf)?.value;
+      if (!(await csrfValido(secreto, enlace, token))) motivo = 'csrf';
+    }
+    if (motivo) {
+      await auditarDenegacion(ctx, secreto, motivo, sesion?.usuario.id ?? null);
       return prohibida();
     }
   }
@@ -154,8 +193,6 @@ async function gestionar(ctx: APIContext, next: MiddlewareNext): Promise<Respons
     locals.usuario = sesion.usuario;
     locals.sesionExpiraEn = sesion.expiraEn;
     locals.csrf = await crearTokenCsrf(secreto, sesion.sesionId);
-    // Ya con sesión, la entrada no tiene sentido.
-    if (ruta === RUTA_ENTRAR && lectura) return redireccion('/trastienda');
   } else {
     let enlace = cookies.get(modo.csrf)?.value;
     if (!enlace || enlace.length < 32) {
@@ -174,20 +211,26 @@ export async function intentarEntrada(
   const ent = entorno();
   const secreto = ent.TRASTIENDA_SECRET;
   if (!secretoValido(secreto)) return { ok: false, estado: 401, mensaje: 'Correo o contraseña incorrectos.' };
-  let correo = '';
-  let contrasena = '';
-  try {
-    const datos = await ctx.request.formData();
-    const c = datos.get('correo');
-    const p = datos.get('contrasena');
-    correo = typeof c === 'string' ? c : '';
-    contrasena = typeof p === 'string' ? p : '';
-  } catch {
-    return { ok: false, estado: 400, mensaje: 'No se pudo leer el formulario.' };
-  }
+  const datos = ctx.locals.formulario; // lo leyó el middleware, con tope de tamaño
+  if (!datos) return { ok: false, estado: 400, mensaje: 'No se pudo leer el formulario.' };
+  const c = datos.get('correo');
+  const p = datos.get('contrasena');
+  const correo = typeof c === 'string' ? c : '';
+  const contrasena = typeof p === 'string' ? p : '';
   const ahora = ent.reloj.ahora();
-  const limitador = ent.limitadorRitmo?.('trastienda-login') ?? limiteEnMemoria('trastienda-login');
-  const r = await iniciarSesion({ db: ent.CORE, secreto, limitador }, { correo, contrasena }, contextoDe(ctx), ahora);
+  const limite = (nombre: NombreLimite) => ent.limitadorRitmo?.(nombre) ?? limiteEnMemoria(nombre);
+  const r = await iniciarSesion(
+    {
+      db: ent.CORE,
+      secreto,
+      limitador: limite('trastienda-login'),
+      limitadorCuenta: limite('trastienda-cuenta'),
+      limitadorAuditoria: limite('trastienda-denegaciones'),
+    },
+    { correo, contrasena },
+    contextoDe(ctx),
+    ahora,
+  );
   if (!r.ok) {
     if (r.razon === 'limite') {
       return {
@@ -202,7 +245,8 @@ export async function intentarEntrada(
   const modo = modoDe(ctx);
   const segundos = Math.max(1, Math.floor((Date.parse(r.expiraEn) - ahora) / 1000));
   ctx.cookies.set(modo.sesion, r.token, atributosCookie(modo, segundos));
-  ctx.cookies.delete(modo.csrf, { path: '/' }); // la cookie previa al inicio de sesión ya no sirve
+  // Con los mismos atributos (`Secure`, `Path=/`): sin ellos el navegador ignora el borrado de una cookie `__Host-` (revisión B2).
+  ctx.cookies.delete(modo.csrf, atributosCookie(modo)); // la cookie previa al inicio de sesión ya no sirve
   return { ok: true };
 }
 
@@ -221,5 +265,5 @@ export async function salir(ctx: APIContext): Promise<void> {
       ent.reloj.ahora(),
     );
   }
-  ctx.cookies.delete(modo.sesion, { path: '/' });
+  ctx.cookies.delete(modo.sesion, atributosCookie(modo));
 }

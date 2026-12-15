@@ -31,6 +31,7 @@ Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el
 
 ## Proxy: Caddy delante de la web (M3b, sin desplegar)
 
+- **Trastienda solo por red privada.** `/trastienda*` solo se sirve a los hosts de `TRASTIENDA_HOSTS` (por defecto `localhost 127.0.0.1`; en la VM, la IP de Tailscale o de la LAN); por cualquier otro host del proxy (dominio público, túnel) responde 404. Ver ADR-0014.
 - **Host filtrado.** Caddy solo atiende los hosts de `SITE_HOSTS` (espacios entre ellos; por defecto `localhost 127.0.0.1`); cualquier otro recibe **421 vacío**, también en `/salud`.
   En la VM se pone la IP privada o de Tailscale desde la que se entra (variable de entorno de `docker compose`); con dominio, el dominio. No hay ningún dominio dado de alta.
 - **Cabeceras.** Las de seguridad (HSTS, CSP, X-Frame-Options, Permissions-Policy…) las pone **solo la web** (`apps/web/src/lib/security-headers.ts`); Caddy no las repite en lo que proxifica

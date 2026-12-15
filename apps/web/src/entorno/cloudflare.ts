@@ -16,7 +16,9 @@ export function entorno(): EntornoWeb {
     ENVIRONMENT: env.ENVIRONMENT,
     SITE_ORIGIN: extra.SITE_ORIGIN,
     RITMO_SECRET: extra.RITMO_SECRET,
-    TRASTIENDA_SECRET: extra.TRASTIENDA_SECRET,
+    // Solo en local (pruebas en workerd): la Trastienda real vive en el servidor propio, tras red privada (ADR-0014). En preview o
+    // producción de Cloudflare no existe aunque alguien ponga el secreto: el limitador por isolate no frena y scrypt no cabe en la CPU.
+    TRASTIENDA_SECRET: env.ENVIRONMENT === 'local' ? extra.TRASTIENDA_SECRET : undefined,
     reloj: relojSistema,
     cabeceraIpCliente: CABECERA_IP_CLOUDFLARE,
     limitadorRitmo: undefined, // el contador en memoria del isolate (lib/ritmo.ts)

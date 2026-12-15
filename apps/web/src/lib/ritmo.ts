@@ -109,7 +109,13 @@ export async function claveDeCliente(
   return [...new Uint8Array(firma).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export type NombreLimite = 'busqueda' | 'fichas' | 'sitemap' | 'trastienda-login' | 'trastienda-denegaciones';
+export type NombreLimite =
+  | 'busqueda'
+  | 'fichas'
+  | 'sitemap'
+  | 'trastienda-login'
+  | 'trastienda-cuenta'
+  | 'trastienda-denegaciones';
 /** 60 búsquedas por minuto y cliente (con caché y SQL acotado, cada una cuesta pocas lecturas); 120 fichas; 10 sitemaps. */
 export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   busqueda: { limite: 60, duracionMs: 60_000 },
@@ -118,6 +124,8 @@ export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   // Trastienda: 10 intentos de inicio de sesión por IP (y por correo) cada 15 minutos; las denegaciones solo se auditan hasta 30 por IP
   // y 15 minutos, para que nadie llene `audit_log` desde fuera.
   'trastienda-login': { limite: 10, duracionMs: 15 * 60_000 },
+  // Por correo: más holgado que por IP, para que una sola IP no mantenga fuera al admin; el freno real de la cuenta es el bloqueo progresivo.
+  'trastienda-cuenta': { limite: 30, duracionMs: 15 * 60_000 },
   'trastienda-denegaciones': { limite: 30, duracionMs: 15 * 60_000 },
 };
 export const limiteBusqueda = new LimiteDeRitmo(VENTANAS.busqueda);
@@ -128,6 +136,7 @@ const EN_MEMORIA: Readonly<Record<NombreLimite, LimiteDeRitmo>> = {
   fichas: limiteFichas,
   sitemap: limiteSitemap,
   'trastienda-login': new LimiteDeRitmo(VENTANAS['trastienda-login']),
+  'trastienda-cuenta': new LimiteDeRitmo(VENTANAS['trastienda-cuenta']),
   'trastienda-denegaciones': new LimiteDeRitmo(VENTANAS['trastienda-denegaciones']),
 };
 

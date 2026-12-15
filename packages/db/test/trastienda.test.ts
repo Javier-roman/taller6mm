@@ -61,6 +61,10 @@ describe('0006_trastienda_auth', () => {
     );
     expect(await mensajeDeError("DELETE FROM audit_log WHERE id = 'a1'")).toMatch(/solo se puede añadir/);
     expect(await mensajeDeError('DELETE FROM audit_log')).toMatch(/solo se puede añadir/);
+    // Retención: solo se pueden purgar filas de más de 400 días.
+    await run("INSERT INTO audit_log (id, accion, entidad, cuando) VALUES ('vieja', 'x', 'y', '2020-01-01T00:00:00Z')");
+    expect(await mensajeDeError("DELETE FROM audit_log WHERE id = 'vieja'")).toBeNull();
+    expect(await db.prepare("SELECT id FROM audit_log WHERE id = 'a1'").first()).not.toBeNull();
     const fila = await db.prepare("SELECT accion FROM audit_log WHERE id = 'a1'").first<string>('accion');
     expect(fila).toBe('x');
   });

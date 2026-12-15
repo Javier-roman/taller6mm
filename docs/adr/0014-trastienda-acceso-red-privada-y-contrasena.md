@@ -12,7 +12,7 @@ mágico y passkey, opcionalmente tras Cloudflare Access. Desde entonces (ADR-001
 ni correo transaccional. Javi quiere que la Trastienda no esté nunca expuesta a internet y que entre una sola persona, con una cuenta creada por él.
 
 ## Decisión
-1. **Red privada.** `/trastienda` solo es alcanzable por Tailscale o la LAN; no se publica por el túnel ni por el dominio público. La
+1. **Red privada.** `/trastienda` solo es alcanzable por Tailscale o la LAN; no se publica por el túnel ni por el dominio público. Lo hace cumplir Caddy (`TRASTIENDA_HOSTS`: 404 en `/trastienda*` para cualquier otro host) y la web: en Cloudflare (preview o producción) la Trastienda no existe, aunque se ponga el secreto. La
    protección de red es la primera capa; la autenticación de la aplicación sigue activa (defensa en profundidad), porque la red privada
    no sustituye a la identidad ni a la auditoría.
 2. **Correo + contraseña**, con **una cuenta de administrador creada por un script** (`pnpm trastienda:crear-admin`). No hay registro abierto
@@ -34,11 +34,12 @@ ni correo transaccional. Javi quiere que la Trastienda no esté nunca expuesta a
 - **Positivas**: superficie mínima (red privada + login con freno + auditoría); 0 KB de JavaScript de cliente nuevo; mismo comportamiento en
   Node y en Cloudflare (workerd); sin servicios de terceros ni coste.
 - **Negativas**: no hay recuperación de contraseña (se reinicia con el script en el servidor); un atacante con acceso a la red puede provocar
-  un bloqueo temporal (máx. 15 min) de la cuenta; scrypt no cabe en el plan gratuito de Workers (10 ms de CPU), así que la Trastienda real vive
+  un bloqueo temporal de la cuenta (el bloqueo progresivo llega a 15 min; el límite por correo es de 30 intentos cada 15 min, más holgado que el de IP, así que una sola IP no puede mantener fuera al admin indefinidamente); scrypt no cabe en el plan gratuito de Workers (10 ms de CPU), así que la Trastienda real vive
   en el servidor propio.
 - **Trabajo**: T2-T5 se construyen sobre `Astro.locals.usuario` y `audit_log`; las escrituras del catálogo meterán su fila de auditoría en el mismo `batch`.
-- **Riesgo abierto**: la exposición real por red privada (Tailscale/Caddy, que solo `/trastienda` sea alcanzable por ella) se verifica en el despliegue
-  (M4), no en esta rebanada.
+- **Riesgo abierto**: que la VM solo escuche en Tailscale/LAN y que `TRASTIENDA_HOSTS` apunte a esa IP se verifica en el despliegue (M4), no en esta rebanada.
+  Con un solo factor, la red privada hace de segundo factor: si deja de existir, hay que añadir passkey o 2FA antes de exponerla (disparador de revisión).
+- **Auditoría**: `audit_log` solo permite borrar filas de más de 400 días (retención RGPD).
 
 ## Validación
 Pruebas de `@taller6mm/auth` en Node y en workerd; e2e de la Trastienda contra Cloudflare local y Node (acceso sin sesión, CSRF, bloqueo, límite de

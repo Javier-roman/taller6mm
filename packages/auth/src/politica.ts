@@ -5,7 +5,34 @@ export const LARGO_MINIMO = 12;
 export const LARGO_MAXIMO = 128;
 
 // Las más usadas en filtraciones públicas, ya reducidas a letras minúsculas y sin dígitos finales (ver `reducir`).
+// Limitación conocida (revisión de seguridad M4, ASVS V6.2.4): aquí van las más comunes que SUPERAN los 12 caracteres, que son las que
+// el mínimo de longitud no descarta ya; las miles de contraseñas comunes de menos de 12 caracteres las rechaza el propio mínimo.
+// Ampliar a una lista pública de ≥ 3000 (filtrada a ≥ 12) con licencia clara queda anotado para T2, antes de abrir a más personal.
 const COMUNES = new Set([
+  'iloveyouiloveyou',
+  'passwordpassword',
+  'qwertyuiopasdfghjkl',
+  'qwertyuiopasdf',
+  'letmeinletmein',
+  'welcometothejungle',
+  'correctbatteryhorsestaple',
+  'correcthorsebatterystaple',
+  'thequickbrownfox',
+  'contrasenacontrasena',
+  'contrasenasegura',
+  'micontrasena',
+  'micontrasenasegura',
+  'administrador',
+  'administradoradmin',
+  'adminadminadmin',
+  'changemechangeme',
+  'passwordpassword',
+  'trustno1trustno1',
+  'abcdefghijklmnop',
+  'qazwsxedcrfv',
+  'zaq12wsxcde3',
+  'asdfasdfasdf',
+  'qweasdzxcqweasdzxc',
   'password',
   'contrasena',
   'contrasenia',

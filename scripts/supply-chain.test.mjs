@@ -222,7 +222,7 @@ describe('migraciones (packages/db/migrations)', () => {
     texto
       .replace(/--.*$/gm, '')
       .replace(
-        /CREATE TRIGGER\s+`\w+`\s+BEFORE\s+(?:UPDATE|DELETE)\s+ON\s+`\w+`\s+BEGIN\s+SELECT\s+RAISE\(ABORT,\s*'[^']*'\);\s*END;/gi,
+        /CREATE TRIGGER\s+`\w+`\s+BEFORE\s+(?:UPDATE|DELETE)\s+ON\s+`\w+`\s+(?:WHEN\s+[^;]*?\s+)?BEGIN\s+SELECT\s+RAISE\(ABORT,\s*'[^']*'\);\s*END;/gi,
         '',
       );
   const sql = readdirSync(base, { recursive: true })

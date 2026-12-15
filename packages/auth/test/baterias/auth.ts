@@ -182,13 +182,52 @@ export function bateriaAuth(nombre: string, crear: () => Promise<AlmacenDatos>):
       ).toEqual({ failed_logins: 0, locked_until: null });
     });
 
-    test('límite de ritmo por IP y por correo: el exceso se rechaza sin llegar a mirar la contraseña', async () => {
+    test('límite de ritmo: el exceso se rechaza sin mirar la contraseña y la auditoría del límite tiene tope', async () => {
       const db = await preparar();
-      const deps = { db, secreto, limitador: limitador(3) };
+      const deps = { db, secreto, limitador: limitador(3), limitadorAuditoria: limitador(1) };
       for (let i = 0; i < 3; i++) await iniciarSesion(deps, { correo, contrasena: nuevaContrasena() }, ctx, T0);
-      const r = await iniciarSesion(deps, { correo, contrasena }, ctx, T0);
-      expect(r).toEqual({ ok: false, razon: 'limite', reintentarEn: 60 });
+      for (let i = 0; i < 4; i++) {
+        expect(await iniciarSesion(deps, { correo, contrasena }, ctx, T0)).toEqual({
+          ok: false,
+          razon: 'limite',
+          reintentarEn: 60,
+        });
+      }
+      // Cuatro rechazos, una sola fila: nadie infla `audit_log` (no se puede purgar) desde fuera.
       expect(await auditoria(db, 'sesion.limite')).toHaveLength(1);
+      // Sin limitador de auditoría, el límite no escribe nada.
+      const sin = { db, secreto, limitador: limitador(0) };
+      await iniciarSesion(sin, { correo, contrasena }, ctx, T0);
+      expect(await auditoria(db, 'sesion.limite')).toHaveLength(1);
+    });
+
+    test('el límite por correo es independiente y más holgado: una IP agotada no consume el cubo de la cuenta', async () => {
+      const db = await preparar();
+      const porCuenta = limitador(100);
+      const deps = { db, secreto, limitador: limitador(2), limitadorCuenta: porCuenta };
+      for (let i = 0; i < 2; i++) await iniciarSesion(deps, { correo, contrasena: nuevaContrasena() }, ctx, T0);
+      const antes = await porCuenta.comprobar('sonda', T0); // el contador de la sonda no es el de la cuenta
+      expect(antes.permitido).toBe(true);
+      const r = await iniciarSesion(deps, { correo, contrasena }, ctx, T0);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.razon).toBe('limite');
+    });
+
+    test('intentos fallidos EN PARALELO: el contador no pierde fallos y el bloqueo llega (incremento atómico)', async () => {
+      const db = await preparar();
+      const deps = { db, secreto };
+      await Promise.all(
+        Array.from({ length: 9 }, () => iniciarSesion(deps, { correo, contrasena: nuevaContrasena() }, ctx, T0)),
+      );
+      const [u] = await filas<{ failed_logins: number; locked_until: string | null }>(
+        db,
+        'SELECT failed_logins, locked_until FROM staff_users WHERE email = ?',
+        correo,
+      );
+      expect(u?.failed_logins).toBe(9);
+      expect(u?.locked_until).not.toBeNull();
+      expect(await resolverSesion(db, undefined, T0)).toBeNull();
+      expect((await iniciarSesion(deps, { correo, contrasena }, ctx, T0 + 1000)).ok).toBe(false); // bloqueada
     });
 
     test('cerrar sesión revoca la cookie y audita', async () => {

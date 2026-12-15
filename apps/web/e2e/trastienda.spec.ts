@@ -2,6 +2,7 @@
 // bloqueo, límite de ritmo, cierre de sesión, CSRF, acceso sin sesión, ruta API protegida, cabeceras, axe y consola.
 // Credenciales y secreto los genera playwright.config.ts en cada ejecución; las cuentas las crean scripts/e2e-trastienda.mjs.
 import { randomBytes } from 'node:crypto';
+import { request as httpRequest } from 'node:http';
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 
@@ -38,6 +39,8 @@ test.describe('sin sesión', () => {
       '/trastienda/inexistente',
       '/trastienda/salir',
       '/trastienda/a/b/c',
+      '/trastienda.html', // con build.format 'file' Astro lo enruta a la página de la raíz: no esquiva el middleware
+      '/trastienda/entrar.html',
     ];
     for (const ruta of rutas) {
       const r = await request.get(ruta, { maxRedirects: 0 });
@@ -180,7 +183,60 @@ test.describe('CSRF y origen', () => {
     expect((await post(page.request, { csrf }, { origin: 'https://sitio-malo.example' })).status()).toBe(403);
     expect((await post(page.request, { csrf }, {})).status()).toBe(403); // sin Origin
     expect((await page.request.get('/trastienda/api/yo')).status()).toBe(200);
+    // Con sesión, la entrada no abre otra sesión encima (con cualquier método).
+    const otra = await page.request.post('/trastienda/entrar', {
+      form: { csrf, correo: cuenta('sesion'), contrasena: CLAVE },
+      headers: propio,
+      maxRedirects: 0,
+    });
+    expect(otra.status()).toBe(303);
+    expect(otra.headers()['location']).toBe('/trastienda');
     expect((await post(page.request, { csrf }, propio)).status()).toBe(303); // con todo en regla, sí
+  });
+
+  test('cuerpo demasiado grande: 413, también con Transfer-Encoding chunked (sin Content-Length)', async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto('/trastienda/entrar');
+    const csrf = await tokenCsrf(page);
+    const base = new URL(baseURL ?? 'http://127.0.0.1');
+    const cookie = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
+    const grande = `csrf=${csrf}&relleno=${'x'.repeat(64 * 1024)}`;
+    const conLongitud = await page.request.post('/trastienda/entrar', {
+      data: grande,
+      headers: { origin: base.origin, 'content-type': 'application/x-www-form-urlencoded' },
+      maxRedirects: 0,
+    });
+    expect(conLongitud.status()).toBe(413);
+    const ip = `203.0.113.${1 + ((randomBytes(1)[0] ?? 0) % 253)}`;
+    const estado = await new Promise<number>((resolver, rechazar) => {
+      const req = httpRequest(
+        {
+          host: base.hostname,
+          port: Number(base.port || 80),
+          path: '/trastienda/entrar',
+          method: 'POST',
+          headers: {
+            origin: base.origin,
+            cookie,
+            'content-type': 'application/x-www-form-urlencoded',
+            'transfer-encoding': 'chunked',
+            'cf-connecting-ip': ip,
+            'x-forwarded-for': ip,
+          },
+        },
+        (res) => {
+          res.resume();
+          resolver(res.statusCode ?? 0);
+        },
+      );
+      req.on('error', rechazar);
+      for (let i = 0; i < 8; i++)
+        req.write(i === 0 ? `csrf=${csrf}&relleno=${'x'.repeat(8 * 1024)}` : 'x'.repeat(8 * 1024));
+      req.end();
+    });
+    expect(estado).toBe(413);
   });
 
   test('el formulario de entrada también exige token: sin él, 403 y sin sesión', async ({ page, baseURL }) => {

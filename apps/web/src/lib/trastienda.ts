@@ -8,8 +8,8 @@ export const SECRETO_MIN = 32;
 /** Cuerpo máximo de un formulario de la Trastienda: leerlo entero para el CSRF no puede ser un vector de DoS. */
 export const CUERPO_MAX = 8 * 1024;
 
-export const esRutaTrastienda = (pathname: string): boolean =>
-  pathname === PREFIJO || pathname.startsWith(`${PREFIJO}/`);
+// También `/trastienda.html` (con `build.format: 'file'` Astro lo enruta a la página de la raíz): nada de /trastienda* queda fuera.
+export const esRutaTrastienda = (pathname: string): boolean => /^\/trastienda(?:[/.]|$)/.test(pathname);
 
 /** Sin barra final ni dobles barras: «/trastienda/» y «/trastienda//entrar» no esquivan las comparaciones exactas. */
 export const rutaNormalizada = (pathname: string): string => {

@@ -84,6 +84,7 @@ services:
     image: caddy:2.8-alpine
     restart: unless-stopped
     environment:
+      TRASTIENDA_HOSTS: ${TRASTIENDA_HOSTS:-localhost 127.0.0.1} # hosts (red privada: IP de Tailscale/LAN) desde los que se sirve /trastienda; el resto, 404
       SITE_HOSTS: ${SITE_HOSTS:-localhost 127.0.0.1} # hosts atendidos (separados por espacios); el resto recibe 421
     depends_on:
       web:

@@ -40,7 +40,8 @@ CREATE TABLE `staff_users` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `staff_users_email_unique` ON `staff_users` (`email`);--> statement-breakpoint
--- audit_log es de solo añadir: ni la aplicación ni una consola SQL pueden reescribir o borrar la historia. Estos disparadores
+-- audit_log es de solo añadir: ni la aplicación ni una consola SQL pueden reescribir la historia, y solo se pueden borrar filas de
+-- más de 400 días (retención RGPD, art. 5.1.e: sin esta salida el registro no se podría purgar nunca). Estos disparadores
 -- NO están en el esquema Drizzle ni en el snapshot (como los de 0005); packages/db/test/trastienda.test.ts comprueba que siguen
 -- en la base. No los quites al regenerar migraciones.
 CREATE TRIGGER `audit_log_sin_update` BEFORE UPDATE ON `audit_log`
@@ -49,6 +50,7 @@ BEGIN
 END;
 --> statement-breakpoint
 CREATE TRIGGER `audit_log_sin_delete` BEFORE DELETE ON `audit_log`
+WHEN OLD.`cuando` >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-400 days')
 BEGIN
   SELECT RAISE(ABORT, 'audit_log: solo se puede añadir');
 END;

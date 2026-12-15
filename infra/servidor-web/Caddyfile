@@ -92,6 +92,19 @@
 			respond 404
 		}
 
+		# La Trastienda (ADR-0014) solo se sirve a los hosts de red privada (`TRASTIENDA_HOSTS`: la IP de Tailscale o de la LAN). Por el
+		# dominio público o el túnel, 404 sin pistas. Se filtra por HOST y no por IP de origen: con túnel, la conexión llega siempre
+		# desde la red interna. `path /trastienda*` (sin barra) cubre también `/trastienda.html`; el matching de `path` no distingue mayúsculas.
+		@trastienda_fuera {
+			path /trastienda*
+			not host {$TRASTIENDA_HOSTS:localhost 127.0.0.1}
+		}
+		handle @trastienda_fuera {
+			header X-Content-Type-Options nosniff
+			header Cache-Control no-store
+			respond 404
+		}
+
 		handle /salud {
 			header X-Content-Type-Options nosniff
 			header Cache-Control no-store

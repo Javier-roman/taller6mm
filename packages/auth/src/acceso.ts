@@ -18,6 +18,10 @@ export interface DepsAcceso {
   readonly secreto: string;
   /** Un limitador por intentos de inicio de sesión (ver `VENTANAS['trastienda-login']`). Sin él, no hay límite por IP (solo tests). */
   readonly limitador?: LimitadorRitmo | undefined;
+  /** Límite por correo, más holgado que el de IP: una sola IP no debe poder mantener fuera al admin (revisión de seguridad B4). Sin él, usa `limitador`. */
+  readonly limitadorCuenta?: LimitadorRitmo | undefined;
+  /** Tope de las filas `sesion.limite` de la auditoría (no se pueden purgar: no se infla desde fuera). Sin él, no se audita el límite. */
+  readonly limitadorAuditoria?: LimitadorRitmo | undefined;
 }
 export type ResultadoInicio =
   | { ok: true; token: string; expiraEn: string; usuario: UsuarioSesion }
@@ -67,15 +71,18 @@ export async function iniciarSesion(
   if (deps.limitador) {
     const claveIp = `ip:${(await hashIp(secreto, contexto.ipAgrupada, ahoraMs)) ?? 'anon'}`;
     const claveCorreo = `cuenta:${await hashCorreo(secreto, correo ?? 'invalido')}`;
-    const veredictos = [
-      await deps.limitador.comprobar(claveIp, ahoraMs),
-      await deps.limitador.comprobar(claveCorreo, ahoraMs),
-    ];
-    const denegado = veredictos.find((v) => !v.permitido);
-    if (denegado) {
-      await (
-        await auditar('sesion.limite', null, { emailHash: await hashCorreo(secreto, correo ?? 'invalido') })
-      ).run();
+    // Primero la IP; si ya está denegada, el cubo del correo no se consume (si no, una IP vaciaría el de la cuenta sin coste).
+    let denegado = await deps.limitador.comprobar(claveIp, ahoraMs);
+    if (denegado.permitido) denegado = await (deps.limitadorCuenta ?? deps.limitador).comprobar(claveCorreo, ahoraMs);
+    if (!denegado.permitido) {
+      if (deps.limitadorAuditoria) {
+        const cupo = await deps.limitadorAuditoria.comprobar(claveIp, ahoraMs);
+        if (cupo.permitido) {
+          await (
+            await auditar('sesion.limite', null, { emailHash: await hashCorreo(secreto, correo ?? 'invalido') })
+          ).run();
+        }
+      }
       return { ok: false, razon: 'limite', reintentarEn: denegado.reintentarEn };
     }
   }
@@ -110,18 +117,23 @@ export async function iniciarSesion(
   // 3. Fallo: mismo resultado hacia fuera; por dentro, contador y bloqueo (solo si la cuenta existe y no estaba ya bloqueada).
   const emailHash = await hashCorreo(secreto, correo ?? 'invalido');
   const motivo = !usuario ? 'desconocida' : bloqueada ? 'bloqueada' : 'contrasena';
-  const sentencias = [await auditar('sesion.fallida', usuario?.id ?? null, { emailHash, motivo })];
+  await db.batch([await auditar('sesion.fallida', usuario?.id ?? null, { emailHash, motivo })]);
   if (usuario && !bloqueada) {
-    const fallos = usuario.failed_logins + 1;
-    const minutos = bloqueoTrasFallos(fallos);
-    const hasta = minutos > 0 ? new Date(ahoraMs + minutos * 60_000).toISOString() : null;
-    sentencias.unshift(
-      db
-        .prepare('UPDATE staff_users SET failed_logins = ?, locked_until = ? WHERE id = ?')
-        .bind(fallos, hasta, usuario.id),
-    );
+    // Incremento ATÓMICO en SQL (revisión de seguridad M1): con intentos en paralelo, leer-y-escribir perdía fallos y el bloqueo no llegaba.
+    const fila = await db
+      .prepare('UPDATE staff_users SET failed_logins = failed_logins + 1 WHERE id = ? RETURNING failed_logins')
+      .bind(usuario.id)
+      .first<{ failed_logins: number }>();
+    const minutos = bloqueoTrasFallos(fila?.failed_logins ?? 0);
+    if (minutos > 0) {
+      const hasta = new Date(ahoraMs + minutos * 60_000).toISOString();
+      // Solo alarga el bloqueo, nunca lo acorta (otra petición concurrente pudo fijar uno mayor).
+      await db
+        .prepare('UPDATE staff_users SET locked_until = ? WHERE id = ? AND (locked_until IS NULL OR locked_until < ?)')
+        .bind(hasta, usuario.id, hasta)
+        .run();
+    }
   }
-  await db.batch(sentencias);
   return { ok: false, razon: 'credenciales' };
 }
 

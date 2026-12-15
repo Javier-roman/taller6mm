@@ -12,7 +12,8 @@ Generar uno (cópialo directo al gestor de secretos o al fichero de variables de
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 - **Servidor propio (Node, compose):** variable `TRASTIENDA_SECRET` del servicio `web` (ver `infra/servidor-web/`).
-- **Cloudflare (solo preview/pruebas):** `wrangler secret put TRASTIENDA_SECRET` (lo ejecutas tú).
+- **Cloudflare:** la Trastienda **no existe** en preview ni producción de Cloudflare (solo en el entorno `local` de las pruebas): el limitador por isolate no frena la fuerza bruta y scrypt no cabe en la CPU del plan gratuito. No pongas el secreto allí.
+- **Red privada:** además, en el compose pon `TRASTIENDA_HOSTS` con la IP de Tailscale o de la LAN desde la que entras; por el dominio público o el túnel, Caddy responde 404 a `/trastienda*`.
 - **Local:** `TRASTIENDA_SECRET=… pnpm web:node` (el e2e genera uno por ejecución).
 
 ## 2. Crear el administrador (primera vez)
@@ -45,6 +46,6 @@ Tras 5 fallos seguidos la cuenta se bloquea 1 minuto, y se duplica (2, 4, 8) has
 Espera, o reinicia la contraseña con el script (§3), que quita el bloqueo.
 
 ## 7. Qué mirar en la auditoría
-Tabla `audit_log` (solo añadir: ni `UPDATE` ni `DELETE`). Acciones de T1: `sesion.inicio`, `sesion.fallida` (con hash del correo, nunca el correo ni la contraseña),
+Tabla `audit_log` (solo añadir: ni `UPDATE`, ni `DELETE` de filas de menos de 400 días). Acciones de T1: `sesion.inicio`, `sesion.fallida` (con hash del correo, nunca el correo ni la contraseña),
 `sesion.limite`, `sesion.cierre`, `admin.creado`, `admin.reiniciado`, `admin.sesiones_revocadas` y `acceso.denegado` (con tope por IP para que nadie la infle).
 `ip_hash` lleva la sal del día (no se puede enlazar un cliente entre días). El visor llega en T5.

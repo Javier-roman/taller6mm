@@ -30,7 +30,11 @@ const literal = (t) => `'${t.replaceAll("'", "''")}'`;
 export async function sembrarCuentasD1(base, contrasena, ejecutarArchivo) {
   const hash = await hashContrasena(contrasena);
   const ahora = new Date().toISOString();
-  const sentencias = ['DELETE FROM staff_sessions;', 'DELETE FROM staff_users;'];
+  // Solo las cuentas de e2e (ids `e2e…`): una D1 local con otras cuentas no se toca.
+  const sentencias = [
+    "DELETE FROM staff_sessions WHERE user_id LIKE 'e2e%';",
+    "DELETE FROM staff_users WHERE id LIKE 'e2e%';",
+  ];
   cuentasE2E(base).forEach((correo, i) => {
     sentencias.push(
       `INSERT INTO staff_users (id, email, role, password_hash, created_at, password_changed_at) VALUES ('e2e${i}', ${literal(correo)}, 'admin', ${literal(hash)}, ${literal(ahora)}, ${literal(ahora)});`,
