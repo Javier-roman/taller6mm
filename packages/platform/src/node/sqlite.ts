@@ -70,6 +70,8 @@ export class BaseDeDatosNode implements AlmacenDatos {
   constructor(ruta = ':memory:') {
     this.#db = new DatabaseSync(ruta);
     this.#db.exec('PRAGMA foreign_keys = ON');
+    // Varios procesos (web, herramientas) pueden abrir el mismo archivo: esperar al bloqueo en vez de fallar al instante.
+    this.#db.exec('PRAGMA busy_timeout = 5000');
   }
 
   prepare(consulta: string) {

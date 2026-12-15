@@ -72,3 +72,21 @@ export interface Reloj {
   /** Milisegundos desde la época Unix (UTC). */
   ahora(): number;
 }
+
+// ── Límite de ritmo ─────────────────────────────────────────────────────────────────────────────────────────
+
+export interface VentanaRitmo {
+  readonly limite: number;
+  /** Duración de la ventana en ms. */
+  readonly duracionMs: number;
+}
+export interface VeredictoRitmo {
+  readonly permitido: boolean;
+  readonly restantes: number;
+  /** Segundos hasta que la ventana se reinicia (para `Retry-After`). */
+  readonly reintentarEn: number;
+}
+/** Cuenta un uso de `clave` en `ahora` (ms desde la época). Puede ser síncrono (memoria) o asíncrono (SQLite). */
+export interface LimitadorRitmo {
+  comprobar(clave: string, ahora: number): VeredictoRitmo | Promise<VeredictoRitmo>;
+}
