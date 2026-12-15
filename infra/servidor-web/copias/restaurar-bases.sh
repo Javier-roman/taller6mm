@@ -6,7 +6,7 @@
 set -euo pipefail
 ORIGEN="${1:?uso: restaurar-bases.sh <carpeta-con-volcados> [carpeta-de-datos]}"
 DESTINO="${2:-/var/lib/docker/volumes/taller6mm_web_datos/_data}"
-BASES="${BASES:-core mercado busqueda}"
+BASES="${BASES:-core mercado busqueda jobs}"
 PROPIETARIO="${PROPIETARIO:-1000:1000}" # el usuario `node` del contenedor de la web
 
 command -v sqlite3 >/dev/null || { echo "Falta sqlite3 (apt install sqlite3)." >&2; exit 2; }

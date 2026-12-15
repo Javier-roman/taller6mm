@@ -21,6 +21,10 @@ espera "Host desconocido en /salud" "$(codigo -H 'Host: evil.test' "$BASE/salud"
 cuerpo="$(curl -s -H 'Host: evil.test' "$BASE/")"
 [ -z "$cuerpo" ] && ok "421 sin cuerpo" || mal "421 con cuerpo: $cuerpo"
 
+echo "API interna de jobs"
+espera "/internal/ingest no sale por Caddy" "$(codigo -X POST -H 'Host: localhost' "$BASE/internal/ingest")" 404
+espera "/internal/cualquiera no sale por Caddy" "$(codigo -H 'Host: localhost' "$BASE/internal/x")" 404
+
 echo "Cabeceras"
 cab="$(curl -s -o /dev/null -D - -H 'Host: localhost' "$BASE/api/buscar?q=m4")"
 for h in strict-transport-security content-security-policy x-frame-options x-content-type-options referrer-policy permissions-policy; do

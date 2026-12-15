@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prueba AUTOMÁTICA del ciclo completo: copia -> borrar todo -> restaurar -> comprobar. Solo local y sin credenciales reales.
 #   - repositorio restic: una carpeta temporal; contraseña: generada aquí, solo en una variable de entorno del proceso (no se escribe en disco);
-#   - bases de prueba (core, mercado, busqueda y ritmo) en WAL, con un proceso escribiendo SIN PARAR en `core` mientras se hace la copia
+#   - bases de prueba (core, mercado, busqueda, jobs y ritmo) en WAL, con un proceso escribiendo SIN PARAR en `core` mientras se hace la copia
 #     (lo que demuestra que el volcado es consistente aunque la base esté viva);
 #   - objetos de prueba con su suma SHA-256.
 # Se lanza con `pnpm infra:copias:probar` (dentro de un contenedor Alpine con restic y sqlite) o a mano en una máquina con restic, sqlite3 y bash.
@@ -22,7 +22,7 @@ mkdir -p "$DATOS_DIR/objetos/replicas/abc123/m4" "$DATOS_DIR/objetos/armeria/def
 head -c 300000 /dev/urandom > "$DATOS_DIR/objetos/replicas/abc123/m4/modelo.glb"
 head -c 5000 /dev/urandom > "$DATOS_DIR/objetos/armeria/def456/vista.webp"
 (cd "$DATOS_DIR/objetos" && find . -type f -exec sha256sum {} + | sort -k2 > "$RAIZ/objetos.sha256")
-for base in core mercado busqueda ritmo; do
+for base in core mercado busqueda jobs ritmo; do
   sqlite3 "$DATOS_DIR/$base.sqlite" "PRAGMA journal_mode=WAL; CREATE TABLE datos (id INTEGER PRIMARY KEY, texto TEXT);
     WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 2000) INSERT INTO datos(texto) SELECT 'fila ' || i || ' ' || hex(randomblob(32)) FROM n;" >/dev/null
 done
@@ -37,7 +37,7 @@ RUTAS_COPIA="$DATOS_DIR $VOLCADOS_DIR" VOLCAR="$AQUI/volcar-bases.sh" bash "$AQU
 kill "$ESCRITOR" 2>/dev/null || true; wait "$ESCRITOR" 2>/dev/null || true; ESCRITOR=0
 # Lo que había en el volcado (la verdad de la copia). Como se escribía mientras tanto, la base viva tiene MÁS filas.
 declare -A ESPERADO
-for base in core mercado busqueda; do ESPERADO[$base]="$(cuenta "$VOLCADOS_DIR/$base.sqlite" datos)"; done
+for base in core mercado busqueda jobs; do ESPERADO[$base]="$(cuenta "$VOLCADOS_DIR/$base.sqlite" datos)"; done
 [ "$(cuenta "$DATOS_DIR/core.sqlite" datos)" -ge "${ESPERADO[core]}" ] && ok "core viva >= volcado (${ESPERADO[core]} filas)" || mal "el volcado de core tiene más filas que la base viva"
 [ "${ESPERADO[mercado]}" = 2000 ] && ok "mercado volcada entera (2000 filas)" || mal "mercado: ${ESPERADO[mercado]} filas"
 FTS_ESPERADO="$(cuenta "$VOLCADOS_DIR/busqueda.sqlite" fts)"
@@ -56,7 +56,7 @@ cp -a "$RAIZ/restaurado$DATOS_DIR/objetos" "$NUEVO/objetos"
 PROPIETARIO="$(id -u):$(id -g)" bash "$AQUI/restaurar-bases.sh" "$RAIZ/restaurado$VOLCADOS_DIR" "$NUEVO" >/dev/null && ok "restaurar-bases.sh terminó bien" || mal "restaurar-bases.sh falló"
 
 echo "5. Comprobar"
-for base in core mercado busqueda; do
+for base in core mercado busqueda jobs; do
   [ "$(sqlite3 "$NUEVO/$base.sqlite" 'PRAGMA integrity_check')" = ok ] && ok "$base: integrity_check ok" || mal "$base: integrity_check falla"
   [ "$(cuenta "$NUEVO/$base.sqlite" datos)" = "${ESPERADO[$base]}" ] && ok "$base: ${ESPERADO[$base]} filas, las del volcado" || mal "$base: recuento distinto"
 done

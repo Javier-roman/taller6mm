@@ -1,0 +1,8 @@
+{
+  "extends": "@taller6mm/config/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src/nucleo", "src/servidor", "test-node", "vitest.node.config.ts", "vite.node.config.ts"]
+}

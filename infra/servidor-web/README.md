@@ -98,11 +98,27 @@ Los scripts viven en `copias/` y `04-copias.sh` los instala (`taller6mm-backup`,
 
 Restaurar a mano la configuración (SSH, cortafuegos…): `restic restore latest --target /restauracion` y copiar lo necesario. **Ensayar la restauración antes de publicar** (ver la lista de seguridad del plan de migración).
 
+## Jobs: cron, cola e ingesta interna (M3c, sin desplegar)
+
+`compose.yaml` define `jobs` (imagen de `apps/jobs/Dockerfile`: Node 26 alpine, usuario `node`, sin `node_modules`, sistema de archivos de solo lectura, `cap_drop: ALL`, `no-new-privileges`, 256 MB, healthcheck a `/health`). **Un solo proceso** reúne:
+
+- **Planificador de cron** en proceso: el mismo cron único de ADR-0008 (`*/15 * * * *`, UTC) que decide qué trabajos tocan (hora, día a las 03:00, semana el lunes, mes el día 1). Un trabajo no se solapa consigo mismo; la última ejecución queda en la tabla `cron_ejecuciones`.
+- **Consumidor de la cola `ingesta`** (tabla `cola_mensajes`): 4 mensajes a la vez, hasta 5 entregas con retroceso exponencial (5 s, 10 s, 20 s, 40 s), mensajes muertos después, y cierre ordenado con SIGTERM (termina el lote en curso; `stop_grace_period: 40s`).
+- **API interna** `POST /internal/ingest` (docs/04 §5): HMAC-SHA256 sobre método, ruta, marca de tiempo (±5 min), nonce, clave de idempotencia y SHA-256 del cuerpo; nonce de un solo uso, 1 MiB máximo, 120 lotes/min por IP, 401 uniforme. Contrato y código de firma en `apps/jobs/src/nucleo/firma.ts`.
+
+**Red (lo más cerrado).** `jobs` no publica puertos y **Caddy no le enruta nada**: `/internal/*` recibe 404 en el borde (`probar-proxy.sh` lo comprueba). Vive en su propia red `jobs` (`internal: true`: sin salida a internet ni vecinos); solo la alcanzan los contenedores que se unan a ella (`http://jobs:8081`). Cómo llega el crawler desde GitHub Actions lo decide M4 (túnel con ruta propia, o Tailscale); hasta entonces la ingesta real no puede entrar.
+
+**Datos y copias.** `jobs.sqlite` vive en el volumen `web_datos`, junto a las bases de la web (jobs ve toda la carpeta de datos y, si se comprometiera la web, esta podría escribir en la cola saltándose el HMAC; **riesgo abierto de la revisión de seguridad**: antes de M4, volumen propio `jobs_datos` o `volume.subpath` por base). El volcado de M3b la incluye (`BASES` por defecto: `core mercado busqueda jobs`): un lote aceptado con 202 y aún sin procesar solo existe ahí. La prueba `pnpm infra:copias:probar` la cubre.
+
+**Secretos.** `INGEST_SECRET` (≥ 32 caracteres; `INGEST_SECRET_PREVIOUS` solo durante una rotación) en `jobs.env` junto al compose (ignorado por git). Sin él, la API responde 503. `JOBS_ENVIRONMENT` (`preview` por defecto). `JOBS_RELOJ_FACTOR` (reloj acelerado para pruebas) solo se admite con `ENVIRONMENT=local`: en cualquier otro entorno el proceso se niega a arrancar.
+
+**Local.** `pnpm jobs:node` (desde el código fuente, datos en `.datos/web`) y `pnpm jobs:contenedor` (construye y arranca la imagen). Qué NO equivale a Cloudflare Queues y Cron y cuándo revisarlo: addendum M3c de ADR-0013.
+
 ## Primera medida de carga (proxy vacío, `k6` en la propia VM)
 
 45.588 peticiones/s con 1.500 usuarios simultáneos, 0 fallos, p95 de 31 ms. Es el techo del proxy, no el de la aplicación.
 
 ## Pendiente
 
-Colas y cron en Node (M3c), Cloudflare Tunnel y dominio (ajustar Caddy como indica «IP del cliente»), activar y ensayar las copias externas con el almacén real, pruebas de carga sobre la aplicación real y revisión de seguridad
+Cloudflare Tunnel y dominio (ajustar Caddy como indica «IP del cliente»), activar y ensayar las copias externas con el almacén real, pruebas de carga sobre la aplicación real y revisión de seguridad
 antes de abrir al público (ver `docs/informes/plan-migracion-servidor.md`).
