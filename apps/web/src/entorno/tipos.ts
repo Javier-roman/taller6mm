@@ -16,6 +16,8 @@ export interface EntornoWeb {
   readonly ENVIRONMENT: string;
   readonly SITE_ORIGIN: string | undefined;
   readonly RITMO_SECRET: string | undefined;
+  /** Secreto de la Trastienda (HMAC de CSRF, ip_hash y correos): variable de entorno o `wrangler secret`, ≥ 32 caracteres. Sin él, la Trastienda no existe (404). */
+  readonly TRASTIENDA_SECRET: string | undefined;
   readonly reloj: Reloj;
   /** Cabecera que lleva la IP del cliente: `cf-connecting-ip` en Cloudflare; en Node, la interna que fija el servidor tras resolver el proxy. */
   readonly cabeceraIpCliente: string;

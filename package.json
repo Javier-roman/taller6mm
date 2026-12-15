@@ -26,6 +26,7 @@
     "prepare": "node scripts/hooks.mjs",
     "ia:uso": "node scripts/ia-uso.mjs",
     "ia:gemini": "node scripts/gemini.mjs",
+    "trastienda:crear-admin": "node scripts/trastienda-crear-admin.mjs",
     "web:node": "node scripts/web-node.mjs todo",
     "web:node:preparar": "node scripts/web-node.mjs preparar --semilla --objetos",
     "web:node:objetos": "node scripts/web-node.mjs objetos",

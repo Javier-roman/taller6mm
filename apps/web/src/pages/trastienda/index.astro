@@ -1,0 +1,31 @@
+---
+// /trastienda: «quién soy». El cascarón de T1; las listas del catálogo llegan con T2. El middleware ya garantiza la sesión.
+
+import { entorno } from '#entorno';
+import Trastienda from '../../layouts/Trastienda.astro';
+
+export const prerender = false;
+
+const { usuario, sesionExpiraEn } = Astro.locals;
+if (!usuario) return new Response('No encontrado', { status: 404 });
+const rol = usuario.rol === 'admin' ? 'Administrador' : 'Personal';
+const ambiente = entorno().ENVIRONMENT;
+---
+
+<Trastienda title="Quién soy">
+  <h1 class="mb-6 font-rotulo text-3xl uppercase tracking-rotulo text-hueso">Quién soy</h1>
+  <dl class="grid max-w-xl grid-cols-[auto_1fr] gap-x-8 gap-y-3 border border-acero bg-carbon p-6" data-quien-soy>
+    <dt class="text-niebla">Correo</dt>
+    <dd class="text-hueso" data-campo="correo">{usuario.email}</dd>
+    <dt class="text-niebla">Rol</dt>
+    <dd class="text-hueso" data-campo="rol">{rol}</dd>
+    <dt class="text-niebla">Sesión válida hasta</dt>
+    <dd class="text-hueso"><time datetime={sesionExpiraEn} data-campo="expira">{sesionExpiraEn}</time> (UTC)</dd>
+    <dt class="text-niebla">Entorno</dt>
+    <dd class="text-hueso">{ambiente}</dd>
+  </dl>
+  <p class="mt-6 max-w-xl text-niebla">
+    Aquí llegarán las listas y la edición del catálogo. Por ahora la Trastienda solo comprueba quién entra y deja
+    constancia de cada acceso.
+  </p>
+</Trastienda>

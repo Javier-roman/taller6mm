@@ -109,12 +109,16 @@ export async function claveDeCliente(
   return [...new Uint8Array(firma).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export type NombreLimite = 'busqueda' | 'fichas' | 'sitemap';
+export type NombreLimite = 'busqueda' | 'fichas' | 'sitemap' | 'trastienda-login' | 'trastienda-denegaciones';
 /** 60 búsquedas por minuto y cliente (con caché y SQL acotado, cada una cuesta pocas lecturas); 120 fichas; 10 sitemaps. */
 export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   busqueda: { limite: 60, duracionMs: 60_000 },
   fichas: { limite: 120, duracionMs: 60_000 },
   sitemap: { limite: 10, duracionMs: 60_000 },
+  // Trastienda: 10 intentos de inicio de sesión por IP (y por correo) cada 15 minutos; las denegaciones solo se auditan hasta 30 por IP
+  // y 15 minutos, para que nadie llene `audit_log` desde fuera.
+  'trastienda-login': { limite: 10, duracionMs: 15 * 60_000 },
+  'trastienda-denegaciones': { limite: 30, duracionMs: 15 * 60_000 },
 };
 export const limiteBusqueda = new LimiteDeRitmo(VENTANAS.busqueda);
 export const limiteFichas = new LimiteDeRitmo(VENTANAS.fichas);
@@ -123,7 +127,14 @@ const EN_MEMORIA: Readonly<Record<NombreLimite, LimiteDeRitmo>> = {
   busqueda: limiteBusqueda,
   fichas: limiteFichas,
   sitemap: limiteSitemap,
+  'trastienda-login': new LimiteDeRitmo(VENTANAS['trastienda-login']),
+  'trastienda-denegaciones': new LimiteDeRitmo(VENTANAS['trastienda-denegaciones']),
 };
+
+/** Contador en memoria de un límite por nombre (el que usa Cloudflare para la Trastienda, que no pasa por `nombreLimiteDeRuta`). */
+export function limiteEnMemoria(nombre: NombreLimite): LimiteDeRitmo {
+  return EN_MEMORIA[nombre];
+}
 
 /** Qué límite corresponde a una ruta pública que consulta D1 (`null`: ninguno). */
 export function nombreLimiteDeRuta(pathname: string): NombreLimite | null {

@@ -1,0 +1,45 @@
+---
+// Marco de la Trastienda (T1): sin enlaces a la web pública ni buscador, sin JS de cliente, `noindex`. La cabecera enseña
+// quién ha entrado y el botón de cerrar sesión (formulario POST con token CSRF). Todo con las clases y tokens del sistema de diseño.
+import { BRAND } from '@taller6mm/ui/brand';
+import { Boton } from '@taller6mm/ui/componentes';
+import Base from './Base.astro';
+import '../styles/sistema.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const { usuario, csrf } = Astro.locals;
+---
+
+<Base title={title} description="Panel interno" noindex>
+  <div class="flex min-h-dvh flex-col">
+    <header class="border-b border-acero bg-carbon">
+      <div class="mx-auto flex max-w-pagina flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 tablet:px-8">
+        <span class="font-rotulo text-xl uppercase tracking-rotulo text-laton">{BRAND.name} · Trastienda</span>
+        {
+          usuario && (
+            <div class="ml-auto flex flex-wrap items-center gap-4">
+              <span class="text-s text-niebla">{usuario.email}</span>
+              <form method="post" action="/trastienda/salir">
+                <input type="hidden" name="csrf" value={csrf} />
+                <Boton variante="acero" type="submit">Cerrar sesión</Boton>
+              </form>
+            </div>
+          )
+        }
+      </div>
+    </header>
+    <main id="contenido" class="flex-1">
+      <div class="mx-auto max-w-pagina px-4 py-10 tablet:px-8">
+        <slot />
+      </div>
+    </main>
+    <footer class="border-t border-acero bg-carbon">
+      <p class="mx-auto max-w-pagina px-4 py-4 text-s text-niebla tablet:px-8">
+        Panel interno de {BRAND.name}. Cada acceso queda registrado.
+      </p>
+    </footer>
+  </div>
+</Base>
