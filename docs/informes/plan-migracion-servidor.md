@@ -58,6 +58,47 @@ Los Durable Objects (límite de ritmo) no tienen interfaz todavía: se decidirá
 - En Windows, `rename` sobre un archivo abierto da `EPERM`; el almacén de ficheros abre perezosamente y reintenta. Linux no tiene el problema.
 - Cron: pasa a temporizadores de systemd en M4; no se abstrae ahora.
 
+## Estado de M2 (15-12-2026): hecho en `feat/m2-adaptador-node`, apilada sobre M1, sin PR
+
+**Una sola web, dos destinos.** `TALLER6MM_TARGET=node` (por defecto, Cloudflare) elige en `apps/web/astro.config.mjs` el adaptador
+(`@astrojs/node` 11.1.15, modo `standalone`; la 11.2.0 exige Astro 7.5 y estamos en 7.4.7) y el alias `#entorno`, que apunta a la **única función de
+composición de cada entorno**: `src/entorno/cloudflare.ts` (bindings tal cual; único archivo que importa `cloudflare:workers`) o `src/entorno/node.ts`
+(SQLite en `DATA_DIR`, objetos en `DATA_DIR/objetos`, `ENVIRONMENT`/`SITE_ORIGIN`/`RITMO_SECRET` por variables de entorno; sin `ENVIRONMENT` se asume
+`production`, que falla cerrado). Los 10 archivos que importaban `env` (el `worker.ts` no lo importaba: lo recibe como argumento) piden ahora
+`entorno()` y trabajan con `AlmacenDatos`, `LectorObjetos` y `Reloj`. El Worker no cambia de comportamiento: `src/lib/servidor-comun.ts` aloja la cadena
+que antes vivía en `worker.ts` (vistas y réplicas desde el almacén con su lista blanca por entorno, 500 sin detalles, cabeceras de seguridad) y la comparten
+`worker.ts` y el servidor Node.
+
+**Servidor Node** (`src/servidor/node.ts`, compilado con Vite a `dist-node/servidor-node/node.mjs`, todo empaquetado: la imagen no lleva `node_modules`).
+Envuelve el handler de `@astrojs/node`: sirve `/assets/armeria` y `/assets/replicas` desde el almacén con la misma lista blanca (`interno` nunca, `preview`
+solo en `local`/`preview`, nada en producción; comprobado con archivos de prueba), pone las mismas cabeceras y la misma CSP en TODAS las respuestas (los
+estáticos reciben solo `frame-ancestors`, como `_headers` en Cloudflare) y expone `/salud`. `security.allowedDomains: [{}]` solo en el destino Node: sin
+ello Astro ignora el `Host` y fabrica `http://localhost:4321` en canonical y JSON-LD (lo cazó `catalogo.spec.ts`).
+
+**Contenedor.** `apps/web/Dockerfile` (contexto: raíz): `build` → `preparar` (migra y siembra, para un solo uso) → `web` (Node 26.13.0 alpine, usuario `node`,
+sin `node_modules`, `HEALTHCHECK` a `/salud`). `infra/servidor-web/compose.yaml` añade `web` (sin puertos, solo lectura, `cap_drop: ALL`, volumen `web_datos`,
+512 MB) y `web-preparar`; el Caddyfile hace `reverse_proxy web:8080`. Compose y Caddyfile validados en local; **nada desplegado**.
+
+**Arranque local.** `pnpm web:node` (build + SQLite migrado y sembrado en `.datos/web` + servidor en 4322), `pnpm web:node:preparar`, `pnpm web:contenedor`
+(construye las dos imágenes, prepara el volumen y arranca el contenedor). Migraciones propias de Node: `migrarCarpeta` (`@taller6mm/platform/node`), con la
+misma tabla `d1_migrations` que D1 y una transacción por archivo (2 pruebas).
+
+**e2e contra Node** (`E2E_TARGET=node` lanza el servidor; `E2E_BASE_URL=http://…` apunta a uno ya en marcha, p. ej. el contenedor): suite completa
+contra el servidor Node, 242 pruebas: **208 pasan, 34 se saltan y 0 fallan**. Las mismas 34 se saltan en Cloudflare (faltan los binarios de réplicas y las
+vistas de La Armería, que no están en el repo). `catalogo`, `replicas` y `seguridad` contra el contenedor Docker: 97 pasan, 11 se saltan, 0 fallan.
+Referencia en Cloudflare: 207 pasan y 1 falla (`sistema.spec.ts`, pestañas), que pasa sola: es un flaky por carga.
+
+**Riesgos y pendientes para M3/M4.**
+- **IP del cliente.** El límite de ritmo lee `cf-connecting-ip`. Detrás de Cloudflare Tunnel llega; con Caddy expuesto directamente sería falsificable (solo
+  frena peor, no abre nada) y sin la cabecera todas las visitas cuentan como `anon`. Decidirlo con el dominio y el túnel (M4).
+- **Límite de ritmo por proceso.** Sigue en memoria, como en un isolate. Con un solo contenedor basta; la tabla SQLite de ADR-0013 llega con la trastienda.
+- **`checkOrigin` y HTTPS.** Con `allowedDomains` abierto Astro respeta `X-Forwarded-Proto/Host` de Caddy; sin HTTPS delante, los POST futuros darían 403.
+  Caddy debe filtrar por dominio (hoy escucha en `:80`) antes de publicar.
+- **Imágenes.** El destino Node usa el servicio por defecto de Astro (`sharp`, no instalado: `allowBuilds.sharp: false`); hoy ninguna página usa `/_image`
+  en servidor (el compositor del nivel B va en cliente). Revisarlo si se añaden `<Image>`.
+- **Objetos.** `replicas.mjs node` copia los binarios al volumen; las vistas de La Armería siguen yendo como estáticos de `public/` en la build.
+- **Durable Objects, colas y cron** siguen sin equivalente (M3/M4). `node:sqlite` sigue en «release candidate» (ver M1).
+
 ## Lo que sigue funcionando igual
 
 Better Auth, Turnstile, Resend, Zod, Drizzle, el sistema de diseño, el pipeline (que además pasa a correr en el mismo servidor con GPU) y las

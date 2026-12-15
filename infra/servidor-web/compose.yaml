@@ -3,6 +3,49 @@
 name: taller6mm
 
 services:
+  # La web de Taller6mm como servidor Node (ADR-0013, M2). SIN desplegar todavía: este archivo solo se valida en local
+  # (`docker compose -f infra/servidor-web/compose.yaml config`). Para construirla: `docker compose build web`
+  # (contexto: la raíz del repo). Solo habla con Caddy (red interna): no publica puertos.
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: web
+    image: taller6mm-web:${WEB_TAG:-dev}
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: ${WEB_ENVIRONMENT:-preview} # local | preview | production (cualquier otro valor cuenta como production)
+      SITE_ORIGIN: ${WEB_SITE_ORIGIN:-} # https://… del dominio público; vacío = origen de la petición
+    # Secretos (RITMO_SECRET…) en un archivo que no se versiona; sin él, el servidor avisa y usa una sal aleatoria.
+    env_file:
+      - path: ./web.env
+        required: false
+    volumes:
+      - web_datos:/datos # core.sqlite, mercado.sqlite, busqueda.sqlite y objetos/ (modelos y vistas)
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 200
+    stop_grace_period: 15s
+
+  # Herramienta de un solo uso: migra (y, con --semilla, siembra el catálogo is_demo) las bases del volumen.
+  #   docker compose --profile herramientas run --rm web-preparar            (solo migraciones)
+  #   docker compose --profile herramientas run --rm web-preparar --semilla  (preview: con catálogo de demostración)
+  web-preparar:
+    profiles: [herramientas]
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      target: preparar
+    image: taller6mm-web-preparar:${WEB_TAG:-dev}
+    restart: "no"
+    volumes:
+      - web_datos:/datos
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
   caddy:
     image: caddy:2.8-alpine
     restart: unless-stopped
@@ -53,6 +96,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
 volumes:
+  web_datos:
   caddy_data:
   caddy_config:
   kuma_data:

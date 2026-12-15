@@ -55,6 +55,8 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: { alias: { '#entorno': entornoDe(target) } },
+    // Node: todo el servidor empaquetado (react, astro, three…): la imagen del contenedor no lleva node_modules.
+    ...(target === 'node' ? { ssr: { noExternal: true } } : {}),
     // Vite incrusta en base64 los archivos de < 4 KB, incluidos subconjuntos pequeños de Fontsource.
     // La CSP solo admite `font-src 'self'`, así que las fuentes nunca se incrustan (sin `data:` en la CSP).
     build: { assetsInlineLimit: (file) => (/\.(?:woff2?|ttf|otf)$/i.test(file) ? false : undefined) },

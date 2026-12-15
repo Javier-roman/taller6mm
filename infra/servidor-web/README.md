@@ -19,6 +19,14 @@ Estado: **base lista** (11-12-2026). Esta carpeta es la fuente de verdad: los sc
 2. `02-ajustes-carga.sh`: ajustes del núcleo de red y límites de descriptores para mucha concurrencia, BBR, swap pequeña, registro acotado.
 3. `03-docker.sh` + `compose.yaml` + `Caddyfile`: Docker oficial y pila base (Caddy, Redis, Netdata, Uptime Kuma). Todo interno en `127.0.0.1`.
 
+## La web como contenedor (M2, sin desplegar)
+
+`compose.yaml` define `web` (imagen de `apps/web/Dockerfile`, servidor Node, sin puertos publicados, solo accesible por Caddy en `web:8080`,
+sistema de archivos de solo lectura, sin capacidades, volumen `web_datos` con SQLite y `objetos/`) y la herramienta de un solo uso `web-preparar`
+(perfil `herramientas`: migra y siembra). **No está desplegado**: la VM no se toca hasta M4. Se valida en local con
+`docker compose -f infra/servidor-web/compose.yaml config` y `caddy validate`. Variables: `WEB_ENVIRONMENT` (`preview` por defecto; cualquier valor
+desconocido cuenta como `production`), `WEB_SITE_ORIGIN` y, para secretos como `RITMO_SECRET`, un archivo `web.env` (ignorado por git) junto al compose.
+
 Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el PC de Javi, fuera del repositorio.
 
 ## Copias de seguridad (restic cifrado → Google Drive de Javi)
