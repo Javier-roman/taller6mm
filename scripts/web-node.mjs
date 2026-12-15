@@ -6,6 +6,7 @@
 //                                                con --objetos, copia los modelos de réplica (si están los binarios)
 //   node scripts/web-node.mjs servir [puerto]    arranca el servidor ya compilado (ENVIRONMENT=local salvo que se fije otro)
 //   node scripts/web-node.mjs todo [puerto]      build + preparar --semilla --objetos + servir  (`pnpm web:node`)
+//   node scripts/web-node.mjs e2e [puerto]      preparar --semilla --objetos + servir, sin compilar (lo usa Playwright con E2E_TARGET=node)
 //   node scripts/web-node.mjs contenedor [puerto]  lo mismo pero en Docker: imagen apps/web/Dockerfile (`pnpm web:contenedor`)
 // Solo local: no toca nada remoto.
 import { spawn, spawnSync } from 'node:child_process';
@@ -154,11 +155,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       objetos(datos);
       servir(puerto, datos);
     },
+    e2e: () => {
+      preparar(datos, { semilla: true });
+      objetos(datos);
+      servir(puerto, datos);
+    },
     contenedor: () => contenedor(puerto, datos),
   };
   if (!comandos[orden]) {
     console.error(
-      'Uso: node scripts/web-node.mjs <build|preparar|servir|todo|contenedor> [puerto] [--semilla] [--objetos]',
+      'Uso: node scripts/web-node.mjs <build|preparar|servir|todo|e2e|contenedor> [puerto] [--semilla] [--objetos]',
     );
     process.exit(2);
   }

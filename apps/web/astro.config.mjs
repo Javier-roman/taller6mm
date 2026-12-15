@@ -40,6 +40,10 @@ export default defineConfig({
   trailingSlash: 'never',
   security: {
     checkOrigin: true,
+    // Node: sin esto Astro ignora el Host de la petición y fabrica `http://localhost:4321` (canonical, JSON-LD, checkOrigin).
+    // Se admite cualquier Host porque el servidor solo es alcanzable por Caddy, que filtra por dominio (infra/servidor-web);
+    // en Workers lo decide Cloudflare al enrutar. Ver el informe de M2 (riesgos).
+    ...(target === 'node' ? { allowedDomains: [{}] } : {}),
     csp: {
       algorithm: 'SHA-256',
       directives: [...CSP_DIRECTIVES],

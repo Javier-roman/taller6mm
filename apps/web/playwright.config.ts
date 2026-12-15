@@ -1,10 +1,13 @@
 // E2E de la web contra la build servida en workerd (scripts/serve-web.mjs) con D1 local.
+// Modos alternativos (ADR-0013, M2): E2E_TARGET=node prueba el servidor Node (requiere `pnpm --filter @taller6mm/web
+// build:node` antes; el script prepara SQLite en .datos/web); E2E_BASE_URL=http://host:puerto prueba un servidor ya en
+// marcha (p. ej. el contenedor) sin lanzar ninguno.
 // Móvil (390 px) y escritorio (1440 px), como pide CLAUDE.md.
 import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 // E2E_PORT permite varias copias del repo (worktrees) sin que una reutilice el servidor de otra.
-const { CI, CLAUDE_CODE_REMOTE, E2E_PORT, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } = process.env;
+const { CI, CLAUDE_CODE_REMOTE, E2E_BASE_URL, E2E_PORT, E2E_TARGET, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } = process.env;
 const PORT = Number(E2E_PORT ?? 4321);
 // En la nube de Claude Code hay un Chromium preinstalado (otra revisión que la de @playwright/test).
 const cloudChromium =
@@ -18,7 +21,7 @@ export default defineConfig({
   retries: CI ? 1 : 0,
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    baseURL: E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',
     launchOptions: executablePath ? { executablePath } : {},
   },
@@ -42,12 +45,18 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `node ../../scripts/serve-web.mjs ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: !CI,
-    timeout: 120_000,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  // Con E2E_BASE_URL no se lanza nada: el servidor ya está en marcha.
+  webServer: E2E_BASE_URL
+    ? undefined
+    : {
+        command:
+          E2E_TARGET === 'node'
+            ? `node ../../scripts/web-node.mjs e2e ${PORT}`
+            : `node ../../scripts/serve-web.mjs ${PORT}`,
+        url: `http://127.0.0.1:${PORT}/`,
+        reuseExistingServer: !CI,
+        timeout: 120_000,
+        stdout: 'ignore',
+        stderr: 'pipe',
+      },
 });
