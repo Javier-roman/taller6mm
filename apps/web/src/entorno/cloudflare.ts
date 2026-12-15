@@ -2,6 +2,7 @@
 // Es el único archivo de la web que importa `cloudflare:workers`.
 import { env } from 'cloudflare:workers';
 import { relojSistema } from '@taller6mm/platform';
+import { CABECERA_IP_CLOUDFLARE } from '../lib/ritmo';
 import type { EntornoWeb } from './tipos';
 
 /** Se compone en cada llamada: `env` es el de la petición en curso. */
@@ -16,6 +17,7 @@ export function entorno(): EntornoWeb {
     SITE_ORIGIN: extra.SITE_ORIGIN,
     RITMO_SECRET: extra.RITMO_SECRET,
     reloj: relojSistema,
+    cabeceraIpCliente: CABECERA_IP_CLOUDFLARE,
     limitadorRitmo: undefined, // el contador en memoria del isolate (lib/ritmo.ts)
   };
 }

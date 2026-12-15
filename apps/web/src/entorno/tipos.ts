@@ -17,6 +17,8 @@ export interface EntornoWeb {
   readonly SITE_ORIGIN: string | undefined;
   readonly RITMO_SECRET: string | undefined;
   readonly reloj: Reloj;
+  /** Cabecera que lleva la IP del cliente: `cf-connecting-ip` en Cloudflare; en Node, la interna que fija el servidor tras resolver el proxy. */
+  readonly cabeceraIpCliente: string;
   /** Límite de ritmo propio de la plataforma (en Node, SQLite compartido). Sin él se usa el contador en memoria del isolate. */
   readonly limitadorRitmo: ((nombre: NombreLimite) => LimitadorRitmo) | undefined;
 }
