@@ -218,6 +218,13 @@ describe('workflows de GitHub Actions', () => {
 
 describe('migraciones (packages/db/migrations)', () => {
   const base = path.join(root, 'packages', 'db', 'migrations');
+  const sinGuardas = (texto) =>
+    texto
+      .replace(/--.*$/gm, '')
+      .replace(
+        /CREATE TRIGGER\s+`\w+`\s+BEFORE\s+(?:UPDATE|DELETE)\s+ON\s+`\w+`\s+BEGIN\s+SELECT\s+RAISE\(ABORT,\s*'[^']*'\);\s*END;/gi,
+        '',
+      );
   const sql = readdirSync(base, { recursive: true })
     .map(String)
     .filter((f) => f.endsWith('.sql'));
@@ -232,8 +239,18 @@ describe('migraciones (packages/db/migrations)', () => {
     test(`${archivo}: solo cambios aditivos`, () => {
       const texto = readFileSync(path.join(base, archivo), 'utf8');
       if (/^--\s*destructiva-permitida:\s*\S/m.test(texto)) return;
-      const sinComentarios = texto.replace(/--.*$/gm, '');
-      assert.doesNotMatch(sinComentarios, /\b(?:DROP|DELETE|UPDATE|RENAME|TRUNCATE)\b/i);
+      assert.doesNotMatch(sinGuardas(texto), /\b(?:DROP|DELETE|UPDATE|RENAME|TRUNCATE)\b/i);
     });
   }
+
+  // Única excepción sin marca: un disparador que BLOQUEA (solo `SELECT RAISE(ABORT, …)`) escribe UPDATE o DELETE en su
+  // cabecera, pero protege datos (audit_log, solo añadir) en vez de tocarlos. Cualquier otro cuerpo sigue prohibido.
+  test('las guardas RAISE(ABORT) se admiten y un disparador que borra, no', () => {
+    const guarda = "CREATE TRIGGER `g` BEFORE DELETE ON `t`\nBEGIN\n  SELECT RAISE(ABORT, 'solo añadir');\nEND;";
+    assert.doesNotMatch(sinGuardas(guarda), /\b(?:DELETE|UPDATE)\b/i);
+    const maligno = 'CREATE TRIGGER `m` AFTER INSERT ON `t` BEGIN DELETE FROM `u`; END;';
+    assert.match(sinGuardas(maligno), /\bDELETE\b/i);
+    const mezcla = "CREATE TRIGGER `x` BEFORE UPDATE ON `t` BEGIN DELETE FROM `u`; SELECT RAISE(ABORT, 'a'); END;";
+    assert.match(sinGuardas(mezcla), /\bDELETE\b/i);
+  });
 });

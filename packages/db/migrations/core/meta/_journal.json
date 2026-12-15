@@ -43,6 +43,13 @@
       "when": 1797026482796,
       "tag": "0005_replica_assets_revision_no_vacia",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797344287364,
+      "tag": "0006_trastienda_auth",
+      "breakpoints": true
     }
   ]
 }
