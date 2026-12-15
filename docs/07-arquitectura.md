@@ -47,7 +47,7 @@ La decisión base está en `docs/adr/0001-stack.md` (Astro 7 + islas React en Cl
 ## 3. Datos
 ### 3.1 Base `core`
 - **Catálogo**: `brands`, `platforms`, `categories` (árbol), `interfaces` (estándares de montaje con medidas y equivalencias), `products`, `variants`, `slots`, `mounts`, `adapters`, `compat_overrides`, `dimensions`, `assets`.
-- **Comunidad**: usuarios y sesiones (Better Auth), `profiles`, `builds`, `build_versions`, `collections`, `collection_items`, `likes`, `comments`, `reviews`, `review_votes`, `compat_reports`, `follows`.
+- **Trastienda (T1)**: `staff_users`, `staff_sessions` y `audit_log` (solo añadir, con disparadores). **Comunidad**: usuarios y sesiones (Better Auth), `profiles`, `builds`, `build_versions`, `collections`, `collection_items`, `likes`, `comments`, `reviews`, `review_votes`, `compat_reports`, `follows`.
 - **Moderación y sistema**: `reports`, `moderation_actions`, `notifications`, `watchlists`, `rankings` (materializado), `audit_log`.
 
 Detalle de las tablas del catálogo:
@@ -80,7 +80,7 @@ Tablas FTS5 con `tokenize = "unicode61 remove_diacritics 2"` para productos, bui
 - **Pública** `/api/v1/*`: lecturas de productos, ofertas, builds y búsqueda, con caché en el borde. Esquemas Zod con OpenAPI generado.
 - **Mutaciones**: Astro Actions con validación Zod, CSRF y límites de ritmo.
 - **Interna** (`jobs`): `/internal/ingest` (firma HMAC), `/internal/reindex` y webhooks (Resend).
-- **Trastienda** `/trastienda/*`: rol `staff` con passkey o 2FA. Opcionalmente, detrás de Cloudflare Access (Zero Trust) como segunda capa.
+- **Trastienda** `/trastienda/*` ([ADR-0014](adr/0014-trastienda-acceso-red-privada-y-contrasena.md), T1 hecha el 15-12-2026): solo por **red privada** (Tailscale o LAN) y con **correo + contraseña** (una cuenta admin creada por script, sin registro abierto; roles `staff` y `admin`; passkeys y enlace mágico, más adelante). Sesión con cookie `__Host-` `Secure`, `HttpOnly`, `SameSite=Lax` (12 h absolutas, 2 h de inactividad, revocación al salir), CSRF y comprobación de origen en cada mutación, límite de ritmo y bloqueo progresivo, `audit_log` de solo añadir. Todo en `@taller6mm/auth`; todas las respuestas `no-store` y `noindex`. Sin Cloudflare Access (ver ADR). Runbook: `docs/runbooks/trastienda-acceso.md`.
 
 ## 5. Caché y rendimiento
 - **Catálogo y fichas**: SSR con caché en el borde (TTL corto + `stale-while-revalidate`) e invalidación por clave cuando cambian el producto o sus ofertas.
