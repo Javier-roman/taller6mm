@@ -19,11 +19,11 @@ const { csrf } = Astro.locals;
 ---
 
 <Trastienda title="Entrar">
-  <div class="mx-auto max-w-md">
+  <div class="max-w-lectura">
     <h1 class="mb-2 font-rotulo text-3xl uppercase tracking-rotulo text-hueso">Entrar</h1>
     <p class="mb-6 text-niebla">Acceso solo para el personal de la Trastienda.</p>
     {error && <Aviso tipo="error" titulo={error} viva className="mb-6" />}
-    <form method="post" action="/trastienda/entrar" class="flex flex-col gap-5" autocomplete="on">
+    <form method="post" action="/trastienda/entrar" class="flex flex-col gap-6" autocomplete="on">
       <input type="hidden" name="csrf" value={csrf} />
       <Campo etiqueta="Correo" name="correo" type="email" autoComplete="username" required maxLength={254} />
       <Campo etiqueta="Contraseña" name="contrasena" type="password" autoComplete="current-password" required maxLength={1024} />

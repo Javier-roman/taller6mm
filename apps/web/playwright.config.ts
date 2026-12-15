@@ -10,12 +10,13 @@ import { defineConfig, devices } from '@playwright/test';
 // Trastienda (T1): credenciales y secreto GENERADOS en cada ejecución (nada fijo en el repo). El proceso principal evalúa esta
 // configuración antes de lanzar el servidor y los trabajadores, que heredan el entorno. Con E2E_BASE_URL (servidor ya en marcha)
 // no se conocen las cuentas del servidor: las pruebas de la Trastienda se saltan salvo que se pasen E2E_ADMIN_EMAIL/PASSWORD.
-process.env.E2E_TRASTIENDA_EXTERNA = process.env.E2E_BASE_URL && !process.env.E2E_ADMIN_PASSWORD ? '1' : '';
-process.env.E2E_ADMIN_EMAIL ??= `admin-${randomBytes(4).toString('hex')}@ejemplo.test`;
-process.env.E2E_ADMIN_PASSWORD ??= `Tx-${randomBytes(18).toString('base64url')}`;
-process.env.TRASTIENDA_SECRET ??= randomBytes(32).toString('base64url');
+const entornoE2E = process.env;
+entornoE2E['E2E_TRASTIENDA_EXTERNA'] = entornoE2E['E2E_BASE_URL'] && !entornoE2E['E2E_ADMIN_PASSWORD'] ? '1' : '';
+entornoE2E['E2E_ADMIN_EMAIL'] ??= `admin-${randomBytes(4).toString('hex')}@ejemplo.test`;
+entornoE2E['E2E_ADMIN_PASSWORD'] ??= `Tx-${randomBytes(18).toString('base64url')}`;
+entornoE2E['TRASTIENDA_SECRET'] ??= randomBytes(32).toString('base64url');
 // Node: el servidor confía en el proxy local para leer la IP simulada de cada prueba (X-Forwarded-For).
-process.env.E2E_TRUSTED_PROXIES ??= '127.0.0.1';
+entornoE2E['E2E_TRUSTED_PROXIES'] ??= '127.0.0.1';
 
 // E2E_PORT permite varias copias del repo (worktrees) sin que una reutilice el servidor de otra.
 const { CI, CLAUDE_CODE_REMOTE, E2E_BASE_URL, E2E_PORT, E2E_TARGET, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } = process.env;
