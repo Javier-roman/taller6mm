@@ -7,16 +7,21 @@
   "scripts": {
     "dev": "wrangler dev --persist-to ../../.wrangler/state",
     "build": "wrangler deploy --dry-run --outdir dist",
-    "typecheck": "wrangler types && tsc -p tsconfig.json",
-    "test": "vitest run"
+    "typecheck": "wrangler types && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "vitest run && vitest run -c vitest.node.config.ts",
+    "build:node": "vite build -c vite.node.config.ts"
   },
   "dependencies": {
-    "hono": "catalog:"
+    "@taller6mm/platform": "workspace:*",
+    "hono": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "catalog:",
     "@taller6mm/config": "workspace:*",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"
   }
