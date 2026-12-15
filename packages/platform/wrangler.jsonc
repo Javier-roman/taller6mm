@@ -1,0 +1,9 @@
+{
+  // Configuración SOLO para los tests de este paquete (Vitest en workerd con D1 y R2 en memoria).
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "taller6mm-platform-test",
+  "compatibility_date": "2026-08-15",
+  "send_metrics": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "taller6mm-platform-test", "database_id": "local-platform" }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "taller6mm-platform-test" }]
+}
