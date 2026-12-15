@@ -16,12 +16,15 @@ services:
     environment:
       ENVIRONMENT: ${WEB_ENVIRONMENT:-preview} # local | preview | production (cualquier otro valor cuenta como production)
       SITE_ORIGIN: ${WEB_SITE_ORIGIN:-} # https://… del dominio público; vacío = origen de la petición
+      # Única IP de la que la web se fía para X-Forwarded-For/Proto/Host: la fija de Caddy en la red interna (M3b).
+      TRUSTED_PROXIES: ${WEB_TRUSTED_PROXIES:-172.29.80.2}
     # Secretos (RITMO_SECRET…) en un archivo que no se versiona; sin él, el servidor avisa y usa una sal aleatoria.
     env_file:
       - path: ./web.env
         required: false
     volumes:
       - web_datos:/datos # core.sqlite, mercado.sqlite, busqueda.sqlite y objetos/ (modelos y vistas)
+    networks: [interna]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -49,13 +52,24 @@ services:
   caddy:
     image: caddy:2.8-alpine
     restart: unless-stopped
+    environment:
+      SITE_HOSTS: ${SITE_HOSTS:-localhost 127.0.0.1} # hosts atendidos (separados por espacios); el resto recibe 421
+    depends_on:
+      web:
+        condition: service_healthy
     ports:
-      - "80:80"
-      - "443:443"
+      - "${CADDY_PUERTO_HTTP:-80}:80"
+    networks:
+      interna:
+        ipv4_address: 172.29.80.2 # fija: es la única que la web toma por proxy de confianza
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
     ulimits:
       nofile: { soft: 1048576, hard: 1048576 }
 
@@ -94,6 +108,14 @@ services:
       - /sys:/host/sys:ro
       - /etc/os-release:/host/etc/os-release:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+
+# Red solo de Caddy y la web: lo demás (Redis, Kuma, Netdata) no comparte red con ellos.
+networks:
+  interna:
+    ipam:
+      config:
+        - subnet: 172.29.80.0/24
+          ip_range: 172.29.80.128/25 # las asignaciones automáticas no pisan la IP fija de Caddy (.2)
 
 volumes:
   web_datos:

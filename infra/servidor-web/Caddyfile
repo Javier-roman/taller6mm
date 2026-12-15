@@ -1,30 +1,99 @@
-# Proxy base. `/salud` responde que el servidor está listo; el resto va a la web (contenedor `web`, puerto 8080).
-# Caddy añade X-Forwarded-For/Proto/Host al proxy. La web no se publica hasta el despliegue (M4); la VM no se toca en M2.
+# Proxy del servidor web (ADR-0013, M3b). Solo Caddy habla con fuera; la web (`web:8080`) vive en la red interna del compose.
+#
+# Variables (con valor por defecto seguro para local):
+#   SITE_HOSTS   Hosts que se atienden, separados por espacios (sin puerto ni esquema). Por defecto: `localhost 127.0.0.1`.
+#                En la VM: añadir la IP privada/Tailscale desde la que se entra; con dominio y túnel, el dominio. Todo lo demás recibe 421.
+#
+# Reparto de cabeceras: la WEB pone las de seguridad (HSTS, CSP, X-Frame-Options, Permissions-Policy… en lib/security-headers.ts) en todas
+# sus respuestas. Caddy NO las repite en lo que proxifica (así no se duplican ni se contradicen); solo pone un mínimo en lo que genera él
+# (421, /salud y errores), que es lo que la web no ve.
+#
+# IP del cliente: Caddy no confía en ningún proxy (no hay `trusted_proxies`): lo que el cliente mande en X-Forwarded-For se sustituye
+# por la IP real de la conexión, y la web solo cree esa cabecera si viene de la IP de Caddy (TRUSTED_PROXIES, compose.yaml).
+# Con Cloudflare Tunnel delante habría que añadir aquí `trusted_proxies static <rangos de cloudflared>` y `client_ip_headers Cf-Connecting-Ip`
+# (ver README, «IP del cliente»).
 {
 	auto_https off
 	servers {
+		max_header_size 16KB
 		timeouts {
 			read_header 10s
-			idle 120s
+			read_body 30s
+			# Un modelo .glb de varios MB debe poder bajar por una línea lenta; un cliente que no lee durante 3 min se corta.
+			write 3m
+			idle 2m
 		}
 	}
 }
 
 :80 {
-	encode zstd gzip
-	header {
-		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
-		-Server
-	}
-	respond /salud "ok" 200
-	reverse_proxy web:8080 {
-		# Si la web no responde, Caddy da 502 sin mostrar nada interno.
-		health_uri /salud
-		health_interval 30s
-		transport http {
-			dial_timeout 5s
-			response_header_timeout 30s
+	# Registro sin datos personales (RGPD, docs/09): la IP va truncada (/24 en IPv4, /48 en IPv6: ya no identifica a una persona pero
+	# sirve para ver abusos por zonas), sin cabeceras (cookies, User-Agent, Authorization) y sin cadena de consulta (las búsquedas
+	# escritas por la gente). Quedan método, ruta, estado, tamaño y duración.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>client_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>remote_port delete
+				request>headers delete
+				resp_headers delete
+				request>uri regexp \?.* ""
+				user_id delete
+			}
 		}
+	}
+
+	header -Server
+
+	@permitido host {$SITE_HOSTS:localhost 127.0.0.1}
+
+	handle @permitido {
+		encode zstd gzip
+		# Sin subidas todavía: 1 MB sobra para formularios y JSON. Más grande, 413.
+		request_body {
+			max_size 1MB
+		}
+
+		handle /salud {
+			header X-Content-Type-Options nosniff
+			header Cache-Control no-store
+			respond "ok" 200
+		}
+
+		reverse_proxy web:8080 {
+			# Si la web no responde, Caddy da 502 sin mostrar nada interno.
+			health_uri /salud
+			health_interval 5s
+			health_timeout 2s
+			header_down -Via
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 30s
+			}
+		}
+	}
+
+	# Cualquier otro Host (IP pública escaneada, dominio ajeno apuntado aquí): 421 vacío, sin pistas de qué hay detrás.
+	handle {
+		header X-Content-Type-Options nosniff
+		header Cache-Control no-store
+		respond 421
+	}
+
+	# Errores generados por Caddy (502, 504, 413…): solo el código, sin detalles internos.
+	handle_errors {
+		header X-Content-Type-Options nosniff
+		header Cache-Control no-store
+		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		respond "{err.status_code}" {err.status_code}
 	}
 }
