@@ -58,7 +58,7 @@ services:
       web:
         condition: service_healthy
     ports:
-      - "${CADDY_PUERTO_HTTP:-80}:80"
+      - "${CADDY_ESCUCHA:-127.0.0.1}:${CADDY_PUERTO_HTTP:-80}:80" # en la VM: CADDY_ESCUCHA=<IP privada o de Tailscale>; Docker se salta ufw, nunca 0.0.0.0
     networks:
       interna:
         ipv4_address: 172.29.80.2 # fija: es la única que la web toma por proxy de confianza

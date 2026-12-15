@@ -97,14 +97,14 @@ const DE_CLOUDFLARE = ['cf-connecting-ip', 'true-client-ip'];
 
 /**
  * Deja las cabeceras de la petición coherentes con la confianza: borra las de proxy que no vienen de un proxy de confianza,
- * fija `x-forwarded-for` y la cabecera interna con la IP resuelta, y conserva `x-forwarded-proto/host/port` solo si el proxy es de confianza.
+ * fija `x-forwarded-for` y la cabecera interna con la IP resuelta, y conserva `x-forwarded-proto/host` solo si el proxy es de confianza.
  */
 export function sanearCabeceras(
   cabeceras: Record<string, string | string[] | undefined>,
   cliente: ClienteResuelto,
 ): void {
   const reenviadas = cliente.viaProxy
-    ? Object.fromEntries(['x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port'].map((n) => [n, cabeceras[n]]))
+    ? Object.fromEntries(['x-forwarded-host', 'x-forwarded-proto'].map((n) => [n, cabeceras[n]]))
     : {};
   for (const n of [...DE_PROXY, ...DE_CLOUDFLARE, CABECERA_IP_NODE]) delete cabeceras[n];
   for (const [n, v] of Object.entries(reenviadas)) if (v !== undefined) cabeceras[n] = v;

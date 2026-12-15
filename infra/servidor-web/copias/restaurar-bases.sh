@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restaura las bases SQLite desde una carpeta de volcados (la que deja `restic restore`) al volumen de datos de la web.
 #   restaurar-bases.sh <carpeta-con-volcados> [carpeta-de-datos]
-# La web DEBE estar parada (`docker compose stop web`): se sustituyen los archivos y se borran los -wal/-shm viejos.
+# La web DEBE estar parada (y el destino, preferiblemente un volumen nuevo y vacío) (`docker compose stop web`): se sustituyen los archivos y se borran los -wal/-shm viejos.
 # Comprueba la suma SHA-256 y `integrity_check` de cada volcado ANTES de tocar nada, y deja `ritmo.sqlite` sin tocar (se recrea sola).
 set -euo pipefail
 ORIGEN="${1:?uso: restaurar-bases.sh <carpeta-con-volcados> [carpeta-de-datos]}"
@@ -17,11 +17,16 @@ for base in $BASES; do
   [ "$(sqlite3 "$ORIGEN/$base.sqlite" 'PRAGMA integrity_check')" = "ok" ] || { echo "$base no pasa integrity_check." >&2; exit 1; }
 done
 # 2. Sustitución: copia junto al destino y `mv` atómico; los -wal/-shm viejos se quitan porque no corresponden al archivo nuevo.
-install -d "$DESTINO"
+# El volumen lo escribe el contenedor: nada de seguir enlaces simbólicos como root. Temporal nuevo (mktemp, O_EXCL) y `chown -h`.
+if [ ! -d "$DESTINO" ]; then install -d "$DESTINO"; if [ "$(id -u)" = "0" ]; then chown "$PROPIETARIO" "$DESTINO"; fi; fi
+[ -L "$DESTINO" ] && { echo "$DESTINO es un enlace simbólico: no se restaura." >&2; exit 1; }
 for base in $BASES; do
-  cp "$ORIGEN/$base.sqlite" "$DESTINO/$base.sqlite.restaurando"
+  nuevo="$(mktemp "$DESTINO/.restaurando.XXXXXX")"
+  cp "$ORIGEN/$base.sqlite" "$nuevo"
   rm -f "$DESTINO/$base.sqlite-wal" "$DESTINO/$base.sqlite-shm"
-  mv -f "$DESTINO/$base.sqlite.restaurando" "$DESTINO/$base.sqlite"
-  if [ "$(id -u)" = "0" ]; then chown "$PROPIETARIO" "$DESTINO/$base.sqlite"; fi
+  [ -L "$DESTINO/$base.sqlite" ] && rm -f "$DESTINO/$base.sqlite"
+  mv -f "$nuevo" "$DESTINO/$base.sqlite"
+  chmod 640 "$DESTINO/$base.sqlite"
+  if [ "$(id -u)" = "0" ]; then chown -h "$PROPIETARIO" "$DESTINO/$base.sqlite"; fi
   echo "restaurada $base"
 done

@@ -40,6 +40,7 @@ Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el
 - **Registro sin datos personales (RGPD).** Una IP es un dato personal y para operar no hace falta entera: se registra truncada (/24 en IPv4, /48 en IPv6, que sirve para ver abusos por zonas),
   sin cabeceras (cookies, User-Agent), sin cadena de consulta (lo que la gente busca) y sin puerto. Quedan método, ruta, estado, tamaño y duración. La retención la limita el registro de Docker (`02-ajustes-carga.sh`).
   Si algún día hace falta la IP completa (un abuso concreto), se amplía temporalmente y se anota.
+- **Publicación.** Caddy escucha solo en `CADDY_ESCUCHA` (por defecto `127.0.0.1`; en la VM, la IP privada o de Tailscale). Nunca `0.0.0.0`: Docker publica saltándose `ufw`.
 - **Red.** `web` y `caddy` comparten la red `interna` (`172.29.80.0/24`, Caddy con la IP fija `.2`; las automáticas salen de `.128/25`). Redis, Kuma y Netdata no están en ella. Caddy ya no publica el 443 (no hay TLS en la VM: lo termina el túnel); si el rango choca con otra red, cambiar subred, IP de Caddy y `WEB_TRUSTED_PROXIES` a la vez.
 
 ### IP del cliente y proxy de confianza
@@ -49,7 +50,7 @@ Con proxy de confianza recorre `X-Forwarded-For` de derecha a izquierda y toma l
 El servidor fija luego una cabecera interna (`x-taller6mm-ip`) que borra de cada petición entrante antes de escribirla; el límite de ritmo lee esa y no `cf-connecting-ip` (que en Node es falsificable). En Cloudflare no cambia nada. Código: `apps/web/src/lib/ip-cliente.ts`.
 Caddy no confía en nadie: lo que el cliente mande en `X-Forwarded-For` lo sustituye por la IP real de la conexión.
 **Qué cambia con túnel o dominio:** con Cloudflare Tunnel delante, a Caddy le llega la IP de `cloudflared`; habrá que añadir en el Caddyfile `trusted_proxies static <rangos de cloudflared>` y `client_ip_headers Cf-Connecting-Ip`
-(así `{client_ip}` y el registro enmascarado usan la IP real), y `SITE_HOSTS` con el dominio. La web no cambia (sigue fiándose solo de Caddy). Con otro proxy delante de Caddy, igual: declararlo en Caddy, nunca en la web.
+(así `{client_ip}` y el registro enmascarado usan la IP real), y `SITE_HOSTS` con el dominio. Caddy ya reenvía una sola IP (`header_up X-Forwarded-For {client_ip}`) y la web sigue fiándose solo de Caddy. Con otro proxy delante de Caddy, igual: declararlo en Caddy, nunca en la web.
 Detrás de Docker Desktop (pruebas en Windows) todos los clientes del anfitrión se ven como la puerta de enlace de la red; en la VM Linux se ve la IP real.
 
 Prueba de humo en local (compose levantado con otro nombre de proyecto, sin tocar nada remoto): `CADDY_PUERTO_HTTP=8088 docker compose -p t6mm-prueba up -d web caddy` (tras `--profile herramientas run --rm web-preparar`) y `infra/servidor-web/probar-proxy.sh t6mm-prueba`
@@ -91,7 +92,7 @@ Los scripts viven en `copias/` y `04-copias.sh` los instala (`taller6mm-backup`,
 3. Restaurar a una carpeta aparte (no sobre el sistema vivo): `restic restore <id|latest> --target /restauracion`.
 4. Bases: `taller6mm-restore-db /restauracion/var/lib/taller6mm/volcados` (comprueba SHA-256 e `integrity_check` de cada volcado **antes** de tocar nada, borra los `-wal/-shm` viejos y deja el propietario del usuario `node`).
    El destino por defecto es el volumen `taller6mm_web_datos`.
-5. Objetos (si hacen falta): `cp -a /restauracion/var/lib/docker/volumes/taller6mm_web_datos/_data/objetos/. /var/lib/docker/volumes/taller6mm_web_datos/_data/objetos/` y `chown -R 1000:1000` sobre esa carpeta.
+5. Objetos (si hacen falta): si la web pudo estar comprometida, restaurar sobre un **volumen nuevo y vacío** (`docker volume rm`/`create`) y no sobre el viejo, porque lo escribía el contenedor (enlaces simbólicos); `cp -a --no-dereference` desde `/restauracion/var/lib/docker/volumes/taller6mm_web_datos/_data/objetos/` y `chown -R 1000:1000`.
 6. Arrancar y comprobar: `docker compose up -d web`, `curl -s http://127.0.0.1/salud` (con un Host de `SITE_HOSTS`) y una ficha del catálogo. Borrar `/restauracion`.
 7. **Ensayo:** repetir esto en la VM de preview antes de publicar y apuntar la fecha. La prueba local no sustituye al ensayo con el almacén real.
 

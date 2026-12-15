@@ -24,8 +24,11 @@ install -d -m 700 "$VOLCADOS_DIR"
 tmp="$(mktemp -d "$VOLCADOS_DIR/.volcando.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
+case "$VOLCADOS_DIR" in *\'*) echo "VOLCADOS_DIR no puede llevar comillas simples." >&2; exit 2;; esac
 for base in $BASES; do
+  [[ "$base" =~ ^[a-z0-9_]+$ ]] || { echo "Nombre de base no válido: $base" >&2; exit 2; }
   origen="$DATOS_DIR/$base.sqlite"
+  [ -L "$origen" ] && { echo "$origen es un enlace simbólico: no se vuelca." >&2; exit 1; }
   [ -f "$origen" ] || { echo "No existe $origen: no se vuelca nada." >&2; exit 1; }
   # `.timeout`: si alguien escribe justo ahora, espera hasta 30 s en vez de fallar.
   sqlite3 -cmd '.timeout 30000' "$origen" "VACUUM INTO '$tmp/$base.sqlite'"
