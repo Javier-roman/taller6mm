@@ -129,6 +129,13 @@ describe('interfaz', () => {
 
 describe('cota', () => {
   const alta = { subject: 'interface:picatinny', key: 'slot_width', ...cotaOk };
+  test('un valor y un rango a la vez, cero y recuentos decimales se rechazan', () => {
+    const mala = (extra: Record<string, string>) => validarCotaAlta({ ...alta, ...extra }, HOY);
+    expect(mala({ value_min: '1', value_max: '2' }).ok).toBe(false);
+    expect(mala({ value: '0' }).ok).toBe(false);
+    expect(mala({ unit: 'count', value: '2,5' }).ok).toBe(false);
+    expect(mala({ unit: 'count', value: '2' }).ok).toBe(true);
+  });
   test('válida con decimales con coma', () => {
     const r = validarCotaAlta(alta, HOY);
     expect(r).toMatchObject({

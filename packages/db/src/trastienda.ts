@@ -323,7 +323,8 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
     columnas: `i.id, i.name, i.kind, i.status, i.confidence, i.source_checked_on, i.is_demo, i.deleted_at,
       (SELECT COUNT(*) FROM platform_interfaces WHERE interface_id = i.id)
       + (SELECT COUNT(*) FROM part_interfaces WHERE interface_id = i.id)
-      + (SELECT COUNT(*) FROM part_family_interfaces WHERE interface_id = i.id) AS n_usos`,
+      + (SELECT COUNT(*) FROM part_family_interfaces WHERE interface_id = i.id)
+      + (SELECT COUNT(*) FROM platforms WHERE magazine_well_interface_id = i.id) AS n_usos`,
     desde: 'interfaces i',
     buscar: ['i.id', 'i.name', 'i.kind'],
     filtros: {

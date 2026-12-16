@@ -122,6 +122,7 @@ export function valoresDeCota(f: {
     sources: fuentes.join('\n'),
     confidence: t(f.confidence),
     checked_on: t(f.checked_on),
-    note: t(f.note),
+    // El motivo de «sin dato» no se arrastra junto a un valor nuevo: queda en el historial.
+    note: f.status === 'pending' ? '' : t(f.note),
   };
 }

@@ -360,9 +360,20 @@ describe('cotas', () => {
     const alta = await crearCota(escritor(), cotaAlta(i, 'largo'));
     if (!alta.ok) throw new Error('alta');
     const id = Number(alta.id);
-    const e1 = await editarCota(escritor(), id, 0, { ...cuerpoCota(cotaAlta(i, 'largo')), value: 22.5 });
+    // Cambiar la medida sin tocar la fecha de comprobación se rechaza: no se puede heredar una comprobación que no se hizo.
+    expect(await editarCota(escritor(), id, 0, { ...cuerpoCota(cotaAlta(i, 'largo')), value: 22.5 })).toMatchObject({
+      ok: false,
+      motivo: 'estado',
+    });
+    const e1 = await editarCota(escritor(), id, 0, {
+      ...cuerpoCota(cotaAlta(i, 'largo')),
+      value: 22.5,
+      checked_on: '2026-12-02',
+    });
     expect(e1).toMatchObject({ ok: true, version: 1 });
-    expect(await editarCota(escritor(), id, 0, { ...cuerpoCota(cotaAlta(i, 'largo')), value: 99 })).toMatchObject({
+    expect(
+      await editarCota(escritor(), id, 0, { ...cuerpoCota(cotaAlta(i, 'largo')), value: 99, checked_on: '2026-12-03' }),
+    ).toMatchObject({
       ok: false,
       motivo: 'conflicto',
     });
@@ -395,13 +406,26 @@ describe('cotas', () => {
       `CREATE TRIGGER ${t} BEFORE INSERT ON audit_log WHEN NEW.entidad = 'cota' AND NEW.entidad_id = '${alta.id}' AND NEW.accion = 'cota.editar' BEGIN SELECT RAISE(ABORT, 'caída'); END`,
     );
     await expect(
-      editarCota(escritor(), Number(alta.id), 0, { ...cuerpoCota(cotaAlta(i, 'alto')), value: 1 }),
+      editarCota(escritor(), Number(alta.id), 0, {
+        ...cuerpoCota(cotaAlta(i, 'alto')),
+        value: 1,
+        checked_on: '2026-12-02',
+      }),
     ).rejects.toThrow();
     await core.exec(`DROP TRIGGER ${t}`);
     expect(await fila('SELECT value, version FROM dimensions WHERE id = ?', Number(alta.id))).toEqual({
       value: 21.2,
       version: 0,
     });
+  });
+
+  test('una cota hereda la marca is_demo de su sujeto', async () => {
+    const i = nuevoId('demo');
+    await crearInterfaz(escritor(), interfaz(i));
+    await run('UPDATE interfaces SET is_demo = 1 WHERE id = ?', i);
+    const alta = await crearCota(escritor(), cotaAlta(i, 'ancho'));
+    if (!alta.ok) throw new Error('alta');
+    expect(await fila('SELECT is_demo FROM dimensions WHERE id = ?', Number(alta.id))).toEqual({ is_demo: 1 });
   });
 
   test('una cota de plataforma también se puede crear', async () => {

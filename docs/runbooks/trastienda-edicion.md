@@ -27,3 +27,9 @@ Cada cambio escribe una fila de `audit_log` (entidad `interfaz` o `cota`, acció
 
 ## Límites
 30 envíos por minuto y cuenta (429 con `Retry-After`; si el limitador falla, se rechaza). Cuerpo máximo de 32 KB.
+
+## Límites de seguridad conocidos (revisión de T3a)
+- La escritura depende de los controles de la red privada y de correo + contraseña (ADR-0014): no hay segundo factor. Antes de exponer la Trastienda fuera de la red privada hace falta passkey o TOTP para el personal.
+- El freno de escrituras es por proceso: vale en el servidor Node (un solo proceso). En Cloudflare haría falta un limitador compartido (Durable Object o binding de límite); la Trastienda no existe allí.
+- Los e2e crean un disparador de pruebas (`e2e_fallo_auditoria`) en la base local que usan los e2e (`.datos/web` por defecto; solo salta con un texto de prueba concreto, pero es una base de desarrollo). No ejecutes `pnpm e2e` con `DATA_DIR` apuntando a datos reales, y la imagen del contenedor nunca ejecuta la orden `e2e`.
+- T3b: al permitir crear relaciones, no debe aceptar interfaces dadas de baja (guarda dentro del mismo lote).

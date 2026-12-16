@@ -183,6 +183,7 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
     await entrar(page, 'edita2');
     const id = unico('dup');
     await crearInterfaz(page, id);
+    await expect(page).toHaveURL(/aviso=interfaz-creada/);
     await crearInterfaz(page, id);
     await expect(campo(page, 'id')).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#resumen-errores')).toContainText('Ya existe una interfaz con ese identificador');
@@ -493,9 +494,11 @@ test.describe('cotas', () => {
     await page.goto(`${ficha}/editar`);
     await otra.goto(`${ficha}/editar`);
     await campo(page, 'value').fill('11');
+    await campo(page, 'checked_on').fill('2026-12-02');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page).toHaveURL(/aviso=cota-guardada/);
     await campo(otra, 'value').fill('12');
+    await campo(otra, 'checked_on').fill('2026-12-03');
     await otra.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(otra.getByRole('alert').filter({ hasText: 'Otra persona ha cambiado este registro' })).toBeVisible();
     expect(

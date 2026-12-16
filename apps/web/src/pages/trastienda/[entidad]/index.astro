@@ -41,7 +41,7 @@ const fueraDeRango = resultado !== null && resultado.filas.length === 0 && resul
 
 <Trastienda title={info.plural}>
   <h1 class="tt-titulo">{info.plural}</h1>
-  <p class="tt-sub">{info.descripcion} {entidad === 'interfaces' || entidad === 'cotas' ? '' : 'Solo lectura.'}</p>
+  <p class="tt-sub">{info.descripcion} {(entidad === 'interfaces' || entidad === 'cotas') && puedeEscribir(acceso) ? '' : 'Solo lectura.'}</p>
   {
     puedeEscribir(acceso) && (entidad === 'interfaces' || entidad === 'cotas') && (
       <p class="tt-acciones">

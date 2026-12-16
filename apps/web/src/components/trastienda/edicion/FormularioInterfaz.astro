@@ -62,7 +62,7 @@ const CONFIANZAS = [
         <div class="tt-solo-lectura">
           <span class="t6-campo__etiqueta">Identificador</span>
           <span class="tt-dato">{id}</span>
-          <span class="tt-motivo">El identificador no se puede cambiar: otras piezas y fichas lo usan.</span>
+          <span class="tt-motivo tt-motivo--s">El identificador no se puede cambiar: otras piezas y fichas lo usan.</span>
         </div>
       )
     }
@@ -75,7 +75,7 @@ const CONFIANZAS = [
     <p class="tt-motivo">Sin fuente no hay «verificada»: una interfaz verificada necesita URL, fecha de comprobación y confianza.</p>
     <Selector etiqueta="Estado de la fuente" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || 'pending'} error={errores['status']} />
     <Campo etiqueta="URL de la fuente" name="source_url" idControl="campo-source_url" type="url" inputMode="url" maxLength={1024} defaultValue={v('source_url')} error={errores['source_url']} ayuda="Solo https://. No se abre ni se descarga: solo se guarda." autoComplete="off" spellCheck={false} />
-    <Campo etiqueta="Comprobada el" name="source_checked_on" idControl="campo-source_checked_on" type="date" max={hoy} defaultValue={v('source_checked_on')} error={errores['source_checked_on']} ayuda="Fecha en que se miró la fuente (AAAA-MM-DD). No puede ser futura." />
+    <Campo etiqueta="Comprobada el" name="source_checked_on" idControl="campo-source_checked_on" type="date" max={hoy} defaultValue={v('source_checked_on')} error={errores['source_checked_on']} ayuda="Fecha en que se miró la fuente. No puede ser futura." />
     <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Sin dato" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />
   </fieldset>
   <fieldset class="tt-grupo">

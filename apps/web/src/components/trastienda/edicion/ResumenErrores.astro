@@ -11,6 +11,8 @@ interface Props {
 const { errores, orden } = Astro.props;
 const claves = [...orden.filter((c) => errores[c]), ...Object.keys(errores).filter((c) => !orden.includes(c))];
 const n = claves.length;
+// Si los errores vienen de elegir «verificada», se indica la salida: dejarla pendiente.
+const deVerificada = claves.some((c) => ['source_url', 'source_checked_on', 'confidence'].includes(c)) && !claves.includes('status');
 ---
 
 {
@@ -21,6 +23,7 @@ const n = claves.length;
       <ul>
         {claves.map((c) => <li>{c === '_' ? errores[c] : <a href={`#campo-${c}`}>{errores[c]}</a>}</li>)}
       </ul>
+      {deVerificada && <p>¿Aún no tienes la fuente comprobada? <a href="#campo-status">Deja el estado en «Pendiente»</a>.</p>}
     </div>
   )
 }

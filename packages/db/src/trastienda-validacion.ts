@@ -358,8 +358,19 @@ function reglasCota(d: DatosCota, ctx: z.RefinementCtx): void {
   if (d.sources.length === 0) falta('sources', 'Ninguna cota sin fuente: escribe al menos una URL https://.');
   if (!d.confidence) falta('confidence', 'Indica la confianza (alta, media o baja).');
   if (!d.checked_on) falta('checked_on', 'Indica la fecha en que se comprobó la medida.');
+  if (d.value !== null && (d.value_min !== null || d.value_max !== null))
+    falta('value', 'Escribe un valor o un rango (mínimo y máximo), no los dos.');
   if (d.value_min !== null && d.value_max !== null && d.value_min > d.value_max)
     falta('value_min', 'El mínimo no puede ser mayor que el máximo.');
+  for (const [campo, v] of [
+    ['value', d.value],
+    ['value_min', d.value_min],
+    ['value_max', d.value_max],
+  ] as const) {
+    if (v === null) continue;
+    if (v <= 0) falta(campo, 'Una medida tiene que ser mayor que cero.');
+    else if (d.unit === 'count' && !Number.isInteger(v)) falta(campo, 'Un recuento es un número entero.');
+  }
 }
 
 const baseCota = (hoy: string, estados: readonly [string, ...string[]]) => ({
@@ -385,9 +396,9 @@ function cruzadasCota(crudo: Readonly<Record<string, string>>): Errores {
   };
   reglasCota(
     {
-      value: hay('value') ? 0 : null,
-      value_min: hay('value_min') ? 0 : null,
-      value_max: hay('value_max') ? 0 : null,
+      value: hay('value') ? 1 : null,
+      value_min: hay('value_min') ? 1 : null,
+      value_max: hay('value_max') ? 1 : null,
       unit: 'mm',
       status: (crudo['status'] ?? '') as DatosCota['status'],
       sources: hay('sources') ? ['presente'] : [],

@@ -132,7 +132,7 @@ const aviso = avisoDeUrl(Astro.url.searchParams);
         )}
         <h1 class="tt-titulo">{titulo}</h1>
         <p class="tt-sub tt-estados">
-          <span>{info.singular}{entidad === 'relaciones' && datos && 'relacion' in datos ? ` · ${textoTipoRelacion(datos.relacion.tipo)}` : ''}{entidad === 'interfaces' || entidad === 'cotas' ? '' : ' · solo lectura'}</span>
+          <span>{info.singular}{entidad === 'relaciones' && datos && 'relacion' in datos ? ` · ${textoTipoRelacion(datos.relacion.tipo)}` : ''}{(entidad === 'interfaces' || entidad === 'cotas') && puedeEscribir(acceso) ? '' : ' · solo lectura'}</span>
           {demo && <Chip tono="aviso">Datos de ejemplo (is_demo)</Chip>}
           {interfazDeBaja && <Chip tono="error">De baja</Chip>}
         </p>
@@ -143,8 +143,7 @@ const aviso = avisoDeUrl(Astro.url.searchParams);
             ) : (
               <>
                 <BotonEnlace variante="laton" href={rutaAccion('interfaces', idHistorial, 'editar')}>Editar</BotonEnlace>
-                <BotonEnlace variante="acero" href={rutaNueva('cotas', { sujeto: `interface:${idHistorial}` })}>Añadir cota</BotonEnlace>
-                <BotonEnlace variante="fantasma" href={rutaAccion('interfaces', idHistorial, 'baja')}>Dar de baja</BotonEnlace>
+                <BotonEnlace variante="fantasma" className="tt-accion-peligrosa" href={rutaAccion('interfaces', idHistorial, 'baja')}>Dar de baja</BotonEnlace>
               </>
             )}
           </div>
@@ -163,7 +162,7 @@ const aviso = avisoDeUrl(Astro.url.searchParams);
         {cuerpo === 'plataformas' && <FichaPlataforma ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaPlataforma>>>} />}
         {cuerpo === 'replicas' && <FichaReplica ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaReplica>>>} />}
         {cuerpo === 'piezas' && <FichaPieza ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaPieza>>>} />}
-        {cuerpo === 'interfaces' && <FichaInterfaz ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaInterfaz>>>} />}
+        {cuerpo === 'interfaces' && <FichaInterfaz ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaInterfaz>>>} anadirCota={puede && !interfazDeBaja ? rutaNueva('cotas', { sujeto: `interface:${idHistorial}` }) : undefined} />}
         {cuerpo === 'relaciones' && <FichaRelacion ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaRelacion>>>} />}
         {cuerpo === 'cotas' && <FichaCota ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaCota>>>} />}
         {hist && <Historial historial={hist} usuarioId={acceso.id} esAdmin={acceso.rol === 'admin'} />}

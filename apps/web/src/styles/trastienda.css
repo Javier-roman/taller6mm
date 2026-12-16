@@ -346,6 +346,31 @@
 
   .tt-grupo > .tt-motivo {
     margin: 0;
+    max-inline-size: var(--ancho-lectura);
+    color: var(--niebla);
+    font-size: var(--texto-s);
+  }
+
+  /* Los campos llenan el grupo: el máximo de lectura del campo suelto dejaba una franja muerta a la derecha. */
+  .tt-form .t6-campo {
+    max-inline-size: none;
+  }
+
+  .tt-grupo > legend {
+    font-weight: var(--peso-semi);
+  }
+
+  .tt-acciones .tt-accion-peligrosa {
+    margin-inline-start: auto;
+    color: var(--niebla);
+  }
+
+  .tt-acciones .tt-accion-peligrosa:hover {
+    color: var(--estado-error);
+  }
+
+  .tt-vacio-accion {
+    margin: var(--espacio-3) 0 0;
   }
 
   .tt-fila {
@@ -376,10 +401,16 @@
     margin-block-end: var(--espacio-6);
     max-inline-size: var(--ancho-entradilla);
     padding: var(--espacio-4);
-    border: var(--trazo-foco) solid var(--estado-error);
+    border: var(--trazo-fino) solid var(--estado-error);
+    border-inline-start-width: var(--espacio-1);
     border-radius: var(--radio-m);
     background-color: var(--negro-pavonado);
     color: var(--hueso);
+  }
+
+  .tt-resumen-errores:focus-visible {
+    outline: var(--trazo-foco) solid var(--naranja-senal);
+    outline-offset: var(--trazo-foco);
   }
 
   .tt-resumen-errores h2 {
@@ -395,6 +426,11 @@
   .tt-resumen-errores ul {
     margin: 0;
     padding-inline-start: var(--espacio-6);
+    list-style: disc;
+  }
+
+  .tt-resumen-errores li::marker {
+    color: var(--estado-error);
   }
 
   .tt-resumen-errores a {

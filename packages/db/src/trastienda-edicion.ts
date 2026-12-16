@@ -55,6 +55,16 @@ export interface Fallo {
 }
 export type Resultado = Exito | Fallo;
 
+/** Fuentes guardadas como JSON: si una fila antigua está corrupta se lee vacía (la edición obliga a escribirlas de nuevo), nunca revienta. */
+function fuentesDe(texto: string): string[] {
+  try {
+    const j: unknown = JSON.parse(texto);
+    return Array.isArray(j) ? j.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 const fallo = (motivo: MotivoFallo, mensaje: string): Fallo => ({ ok: false, motivo, mensaje });
 const iso = (ms: number) => new Date(ms).toISOString();
 const esUnica = (e: unknown): boolean => e instanceof Error && /UNIQUE|PRIMARY KEY/i.test(e.message);
@@ -333,7 +343,7 @@ const instantaneaCota = (f: FilaCotaEdicion) => ({
   value_max: f.value_max,
   unit: f.unit,
   status: f.status,
-  sources: JSON.parse(f.sources) as string[],
+  sources: fuentesDe(f.sources),
   confidence: f.confidence,
   checked_on: f.checked_on,
   note: f.note,
@@ -381,7 +391,7 @@ export async function crearCota(e: Escritor, datos: DatosCotaAlta): Promise<Resu
       e.core
         .prepare(
           `INSERT INTO dimensions (subject_type, subject_id, key, value, value_min, value_max, unit, status, sources, confidence, checked_on, note, is_demo, version, updated_at)
-           SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ? WHERE EXISTS (${existeSujeto})`,
+           SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT is_demo FROM ${datos.subject_type === 'interface' ? 'interfaces' : 'platforms'} WHERE id = ?), 0, ? WHERE EXISTS (${existeSujeto})`,
         )
         .bind(
           datos.subject_type,
@@ -396,6 +406,7 @@ export async function crearCota(e: Escritor, datos: DatosCotaAlta): Promise<Resu
           datos.confidence,
           datos.checked_on,
           datos.note,
+          datos.subject_id,
           iso(ahora),
           datos.subject_id,
         ),
@@ -484,7 +495,20 @@ async function cambiarCota(
 }
 
 export function editarCota(e: Escritor, id: number, versionEsperada: number, datos: DatosCota): Promise<Resultado> {
-  return cambiarCota(e, id, versionEsperada, 'cota.editar', datos);
+  return cambiarCota(e, id, versionEsperada, 'cota.editar', datos, (antes) => {
+    if (antes.unit !== datos.unit)
+      return fallo('estado', 'La unidad no se puede cambiar: crea otra cota con la unidad correcta.');
+    // Un dato nuevo no puede heredar la fecha de comprobación del anterior: sería decir que se comprobó un día en que no se hizo.
+    const fuentesAntes = fuentesDe(antes.sources);
+    const cambiaDato =
+      antes.value !== datos.value ||
+      antes.value_min !== datos.value_min ||
+      antes.value_max !== datos.value_max ||
+      JSON.stringify(fuentesAntes) !== JSON.stringify(datos.sources);
+    if (cambiaDato && antes.status !== 'pending' && antes.checked_on === datos.checked_on)
+      return fallo('estado', 'Has cambiado la medida o la fuente: actualiza también la fecha de comprobación.');
+    return null;
+  });
 }
 
 /** «Sin dato»: vacía valor, fuente, confianza y fecha (lo que exige el CHECK) y deja el motivo en la nota. La unidad se conserva. */
@@ -544,6 +568,16 @@ export const MAX_REINDEXADOS_POR_VEZ = 20;
  * búsqueda NUNCA tumba la escritura que ya se guardó: la marca queda para el siguiente intento.
  */
 export async function drenarReindexados(e: Pick<Escritor, 'core' | 'busqueda'>): Promise<boolean> {
+  try {
+    return await drenar(e);
+  } catch (error) {
+    // El cambio ya está guardado y auditado: un fallo aquí solo deja el índice pendiente, nunca un «no se guardó».
+    console.error('trastienda: no se pudo drenar el reindexado', error instanceof Error ? error.name : typeof error);
+    return true;
+  }
+}
+
+async function drenar(e: Pick<Escritor, 'core' | 'busqueda'>): Promise<boolean> {
   const marcas = await e.core
     .prepare('SELECT kind, entity_id, requested_at FROM reindex_pending ORDER BY requested_at, entity_id LIMIT ?')
     .bind(MAX_REINDEXADOS_POR_VEZ)
