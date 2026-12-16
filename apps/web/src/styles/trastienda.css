@@ -3,3 +3,215 @@
  * entra en el patrón `sistema.*.css` del presupuesto de /sistema y solo lo cargan las páginas /trastienda*.
  */
 @import "./sistema.css";
+
+/*
+ * Lectura del catálogo (T2). Solo tokens de packages/ui: ni colores ni medidas sueltas. Las clases `tt-` son propias de la
+ * Trastienda y van en esta hoja (no en la global) para no engordar el CSS de las páginas públicas.
+ */
+@layer components {
+  .tt-nav {
+    border-block-end: var(--trazo-fino) solid var(--acero);
+    background-color: var(--negro-pavonado);
+  }
+
+  .tt-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1);
+    max-inline-size: var(--ancho-pagina);
+    margin-inline: auto;
+    padding: 0 var(--espacio-4);
+    list-style: none;
+  }
+
+  .tt-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-3);
+    border-block-end: var(--espacio-1) solid transparent;
+    color: var(--niebla);
+    font-size: var(--texto-s);
+    text-decoration: none;
+  }
+
+  .tt-nav a:hover {
+    color: var(--hueso);
+  }
+
+  .tt-nav a[aria-current="page"] {
+    border-block-end-color: var(--laton);
+    color: var(--hueso);
+    font-weight: var(--peso-semi);
+  }
+
+  .tt-migas {
+    margin-block-end: var(--espacio-4);
+    color: var(--niebla);
+    font-size: var(--texto-s);
+  }
+
+  .tt-titulo {
+    margin: 0 0 var(--espacio-2);
+    color: var(--hueso);
+    font-family: var(--fuente-rotulo);
+    font-size: var(--texto-2xl);
+    letter-spacing: var(--interletra-rotulo);
+    line-height: var(--interlineado-titular);
+    text-transform: uppercase;
+  }
+
+  .tt-sub {
+    margin: 0 0 var(--espacio-6);
+    max-inline-size: var(--ancho-entradilla);
+    color: var(--niebla);
+  }
+
+  .tt-seccion {
+    margin-block-start: var(--espacio-8);
+  }
+
+  .tt-seccion > h2 {
+    margin: 0 0 var(--espacio-3);
+    color: var(--hueso);
+    font-family: var(--fuente-rotulo);
+    font-size: var(--texto-l);
+    letter-spacing: var(--interletra-rotulo);
+    text-transform: uppercase;
+  }
+
+  .tt-filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacio-12) * 4), 1fr));
+    gap: var(--espacio-4);
+    margin-block-end: var(--espacio-4);
+    align-items: end;
+  }
+
+  .tt-filtros__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-4);
+    align-items: center;
+  }
+
+  .tt-resumen {
+    margin: 0 0 var(--espacio-3);
+    color: var(--niebla);
+    font-size: var(--texto-s);
+  }
+
+  .tt-resumen strong {
+    color: var(--hueso);
+  }
+
+  .tt-orden {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tt-orden:hover,
+  .tt-orden:focus-visible {
+    color: var(--laton-claro);
+    text-decoration: underline;
+  }
+
+  .tt-paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-4);
+    align-items: center;
+    margin-block-start: var(--espacio-4);
+    color: var(--niebla);
+    font-size: var(--texto-s);
+  }
+
+  .tt-paginacion__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tt-paginacion a,
+  .tt-paginacion [aria-disabled="true"] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--objetivo-tactil);
+    padding-inline: var(--espacio-4);
+    border: var(--trazo-fino) solid var(--acero);
+    border-radius: var(--radio-m);
+  }
+
+  .tt-paginacion [aria-disabled="true"] {
+    border-style: dashed;
+    color: var(--estado-desconocido);
+  }
+
+  .tt-datos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-3) var(--espacio-8);
+    margin: 0;
+  }
+
+  @media (min-width: 52.125rem) {
+    .tt-datos {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+  }
+
+  .tt-datos > div {
+    display: contents;
+  }
+
+  .tt-datos dt {
+    color: var(--niebla);
+  }
+
+  .tt-datos dd {
+    margin: 0;
+    color: var(--hueso);
+    overflow-wrap: anywhere;
+  }
+
+  .tt-sin-dato {
+    color: var(--estado-desconocido);
+  }
+
+  .tt-motivo {
+    display: block;
+    color: var(--niebla);
+    font-size: var(--texto-s);
+  }
+
+  .tt-dato {
+    font-family: var(--fuente-datos);
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  .tt-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tt-fichas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+    align-items: center;
+  }
+
+  .tt-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+    align-items: center;
+  }
+}

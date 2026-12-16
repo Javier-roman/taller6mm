@@ -1,0 +1,44 @@
+---
+import type { FichaRelacion } from '@taller6mm/db/trastienda';
+import { Chip } from '@taller6mm/ui/componentes';
+import { etiquetaVerificacion, rutaDeSujeto, rutaFicha, textoRol, textoSujeto, textoTipoRelacion } from '../../../lib/trastienda-lectura';
+import Dato from '../Dato.astro';
+import TablaCotas from '../TablaCotas.astro';
+
+interface Props {
+  ficha: FichaRelacion;
+}
+const { ficha } = Astro.props;
+const r = ficha.relacion;
+const origen = rutaDeSujeto(r.origen_tipo, r.origen_id);
+const destino = rutaDeSujeto(r.destino_tipo, r.destino_id);
+const est = r.destino_status ? etiquetaVerificacion(r.destino_status) : null;
+---
+
+<section class="tt-seccion" aria-labelledby="datos">
+  <h2 id="datos">Datos</h2>
+  <dl class="tt-datos">
+    <Dato etiqueta="Tipo" valor={textoTipoRelacion(r.tipo)} />
+    <Dato etiqueta="Origen">
+      {origen ? <a href={origen}>{r.origen_nombre}</a> : r.origen_nombre} <span class="tt-motivo">{textoSujeto(r.origen_tipo)} · <span class="tt-dato">{r.origen_id}</span></span>
+    </Dato>
+    <Dato etiqueta="Destino">
+      {destino ? <a href={destino}>{r.destino_nombre}</a> : r.destino_nombre} <span class="tt-motivo">{textoSujeto(r.destino_tipo)} · <span class="tt-dato">{r.destino_id}</span></span>
+    </Dato>
+    <Dato etiqueta="Rol" valor={r.rol ? textoRol(r.rol) : null} motivo="Este tipo de relación no distingue entre ofrecer y requerir." />
+    <Dato etiqueta="Matiz" valor={r.nota} motivo="Sin matiz." />
+    {est && <Dato etiqueta="Fuente de la interfaz"><Chip tono={est.tono}>{est.texto}</Chip> <a href={rutaFicha('interfaces', r.destino_id)}>ver la ficha de la interfaz</a></Dato>}
+    <Dato etiqueta="Datos de ejemplo" valor={r.is_demo === 1 ? 'Sí (is_demo)' : 'No'} />
+  </dl>
+  <p class="tt-resumen">
+    La relación en sí no guarda fuente propia: la procedencia que importa es la de la interfaz a la que apunta.
+  </p>
+</section>
+{
+  ficha.interfaz && (
+    <section class="tt-seccion" aria-labelledby="cotas">
+      <h2 id="cotas">Cotas de la interfaz</h2>
+      <TablaCotas cotas={ficha.cotas} titulo="Cotas de la interfaz destino" />
+    </section>
+  )
+}

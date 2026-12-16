@@ -1,0 +1,63 @@
+---
+import type { FichaPieza } from '@taller6mm/db/trastienda';
+import { InsigniaFidelidad } from '@taller6mm/ui/componentes';
+import { rutaFicha, textoRol, textoTipoPieza } from '../../../lib/trastienda-lectura';
+import Dato from '../Dato.astro';
+import JsonDato from '../JsonDato.astro';
+import Procedencia from '../Procedencia.astro';
+import Relacionados from '../Relacionados.astro';
+import TablaCotas from '../TablaCotas.astro';
+
+interface Props {
+  ficha: FichaPieza;
+}
+const { ficha } = Astro.props;
+const p = ficha.pieza;
+const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === p.level) ?? null;
+---
+
+<section class="tt-seccion" aria-labelledby="datos">
+  <h2 id="datos">Datos</h2>
+  <dl class="tt-datos">
+    <Dato etiqueta="Identificador" valor={p.id} datos />
+    <Dato etiqueta="Nombre técnico" valor={p.name} />
+    <Dato etiqueta="Nombre visible" valor={p.display_name} motivo="Sin revisar: se muestra el nombre técnico." />
+    <Dato etiqueta="Tipo" valor={textoTipoPieza(p.kind)} />
+    <Dato etiqueta="Marca" valor={p.brand_name} motivo="Marca no indicada." />
+    <Dato etiqueta="Familia" motivo="Sin familia asignada.">
+      {p.part_family_id ? <span>{p.family_name} <span class="tt-motivo tt-dato">{p.part_family_id}</span></span> : <span class="tt-sin-dato">Sin dato</span>}
+    </Dato>
+    <Dato etiqueta="Familia del generador" valor={p.generator_family} motivo="No procede de un generador paramétrico." datos />
+    <Dato etiqueta="Nivel de fidelidad"><InsigniaFidelidad nivel={nivel} /></Dato>
+    {
+      p.pose_of && (
+        <Dato etiqueta="Es una pose de">
+          <a href={rutaFicha('piezas', p.pose_of)}>{p.pose_of_name ?? p.pose_of}</a>{p.pose_label && <> · {p.pose_label}</>}
+        </Dato>
+      )
+    }
+    <Dato etiqueta="Parámetros del generador"><JsonDato texto={p.parameters} vacio="Sin parámetros" /></Dato>
+    <Dato etiqueta="Notas" valor={p.notes} motivo="Sin notas." />
+  </dl>
+</section>
+<Relacionados
+  id="interfaces"
+  titulo="Interfaces"
+  vacio="Esta pieza no ofrece ni requiere ninguna interfaz registrada."
+  items={ficha.interfaces.map((i) => ({ href: rutaFicha('interfaces', i.interface_id), texto: i.interface_name, detalle: i.role ? textoRol(i.role) : null }))}
+/>
+{
+  ficha.poses.length > 0 && (
+    <Relacionados
+      id="poses"
+      titulo="Poses"
+      vacio=""
+      items={ficha.poses.map((x) => ({ href: rutaFicha('piezas', x.id), texto: x.name, detalle: x.pose_label }))}
+    />
+  )
+}
+<Procedencia activos={ficha.activos} />
+<section class="tt-seccion" aria-labelledby="cotas">
+  <h2 id="cotas">Cotas</h2>
+  <TablaCotas cotas={ficha.cotas} titulo="Cotas de la pieza" />
+</section>

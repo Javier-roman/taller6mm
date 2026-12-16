@@ -1,0 +1,28 @@
+---
+// Paginación con enlaces normales (teclado y sin JS). Los extremos sin destino son texto con `aria-disabled`, no enlaces muertos.
+import type { ConsultaLista, Entidad, Pagina } from '@taller6mm/db/trastienda';
+import { urlLista } from '../../lib/trastienda-lectura';
+
+interface Props {
+  entidad: Entidad;
+  consulta: ConsultaLista;
+  resultado: Pick<Pagina<unknown>, 'pagina' | 'paginas' | 'total' | 'tam'>;
+}
+const { entidad, consulta, resultado } = Astro.props;
+const { pagina, paginas } = resultado;
+const enlace = (n: number) => urlLista(entidad, consulta, { pagina: n });
+---
+
+{
+  paginas > 1 && (
+    <nav class="tt-paginacion" aria-label="Paginación">
+      <ul class="tt-paginacion__enlaces">
+        <li>{pagina > 1 ? <a href={enlace(1)} rel="first">Primera</a> : <span aria-disabled="true">Primera</span>}</li>
+        <li>{pagina > 1 ? <a href={enlace(Math.min(pagina - 1, paginas))} rel="prev">Anterior</a> : <span aria-disabled="true">Anterior</span>}</li>
+        <li>{pagina < paginas ? <a href={enlace(pagina + 1)} rel="next">Siguiente</a> : <span aria-disabled="true">Siguiente</span>}</li>
+        <li>{pagina < paginas ? <a href={enlace(paginas)} rel="last">Última</a> : <span aria-disabled="true">Última</span>}</li>
+      </ul>
+      <p>Página {pagina} de {paginas}</p>
+    </nav>
+  )
+}

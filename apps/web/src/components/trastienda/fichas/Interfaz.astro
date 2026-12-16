@@ -1,0 +1,51 @@
+---
+import type { FichaInterfaz } from '@taller6mm/db/trastienda';
+import { rutaFicha, textoRol } from '../../../lib/trastienda-lectura';
+import BloqueFuente from '../BloqueFuente.astro';
+import Dato from '../Dato.astro';
+import Relacionados from '../Relacionados.astro';
+import TablaCotas from '../TablaCotas.astro';
+
+interface Props {
+  ficha: FichaInterfaz;
+}
+const { ficha } = Astro.props;
+const i = ficha.interfaz;
+---
+
+<section class="tt-seccion" aria-labelledby="datos">
+  <h2 id="datos">Datos</h2>
+  <dl class="tt-datos">
+    <Dato etiqueta="Identificador" valor={i.id} datos />
+    <Dato etiqueta="Nombre" valor={i.name} />
+    <Dato etiqueta="Tipo" valor={i.kind} motivo="Tipo no indicado." />
+    <Dato etiqueta="Descripción" valor={i.description} motivo="Sin descripción." />
+    <BloqueFuente estado={i.status} url={i.source_url} fecha={i.source_checked_on} confianza={i.confidence} />
+    <Dato etiqueta="Notas" valor={i.notes} motivo="Sin notas." />
+  </dl>
+</section>
+<section class="tt-seccion" aria-labelledby="cotas">
+  <h2 id="cotas">Cotas</h2>
+  <TablaCotas cotas={ficha.cotas} titulo="Cotas de la interfaz" />
+</section>
+<Relacionados
+  id="plataformas"
+  titulo="Plataformas que la exponen"
+  vacio="Ninguna plataforma la expone."
+  total={ficha.plataformas.total}
+  items={ficha.plataformas.filas.map((p) => ({ href: rutaFicha('plataformas', p.id), texto: p.name, detalle: p.note }))}
+/>
+<Relacionados
+  id="familias"
+  titulo="Familias de piezas"
+  vacio="Ninguna familia de piezas la usa."
+  total={ficha.familias.total}
+  items={ficha.familias.filas.map((f) => ({ href: null, texto: f.name, detalle: textoRol(f.role) }))}
+/>
+<Relacionados
+  id="piezas"
+  titulo="Piezas que la ofrecen o la requieren"
+  vacio="Ninguna pieza la usa."
+  total={ficha.piezas.total}
+  items={ficha.piezas.filas.map((p) => ({ href: rutaFicha('piezas', p.id), texto: p.name, detalle: textoRol(p.role) }))}
+/>

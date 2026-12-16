@@ -10,7 +10,8 @@
     "./mercado": "./src/mercado.ts",
     "./busqueda": "./src/busqueda.ts",
     "./consultas": "./src/consultas.ts",
-    "./trastienda": "./src/trastienda.ts"
+    "./trastienda": "./src/trastienda.ts",
+    "./trastienda-parametros": "./src/trastienda-parametros.ts"
   },
   "scripts": {
     "typecheck": "wrangler types && tsc -p tsconfig.json",

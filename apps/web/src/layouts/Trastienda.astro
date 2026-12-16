@@ -5,6 +5,7 @@
 import { BRAND } from '@taller6mm/ui/brand';
 import { Boton, Chip } from '@taller6mm/ui/componentes';
 import { entorno } from '#entorno';
+import { ENTIDADES_INFO, rutaLista } from '../lib/trastienda-lectura';
 import '../styles/trastienda.css';
 import Base from './Base.astro';
 
@@ -14,6 +15,8 @@ interface Props {
 const { title } = Astro.props;
 const { usuario, csrf } = Astro.locals;
 const ambiente = entorno().ENVIRONMENT;
+const ruta = Astro.url.pathname.replace(/\/+$/, '');
+const secciones = Object.entries(ENTIDADES_INFO).map(([entidad, info]) => ({ texto: info.plural, href: rutaLista(entidad as keyof typeof ENTIDADES_INFO) }));
 // local y preview son entornos de prueba; cualquier otro valor cuenta como producción (como en el resto de la web).
 const entornoVisible =
   ambiente === 'local'
@@ -43,6 +46,18 @@ const entornoVisible =
         }
       </div>
     </header>
+    {
+      usuario && (
+        <nav class="tt-nav" aria-label="Catálogo">
+          <ul>
+            <li><a href="/trastienda" aria-current={ruta === '/trastienda' ? 'page' : undefined}>Inicio</a></li>
+            {secciones.map((s) => (
+              <li><a href={s.href} aria-current={ruta === s.href || ruta.startsWith(`${s.href}/`) ? 'page' : undefined}>{s.texto}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
     <main id="contenido" class="flex-1">
       <div class="mx-auto max-w-pagina px-4 py-12 tablet:px-8">
         <slot />

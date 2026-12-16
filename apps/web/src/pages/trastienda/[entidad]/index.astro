@@ -1,0 +1,76 @@
+---
+// /trastienda/<entidad>: lista de solo lectura con búsqueda, filtros, orden y paginación en SQL (T2). Cada petición:
+// 1) autoriza (staff o admin), 2) valida la entidad y los parámetros con Zod (lo inválido se ignora y se avisa), 3) consulta una
+// sola página. Sin JavaScript de cliente. Si la base falla, un aviso de error claro (sin detalles internos en pantalla).
+import { esEntidad, listar, opcionesFiltros } from '@taller6mm/db/trastienda';
+import { leerListado } from '@taller6mm/db/trastienda-parametros';
+import { Aviso } from '@taller6mm/ui/componentes';
+import { entorno } from '#entorno';
+import Filtros from '../../../components/trastienda/Filtros.astro';
+import Paginacion from '../../../components/trastienda/Paginacion.astro';
+import TablaLista from '../../../components/trastienda/TablaLista.astro';
+import Trastienda from '../../../layouts/Trastienda.astro';
+import { definicionesFiltros, ENTIDADES_INFO, exigirLectura, noEncontrada, urlLista } from '../../../lib/trastienda-lectura';
+
+export const prerender = false;
+
+const acceso = exigirLectura(Astro.locals);
+if (acceso instanceof Response) return acceso;
+const entidad = Astro.params['entidad'] ?? '';
+if (!esEntidad(entidad)) return noEncontrada();
+
+const { consulta, avisos } = leerListado(entidad, Astro.url.searchParams);
+const info = ENTIDADES_INFO[entidad];
+let resultado: Awaited<ReturnType<typeof listar>> | null = null;
+let filtros: ReturnType<typeof definicionesFiltros> = [];
+try {
+  const db = entorno().CORE;
+  const [r, opciones] = await Promise.all([listar(db, consulta), opcionesFiltros(db)]);
+  resultado = r;
+  filtros = definicionesFiltros(entidad, opciones);
+} catch (error) {
+  // Solo el tipo del error: nada de SQL ni de valores de la petición en el log.
+  console.error('trastienda: no se pudo leer la lista', entidad, error instanceof Error ? error.name : typeof error);
+  Astro.response.status = 500;
+}
+const fueraDeRango = resultado !== null && resultado.filas.length === 0 && resultado.total > 0;
+---
+
+<Trastienda title={info.plural}>
+  <h1 class="tt-titulo">{info.plural}</h1>
+  <p class="tt-sub">{info.descripcion} Solo lectura.</p>
+  {
+    avisos.length > 0 && (
+      <Aviso tipo="aviso" titulo="Se han ignorado algunos parámetros de la URL" viva className="mb-6">
+        <ul>
+          {avisos.map((a) => (
+            <li>{a}</li>
+          ))}
+        </ul>
+      </Aviso>
+    )
+  }
+  {
+    resultado ? (
+      <>
+        <Filtros entidad={entidad} consulta={consulta} filtros={filtros} />
+        <p class="tt-resumen" role="status">
+          <strong>{resultado.total}</strong> {resultado.total === 1 ? 'resultado' : 'resultados'}
+          {resultado.total > 0 && !fueraDeRango && <> · mostrando {(resultado.pagina - 1) * resultado.tam + 1}–{(resultado.pagina - 1) * resultado.tam + resultado.filas.length}</>}
+        </p>
+        {fueraDeRango && (
+          <Aviso tipo="aviso" titulo={`No hay página ${consulta.pagina}`} className="mb-4">
+            Con estos filtros solo hay {resultado.paginas} {resultado.paginas === 1 ? 'página' : 'páginas'}.
+            <a href={urlLista(entidad, consulta, { pagina: resultado.paginas })}>Ir a la última</a>
+          </Aviso>
+        )}
+        <TablaLista entidad={entidad} consulta={consulta} resultado={resultado} />
+        <Paginacion entidad={entidad} consulta={consulta} resultado={resultado} />
+      </>
+    ) : (
+      <Aviso tipo="error" titulo="No se ha podido cargar la lista" viva>
+        Ha fallado la lectura de la base de datos. Inténtalo de nuevo en unos minutos; si sigue igual, avisa a quien administra el servidor.
+      </Aviso>
+    )
+  }
+</Trastienda>

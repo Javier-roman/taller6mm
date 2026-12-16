@@ -1,0 +1,70 @@
+---
+// Procedencia y licencia de los activos (modelos) de una réplica o pieza: es lo que decide si algo puede publicarse (principio 5).
+// Se muestra todo lo que consta; lo que falta (atribución, revisor) se dice, porque una atribución ausente en CC BY es un problema.
+import type { ActivoFila } from '@taller6mm/db/trastienda';
+import { Chip } from '@taller6mm/ui/componentes';
+import { etiquetaLicencia, etiquetaPublicacion, fechaLegible } from '../../lib/trastienda-lectura';
+import Enlace from './Enlace.astro';
+
+interface Props {
+  activos: ActivoFila[];
+}
+const { activos } = Astro.props;
+---
+
+<section class="tt-seccion" aria-labelledby="procedencia">
+  <h2 id="procedencia">Modelos y procedencia</h2>
+  {
+    activos.length === 0 ? (
+      <p class="t6-mensaje t6-mensaje--desconocido">Sin modelos: no hay ningún activo 2D ni 3D registrado para este elemento.</p>
+    ) : (
+      <ul class="tt-lista">
+        {activos.map((a) => {
+          const l = etiquetaLicencia(a.license_status);
+          const p = etiquetaPublicacion(a.publication_state);
+          return (
+            <li class="t6-placa">
+              <p class="tt-estados">
+                <strong>{a.view === '3d' ? 'Modelo 3D' : 'Vista 2D'}</strong>
+                <span class="tt-dato">{a.id}</span>
+                <Chip tono={p.tono}>{p.texto}</Chip>
+                <Chip tono={l.tono}>{l.texto}</Chip>
+                <Chip>{a.level}</Chip>
+                {a.is_demo === 1 && <Chip tono="aviso">Ejemplo</Chip>}
+              </p>
+              <dl class="tt-datos">
+                <div><dt>Publicable</dt><dd>{a.publishable === 1 ? 'Sí' : 'No'}</dd></div>
+                <div>
+                  <dt>Atribución</dt>
+                  <dd>{a.attribution ?? <span class="tt-sin-dato">Sin atribución</span>}</dd>
+                </div>
+                <div>
+                  <dt>Derivación</dt>
+                  <dd>{a.derivation ?? <span class="tt-sin-dato">Sin dato</span>}</dd>
+                </div>
+                <div>
+                  <dt>Texto de la licencia</dt>
+                  <dd>{a.license_text ?? <span class="tt-sin-dato">Sin dato</span>}</dd>
+                </div>
+                <div>
+                  <dt>Origen</dt>
+                  <dd>{a.source_url ? <Enlace url={a.source_url} /> : <span class="tt-sin-dato">Sin dato</span>}</dd>
+                </div>
+                <div>
+                  <dt>Procedencia revisada por</dt>
+                  <dd>
+                    {a.provenance_reviewed_by ? (
+                      <>{a.provenance_reviewed_by}{a.provenance_reviewed_on && <>, {fechaLegible(a.provenance_reviewed_on)}</>}</>
+                    ) : (
+                      <span class="tt-sin-dato">Sin revisar</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+</section>

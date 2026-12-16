@@ -1,0 +1,35 @@
+---
+import type { FichaReplica } from '@taller6mm/db/trastienda';
+import { InsigniaFidelidad } from '@taller6mm/ui/componentes';
+import { rutaFicha } from '../../../lib/trastienda-lectura';
+import BloqueFuente from '../BloqueFuente.astro';
+import Dato from '../Dato.astro';
+import Procedencia from '../Procedencia.astro';
+import TablaCotas from '../TablaCotas.astro';
+
+interface Props {
+  ficha: FichaReplica;
+}
+const { ficha } = Astro.props;
+const r = ficha.replica;
+const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === r.level) ?? null;
+---
+
+<section class="tt-seccion" aria-labelledby="datos">
+  <h2 id="datos">Datos</h2>
+  <dl class="tt-datos">
+    <Dato etiqueta="Identificador" valor={r.id} datos />
+    <Dato etiqueta="Marca" valor={r.brand_name} />
+    <Dato etiqueta="Modelo" valor={r.model} />
+    <Dato etiqueta="Plataforma"><a href={rutaFicha('plataformas', r.platform_id)}>{r.platform_name}</a></Dato>
+    <Dato etiqueta="Mecanismo" valor={r.mechanism} motivo="No se conoce el mecanismo." />
+    <Dato etiqueta="Nivel de fidelidad"><InsigniaFidelidad nivel={nivel} /></Dato>
+    <BloqueFuente url={r.source_url} fecha={r.source_checked_on} conConfianza={false} />
+    <Dato etiqueta="Notas" valor={r.notes} motivo="Sin notas." />
+  </dl>
+</section>
+<Procedencia activos={ficha.activos} />
+<section class="tt-seccion" aria-labelledby="cotas">
+  <h2 id="cotas">Cotas</h2>
+  <TablaCotas cotas={ficha.cotas} titulo="Cotas de la réplica" />
+</section>
