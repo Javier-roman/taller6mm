@@ -9,7 +9,8 @@
     "./core": "./src/core.ts",
     "./mercado": "./src/mercado.ts",
     "./busqueda": "./src/busqueda.ts",
-    "./consultas": "./src/consultas.ts"
+    "./consultas": "./src/consultas.ts",
+    "./trastienda": "./src/trastienda.ts"
   },
   "scripts": {
     "typecheck": "wrangler types && tsc -p tsconfig.json",
