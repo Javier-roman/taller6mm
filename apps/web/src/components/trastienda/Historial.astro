@@ -9,8 +9,10 @@ import { fechaLegible } from '../../lib/trastienda-lectura';
 
 interface Props {
   historial: Relacionado<EntradaHistorial>;
+  usuarioId: string;
+  esAdmin: boolean;
 }
-const { historial } = Astro.props;
+const { historial, usuarioId, esAdmin } = Astro.props;
 ---
 
 <section class="tt-seccion" aria-labelledby="historial">
@@ -39,7 +41,7 @@ const { historial } = Astro.props;
                   <td><code>{h.accion}</code></td>
                   <td>
                     {h.actor_email ? (
-                      h.actor_email
+                      esAdmin || h.actor_id === usuarioId ? h.actor_email : <span class="tt-sin-dato">Otra persona del personal</span>
                     ) : h.actor_id ? (
                       <span class="tt-sin-dato">Cuenta que ya no existe</span>
                     ) : (

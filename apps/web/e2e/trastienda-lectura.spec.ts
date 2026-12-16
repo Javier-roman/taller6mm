@@ -10,7 +10,7 @@ const BASE = process.env['E2E_ADMIN_EMAIL'] ?? '';
 const CLAVE = process.env['E2E_ADMIN_PASSWORD'] ?? '';
 const X = createHash('sha256').update(BASE).digest('hex').slice(0, 8);
 const id = (n: string) => `e2e-${n}-${X}`;
-const cuenta = (uso: 'lectura' | 'staff') => `${uso}-${test.info().project.name}.${BASE}`;
+const cuenta = (uso: 'lectura' | 'staff' | 'ritmo') => `${uso}-${test.info().project.name}.${BASE}`;
 const HOSTIL = '<img src=x onerror=alert(1)>';
 
 test.skip(process.env['E2E_TARGET'] !== 'node', 'la Trastienda solo existe en el servidor Node');
@@ -21,7 +21,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders({ 'cf-connecting-ip': ip, 'x-forwarded-for': ip });
 });
 
-async function entrar(page: Page, uso: 'lectura' | 'staff' = 'lectura') {
+async function entrar(page: Page, uso: 'lectura' | 'staff' | 'ritmo' = 'lectura') {
   await page.goto('/trastienda/entrar');
   await page.getByLabel('Correo').fill(cuenta(uso));
   await page.getByLabel('Contraseña').fill(CLAVE);
@@ -70,6 +70,19 @@ test.describe('acceso', () => {
     }
   });
 
+  test('con sesión, un POST a una página de lectura da 405 (no esquiva el límite de lectura)', async ({
+    page,
+    baseURL,
+  }) => {
+    await entrar(page);
+    const csrf = await page.locator('input[name="csrf"]').first().inputValue();
+    const origin = new URL(baseURL ?? 'http://127.0.0.1').origin;
+    for (const ruta of ['/trastienda/replicas', `/trastienda/replicas/${id('rep-a')}`]) {
+      const r = await page.request.post(ruta, { form: { csrf }, headers: { origin }, maxRedirects: 0 });
+      expect(r.status(), ruta).toBe(405);
+    }
+  });
+
   test('con sesión, entidad o id inexistentes o mal formados: 404 sin detalles', async ({ page }) => {
     await entrar(page);
     for (const ruta of [
@@ -96,12 +109,12 @@ test.describe('listas', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Plataformas' })).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'resultados' })).toContainText('60');
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(25);
-    await expect(page.getByText('Página 1 de 3')).toBeVisible();
+    await expect(page.locator('.tt-paginacion').getByText('Página 1 de 3')).toBeVisible();
     await page.getByRole('link', { name: 'Siguiente' }).click();
     await expect(page).toHaveURL(/pagina=2/);
     await page.getByRole('link', { name: 'Última' }).click();
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(10);
-    await expect(page.getByText('Página 3 de 3')).toBeVisible();
+    await expect(page.locator('.tt-paginacion').getByText('Página 3 de 3')).toBeVisible();
     await expect(page.locator('[aria-disabled="true"]', { hasText: 'Siguiente' })).toBeVisible();
     // Orden descendente por nombre: el primero es la plataforma 59 (los números van con ceros).
     await page.goto(`/trastienda/plataformas?q=${X}&orden=nombre&dir=desc`);
@@ -160,7 +173,7 @@ test.describe('listas', () => {
       .or(page.getByRole('status').filter({ hasText: 'ignorado' }))
       .first();
     await expect(page.getByText('Se han ignorado algunos parámetros de la URL')).toBeVisible();
-    await expect(page.getByText('«zzz» no existe')).toBeVisible();
+    await expect(page.getByText('parámetros que no existen')).toBeVisible();
     await expect(page.getByText('viene repetido')).toBeVisible();
     await expect(page.locator('[aria-labelledby="tabla-lista"]')).toBeVisible();
     expect(aviso).toBeDefined();
@@ -273,7 +286,7 @@ test.describe('fichas', () => {
 
 test.describe('límite de ritmo', () => {
   test('la lectura frena por sesión con 429 y Retry-After', async ({ page }) => {
-    await entrar(page, 'lectura');
+    await entrar(page, 'ritmo'); // cuenta propia: el límite es por cuenta y no debe afectar a las demás pruebas
     let estado = 200;
     let retry: string | undefined;
     for (let i = 0; i < 260 && estado !== 429; i++) {

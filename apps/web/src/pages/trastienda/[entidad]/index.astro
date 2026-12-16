@@ -2,7 +2,7 @@
 // /trastienda/<entidad>: lista de solo lectura con búsqueda, filtros, orden y paginación en SQL (T2). Cada petición:
 // 1) autoriza (staff o admin), 2) valida la entidad y los parámetros con Zod (lo inválido se ignora y se avisa), 3) consulta una
 // sola página. Sin JavaScript de cliente. Si la base falla, un aviso de error claro (sin detalles internos en pantalla).
-import { esEntidad, listar, opcionesFiltros } from '@taller6mm/db/trastienda';
+import { esEntidad, listar } from '@taller6mm/db/trastienda';
 import { leerListado } from '@taller6mm/db/trastienda-parametros';
 import { Aviso } from '@taller6mm/ui/componentes';
 import { entorno } from '#entorno';
@@ -10,12 +10,14 @@ import Filtros from '../../../components/trastienda/Filtros.astro';
 import Paginacion from '../../../components/trastienda/Paginacion.astro';
 import TablaLista from '../../../components/trastienda/TablaLista.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
-import { definicionesFiltros, ENTIDADES_INFO, exigirLectura, noEncontrada, urlLista } from '../../../lib/trastienda-lectura';
+import { definicionesFiltros, ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, opcionesConCache, urlLista } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
 
 const acceso = exigirLectura(Astro.locals);
 if (acceso instanceof Response) return acceso;
+const metodo = metodoNoPermitido(Astro.request);
+if (metodo) return metodo;
 const entidad = Astro.params['entidad'] ?? '';
 if (!esEntidad(entidad)) return noEncontrada();
 
@@ -25,7 +27,7 @@ let resultado: Awaited<ReturnType<typeof listar>> | null = null;
 let filtros: ReturnType<typeof definicionesFiltros> = [];
 try {
   const db = entorno().CORE;
-  const [r, opciones] = await Promise.all([listar(db, consulta), opcionesFiltros(db)]);
+  const [r, opciones] = await Promise.all([listar(db, consulta), opcionesConCache(db, entorno().reloj.ahora())]);
   resultado = r;
   filtros = definicionesFiltros(entidad, opciones);
 } catch (error) {

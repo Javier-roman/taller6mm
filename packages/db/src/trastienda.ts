@@ -405,14 +405,15 @@ export async function listar<E extends Entidad>(
     for (let i = 0; i < def.buscar.length; i++) valores.push(patronLike(consulta.q));
   }
   for (const [nombre, valor] of Object.entries(consulta.filtros)) {
-    const construir = def.filtros[nombre];
+    const construir = Object.hasOwn(def.filtros, nombre) ? def.filtros[nombre] : undefined;
     if (!construir || valor === '') continue;
     const c = construir(valor);
     condiciones.push(`(${c.sql})`);
     valores.push(...c.valores);
   }
   const donde = condiciones.length > 0 ? ` WHERE ${condiciones.join(' AND ')}` : '';
-  const ordenSql = def.orden[consulta.orden] ?? (Object.values(def.orden)[0] as string);
+  const ordenSql = Object.hasOwn(def.orden, consulta.orden) ? def.orden[consulta.orden] : undefined;
+  const ordenFinal = ordenSql ?? (Object.values(def.orden)[0] as string);
   const direccion = consulta.descendente ? 'DESC' : 'ASC';
   const tam = Math.min(Math.max(1, Math.trunc(consulta.tam)), 100);
   const pagina = Math.min(Math.max(1, Math.trunc(consulta.pagina)), PAGINA_MAX);
@@ -420,7 +421,7 @@ export async function listar<E extends Entidad>(
   const total = (await one<{ n: number }>(db, `SELECT COUNT(*) AS n FROM ${def.desde}${donde}`, ...valores))?.n ?? 0;
   const filas = await rows<FilasPorEntidad[E]>(
     db,
-    `SELECT ${def.columnas} FROM ${def.desde}${donde} ORDER BY ${ordenSql} ${direccion}, ${def.desempate} ASC LIMIT ? OFFSET ?`,
+    `SELECT ${def.columnas} FROM ${def.desde}${donde} ORDER BY ${ordenFinal} ${direccion}, ${def.desempate} ASC LIMIT ? OFFSET ?`,
     ...valores,
     tam,
     (pagina - 1) * tam,

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { crearOReiniciarAdmin, hashContrasena, registrarAuditoria } from '../packages/auth/src/index.ts';
 import { BaseDeDatosNode } from '../packages/platform/src/node/sqlite.ts';
 
-const USOS = ['sesion', 'bloqueo', 'lectura', 'staff'];
+const USOS = ['sesion', 'bloqueo', 'lectura', 'staff', 'ritmo'];
 const PROYECTOS = ['movil-390', 'escritorio-1440'];
 
 export const cuentasE2E = (base) => [base, ...USOS.flatMap((u) => PROYECTOS.map((p) => `${u}-${p}.${base}`))];

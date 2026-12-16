@@ -61,8 +61,6 @@ const ESQUEMAS_FILTRO: Readonly<Record<string, Readonly<Record<string, z.ZodType
   },
 };
 
-const corto = (texto: string) => (texto.length > 40 ? `${texto.slice(0, 40)}…` : texto);
-
 export interface Listado {
   readonly consulta: ConsultaLista;
   /** Qué se ha ignorado y por qué (texto para el usuario; la plantilla lo escapa). */
@@ -72,9 +70,9 @@ export interface Listado {
 export function leerListado(entidad: Entidad, params: URLSearchParams): Listado {
   const avisos: string[] = [];
   const conocidos = new Set<string>(['q', 'orden', 'dir', 'pagina', 'tam', ...FILTROS[entidad]]);
-  for (const nombre of new Set(params.keys())) {
-    if (!conocidos.has(nombre)) avisos.push(`El parámetro «${corto(nombre)}» no existe y se ha ignorado.`);
-  }
+  // No se repite el nombre ni el valor de lo desconocido: un enlace manipulado no puede meter texto propio en un recuadro de la Trastienda.
+  const desconocidos = [...new Set(params.keys())].filter((n) => !conocidos.has(n)).length;
+  if (desconocidos > 0) avisos.push(`Se han ignorado ${desconocidos} parámetros que no existen.`);
   /** Un valor único o `undefined`; repetido cuenta como inválido. */
   const valor = (nombre: string): string | undefined => {
     const todos = params.getAll(nombre);
@@ -89,7 +87,7 @@ export function leerListado(entidad: Entidad, params: URLSearchParams): Listado 
     if (v === undefined || v === '') return undefined;
     const r = esquema.safeParse(v);
     if (r.success) return r.data;
-    avisos.push(`${etiqueta} no es válido («${corto(v)}») y se ha ignorado.`);
+    avisos.push(`${etiqueta} no es válido y se ha ignorado.`);
     return undefined;
   };
 

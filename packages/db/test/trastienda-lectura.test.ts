@@ -128,6 +128,14 @@ describe('listas: paginación y filtro en SQL', () => {
     expect(a.total).toBe(0);
     expect((await listar(db, consulta('plataformas'))).total).toBe(30);
   });
+  test('claves del prototipo no cuentan como orden ni filtro', async () => {
+    const p = await listar(
+      db,
+      consulta('plataformas', { orden: 'constructor', filtros: { toString: 'x', __proto__: 'y' } }),
+    );
+    expect(p.total).toBe(30);
+    expect((await listar(db, consulta('plataformas', { orden: '__proto__' }))).filas).toHaveLength(25);
+  });
   test('filtros de réplicas: marca, nivel y publicación derivada de sus activos', async () => {
     expect((await listar(db, consulta('replicas', { filtros: { marca: 'marca-b' } }))).filas.map((f) => f.id)).toEqual([
       'rep-2',

@@ -25,7 +25,8 @@ describe('leerListado', () => {
     );
     expect(consulta).toMatchObject({ q: '', orden: 'nombre', descendente: false, pagina: 1, tam: 25, filtros: {} });
     expect(avisos.length).toBeGreaterThanOrEqual(8);
-    expect(avisos.join('\n')).toContain('«zzz»');
+    expect(avisos.join('\n')).toContain('1 parámetros que no existen');
+    expect(avisos.join('\n')).not.toContain('zzz');
   });
   test('página enorme y filtros de otra entidad', () => {
     expect(leer('plataformas', 'pagina=99999999').consulta.pagina).toBe(1);

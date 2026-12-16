@@ -128,9 +128,9 @@ export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   // Por correo: más holgado que por IP, para que una sola IP no mantenga fuera al admin; el freno real de la cuenta es el bloqueo progresivo.
   'trastienda-cuenta': { limite: 30, duracionMs: 15 * 60_000 },
   'trastienda-denegaciones': { limite: 30, duracionMs: 15 * 60_000 },
-  // Lectura de la Trastienda (T2): freno suave por sesión. 240 páginas por minuto es mucho más de lo que lee una persona y corta un
+  // Lectura de la Trastienda (T2): freno suave por sesión. 120 páginas por minuto (por cuenta, no por sesión: abrir varias sesiones no multiplica el cupo) es mucho más de lo que lee una persona y corta un
   // script que recorra el catálogo entero con una cookie robada.
-  'trastienda-lectura': { limite: 240, duracionMs: 60_000 },
+  'trastienda-lectura': { limite: 120, duracionMs: 60_000 },
 };
 export const limiteBusqueda = new LimiteDeRitmo(VENTANAS.busqueda);
 export const limiteFichas = new LimiteDeRitmo(VENTANAS.fichas);

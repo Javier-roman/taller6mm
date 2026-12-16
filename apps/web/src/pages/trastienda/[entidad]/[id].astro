@@ -24,12 +24,14 @@ import FichaRelacion from '../../../components/trastienda/fichas/Relacion.astro'
 import FichaReplica from '../../../components/trastienda/fichas/Replica.astro';
 import Historial from '../../../components/trastienda/Historial.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
-import { ENTIDADES_INFO, exigirLectura, noEncontrada, rutaLista, textoTipoRelacion } from '../../../lib/trastienda-lectura';
+import { ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, rutaLista, textoTipoRelacion } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
 
 const acceso = exigirLectura(Astro.locals);
 if (acceso instanceof Response) return acceso;
+const metodo = metodoNoPermitido(Astro.request);
+if (metodo) return metodo;
 const entidad = Astro.params['entidad'] ?? '';
 if (!esEntidad(entidad)) return noEncontrada();
 const idCrudo = Astro.params['id'];
@@ -129,7 +131,7 @@ const info = ENTIDADES_INFO[entidad];
         {cuerpo === 'interfaces' && <FichaInterfaz ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaInterfaz>>>} />}
         {cuerpo === 'relaciones' && <FichaRelacion ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaRelacion>>>} />}
         {cuerpo === 'cotas' && <FichaCota ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaCota>>>} />}
-        {hist && <Historial historial={hist} />}
+        {hist && <Historial historial={hist} usuarioId={acceso.id} esAdmin={acceso.rol === 'admin'} />}
       </>
     )
   }

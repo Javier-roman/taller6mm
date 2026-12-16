@@ -1,8 +1,8 @@
 // Piezas puras de la lectura de la Trastienda (T2), sin E/S y sin `#entorno`: autorización, etiquetas en es-ES, formato honesto y
 // enlaces. Las prueba trastienda-lectura.test.ts. Las consultas están en @taller6mm/db/trastienda.
 import type { UsuarioSesion } from '@taller6mm/auth';
-import type { ConsultaLista, Entidad, OpcionesFiltros } from '@taller6mm/db/trastienda';
-import { ORDENES, TAM_DEFECTO, TIPOS_RELACION } from '@taller6mm/db/trastienda';
+import type { ConsultaLista, Db, Entidad, OpcionesFiltros } from '@taller6mm/db/trastienda';
+import { ORDENES, opcionesFiltros, TAM_DEFECTO, TIPOS_RELACION } from '@taller6mm/db/trastienda';
 
 /**
  * Autorización explícita de las rutas de lectura: staff y admin. El middleware ya exige sesión, pero cada página y cada API lo
@@ -11,6 +11,25 @@ import { ORDENES, TAM_DEFECTO, TIPOS_RELACION } from '@taller6mm/db/trastienda';
  */
 export const noEncontrada = (): Response =>
   new Response('No encontrado', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
+/** Las páginas de lectura solo contestan a GET y HEAD: con otro método (POST con CSRF válido) se saltarían el freno de lectura. */
+export function metodoNoPermitido(request: Request): Response | null {
+  return request.method === 'GET' || request.method === 'HEAD'
+    ? null
+    : new Response('Método no permitido', {
+        status: 405,
+        headers: { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8' },
+      });
+}
+
+let cacheOpciones: { hasta: number; valor: OpcionesFiltros } | null = null;
+/** Opciones de los desplegables con caché corta en memoria: evita seis consultas por cada carga de lista (coste por petición, D1). */
+export async function opcionesConCache(db: Db, ahoraMs: number): Promise<OpcionesFiltros> {
+  if (cacheOpciones && cacheOpciones.hasta > ahoraMs) return cacheOpciones.valor;
+  const valor = await opcionesFiltros(db);
+  cacheOpciones = { hasta: ahoraMs + 60_000, valor };
+  return valor;
+}
 
 export function exigirLectura(locals: { usuario?: UsuarioSesion | undefined }): UsuarioSesion | Response {
   const u = locals.usuario;

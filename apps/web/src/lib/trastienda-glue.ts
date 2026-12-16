@@ -194,13 +194,13 @@ async function gestionar(ctx: APIContext, next: MiddlewareNext): Promise<Respons
     locals.usuario = sesion.usuario;
     locals.sesionExpiraEn = sesion.expiraEn;
     locals.csrf = await crearTokenCsrf(secreto, sesion.sesionId);
-    // Freno suave de lectura por sesión (T2). La clave es un HMAC del identificador de sesión: en el almacén del límite no queda
+    // Freno suave de lectura por sesión (T2). La clave es un HMAC del id de la cuenta (no de la sesión: varias sesiones no multiplican el cupo): en el almacén del límite no queda
     // nada que sirva para reconstruir la sesión. Falla abierto: que el almacén del límite no tumbe la lectura del personal.
     if (lectura) {
       try {
         const limite = ent.limitadorRitmo?.('trastienda-lectura') ?? limiteEnMemoria('trastienda-lectura');
         const v = await limite.comprobar(
-          `lec:${(await hmacHex(secreto, `lectura|${sesion.sesionId}`)).slice(0, 32)}`,
+          `lec:${(await hmacHex(secreto, `lectura|${sesion.usuario.id}`)).slice(0, 32)}`,
           ahora,
         );
         if (!v.permitido) {
