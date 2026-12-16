@@ -54,6 +54,10 @@
     font-size: var(--texto-s);
   }
 
+  .tt-migas [aria-hidden="true"] {
+    margin-inline: var(--espacio-1);
+  }
+
   .tt-titulo {
     margin: 0 0 var(--espacio-2);
     color: var(--hueso);

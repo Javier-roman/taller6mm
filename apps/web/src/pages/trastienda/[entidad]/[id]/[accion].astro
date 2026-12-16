@@ -90,9 +90,7 @@ const titulo = `${titulos[accion]}: ${nombre}`;
 
 <Trastienda title={titulo}>
   <nav class="tt-migas" aria-label="Ruta">
-    <a href={rutaLista(entidad)}>{info.plural}</a> <span aria-hidden="true">/</span>
-    <a href={ficha}>{interfaz ? interfaz.name : `Cota «${cota?.key}»`}</a> <span aria-hidden="true">/</span>
-    <span aria-current="page">{titulos[accion]}</span>
+    <a href={rutaLista(entidad)}>{info.plural}</a> <span aria-hidden="true">/</span> <a href={ficha}>{interfaz ? interfaz.name : `Cota «${cota?.key}»`}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulos[accion]}</span>
   </nav>
   <h1 class="tt-titulo">{titulo}</h1>
   {
