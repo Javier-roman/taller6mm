@@ -28,7 +28,11 @@ const run = (sql: string, ...v: unknown[]) =>
     .bind(...v)
     .run();
 
-const consulta = (entidad: Entidad, resto: Partial<ConsultaLista> = {}): ConsultaLista => ({
+// Genérico en la entidad: así `listar` devuelve la fila concreta de cada una (sin estrechar a mano en los tests).
+const consulta = <E extends Entidad>(
+  entidad: E,
+  resto: Partial<Omit<ConsultaLista, 'entidad'>> = {},
+): ConsultaLista & { entidad: E } => ({
   entidad,
   q: '',
   orden: entidad === 'relaciones' ? 'tipo' : entidad === 'cotas' ? 'clave' : 'nombre',
