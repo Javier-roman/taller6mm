@@ -204,6 +204,18 @@ test.describe('listas', () => {
     await expect(aplicar).toBeFocused();
   });
 
+  test('«Orden y paginación» se abre con el teclado y sus campos quedan a la vista', async ({ page }) => {
+    await entrar(page);
+    await page.goto('/trastienda/replicas');
+    const resumen = page.getByText('Orden y paginación');
+    await resumen.focus();
+    await expect(page.getByLabel('Ordenar por')).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Ordenar por')).toBeVisible();
+    await expect(page.getByLabel('Resultados por página')).toBeVisible();
+    expect((await axe(page)).violations).toEqual([]);
+  });
+
   test('sin JavaScript de cliente: ni scripts ni islas en las listas', async ({ page }) => {
     await entrar(page);
     await page.goto('/trastienda/plataformas');

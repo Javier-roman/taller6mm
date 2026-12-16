@@ -214,12 +214,37 @@
     grid-column: 1 / -1;
   }
 
+  /* Desplegable nativo (teclado y lector de pantalla gratis) con un chevron propio que gira al abrirse; sin JS. */
   .tt-mas > summary {
     min-block-size: var(--objetivo-tactil);
     display: flex;
     align-items: center;
+    gap: var(--espacio-2);
     color: var(--niebla);
     cursor: pointer;
+    list-style: none;
+  }
+
+  .tt-mas > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tt-mas > summary::before {
+    content: "";
+    inline-size: var(--espacio-2);
+    block-size: var(--espacio-2);
+    border-inline-end: var(--trazo-foco) solid currentcolor;
+    border-block-end: var(--trazo-foco) solid currentcolor;
+    rotate: -45deg;
+    transition: rotate var(--duracion-micro) var(--curva-mecanica);
+  }
+
+  .tt-mas[open] > summary::before {
+    rotate: 45deg;
+  }
+
+  .tt-mas > summary:hover {
+    color: var(--hueso);
   }
 
   .tt-mas__campos {
