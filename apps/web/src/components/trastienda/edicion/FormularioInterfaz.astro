@@ -1,0 +1,89 @@
+---
+// Formulario de alta y edición de una interfaz (T3a). HTML nativo: funciona sin JavaScript (POST + redirección). Los errores de
+// validación salen junto a su campo (aria-describedby, aria-invalid) y en el resumen de arriba. El identificador solo se puede
+// escribir al crear: los slugs publicados no se renombran. La versión viaja en un campo oculto (concurrencia optimista).
+import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { Boton, BotonEnlace, Campo, Selector } from '@taller6mm/ui/componentes';
+import type { AvisoFormulario as TipoAviso } from '../../../lib/trastienda-acciones';
+import AvisoFormulario from './AvisoFormulario.astro';
+import ResumenErrores from './ResumenErrores.astro';
+
+interface Props {
+  modo: 'crear' | 'editar';
+  action: string;
+  valores: Readonly<Record<string, string>>;
+  errores: Errores;
+  version: number | null;
+  csrf: string;
+  cancelar: string;
+  hoy: string;
+  /** Identificador de la interfaz que se edita (solo lectura). */
+  id?: string;
+  aviso?: TipoAviso | undefined;
+  recargar?: string | undefined;
+}
+const { modo, action, valores, errores, version, csrf, cancelar, hoy, id, aviso, recargar } = Astro.props;
+const v = (c: string) => valores[c] ?? '';
+const ORDEN = ['id', 'name', 'kind', 'description', 'status', 'source_url', 'source_checked_on', 'confidence', 'notes'];
+const ESTADOS = [
+  { valor: 'pending', texto: 'Pendiente: sin fuente comprobada' },
+  { valor: 'proposed', texto: 'Propuesta: citada por piezas, sin ficha' },
+  { valor: 'verified', texto: 'Verificada: con fuente, fecha y confianza' },
+];
+const CONFIANZAS = [
+  { valor: 'high', texto: 'Alta' },
+  { valor: 'medium', texto: 'Media' },
+  { valor: 'low', texto: 'Baja' },
+];
+---
+
+<ResumenErrores errores={errores} orden={ORDEN} />
+{aviso && <AvisoFormulario aviso={aviso} fichaHref={cancelar} recargarHref={recargar} />}
+<form method="post" action={action} novalidate class="tt-form" aria-label={modo === 'crear' ? 'Nueva interfaz' : 'Editar interfaz'}>
+  <input type="hidden" name="csrf" value={csrf} />
+  {version !== null && <input type="hidden" name="version" value={String(version)} />}
+  <fieldset class="tt-grupo">
+    <legend>Identidad</legend>
+    {
+      modo === 'crear' ? (
+        <Campo
+          etiqueta="Identificador"
+          name="id"
+          idControl="campo-id"
+          required
+          maxLength={80}
+          defaultValue={v('id')}
+          error={errores['id']}
+          ayuda="Minúsculas, números y guiones (por ejemplo, rail-m-lok). No se podrá cambiar después."
+          autoComplete="off"
+          spellCheck={false}
+        />
+      ) : (
+        <div class="tt-solo-lectura">
+          <span class="t6-campo__etiqueta">Identificador</span>
+          <span class="tt-dato">{id}</span>
+          <span class="tt-motivo tt-motivo--s">El identificador no se puede cambiar: otras piezas y fichas lo usan.</span>
+        </div>
+      )
+    }
+    <Campo etiqueta="Nombre" name="name" idControl="campo-name" required maxLength={120} defaultValue={v('name')} error={errores['name']} />
+    <Campo etiqueta="Tipo" name="kind" idControl="campo-kind" maxLength={40} defaultValue={v('kind')} error={errores['kind']} ayuda="Por ejemplo: raíl, rosca, cargador. Opcional." />
+    <Campo etiqueta="Descripción" name="description" idControl="campo-description" multilinea rows={3} maxLength={1000} defaultValue={v('description')} error={errores['description']} ayuda="Hasta 1000 caracteres. Opcional." />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Fuente de la interfaz</legend>
+    <p class="tt-motivo">Sin fuente no hay «verificada»: una interfaz verificada necesita URL, fecha de comprobación y confianza.</p>
+    <Selector etiqueta="Estado de la fuente" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || 'pending'} error={errores['status']} />
+    <Campo etiqueta="URL de la fuente" name="source_url" idControl="campo-source_url" type="url" inputMode="url" maxLength={1024} defaultValue={v('source_url')} error={errores['source_url']} ayuda="Solo https://. No se abre ni se descarga: solo se guarda." autoComplete="off" spellCheck={false} />
+    <Campo etiqueta="Comprobada el" name="source_checked_on" idControl="campo-source_checked_on" type="date" max={hoy} defaultValue={v('source_checked_on')} error={errores['source_checked_on']} ayuda="Fecha en que se miró la fuente. No puede ser futura." />
+    <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Sin dato" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Notas</legend>
+    <Campo etiqueta="Notas internas" name="notes" idControl="campo-notes" multilinea rows={3} maxLength={1000} defaultValue={v('notes')} error={errores['notes']} ayuda="Hasta 1000 caracteres. Opcional." />
+  </fieldset>
+  <div class="tt-acciones">
+    <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear interfaz' : 'Guardar cambios'}</Boton>
+    <BotonEnlace variante="fantasma" href={cancelar}>Cancelar</BotonEnlace>
+  </div>
+</form>

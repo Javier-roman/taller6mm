@@ -5,8 +5,8 @@ import { agruparIp } from './ritmo';
 export const PREFIJO = '/trastienda';
 export const RUTA_ENTRAR = '/trastienda/entrar';
 export const SECRETO_MIN = 32;
-/** Cuerpo máximo de un formulario de la Trastienda: leerlo entero para el CSRF no puede ser un vector de DoS. */
-export const CUERPO_MAX = 8 * 1024;
+/** Cuerpo máximo de un formulario de la Trastienda: leerlo entero para el CSRF no puede ser un vector de DoS. 32 KB cubren el formulario más largo (T3a) con todo en caracteres no ASCII (6 bytes por carácter codificado). */
+export const CUERPO_MAX = 32 * 1024;
 
 // También `/trastienda.html` (con `build.format: 'file'` Astro lo enruta a la página de la raíz): nada de /trastienda* queda fuera.
 export const esRutaTrastienda = (pathname: string): boolean => /^\/trastienda(?:[/.]|$)/.test(pathname);

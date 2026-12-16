@@ -65,13 +65,14 @@ export function sqlLiteral(value: string | number | boolean | null | undefined):
 /** INSERT por lotes (D1 limita las variables, no los literales; 50 filas por sentencia es holgado). */
 export function insertStatements<T extends SQLiteTable>(table: T, rows: Insert<T>[], batch = 50): string[] {
   const name = getTableName(table);
-  const columns = Object.entries(getTableColumns(table)) as [string, { name: string }][];
+  const todas = Object.entries(getTableColumns(table)) as [string, { name: string; hasDefault: boolean }][];
   const out: string[] = [];
   for (let i = 0; i < rows.length; i += batch) {
-    const values = rows.slice(i, i + batch).map((row) => {
-      const record = row as Record<string, string | number | boolean | null | undefined>;
-      return `(${columns.map(([key]) => sqlLiteral(record[key])).join(', ')})`;
-    });
+    const lote = rows.slice(i, i + batch) as Record<string, string | number | boolean | null | undefined>[];
+    // Una columna con valor por defecto que ninguna fila del lote rellena se omite: así manda el defecto de la base
+    // (p. ej. `version` de la 0007) y no un NULL explícito que rompería su NOT NULL.
+    const columns = todas.filter(([key, c]) => !(c.hasDefault && lote.every((r) => r[key] === undefined)));
+    const values = lote.map((record) => `(${columns.map(([key]) => sqlLiteral(record[key])).join(', ')})`);
     out.push(
       `INSERT INTO \`${name}\` (${columns.map(([, c]) => `\`${c.name}\``).join(', ')}) VALUES\n${values.join(',\n')}`,
     );

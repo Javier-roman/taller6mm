@@ -11,7 +11,9 @@
     "./busqueda": "./src/busqueda.ts",
     "./consultas": "./src/consultas.ts",
     "./trastienda": "./src/trastienda.ts",
-    "./trastienda-parametros": "./src/trastienda-parametros.ts"
+    "./trastienda-parametros": "./src/trastienda-parametros.ts",
+    "./trastienda-edicion": "./src/trastienda-edicion.ts",
+    "./trastienda-validacion": "./src/trastienda-validacion.ts"
   },
   "scripts": {
     "typecheck": "wrangler types && tsc -p tsconfig.json",

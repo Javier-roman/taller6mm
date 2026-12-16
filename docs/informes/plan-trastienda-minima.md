@@ -45,11 +45,15 @@ y un disparador impide `UPDATE` y `DELETE` sobre la tabla. Sin borrados reales e
 |---|---|---|---|
 | T1 ✅ | Entrada y auditoría | Correo + contraseña propios (scrypt), cuenta admin por script, roles, `audit_log` con disparadores, cascarón `/trastienda` con «quién soy» y cierre de sesión | `revisor-seguridad` |
 | T2 ✅ | Lectura | Listas y fichas de lectura de las seis entidades, con historial | `critico-diseno` |
-| T3 | Edición del catálogo | Crear y editar plataformas, piezas e interfaces; cotas con fuente obligatoria; baja lógica | `revisor-seguridad`, `revisor-fidelidad` |
+| T3a ✅ | Edición: interfaces y cotas | Crear, editar, dar de baja y restaurar interfaces; crear y editar cotas con fuente obligatoria | `revisor-seguridad`, `revisor-fidelidad` |
+| T3b | Edición: plataformas y piezas | Crear y editar plataformas y piezas (reutiliza la infraestructura de T3a) | `revisor-seguridad`, `revisor-fidelidad` |
+| T3 (original) | Edición del catálogo | Crear y editar plataformas, piezas e interfaces; cotas con fuente obligatoria; baja lógica | `revisor-seguridad`, `revisor-fidelidad` |
 | T4 | Réplicas y assets | Alta de réplicas, estado «solo preview» o «pública», lista de procedencia, atribución CC | `revisor-fidelidad` |
 | T5 | Visor de auditoría y reindexado | Búsqueda en `audit_log`, reconstrucción del índice, exportación | `auditor-rendimiento` |
 
 **T2 (16-12-2026):** listas y fichas de solo lectura de las seis entidades (las «relaciones» son la unión de las cuatro tablas puente). Decisiones: no se audita la lectura (denegaciones ya se auditan, y una fila por visita gasta la cuota de escrituras sin ganar seguridad); freno de lectura de 120 por minuto y cuenta; la «publicación» de réplicas y piezas se deriva del mejor estado de sus activos y se muestra aparte del estado de la fuente; el historial solo expone quién, cuándo y acción. Contrato con T3: `audit_log.entidad` = `plataforma|replica|pieza|interfaz|relacion|cota` (`ENTIDAD_AUDITORIA`); el id de una relación en la auditoría es `tipo~origen~destino~rol`. Lista de contraseñas comunes de T1: no ampliada (sin fuente con licencia verificada por registro; queda para cuando haya más personal).
+
+**T3a (16-12-2026):** infraestructura de escritura segura (`exigirEscritura`, CSRF y origen del middleware de T1, freno de 30 escrituras por minuto y cuenta que falla cerrado, Zod estricto con NFC y campos desconocidos rechazados, formularios que funcionan sin JS con PRG, concurrencia optimista por `version`) y su primer uso: interfaces (alta, edición, baja lógica, restauración) y cotas (alta, edición, «marcar sin dato»). Cada cambio y su fila de `audit_log` (antes/después) van en el mismo lote, condicionados a la misma versión. La búsqueda se reindexa con una marca `reindex_pending` escrita en la misma transacción y reintentable. Migración `core` 0007. Decisiones: la baja se bloquea mientras la interfaz tenga usos; el formulario de edición de cotas no admite `pending` (se usa «Marcar sin dato», que exige motivo); `CUERPO_MAX` sube a 32 KB. **Queda para T3b:** plataformas y piezas (alta, edición, baja); reutilizar `procesar`, `Escritor` y los formularios. Cotas de otras entidades, relaciones, réplicas y estados de publicación siguen en T4; visor de auditoría y reindexado total en T5.
 
 Orden recomendado: T1 → T2 → T3 → T4 → T5. Al acabar, informe de la Fase 2.
 

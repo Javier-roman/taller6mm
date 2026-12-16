@@ -104,3 +104,13 @@ describe('utilidades', () => {
     expect([4, 5, 6, 7, 8, 9, 30].map(bloqueoTrasFallos)).toEqual([0, 1, 2, 4, 8, 15, 15]);
   });
 });
+
+describe('ulid monotónico', () => {
+  test('con el mismo milisegundo (o el reloj atrasado) salen estrictamente crecientes y en el orden de petición', () => {
+    const t = 1_800_000_000_000;
+    const ids = [ulid(t), ulid(t), ulid(t), ulid(t - 5), ulid(t)];
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual(ids);
+    expect(ulid(t + 1) > (ids[4] ?? '')).toBe(true); // y un milisegundo posterior sigue por delante
+  });
+});

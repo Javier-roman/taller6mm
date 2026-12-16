@@ -44,14 +44,14 @@ const prohibida = () =>
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   });
 
-function contextoDe(ctx: APIContext): ContextoPeticion {
+export function contextoDe(ctx: APIContext): ContextoPeticion {
   const ent = entorno();
   return {
     ipAgrupada: ipAgrupadaDe(ctx.request.headers, ent.cabeceraIpCliente),
     requestId: ctx.locals.requestId ?? crypto.randomUUID(),
   };
 }
-const modoDe = (ctx: APIContext): ModoCookies =>
+export const modoDe = (ctx: APIContext): ModoCookies =>
   modoCookies(ctx.url, ctx.request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ?? null);
 
 /** Audita una denegación, con tope por IP para que desde fuera no se pueda inflar `audit_log` (falla en silencio: auditar no tumba la respuesta). */

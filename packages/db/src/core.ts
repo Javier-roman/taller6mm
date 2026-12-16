@@ -64,6 +64,12 @@ export const interfaces = sqliteTable(
     confidence: text('confidence', { enum: CONFIDENCE }),
     notes: text('notes'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
+    /** Edición (0007). `version` sube en cada cambio: es la base de la concurrencia optimista de la Trastienda. */
+    version: integer('version').notNull().default(0),
+    /** Instante ISO de la última edición; NULL = nunca editada desde la Trastienda. */
+    updatedAt: text('updated_at'),
+    /** Baja lógica: NULL = vigente. Nunca se borra la fila; lo público la oculta. */
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     check('interfaces_status_ck', sql`${t.status} IN (${list(INTERFACE_STATUS)})`),
@@ -323,6 +329,9 @@ export const dimensions = sqliteTable(
     checkedOn: text('checked_on'),
     note: text('note'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
+    /** Edición (0007): ver `interfaces.version`. Las cotas no se dan de baja: se marcan pendientes (sin dato). */
+    version: integer('version').notNull().default(0),
+    updatedAt: text('updated_at'),
   },
   (t) => [
     uniqueIndex('dimensions_subject_key_uq').on(t.subjectType, t.subjectId, t.key),
@@ -461,4 +470,20 @@ export const auditLog = sqliteTable(
     index('audit_log_actor_idx').on(t.actorId),
     index('audit_log_entidad_idx').on(t.entidad, t.entidadId),
   ],
+);
+
+/**
+ * Reindexados de la búsqueda pendientes (0007). El índice FTS5 vive en otra base (`busqueda`), así que no puede ir en la misma
+ * transacción que el cambio: la escritura deja aquí una marca (en SU transacción) y el reindexado la borra al terminar. Si falla,
+ * la marca sobrevive y se reintenta en la siguiente escritura o con el reindexado total (T5). Una fila por registro.
+ */
+export const reindexPending = sqliteTable(
+  'reindex_pending',
+  {
+    kind: text('kind').notNull(),
+    entityId: text('entity_id').notNull(),
+    /** Instante ISO en que se pidió. */
+    requestedAt: text('requested_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.entityId] })],
 );

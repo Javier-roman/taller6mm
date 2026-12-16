@@ -14,7 +14,7 @@ import {
   leerIdRelacion,
 } from '@taller6mm/db/trastienda';
 import { leerIdCota, leerIdSlug } from '@taller6mm/db/trastienda-parametros';
-import { Aviso, Chip } from '@taller6mm/ui/componentes';
+import { Aviso, BotonEnlace, Chip } from '@taller6mm/ui/componentes';
 import { entorno } from '#entorno';
 import FichaCota from '../../../components/trastienda/fichas/Cota.astro';
 import FichaInterfaz from '../../../components/trastienda/fichas/Interfaz.astro';
@@ -24,6 +24,7 @@ import FichaRelacion from '../../../components/trastienda/fichas/Relacion.astro'
 import FichaReplica from '../../../components/trastienda/fichas/Replica.astro';
 import Historial from '../../../components/trastienda/Historial.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
+import { avisoDeUrl, puedeEscribir, rutaAccion, rutaNueva } from '../../../lib/trastienda-escritura';
 import { ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, rutaLista, textoTipoRelacion } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
@@ -107,6 +108,10 @@ try {
   fallo = true;
 }
 const info = ENTIDADES_INFO[entidad];
+// Edición (T3a): solo interfaces y cotas, y solo con permiso. Un registro de baja ofrece restaurar, no editar.
+const puede = puedeEscribir(acceso) && !fallo && datos !== null;
+const interfazDeBaja = entidad === 'interfaces' && datos !== null && 'interfaz' in datos && datos.interfaz?.deleted_at != null;
+const aviso = avisoDeUrl(Astro.url.searchParams);
 ---
 
 <Trastienda title={fallo ? info.singular : `${info.singular}: ${titulo}`}>
@@ -120,15 +125,44 @@ const info = ENTIDADES_INFO[entidad];
       </Aviso>
     ) : (
       <>
+        {aviso && (
+          <Aviso tipo="ok" titulo={aviso.texto} viva className="mb-6">
+            {aviso.indicePendiente && 'El cambio está guardado, pero el índice de búsqueda no se ha podido actualizar ahora: se reintentará solo en el siguiente cambio.'}
+          </Aviso>
+        )}
         <h1 class="tt-titulo">{titulo}</h1>
         <p class="tt-sub tt-estados">
-          <span>{info.singular}{entidad === 'relaciones' && datos && 'relacion' in datos ? ` · ${textoTipoRelacion(datos.relacion.tipo)}` : ''} · solo lectura</span>
+          <span>{info.singular}{entidad === 'relaciones' && datos && 'relacion' in datos ? ` · ${textoTipoRelacion(datos.relacion.tipo)}` : ''}{(entidad === 'interfaces' || entidad === 'cotas') && puedeEscribir(acceso) ? '' : ' · solo lectura'}</span>
           {demo && <Chip tono="aviso">Datos de ejemplo (is_demo)</Chip>}
+          {interfazDeBaja && <Chip tono="error">De baja</Chip>}
         </p>
+        {puede && entidad === 'interfaces' && (
+          <div class="tt-acciones">
+            {interfazDeBaja ? (
+              <BotonEnlace variante="laton" href={rutaAccion('interfaces', idHistorial, 'restaurar')}>Restaurar</BotonEnlace>
+            ) : (
+              <>
+                <BotonEnlace variante="laton" href={rutaAccion('interfaces', idHistorial, 'editar')}>Editar</BotonEnlace>
+                <BotonEnlace variante="fantasma" className="tt-accion-peligrosa" href={rutaAccion('interfaces', idHistorial, 'baja')}>Dar de baja</BotonEnlace>
+              </>
+            )}
+          </div>
+        )}
+        {puede && entidad === 'cotas' && (
+          <div class="tt-acciones">
+            <BotonEnlace variante="laton" href={rutaAccion('cotas', idHistorial, 'editar')}>Editar</BotonEnlace>
+            <BotonEnlace variante="fantasma" href={rutaAccion('cotas', idHistorial, 'pendiente')}>Marcar sin dato</BotonEnlace>
+          </div>
+        )}
+        {puede && entidad === 'plataformas' && (
+          <div class="tt-acciones">
+            <BotonEnlace variante="acero" href={rutaNueva('cotas', { sujeto: `platform:${idHistorial}` })}>Añadir cota</BotonEnlace>
+          </div>
+        )}
         {cuerpo === 'plataformas' && <FichaPlataforma ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaPlataforma>>>} />}
         {cuerpo === 'replicas' && <FichaReplica ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaReplica>>>} />}
         {cuerpo === 'piezas' && <FichaPieza ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaPieza>>>} />}
-        {cuerpo === 'interfaces' && <FichaInterfaz ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaInterfaz>>>} />}
+        {cuerpo === 'interfaces' && <FichaInterfaz ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaInterfaz>>>} anadirCota={puede && !interfazDeBaja ? rutaNueva('cotas', { sujeto: `interface:${idHistorial}` }) : undefined} />}
         {cuerpo === 'relaciones' && <FichaRelacion ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaRelacion>>>} />}
         {cuerpo === 'cotas' && <FichaCota ficha={datos as NonNullable<Awaited<ReturnType<typeof fichaCota>>>} />}
         {hist && <Historial historial={hist} usuarioId={acceso.id} esAdmin={acceso.rol === 'admin'} />}

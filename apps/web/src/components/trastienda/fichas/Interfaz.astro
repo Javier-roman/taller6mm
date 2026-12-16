@@ -1,5 +1,6 @@
 ---
 import type { FichaInterfaz } from '@taller6mm/db/trastienda';
+import { BotonEnlace } from '@taller6mm/ui/componentes';
 import { rutaFicha, textoRol } from '../../../lib/trastienda-lectura';
 import BloqueFuente from '../BloqueFuente.astro';
 import Dato from '../Dato.astro';
@@ -8,8 +9,10 @@ import TablaCotas from '../TablaCotas.astro';
 
 interface Props {
   ficha: FichaInterfaz;
+  /** Enlace «Añadir cota» (solo con permiso de escritura y la interfaz vigente). */
+  anadirCota?: string | undefined;
 }
-const { ficha } = Astro.props;
+const { ficha, anadirCota } = Astro.props;
 const i = ficha.interfaz;
 ---
 
@@ -27,6 +30,7 @@ const i = ficha.interfaz;
 <section class="tt-seccion" aria-labelledby="cotas">
   <h2 id="cotas">Cotas</h2>
   <TablaCotas demoRegistro={ficha.interfaz.is_demo === 1} cotas={ficha.cotas} titulo="Cotas de la interfaz" />
+  {anadirCota && <p class="tt-vacio-accion"><BotonEnlace variante="acero" href={anadirCota}>Añadir cota</BotonEnlace></p>}
 </section>
 <Relacionados
   id="plataformas"
