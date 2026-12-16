@@ -41,6 +41,7 @@ describe('0001_catalogo', () => {
       '0004_replica_assets_publicacion.sql',
       '0005_replica_assets_revision_no_vacia.sql',
       '0006_trastienda_auth.sql',
+      '0007_catalogo_edicion.sql',
     ]);
     const tables = await db
       .prepare(
@@ -65,6 +66,7 @@ describe('0001_catalogo', () => {
       'platform_families',
       'platform_interfaces',
       'platforms',
+      'reindex_pending',
       'replicas',
       'staff_sessions',
       'staff_users',

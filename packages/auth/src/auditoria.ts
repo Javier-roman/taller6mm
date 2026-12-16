@@ -75,6 +75,53 @@ export async function sentenciaAuditoria(
     );
 }
 
+/** Fragmento SQL con sus valores enlazados (siempre constantes del código en `sql`; lo del usuario va en `valores`). */
+export interface FragmentoSql {
+  readonly sql: string;
+  readonly valores: readonly unknown[];
+}
+export interface EntradaAuditoriaCondicionada extends Omit<EntradaAuditoria, 'entidadId'> {
+  /** Identificador de la entidad: un texto, o un fragmento SQL que lo calcula dentro del batch (altas con id autoincremental). */
+  readonly entidadId: string | FragmentoSql | null;
+  /** Condición: si no se cumple, la fila NO se escribe. Es lo que hace que un cambio rechazado (versión vieja) no deje rastro de éxito. */
+  readonly donde?: FragmentoSql;
+}
+
+/**
+ * Como `sentenciaAuditoria`, pero la fila solo se inserta si se cumple `donde` y el identificador puede salir de una subconsulta.
+ * Va en el MISMO batch que la escritura que audita, DETRÁS de las condiciones de estado: con una versión desfasada la escritura no
+ * cambia nada y la auditoría tampoco (de lo contrario el historial diría que se guardó algo que no se guardó).
+ */
+export async function sentenciaAuditoriaSi(
+  db: AlmacenDatos,
+  entrada: EntradaAuditoriaCondicionada,
+  contexto: ContextoPeticion,
+  secreto: string,
+  ahoraMs: number,
+): Promise<SentenciaEnlazada> {
+  const id = typeof entrada.entidadId === 'object' && entrada.entidadId !== null ? entrada.entidadId : null;
+  const expresionId = id ? `(${id.sql})` : '?';
+  const valoresId = id ? [...id.valores] : [typeof entrada.entidadId === 'string' ? entrada.entidadId : null];
+  const donde = entrada.donde ?? { sql: '1', valores: [] };
+  return db
+    .prepare(
+      `INSERT INTO audit_log (id, actor_id, accion, entidad, entidad_id, antes_json, despues_json, cuando, ip_hash, request_id) SELECT ?, ?, ?, ?, ${expresionId}, ?, ?, ?, ?, ? WHERE ${donde.sql}`,
+    )
+    .bind(
+      ulid(ahoraMs),
+      entrada.actorId,
+      entrada.accion,
+      entrada.entidad,
+      ...valoresId,
+      aJson(entrada.antes),
+      aJson(entrada.despues),
+      new Date(ahoraMs).toISOString(),
+      await hashIp(secreto, contexto.ipAgrupada, ahoraMs),
+      contexto.requestId,
+      ...donde.valores,
+    );
+}
+
 export async function registrarAuditoria(
   db: AlmacenDatos,
   entrada: EntradaAuditoria,

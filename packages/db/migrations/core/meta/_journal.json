@@ -50,6 +50,13 @@
       "when": 1797344287364,
       "tag": "0006_trastienda_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797412204929,
+      "tag": "0007_catalogo_edicion",
+      "breakpoints": true
     }
   ]
 }

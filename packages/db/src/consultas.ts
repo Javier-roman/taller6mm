@@ -640,7 +640,7 @@ export async function cargarPieza(core: Db, slug: string, entorno: Entorno): Pro
     rows<FilaInterfaz>(
       core,
       `SELECT i.id, i.name, pi.role, i.status, i.kind, i.source_url FROM part_interfaces pi
-       JOIN interfaces i ON i.id = pi.interface_id WHERE pi.part_id = ? ORDER BY pi.role, i.name`,
+       JOIN interfaces i ON i.id = pi.interface_id WHERE pi.part_id = ? AND i.deleted_at IS NULL ORDER BY pi.role, i.name`,
       p.id,
     ),
     activoDe(core, 'part_id', p.id, entorno),
@@ -702,7 +702,7 @@ export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno)
     rows<FilaInterfaz>(
       core,
       `SELECT i.id, i.name, i.status, i.kind, i.source_url, x.note FROM platform_interfaces x
-       JOIN interfaces i ON i.id = x.interface_id WHERE x.platform_id = ? ORDER BY i.name`,
+       JOIN interfaces i ON i.id = x.interface_id WHERE x.platform_id = ? AND i.deleted_at IS NULL ORDER BY i.name`,
       p.id,
     ),
     rows<{ id: string; model: string; notes: string | null; marca_id: string; marca: string; level: FidelityLevel }>(
