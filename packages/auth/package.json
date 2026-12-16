@@ -1,0 +1,27 @@
+{
+  "name": "@taller6mm/auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Autenticación de la Trastienda (T1): contraseñas con scrypt, sesiones, CSRF, bloqueo progresivo y auditoría. Sin dependencias de terceros.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "wrangler types && tsc -p tsconfig.json",
+    "test": "vitest run && vitest run -c vitest.workers.config.ts"
+  },
+  "dependencies": {
+    "@taller6mm/platform": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "catalog:",
+    "@taller6mm/config": "workspace:*",
+    "@taller6mm/db": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

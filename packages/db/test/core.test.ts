@@ -40,6 +40,7 @@ describe('0001_catalogo', () => {
       '0003_interfaz_nota.sql',
       '0004_replica_assets_publicacion.sql',
       '0005_replica_assets_revision_no_vacia.sql',
+      '0006_trastienda_auth.sql',
     ]);
     const tables = await db
       .prepare(
@@ -48,6 +49,7 @@ describe('0001_catalogo', () => {
       .all<{ name: string }>();
     expect(tables.results.map((r) => r.name)).toEqual([
       'assets',
+      'audit_log',
       'brands',
       'categories',
       'd1_migrations',
@@ -64,6 +66,8 @@ describe('0001_catalogo', () => {
       'platform_interfaces',
       'platforms',
       'replicas',
+      'staff_sessions',
+      'staff_users',
     ]);
   });
 

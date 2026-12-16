@@ -5,6 +5,11 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Fase 2 · T1 de la Trastienda: entrada y auditoría (2026-12-15)
+- `/trastienda` solo con sesión: correo + contraseña (scrypt), una cuenta admin creada por `pnpm trastienda:crear-admin`, sin registro abierto; roles `staff` y `admin`. Sesión con cookie `__Host-`/`HttpOnly`/`SameSite=Lax`, CSRF y comprobación de origen, límite de ritmo y bloqueo progresivo, respuestas uniformes. Paquete `@taller6mm/auth` (sin dependencias nuevas).
+- Migración `core` 0006: `staff_users`, `staff_sessions` y `audit_log` de solo añadir (disparadores). El test de cadena de suministro admite solo guardas `RAISE(ABORT)`.
+- ADR-0014 (red privada + contraseña, sin Cloudflare Access ahora), runbook `docs/runbooks/trastienda-acceso.md` y diseño en `docs/informes/diseno-trastienda-t1.md`.
+
 ### Fase 2 · Fichas y búsqueda del catálogo (C3, 2026-12-02)
 - Rutas SSR `/plataformas/[slug]`, `/replicas/[slug]` y `/accesorios/[slug]` con cotas con fuente (o «desconocida»),
   nivel de fidelidad visible, DEMO, visor honesto «modelo 3D próximamente», compatibilidad desconocida, canonical y

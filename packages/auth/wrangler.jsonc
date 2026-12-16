@@ -1,0 +1,10 @@
+{
+  // Configuración SOLO para los tests de este paquete (Vitest en workerd con una D1 en memoria y las migraciones reales de `core`).
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "taller6mm-auth-test",
+  "compatibility_date": "2026-08-15",
+  // scrypt y timingSafeEqual vienen de node:crypto, como en apps/web.
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  "d1_databases": [{ "binding": "CORE", "database_name": "taller6mm-auth-test", "database_id": "local-auth" }]
+}

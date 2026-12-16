@@ -1,6 +1,6 @@
 # Plan de la Trastienda mínima (Fase 2): CRUD del catálogo con auditoría
 
-11-12-2026 · **Borrador para el OK de Javi.** Nada de esto está aprobado ni empezado.
+11-12-2026 · Actualizado el 15-12-2026: **T1 hecha** (rama `feat/t1-trastienda-entrada`). El método de acceso cambió: ver §3 y [ADR-0014](../adr/0014-trastienda-acceso-red-privada-y-contrasena.md). T2-T5, pendientes del OK de Javi.
 
 ## 1. Objetivo y alcance
 
@@ -21,8 +21,9 @@ revisión de mercado, roles finos más allá de `staff` y `admin`.
 
 ## 3. Diseño
 
-**Autenticación y roles.** Better Auth sobre D1 (`core`), con migraciones aditivas. Alta de personal **solo por lista de permitidos**
-(correo), nunca registro abierto. Inicio de sesión por enlace mágico y passkey; roles `staff` (edita) y `admin` (además cambia estados
+**Autenticación y roles (decidido el 15-12-2026, ADR-0014).** Red privada (Tailscale o LAN) y **correo + contraseña** con una cuenta admin creada por
+script (`pnpm trastienda:crear-admin`); sesiones propias mínimas sobre `core` (Node y D1) en vez de Better Auth (diseño en `diseno-trastienda-t1.md`).
+Nunca registro abierto. Passkeys, enlace mágico y OAuth, más adelante con dominio y correo. Antes se planeaba enlace mágico y passkey; roles `staff` (edita) y `admin` (además cambia estados
 de publicación y gestiona personal). Cookies `Secure`, `HttpOnly`, `SameSite=Lax`; CSRF en cada mutación; límite de ritmo en el inicio de sesión.
 
 **Auditoría.** Tabla `audit_log` de solo añadir: `id` (ULID), `actor_id`, `accion`, `entidad`, `entidad_id`, `antes_json`, `despues_json`,
@@ -42,7 +43,7 @@ y un disparador impide `UPDATE` y `DELETE` sobre la tabla. Sin borrados reales e
 
 | # | Rebanada | Contenido | Revisión |
 |---|---|---|---|
-| T1 | Entrada y auditoría | Better Auth, lista de permitidos, roles, `audit_log` con disparador, cascarón `/trastienda` vacío con «quién soy» | `revisor-seguridad` |
+| T1 ✅ | Entrada y auditoría | Correo + contraseña propios (scrypt), cuenta admin por script, roles, `audit_log` con disparadores, cascarón `/trastienda` con «quién soy» y cierre de sesión | `revisor-seguridad` |
 | T2 | Lectura | Listas y fichas de lectura de las seis entidades, con historial | `critico-diseno` |
 | T3 | Edición del catálogo | Crear y editar plataformas, piezas e interfaces; cotas con fuente obligatoria; baja lógica | `revisor-seguridad`, `revisor-fidelidad` |
 | T4 | Réplicas y assets | Alta de réplicas, estado «solo preview» o «pública», lista de procedencia, atribución CC | `revisor-fidelidad` |
@@ -52,12 +53,10 @@ Orden recomendado: T1 → T2 → T3 → T4 → T5. Al acabar, informe de la Fase
 
 ## 5. Decisiones que necesito de Javi
 
-1. **Método de acceso del personal:** ¿enlace mágico + passkey con Better Auth (recomendado), o además **Cloudflare Access** como segunda capa
-   (gratuito hasta 50 usuarios, añade un segundo inicio de sesión)?
-2. **Quién entra al principio:** ¿solo tu correo, y se añade a más gente cuando haga falta?
-3. **Secretos:** `BETTER_AUTH_SECRET` y el remitente de correo para los enlaces mágicos se crean con `wrangler secret`, y los ejecutas tú.
-   El envío de correo necesita un servicio (Resend tiene plan gratuito): ¿lo damos de alta? (no cuesta, pero es un servicio nuevo.)
-4. **Migraciones remotas:** cada migración aditiva a la base de preview requiere tu permiso explícito, como siempre.
+1. ~~**Método de acceso del personal**~~ **Decidido (15-12-2026):** red privada + correo/contraseña; sin Cloudflare Access ahora (ADR-0014).
+2. ~~**Quién entra al principio**~~ **Decidido:** solo la cuenta admin que crea Javi con el script.
+3. ~~**Secretos**~~ **Cambiado:** `TRASTIENDA_SECRET` (variable del servicio; runbook `docs/runbooks/trastienda-acceso.md`); sin servicio de correo.
+4. **Migraciones remotas (siguen pendientes):** cada migración aditiva a la base de preview requiere tu permiso explícito, como siempre.
 
 ## 6. Riesgos
 

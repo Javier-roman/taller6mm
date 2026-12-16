@@ -1,0 +1,57 @@
+---
+// Marco de la Trastienda (T1): sin enlaces a la web pública ni buscador, sin JS de cliente, `noindex`. La cabecera enseña
+// el entorno (lo más importante para quien edita: dónde está), quién ha entrado y el botón de cerrar sesión (formulario POST
+// con token CSRF). Alto de cabecera fijo para que no salte entre la entrada y el resto. Todo con clases y tokens del sistema.
+import { BRAND } from '@taller6mm/ui/brand';
+import { Boton, Chip } from '@taller6mm/ui/componentes';
+import { entorno } from '#entorno';
+import '../styles/trastienda.css';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const { usuario, csrf } = Astro.locals;
+const ambiente = entorno().ENVIRONMENT;
+// local y preview son entornos de prueba; cualquier otro valor cuenta como producción (como en el resto de la web).
+const entornoVisible =
+  ambiente === 'local'
+    ? { texto: 'Local', tono: 'neutro' as const }
+    : ambiente === 'preview'
+      ? { texto: 'Preview', tono: 'aviso' as const }
+      : { texto: 'Producción', tono: 'error' as const };
+---
+
+<Base title={title} description="Panel interno" noindex>
+  <div class="flex min-h-dvh flex-col">
+    <header class="border-b border-acero bg-carbon">
+      <div class="mx-auto flex min-h-16 max-w-pagina flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 tablet:px-8">
+        <span class="font-rotulo text-xl uppercase tracking-rotulo text-laton">{BRAND.name}</span>
+        <span class="font-rotulo text-xl uppercase tracking-rotulo text-niebla">Trastienda</span>
+        <Chip tono={entornoVisible.tono} sinIcono={entornoVisible.tono === 'neutro'}>{entornoVisible.texto}</Chip>
+        {
+          usuario && (
+            <div class="ml-auto flex flex-wrap items-center gap-4">
+              <span class="text-s text-niebla">{usuario.email}</span>
+              <form method="post" action="/trastienda/salir">
+                <input type="hidden" name="csrf" value={csrf} />
+                <Boton variante="acero" type="submit">Cerrar sesión</Boton>
+              </form>
+            </div>
+          )
+        }
+      </div>
+    </header>
+    <main id="contenido" class="flex-1">
+      <div class="mx-auto max-w-pagina px-4 py-12 tablet:px-8">
+        <slot />
+      </div>
+    </main>
+    <footer class="border-t border-acero bg-carbon">
+      <p class="mx-auto max-w-pagina px-4 py-4 text-s text-niebla tablet:px-8">
+        Panel interno de {BRAND.name}. Cada acceso queda registrado.
+      </p>
+    </footer>
+  </div>
+</Base>

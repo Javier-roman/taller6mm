@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { migrarCarpeta } from '../packages/platform/src/node/migraciones.ts';
 import { BaseDeDatosNode } from '../packages/platform/src/node/sqlite.ts';
 import { generateSeeds } from './db-seed.mjs';
+import { sembrarCuentasNode } from './e2e-trastienda.mjs';
 import { bin, node, quietEnv, root } from './run.mjs';
 
 const webDir = path.join(root, 'apps', 'web');
@@ -116,6 +117,8 @@ function servir(puerto, datos) {
       HOST: '127.0.0.1',
       DATA_DIR: datos,
       ENVIRONMENT: process.env.ENVIRONMENT ?? 'local',
+      // Solo en los e2e: el servidor confía en el proxy local para leer la IP simulada de cada prueba (X-Forwarded-For).
+      ...(process.env.E2E_TRUSTED_PROXIES ? { TRUSTED_PROXIES: process.env.E2E_TRUSTED_PROXIES } : {}),
     },
   });
   hijo.on('exit', (code) => process.exit(code ?? 0));
@@ -189,6 +192,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         rmSync(path.join(datos, f), { force: true });
       preparar(datos, { semilla: true });
       objetos(datos);
+      // E2E de la Trastienda: cuentas con las credenciales generadas por Playwright (nunca fijas en el repo).
+      if (process.env.E2E_ADMIN_EMAIL && process.env.E2E_ADMIN_PASSWORD)
+        return sembrarCuentasNode(datos, process.env.E2E_ADMIN_EMAIL, process.env.E2E_ADMIN_PASSWORD).then(() =>
+          servir(puerto, datos),
+        );
       servir(puerto, datos);
     },
     contenedor: () => contenedor(puerto, datos),
@@ -199,6 +207,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     );
     process.exit(2);
   }
-  const codigo = comandos[orden]();
+  const codigo = await comandos[orden]();
   if (codigo !== undefined) process.exit(codigo);
 }

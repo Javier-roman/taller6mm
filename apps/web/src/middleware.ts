@@ -5,8 +5,13 @@
 import { defineMiddleware } from 'astro:middleware';
 import { entorno } from '#entorno';
 import { frenarSiProcede, limiteDeRuta, nombreLimiteDeRuta, secretoDeRitmo } from './lib/ritmo';
+import { manejarTrastienda } from './lib/trastienda-glue';
 
-export const onRequest = defineMiddleware(async ({ request, url }, next) => {
+export const onRequest = defineMiddleware(async (ctx, next) => {
+  // La Trastienda (T1) tiene su propio control de acceso y no comparte el límite de las rutas públicas.
+  const trastienda = manejarTrastienda(ctx, next);
+  if (trastienda) return trastienda;
+  const { request, url } = ctx;
   const nombre = nombreLimiteDeRuta(url.pathname);
   if (nombre) {
     const ent = entorno();

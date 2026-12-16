@@ -25,12 +25,13 @@ Estado: **base lista** (11-12-2026); proxy y copias de M3b hechos en local el 15
 sistema de archivos de solo lectura, sin capacidades, volumen `web_datos` con SQLite y `objetos/`) y la herramienta de un solo uso `web-preparar`
 (perfil `herramientas`: migra y siembra). **No está desplegado**: la VM no se toca hasta M4. Se valida en local con
 `docker compose -f infra/servidor-web/compose.yaml config` y `caddy validate`. Variables: `WEB_ENVIRONMENT` (`preview` por defecto; cualquier valor
-desconocido cuenta como `production`), `WEB_SITE_ORIGIN` y, para secretos como `RITMO_SECRET`, un archivo `web.env` (ignorado por git) junto al compose.
+desconocido cuenta como `production`), `WEB_SITE_ORIGIN` y, para secretos como `RITMO_SECRET` y `TRASTIENDA_SECRET` (≥ 32 caracteres; la Trastienda no existe sin él), un archivo `web.env` (ignorado por git) junto al compose.
 
 Las claves y secretos **nunca** van aquí. Las claves SSH de acceso están en el PC de Javi, fuera del repositorio.
 
 ## Proxy: Caddy delante de la web (M3b, sin desplegar)
 
+- **Trastienda solo por red privada.** `/trastienda*` solo se sirve a los hosts de `TRASTIENDA_HOSTS` (por defecto `localhost 127.0.0.1`; en la VM, la IP de Tailscale o de la LAN); por cualquier otro host del proxy (dominio público, túnel) responde 404. Ver ADR-0014.
 - **Host filtrado.** Caddy solo atiende los hosts de `SITE_HOSTS` (espacios entre ellos; por defecto `localhost 127.0.0.1`); cualquier otro recibe **421 vacío**, también en `/salud`.
   En la VM se pone la IP privada o de Tailscale desde la que se entra (variable de entorno de `docker compose`); con dominio, el dominio. No hay ningún dominio dado de alta.
 - **Cabeceras.** Las de seguridad (HSTS, CSP, X-Frame-Options, Permissions-Policy…) las pone **solo la web** (`apps/web/src/lib/security-headers.ts`); Caddy no las repite en lo que proxifica

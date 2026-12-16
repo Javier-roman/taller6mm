@@ -391,3 +391,74 @@ export const assets = sqliteTable(
     ),
   ],
 );
+
+// ── Trastienda (T1): personal, sesiones y auditoría ─────────────────────────────────────────────────────────
+// Sin registro abierto: las cuentas las crea el script `pnpm trastienda:crear-admin`. Las fechas son ISO 8601 en UTC.
+// Los disparadores de `audit_log` (solo añadir) van en la migración 0006 y NO están en este esquema ni en el snapshot de
+// drizzle-kit (como los de 0005): `test/trastienda.test.ts` comprueba en `sqlite_master` que siguen en la base.
+export const STAFF_ROLES = ['staff', 'admin'] as const;
+
+export const staffUsers = sqliteTable(
+  'staff_users',
+  {
+    id: text('id').primaryKey(),
+    /** Siempre en minúsculas y sin espacios (lo garantiza el CHECK): una cuenta por correo. */
+    email: text('email').notNull().unique(),
+    role: text('role', { enum: STAFF_ROLES }).notNull(),
+    /** `scrypt$N$r$p$sal$hash` (packages/auth). Nunca se devuelve ni se registra. */
+    passwordHash: text('password_hash').notNull(),
+    createdAt: text('created_at').notNull(),
+    passwordChangedAt: text('password_changed_at').notNull(),
+    /** Fallos seguidos desde el último acierto: base del bloqueo progresivo. */
+    failedLogins: integer('failed_logins').notNull().default(0),
+    /** Instante ISO hasta el que la cuenta rechaza inicios de sesión; NULL = sin bloqueo. */
+    lockedUntil: text('locked_until'),
+  },
+  (t) => [
+    check('staff_users_role_ck', sql`${t.role} IN (${list(STAFF_ROLES)})`),
+    check('staff_users_email_ck', sql`${t.email} = lower(trim(${t.email})) AND instr(${t.email}, '@') > 1`),
+    check('staff_users_failed_ck', sql`${t.failedLogins} >= 0`),
+  ],
+);
+
+export const staffSessions = sqliteTable(
+  'staff_sessions',
+  {
+    /** SHA-256 (hex) del token de la cookie: un volcado de la base no da sesiones válidas. */
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => staffUsers.id),
+    createdAt: text('created_at').notNull(),
+    lastSeenAt: text('last_seen_at').notNull(),
+    /** Caducidad absoluta. */
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [index('staff_sessions_user_idx').on(t.userId), index('staff_sessions_expires_idx').on(t.expiresAt)],
+);
+
+/** Registro de auditoría de solo añadir (disparadores en 0006). Sin IP en claro ni contraseñas. */
+export const auditLog = sqliteTable(
+  'audit_log',
+  {
+    /** ULID: ordenable por tiempo. */
+    id: text('id').primaryKey(),
+    /** NULL en lo que no tiene actor (un inicio de sesión fallido). Sin clave foránea: la auditoría sobrevive a todo. */
+    actorId: text('actor_id'),
+    accion: text('accion').notNull(),
+    entidad: text('entidad').notNull(),
+    entidadId: text('entidad_id'),
+    antesJson: text('antes_json'),
+    despuesJson: text('despues_json'),
+    /** ISO 8601 UTC. */
+    cuando: text('cuando').notNull(),
+    /** HMAC-SHA-256(secreto, día UTC | IP agrupada), truncado: no se puede enlazar entre días (RGPD). */
+    ipHash: text('ip_hash'),
+    requestId: text('request_id'),
+  },
+  (t) => [
+    index('audit_log_cuando_idx').on(t.cuando),
+    index('audit_log_actor_idx').on(t.actorId),
+    index('audit_log_entidad_idx').on(t.entidad, t.entidadId),
+  ],
+);
