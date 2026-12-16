@@ -1,0 +1,61 @@
+---
+// /trastienda/<entidad>/nueva: alta de una interfaz o de una cota (T3a). GET enseña el formulario; POST lo procesa (el middleware ya
+// comprobó origen y CSRF) y, si todo va bien, redirige a la ficha con un aviso (PRG). Sin JavaScript de cliente.
+
+import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { entorno } from '#entorno';
+import FormularioCota from '../../../components/trastienda/edicion/FormularioCota.astro';
+import FormularioInterfaz from '../../../components/trastienda/edicion/FormularioInterfaz.astro';
+import Trastienda from '../../../layouts/Trastienda.astro';
+import { type AvisoFormulario, accionCrearCota, accionCrearInterfaz, type ResultadoAccion } from '../../../lib/trastienda-acciones';
+import { esEditable, exigirEscritura, hoyUtc } from '../../../lib/trastienda-escritura';
+import { sujetoDeCota } from '../../../lib/trastienda-formularios';
+import { ENTIDADES_INFO, noEncontrada, rutaLista } from '../../../lib/trastienda-lectura';
+
+export const prerender = false;
+
+const acceso = exigirEscritura(Astro.locals);
+if (acceso instanceof Response) return acceso;
+const entidad = Astro.params['entidad'] ?? '';
+if (!esEditable(entidad)) return noEncontrada();
+const metodo = Astro.request.method;
+if (metodo !== 'GET' && metodo !== 'HEAD' && metodo !== 'POST')
+  return new Response('Método no permitido', { status: 405, headers: { allow: 'GET, HEAD, POST', 'content-type': 'text/plain; charset=utf-8' } });
+
+let valores: Readonly<Record<string, string>> = {};
+let errores: Errores = {};
+let aviso: AvisoFormulario | undefined;
+if (metodo === 'POST') {
+  const r: ResultadoAccion = await (entidad === 'interfaces' ? accionCrearInterfaz(Astro) : accionCrearCota(Astro));
+  if (r.tipo === 'redirigir') return Astro.redirect(r.destino, 303);
+  if (r.tipo === 'respuesta') return r.respuesta;
+  Astro.response.status = r.estado;
+  valores = r.valores;
+  errores = r.errores;
+  aviso = r.aviso;
+}
+const info = ENTIDADES_INFO[entidad];
+const hoy = hoyUtc(entorno().reloj.ahora());
+const csrf = Astro.locals.csrf ?? '';
+const sujeto = entidad === 'cotas' ? await sujetoDeCota(valores['subject'] ?? Astro.url.searchParams.get('sujeto')) : null;
+const volver = sujeto ? (sujeto.valor.startsWith('interface:') ? `/trastienda/interfaces/${sujeto.valor.slice(10)}` : `/trastienda/plataformas/${sujeto.valor.slice(9)}`) : rutaLista(entidad);
+const titulo = entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota';
+---
+
+<Trastienda title={titulo}>
+  <nav class="tt-migas" aria-label="Ruta">
+    <a href={rutaLista(entidad)}>{info.plural}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulo}</span>
+  </nav>
+  <h1 class="tt-titulo">{titulo}</h1>
+  <p class="tt-sub">
+    {entidad === 'interfaces' ? 'Un estándar de montaje (raíl, rosca, cargador). Después podrás añadirle sus cotas con fuente.' : 'Una medida con su fuente, confianza y fecha, o «sin dato» con su motivo. Nada se inventa.'}
+    Cada cambio queda en el historial.
+  </p>
+  {
+    entidad === 'interfaces' ? (
+      <FormularioInterfaz modo="crear" action="/trastienda/interfaces/nueva" valores={valores} errores={errores} version={null} csrf={csrf} cancelar={rutaLista('interfaces')} hoy={hoy} aviso={aviso} />
+    ) : (
+      <FormularioCota modo="crear" action="/trastienda/cotas/nueva" valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} sujeto={sujeto ?? undefined} aviso={aviso} />
+    )
+  }
+</Trastienda>

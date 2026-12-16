@@ -24,6 +24,10 @@ export function metodoNoPermitido(request: Request): Response | null {
 
 let cacheOpciones: { hasta: number; valor: OpcionesFiltros } | null = null;
 /** Opciones de los desplegables con caché corta en memoria: evita seis consultas por cada carga de lista (coste por petición, D1). */
+/** Las escrituras de T3 la invalidan: una interfaz nueva (o un tipo nuevo) tiene que salir ya en los desplegables de filtro. */
+export const invalidarOpciones = (): void => {
+  cacheOpciones = null;
+};
 export async function opcionesConCache(db: Db, ahoraMs: number): Promise<OpcionesFiltros> {
   if (cacheOpciones && cacheOpciones.hasta > ahoraMs) return cacheOpciones.valor;
   const valor = await opcionesFiltros(db);
@@ -313,6 +317,14 @@ export function definicionesFiltros(entidad: Entidad, o: OpcionesFiltros): Defin
       return [
         { nombre: 'tipo', etiqueta: 'Tipo', opciones: o.tiposInterfaz.map((t) => ({ valor: t, texto: t })) },
         { nombre: 'verificacion', etiqueta: 'Estado de la fuente', opciones: FUENTE_OPC },
+        {
+          nombre: 'baja',
+          etiqueta: 'Baja lógica',
+          opciones: [
+            { valor: 'si', texto: 'Solo las de baja' },
+            { valor: 'no', texto: 'Sin las de baja' },
+          ],
+        },
         { nombre: 'demo', etiqueta: 'Datos de ejemplo', opciones: SI_NO },
       ];
     case 'relaciones':

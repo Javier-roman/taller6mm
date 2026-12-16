@@ -4,12 +4,13 @@
 // sola página. Sin JavaScript de cliente. Si la base falla, un aviso de error claro (sin detalles internos en pantalla).
 import { esEntidad, listar } from '@taller6mm/db/trastienda';
 import { leerListado } from '@taller6mm/db/trastienda-parametros';
-import { Aviso } from '@taller6mm/ui/componentes';
+import { Aviso, BotonEnlace } from '@taller6mm/ui/componentes';
 import { entorno } from '#entorno';
 import Filtros from '../../../components/trastienda/Filtros.astro';
 import Paginacion from '../../../components/trastienda/Paginacion.astro';
 import TablaLista from '../../../components/trastienda/TablaLista.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
+import { puedeEscribir, rutaNueva } from '../../../lib/trastienda-escritura';
 import { definicionesFiltros, ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, opcionesConCache, urlLista } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
@@ -40,7 +41,14 @@ const fueraDeRango = resultado !== null && resultado.filas.length === 0 && resul
 
 <Trastienda title={info.plural}>
   <h1 class="tt-titulo">{info.plural}</h1>
-  <p class="tt-sub">{info.descripcion} Solo lectura.</p>
+  <p class="tt-sub">{info.descripcion} {entidad === 'interfaces' || entidad === 'cotas' ? '' : 'Solo lectura.'}</p>
+  {
+    puedeEscribir(acceso) && (entidad === 'interfaces' || entidad === 'cotas') && (
+      <p class="tt-acciones">
+        <BotonEnlace variante="laton" href={rutaNueva(entidad)}>{entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota'}</BotonEnlace>
+      </p>
+    )
+  }
   {
     avisos.length > 0 && (
       <Aviso tipo="aviso" titulo="Se han ignorado algunos parámetros de la URL" viva className="mb-6">

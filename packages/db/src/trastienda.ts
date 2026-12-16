@@ -67,7 +67,7 @@ export const FILTROS = {
   plataformas: ['familia', 'verificacion', 'demo'],
   replicas: ['plataforma', 'marca', 'nivel', 'publicacion', 'demo'],
   piezas: ['familia', 'tipo', 'marca', 'nivel', 'publicacion', 'demo'],
-  interfaces: ['tipo', 'verificacion', 'demo'],
+  interfaces: ['tipo', 'verificacion', 'demo', 'baja'],
   relaciones: ['tipo', 'interfaz'],
   cotas: ['sujeto', 'verificacion', 'confianza', 'demo'],
 } as const satisfies Record<Entidad, readonly string[]>;
@@ -144,6 +144,8 @@ export interface FilaInterfaz {
   confidence: string | null;
   source_checked_on: string | null;
   is_demo: number;
+  /** Baja lógica (T3a): instante ISO, o `null` si está vigente. */
+  deleted_at: string | null;
   n_usos: number;
 }
 export interface FilaRelacion {
@@ -318,13 +320,18 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
     desempate: 't.id',
   },
   interfaces: {
-    columnas: `i.id, i.name, i.kind, i.status, i.confidence, i.source_checked_on, i.is_demo,
+    columnas: `i.id, i.name, i.kind, i.status, i.confidence, i.source_checked_on, i.is_demo, i.deleted_at,
       (SELECT COUNT(*) FROM platform_interfaces WHERE interface_id = i.id)
       + (SELECT COUNT(*) FROM part_interfaces WHERE interface_id = i.id)
       + (SELECT COUNT(*) FROM part_family_interfaces WHERE interface_id = i.id) AS n_usos`,
     desde: 'interfaces i',
     buscar: ['i.id', 'i.name', 'i.kind'],
-    filtros: { tipo: igual('i.kind'), verificacion: igual('i.status'), demo: demo('i.is_demo') },
+    filtros: {
+      tipo: igual('i.kind'),
+      verificacion: igual('i.status'),
+      demo: demo('i.is_demo'),
+      baja: (valor) => ({ sql: `i.deleted_at IS ${valor === 'si' ? 'NOT ' : ''}NULL`, valores: [] }),
+    },
     orden: {
       nombre: 'i.name COLLATE NOCASE',
       id: 'i.id',
@@ -507,9 +514,12 @@ export interface CotaConId {
   checked_on: string | null;
   note: string | null;
   is_demo: number;
+  /** Token de la concurrencia optimista (T3a): sube en cada edición. */
+  version: number;
+  updated_at: string | null;
 }
 const COLUMNAS_COTA =
-  'id, subject_type, subject_id, key, value, value_min, value_max, unit, status, sources, confidence, checked_on, note, is_demo';
+  'id, subject_type, subject_id, key, value, value_min, value_max, unit, status, sources, confidence, checked_on, note, is_demo, version, updated_at';
 export const cotasDe = (db: Db, tipo: string, id: string): Promise<CotaConId[]> =>
   rows<CotaConId>(
     db,
@@ -690,6 +700,8 @@ export async function fichaPieza(db: Db, id: string): Promise<FichaPieza | null>
   return { pieza, poses, interfaces, activos, cotas };
 }
 
+const SQL_FICHA_INTERFAZ =
+  'SELECT id, name, kind, description, status, source_url, source_checked_on, confidence, notes, is_demo, version, updated_at, deleted_at FROM interfaces WHERE id = ?';
 export interface FichaInterfaz {
   interfaz: {
     id: string;
@@ -702,6 +714,9 @@ export interface FichaInterfaz {
     confidence: string | null;
     notes: string | null;
     is_demo: number;
+    version: number;
+    updated_at: string | null;
+    deleted_at: string | null;
   };
   plataformas: Relacionado<{ id: string; name: string; note: string | null }>;
   familias: Relacionado<{ id: string; name: string; role: string }>;
@@ -709,11 +724,7 @@ export interface FichaInterfaz {
   cotas: CotaConId[];
 }
 export async function fichaInterfaz(db: Db, id: string): Promise<FichaInterfaz | null> {
-  const interfaz = await one<FichaInterfaz['interfaz']>(
-    db,
-    'SELECT id, name, kind, description, status, source_url, source_checked_on, confidence, notes, is_demo FROM interfaces WHERE id = ?',
-    id,
-  );
+  const interfaz = await one<FichaInterfaz['interfaz']>(db, SQL_FICHA_INTERFAZ, id);
   if (!interfaz) return null;
   const [plataformas, familias, piezas, cotas] = await Promise.all([
     relacionados<FichaInterfaz['plataformas']['filas'][number]>(
@@ -784,11 +795,7 @@ export async function fichaRelacion(db: Db, clave: ClaveRelacion): Promise<Ficha
   if (!relacion) return null;
   const interfaz =
     relacion.destino_tipo === 'interface'
-      ? await one<FichaInterfaz['interfaz']>(
-          db,
-          'SELECT id, name, kind, description, status, source_url, source_checked_on, confidence, notes, is_demo FROM interfaces WHERE id = ?',
-          relacion.destino_id,
-        )
+      ? await one<FichaInterfaz['interfaz']>(db, SQL_FICHA_INTERFAZ, relacion.destino_id)
       : null;
   const cotas = interfaz ? await cotasDe(db, 'interface', interfaz.id) : [];
   return { relacion, interfaz, cotas };
@@ -802,7 +809,7 @@ export async function fichaCota(db: Db, id: number): Promise<FichaCota | null> {
   const fila = await one<CotaConId & { subject_name: string | null }>(
     db,
     `SELECT d.id, d.subject_type, d.subject_id, d.key, d.value, d.value_min, d.value_max, d.unit, d.status, d.sources, d.confidence,
-            d.checked_on, d.note, d.is_demo, ${NOMBRE_SUJETO} AS subject_name
+            d.checked_on, d.note, d.is_demo, d.version, d.updated_at, ${NOMBRE_SUJETO} AS subject_name
        FROM dimensions d WHERE d.id = ?`,
     id,
   );

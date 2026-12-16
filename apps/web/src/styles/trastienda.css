@@ -308,3 +308,107 @@
     min-block-size: var(--espacio-6);
   }
 }
+
+/*
+ * Edición del catálogo (T3a): formularios, grupos de campos, resumen de errores y confirmaciones. Solo tokens de packages/ui.
+ * Vive en esta hoja (no en la de /sistema): el presupuesto de CSS de /sistema no cambia.
+ */
+@layer components {
+  .tt-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-6);
+    max-inline-size: var(--ancho-entradilla);
+  }
+
+  .tt-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-4);
+    margin: 0;
+    padding: var(--espacio-4) var(--espacio-4) var(--espacio-6);
+    border: var(--trazo-fino) solid var(--acero);
+    border-radius: var(--radio-m);
+  }
+
+  .tt-grupo > legend {
+    padding-inline: var(--espacio-2);
+    color: var(--hueso);
+    font-family: var(--fuente-rotulo);
+    font-size: var(--texto-l);
+    letter-spacing: var(--interletra-rotulo);
+    text-transform: uppercase;
+  }
+
+  .tt-grupo > .tt-motivo {
+    margin: 0;
+  }
+
+  .tt-fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacio-12) * 3), 1fr));
+    gap: var(--espacio-4);
+  }
+
+  .tt-solo-lectura {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-1);
+  }
+
+  .tt-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-3);
+    align-items: center;
+    margin: 0 0 var(--espacio-6);
+  }
+
+  .tt-form .tt-acciones {
+    margin: 0;
+  }
+
+  .tt-resumen-errores {
+    margin-block-end: var(--espacio-6);
+    max-inline-size: var(--ancho-entradilla);
+    padding: var(--espacio-4);
+    border: var(--trazo-foco) solid var(--estado-error);
+    border-radius: var(--radio-m);
+    background-color: var(--negro-pavonado);
+    color: var(--hueso);
+  }
+
+  .tt-resumen-errores h2 {
+    margin: 0 0 var(--espacio-2);
+    font-size: var(--texto-l);
+  }
+
+  .tt-resumen-errores p {
+    margin: 0 0 var(--espacio-2);
+    color: var(--niebla);
+  }
+
+  .tt-resumen-errores ul {
+    margin: 0;
+    padding-inline-start: var(--espacio-6);
+  }
+
+  .tt-resumen-errores a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--espacio-6);
+    color: var(--hueso);
+  }
+
+  .tt-confirmacion h2 {
+    margin: 0;
+    color: var(--hueso);
+    font-size: var(--texto-xl);
+  }
+
+  .tt-confirmacion__texto p {
+    max-inline-size: var(--ancho-entradilla);
+    margin: 0;
+    color: var(--niebla);
+  }
+}

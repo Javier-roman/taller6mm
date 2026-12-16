@@ -217,6 +217,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
                 <th scope="row">
                   <a href={rutaFicha('interfaces', f.id)}>{f.name}</a>
                   {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {f.deleted_at && <> <Chip tono="error">De baja</Chip></>}
                   <span class="tt-motivo tt-dato">{f.id}</span>
                 </th>
                 <td>{f.kind ?? <span class="tt-sin-dato">Sin dato</span>}</td>

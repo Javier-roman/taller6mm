@@ -1,0 +1,107 @@
+---
+// Formulario de alta y edición de una cota (T3a). Reglas que el servidor impone y aquí se explican campo a campo: una cota conocida
+// lleva valor, fuente https, confianza y fecha de comprobación (no futura); una desconocida queda «sin dato», sin valor, y dice por
+// qué en la nota. Nada de valores inventados ni de números sin fuente (principio 2, ADR-0011).
+import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { Boton, BotonEnlace, Campo, Selector } from '@taller6mm/ui/componentes';
+import type { AvisoFormulario as TipoAviso } from '../../../lib/trastienda-acciones';
+import AvisoFormulario from './AvisoFormulario.astro';
+import ResumenErrores from './ResumenErrores.astro';
+
+interface Props {
+  modo: 'crear' | 'editar';
+  action: string;
+  valores: Readonly<Record<string, string>>;
+  errores: Errores;
+  version: number | null;
+  csrf: string;
+  cancelar: string;
+  hoy: string;
+  /** Sujeto y clave fijos (solo lectura): al editar, o al crear desde la ficha de una interfaz o plataforma. */
+  sujeto?: { valor: string; nombre: string } | undefined;
+  clave?: string | undefined;
+  aviso?: TipoAviso | undefined;
+  recargar?: string | undefined;
+}
+const { modo, action, valores, errores, version, csrf, cancelar, hoy, sujeto, clave, aviso, recargar } = Astro.props;
+const v = (c: string) => valores[c] ?? '';
+const ORDEN = ['subject', 'key', 'status', 'value', 'value_min', 'value_max', 'unit', 'sources', 'confidence', 'checked_on', 'note'];
+const ESTADOS =
+  modo === 'crear'
+    ? [
+        { valor: 'verified', texto: 'Verificada: medida de la norma o del fabricante' },
+        { valor: 'cited', texto: 'Citada: fuente pública no oficial' },
+        { valor: 'pending', texto: 'Sin dato: aún no se conoce' },
+      ]
+    : [
+        { valor: 'verified', texto: 'Verificada: medida de la norma o del fabricante' },
+        { valor: 'cited', texto: 'Citada: fuente pública no oficial' },
+      ];
+const UNIDADES = [
+  { valor: 'mm', texto: 'Milímetros (mm)' },
+  { valor: 'count', texto: 'Unidades (recuento)' },
+];
+const CONFIANZAS = [
+  { valor: 'high', texto: 'Alta' },
+  { valor: 'medium', texto: 'Media' },
+  { valor: 'low', texto: 'Baja' },
+];
+---
+
+<ResumenErrores errores={errores} orden={ORDEN} />
+{aviso && <AvisoFormulario aviso={aviso} fichaHref={cancelar} recargarHref={recargar} />}
+<form method="post" action={action} novalidate class="tt-form" aria-label={modo === 'crear' ? 'Nueva cota' : 'Editar cota'}>
+  <input type="hidden" name="csrf" value={csrf} />
+  {version !== null && <input type="hidden" name="version" value={String(version)} />}
+  <fieldset class="tt-grupo">
+    <legend>¿De qué es la cota?</legend>
+    {
+      sujeto ? (
+        <div class="tt-solo-lectura" id="campo-subject">
+          <span class="t6-campo__etiqueta">Sujeto</span>
+          <span>{sujeto.nombre}</span>
+          <span class="tt-motivo tt-dato">{sujeto.valor}</span>
+          {modo === 'crear' && <input type="hidden" name="subject" value={sujeto.valor} />}
+        </div>
+      ) : (
+        <Campo etiqueta="Sujeto" name="subject" idControl="campo-subject" required maxLength={100} defaultValue={v('subject')} error={errores['subject']} ayuda="Tipo y identificador: interface:picatinny o platform:m4a1. Mejor, crea la cota desde la ficha del sujeto." autoComplete="off" spellCheck={false} />
+      )
+    }
+    {
+      modo === 'crear' ? (
+        <Campo etiqueta="Clave de la medida" name="key" idControl="campo-key" required maxLength={80} defaultValue={v('key')} error={errores['key']} ayuda="Nombre técnico, en minúsculas (por ejemplo, picatinny.slot_width). No se podrá cambiar después." autoComplete="off" spellCheck={false} />
+      ) : (
+        <div class="tt-solo-lectura">
+          <span class="t6-campo__etiqueta">Clave de la medida</span>
+          <span class="tt-dato">{clave}</span>
+          <span class="tt-motivo">La clave no se puede cambiar: es la identidad de la cota.</span>
+        </div>
+      )
+    }
+    <Selector etiqueta="Estado" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || 'verified'} error={errores['status']} />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Medida</legend>
+    <p class="tt-motivo">Con coma o con punto, sin unidades (5,23). Hasta 3 decimales. Rellena el valor, o un mínimo y un máximo; si no se conoce, déjala «sin dato» y deja estos campos vacíos.</p>
+    <div class="tt-fila">
+      <Campo etiqueta="Valor" name="value" idControl="campo-value" inputMode="decimal" maxLength={12} defaultValue={v('value')} error={errores['value']} autoComplete="off" />
+      <Campo etiqueta="Mínimo" name="value_min" idControl="campo-value_min" inputMode="decimal" maxLength={12} defaultValue={v('value_min')} error={errores['value_min']} autoComplete="off" />
+      <Campo etiqueta="Máximo" name="value_max" idControl="campo-value_max" inputMode="decimal" maxLength={12} defaultValue={v('value_max')} error={errores['value_max']} autoComplete="off" />
+    </div>
+    <Selector etiqueta="Unidad" name="unit" idControl="campo-unit" required opciones={UNIDADES} defaultValue={v('unit') || 'mm'} error={errores['unit']} />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Fuente</legend>
+    <Campo etiqueta="Fuentes (una URL https:// por línea)" name="sources" idControl="campo-sources" multilinea rows={3} maxLength={3200} defaultValue={v('sources')} error={errores['sources']} ayuda="Hasta 3. No se abren ni se descargan: solo se guardan. Sin fuente no hay cota." spellCheck={false} />
+    <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Sin dato" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />
+    <Campo etiqueta="Comprobada el" name="checked_on" idControl="campo-checked_on" type="date" max={hoy} defaultValue={v('checked_on')} error={errores['checked_on']} ayuda="Fecha en que se comprobó la medida en la fuente. No puede ser futura." />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Nota</legend>
+    <Campo etiqueta="Nota" name="note" idControl="campo-note" multilinea rows={3} maxLength={500} defaultValue={v('note')} error={errores['note']} ayuda="Hasta 500 caracteres. Obligatoria si la cota queda «sin dato»: explica por qué falta." />
+  </fieldset>
+  <div class="tt-acciones">
+    <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear cota' : 'Guardar cambios'}</Boton>
+    <BotonEnlace variante="fantasma" href={cancelar}>Cancelar</BotonEnlace>
+  </div>
+</form>

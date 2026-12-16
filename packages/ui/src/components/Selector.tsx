@@ -22,12 +22,13 @@ export function Selector({
   error,
   cargando,
   demo,
+  idControl,
   opciones,
   marcador,
   className,
   ...resto
 }: SelectorProps) {
-  const { ids, describedBy } = useCampoIds(error, ayuda, cargando);
+  const { ids, describedBy } = useCampoIds(error, ayuda, cargando, idControl);
   return (
     <CampoMarco
       ids={ids}

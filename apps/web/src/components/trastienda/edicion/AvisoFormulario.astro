@@ -1,0 +1,26 @@
+---
+// Aviso de un envío rechazado que no es de un campo (conflicto de versiones, interfaz en uso…). Si es un conflicto, ofrece las dos
+// salidas: ver el registro como está ahora o recargar el formulario con los datos actuales (lo que se escribió queda en pantalla para copiarlo).
+import { Aviso } from '@taller6mm/ui/componentes';
+import type { AvisoFormulario } from '../../../lib/trastienda-acciones';
+
+interface Props {
+  aviso: AvisoFormulario;
+  /** Ficha del registro y formulario limpio, para el conflicto. */
+  fichaHref?: string | undefined;
+  recargarHref?: string | undefined;
+}
+const { aviso, fichaHref, recargarHref } = Astro.props;
+---
+
+<Aviso tipo={aviso.tipo} titulo={aviso.titulo} viva className="mb-6">
+  {aviso.texto}
+  {
+    aviso.conflicto && fichaHref && recargarHref && (
+      <p class="tt-acciones">
+        <a href={recargarHref}>Recargar con los datos actuales</a>
+        <a href={fichaHref}>Ver cómo está ahora</a>
+      </p>
+    )
+  }
+</Aviso>

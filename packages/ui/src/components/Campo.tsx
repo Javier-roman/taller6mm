@@ -9,8 +9,8 @@ type Multi = CampoComun & { multilinea: true } & Omit<TextareaHTMLAttributes<HTM
 export type CampoProps = Base | Multi;
 
 export function Campo(props: CampoProps) {
-  const { etiqueta, ayuda, error, cargando, demo, className, multilinea, ...resto } = props;
-  const { ids, describedBy } = useCampoIds(error, ayuda, cargando);
+  const { etiqueta, ayuda, error, cargando, demo, className, multilinea, idControl, ...resto } = props;
+  const { ids, describedBy } = useCampoIds(error, ayuda, cargando, idControl);
   const comunes = {
     id: ids.control,
     className: cx('t6-campo__control', className),

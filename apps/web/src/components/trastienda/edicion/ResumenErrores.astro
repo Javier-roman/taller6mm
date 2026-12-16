@@ -1,0 +1,26 @@
+---
+// Resumen de errores de un formulario (WCAG 3.3.1): una lista de enlaces, cada uno al campo con su error. Es una región `alert`
+// enfocable con `autofocus`, así que sin JavaScript el foco salta al resumen al recargar la página tras un envío rechazado.
+import type { Errores } from '@taller6mm/db/trastienda-validacion';
+
+interface Props {
+  errores: Errores;
+  /** Orden en que se listan los campos (el del formulario). */
+  orden: readonly string[];
+}
+const { errores, orden } = Astro.props;
+const claves = [...orden.filter((c) => errores[c]), ...Object.keys(errores).filter((c) => !orden.includes(c))];
+const n = claves.length;
+---
+
+{
+  n > 0 && (
+    <div class="tt-resumen-errores" role="alert" tabindex="-1" autofocus id="resumen-errores" aria-labelledby="resumen-errores-titulo">
+      <h2 id="resumen-errores-titulo">{n === 1 ? 'Hay 1 error en el formulario' : `Hay ${n} errores en el formulario`}</h2>
+      <p>No se ha guardado nada. Corrige lo siguiente y vuelve a enviar:</p>
+      <ul>
+        {claves.map((c) => <li>{c === '_' ? errores[c] : <a href={`#campo-${c}`}>{errores[c]}</a>}</li>)}
+      </ul>
+    </div>
+  )
+}

@@ -14,11 +14,13 @@ export interface CampoComun {
   cargando?: boolean | undefined;
   /** Solo para /sistema: fuerza la apariencia de foco. */
   demo?: 'foco' | undefined;
+  /** Identificador fijo del control: lo necesitan los enlaces de un resumen de errores (`#campo-nombre`). Sin él, uno generado. */
+  idControl?: string | undefined;
 }
 
-export function useCampoIds(error?: string, ayuda?: string, cargando?: boolean) {
+export function useCampoIds(error?: string, ayuda?: string, cargando?: boolean, idControl?: string) {
   const base = useId();
-  const ids = { control: `${base}-c`, ayuda: `${base}-a`, error: `${base}-e`, carga: `${base}-l` };
+  const ids = { control: idControl ?? `${base}-c`, ayuda: `${base}-a`, error: `${base}-e`, carga: `${base}-l` };
   const describedBy =
     [ayuda ? ids.ayuda : null, error ? ids.error : null, cargando ? ids.carga : null].filter(Boolean).join(' ') ||
     undefined;
