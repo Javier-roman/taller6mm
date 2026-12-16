@@ -104,7 +104,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
 <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: región desplazable con nombre; sin foco no se lee con teclado (como Tabla.tsx). -->
 <section class="t6-tabla" aria-labelledby="tabla-lista" tabindex="0">
   <table>
-    <caption id="tabla-lista">{ENTIDADES_INFO[entidad].plural}: {resultado.total} {resultado.total === 1 ? 'resultado' : 'resultados'}</caption>
+    <caption id="tabla-lista">{ENTIDADES_INFO[entidad].plural} (página {resultado.pagina} de {resultado.paginas})</caption>
     <thead>
       <tr>
         {

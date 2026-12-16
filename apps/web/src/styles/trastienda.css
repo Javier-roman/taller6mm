@@ -2,6 +2,9 @@
  * Hoja de la Trastienda. Reutiliza el sistema de diseño (placas, controles, datos) pero con nombre propio: así su chunk no
  * entra en el patrón `sistema.*.css` del presupuesto de /sistema y solo lo cargan las páginas /trastienda*.
  */
+/* Orden de capas igual que global.css: esta hoja puede cargarse antes que la global y, sin esto, `base` (preflight) ganaría a `components`. */
+@layer theme, base, components, utilities;
+
 @import "./sistema.css";
 
 /*
@@ -58,7 +61,8 @@
     font-size: var(--texto-2xl);
     letter-spacing: var(--interletra-rotulo);
     line-height: var(--interlineado-titular);
-    text-transform: uppercase;
+    /* Sin versalitas: es el nombre del registro y no se disfraza (M4A1 sigue siendo M4A1, «Modelo A» sigue siendo «Modelo A»). */
+    overflow-wrap: anywhere;
   }
 
   .tt-sub {

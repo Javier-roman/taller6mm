@@ -19,7 +19,7 @@ const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
 <search>
 <form method="get" action={rutaLista(entidad)} aria-label="Buscar y filtrar">
   <div class="tt-filtros">
-    <Campo etiqueta="Buscar" name="q" type="search" defaultValue={consulta.q} maxLength={80} ayuda="Por nombre o identificador" />
+    <Campo etiqueta="Buscar" name="q" type="search" defaultValue={consulta.q} maxLength={80} placeholder="Nombre o identificador" />
     {
       filtros.map((f) => (
         <Selector
