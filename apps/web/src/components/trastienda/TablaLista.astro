@@ -93,6 +93,7 @@ const COLUMNAS: Record<Entidad, Col[]> = {
   ],
 };
 const columnas = COLUMNAS[entidad];
+const todasDemo = resultado.filas.length > 0 && (resultado.filas as { is_demo: number }[]).every((f) => f.is_demo === 1);
 const filas = resultado.filas;
 const sentido = (orden: string | undefined) =>
   orden && orden === consulta.orden ? (consulta.descendente ? 'descending' : 'ascending') : undefined;
@@ -102,6 +103,7 @@ const nivel = (n: string) => (['T0', 'T1', 'T2', 'T3'].includes(n) ? (n as 'T0' 
 const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
 ---
 
+{todasDemo && <p class="t6-mensaje t6-mensaje--aviso"><span>Todos los resultados de esta página son datos de ejemplo (<code>is_demo</code>).</span></p>}
 <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: región desplazable con nombre; sin foco no se lee con teclado (como Tabla.tsx). -->
 <section class="t6-tabla" aria-labelledby="tabla-lista" tabindex="0">
   <table>
@@ -147,7 +149,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('plataformas', f.id)}>{f.name}</a>
-                  {f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
                   <span class="tt-motivo tt-dato">{f.id}</span>
                 </th>
                 <td>{f.family_name}</td>
@@ -166,7 +168,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('replicas', f.id)}>{f.brand_name} {f.model}</a>
-                  {f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
                   <span class="tt-motivo tt-dato">{f.id}</span>
                 </th>
                 <td><a href={rutaFicha('plataformas', f.platform_id)}>{f.platform_name}</a></td>
@@ -192,7 +194,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('piezas', f.id)}>{f.display_name ?? f.name}</a>
-                  {f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
                   {f.pose_of && <> <Chip>Pose</Chip></>}
                   <span class="tt-motivo tt-dato">{f.id}</span>
                 </th>
@@ -214,7 +216,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('interfaces', f.id)}>{f.name}</a>
-                  {f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
                   <span class="tt-motivo tt-dato">{f.id}</span>
                 </th>
                 <td>{f.kind ?? <span class="tt-sin-dato">Sin dato</span>}</td>
@@ -236,7 +238,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
                   {origen ? <a href={origen}>{f.origen_nombre}</a> : f.origen_nombre}
                   <span class="tt-motivo">{textoSujeto(f.origen_tipo)}</span>
                 </th>
-                <td><a href={rutaFicha('relaciones', idRelacion(f))}>{textoTipoRelacion(f.tipo)}</a>{f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}</td>
+                <td><a href={rutaFicha('relaciones', idRelacion(f))}>{textoTipoRelacion(f.tipo)}</a>{!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}</td>
                 <td>
                   {destino ? <a href={destino}>{f.destino_nombre}</a> : f.destino_nombre}
                   <span class="tt-motivo">{textoSujeto(f.destino_tipo)}</span>
@@ -258,7 +260,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('cotas', f.id)}>{v.etiqueta}</a>
-                  {f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
                   <span class="tt-motivo tt-dato">{f.key}</span>
                 </th>
                 <td>

@@ -134,9 +134,8 @@ test.describe('listas', () => {
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
       'CC BY',
     );
-    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
-      'Ejemplo',
-    );
+    // Todas son de ejemplo: un solo aviso sobre la tabla en vez de un chip por fila.
+    await expect(page.getByText('Todos los resultados de esta página son datos de ejemplo')).toBeVisible();
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo B ${X}` })).toContainText(
       'Sin modelo',
     );

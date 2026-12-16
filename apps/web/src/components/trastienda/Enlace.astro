@@ -9,11 +9,13 @@ interface Props {
 }
 const { url } = Astro.props;
 const seguro = enlaceSeguro(url);
+// Texto corto (host sin «www.» y «/…» si hay ruta); la URL completa va en `title` y en el `href`.
+const corto = seguro ? (() => { const u = new URL(seguro); return `${u.host.replace(/^www\./, '')}${u.pathname.length > 1 || u.search ? '/…' : ''}`; })() : '';
 ---
 
 {
   seguro ? (
-    <a href={seguro} rel="noopener noreferrer nofollow" target="_blank" class="tt-dato">{seguro}<span class="t6-sr"> (se abre en otra pestaña)</span></a>
+    <a href={seguro} title={seguro} rel="noopener noreferrer nofollow" target="_blank">{corto}<span class="t6-sr"> ({seguro}; se abre en otra pestaña)</span></a>
   ) : url ? (
     <span><Chip tono="error">URL no válida</Chip> <span class="tt-dato">{url}</span> <span class="tt-motivo">No es una URL https: se muestra como texto, sin enlace.</span></span>
   ) : null

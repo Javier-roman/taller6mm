@@ -66,5 +66,5 @@ const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === p.level) ?? 
 <Procedencia activos={ficha.activos} />
 <section class="tt-seccion" aria-labelledby="cotas">
   <h2 id="cotas">Cotas</h2>
-  <TablaCotas cotas={ficha.cotas} titulo="Cotas de la pieza" />
+  <TablaCotas demoRegistro={ficha.pieza.is_demo === 1} cotas={ficha.cotas} titulo="Cotas de la pieza" />
 </section>

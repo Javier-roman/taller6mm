@@ -50,5 +50,5 @@ const p = ficha.plataforma;
 />
 <section class="tt-seccion" aria-labelledby="cotas">
   <h2 id="cotas">Cotas</h2>
-  <TablaCotas cotas={ficha.cotas} titulo="Cotas de la plataforma" />
+  <TablaCotas demoRegistro={ficha.plataforma.is_demo === 1} cotas={ficha.cotas} titulo="Cotas de la plataforma" />
 </section>

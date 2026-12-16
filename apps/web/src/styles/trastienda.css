@@ -186,6 +186,22 @@
     color: var(--niebla);
   }
 
+  .tt-vacio {
+    color: var(--niebla);
+  }
+
+  .t6-tabla th[scope="row"] {
+    min-inline-size: calc(var(--espacio-12) * 5);
+  }
+
+  .t6-tabla th[scope="row"] .t6-chip {
+    vertical-align: middle;
+  }
+
+  .t6-tabla .tt-motivo {
+    font-size: var(--texto-s);
+  }
+
   .tt-sin-dato::before {
     content: "";
     display: inline-block;

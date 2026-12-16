@@ -11,8 +11,10 @@ import Enlace from './Enlace.astro';
 interface Props {
   cotas: CotaConId[];
   titulo?: string;
+  /** ¿El registro dueño es de ejemplo? El chip «Ejemplo» solo sale en la cota que NO coincide con su registro (la excepción). */
+  demoRegistro?: boolean;
 }
-const { cotas, titulo = 'Cotas' } = Astro.props;
+const { cotas, titulo = 'Cotas', demoRegistro = false } = Astro.props;
 const filas = cotas.map((c) => ({
   id: c.id,
   demo: c.is_demo === 1,
@@ -61,7 +63,7 @@ const filas = cotas.map((c) => ({
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('cotas', id)}>{v.etiqueta}</a>
-                  {demo && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {demo !== demoRegistro && <> <Chip tono="aviso">{demo ? 'Ejemplo' : 'Dato real'}</Chip></>}
                 </th>
                 <td>
                   {v.conocida ? (
@@ -74,11 +76,11 @@ const filas = cotas.map((c) => ({
                   )}
                 </td>
                 <td><Chip tono={est.tono}>{est.texto}</Chip></td>
-                <td><Chip tono={conf.tono}>{conf.texto}</Chip></td>
-                <td>{fechaLegible(v.consultadaEl) ?? <span class="tt-sin-dato">Sin dato</span>}</td>
+                <td>{v.conocida ? <Chip tono={conf.tono}>{conf.texto}</Chip> : <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
+                <td>{fechaLegible(v.consultadaEl) ?? <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
                 <td>
                   {v.fuentes.length === 0 ? (
-                    <span class="tt-sin-dato">Sin fuente</span>
+                    <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin fuente</span></>
                   ) : (
                     <ul class="tt-lista">{v.fuentes.map((f) => <li><Enlace url={f} /></li>)}</ul>
                   )}

@@ -18,7 +18,10 @@ const conf = etiquetaConfianza(confianza);
 const f = fechaLegible(fecha);
 ---
 
-{est && <Dato etiqueta="Estado de la fuente"><Chip tono={est.tono}>{est.texto}</Chip></Dato>}
+{est && <Dato etiqueta="Estado de la fuente">
+    <Chip tono={est.tono}>{est.texto}</Chip>
+    {estado === 'pending' && url && <span class="tt-motivo">Hay fuente, pero el registro sigue pendiente de verificar del todo (mira las notas).</span>}
+  </Dato>}
 <Dato etiqueta="Fuente" motivo="Este registro no cita ninguna fuente todavía.">
   {url ? <Enlace url={url} /> : <><span class="tt-sin-dato">Sin dato</span><span class="tt-motivo">Este registro no cita ninguna fuente todavía.</span></>}
 </Dato>
