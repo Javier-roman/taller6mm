@@ -1,0 +1,33 @@
+---
+// Un par etiqueta/valor de una ficha (dentro de `<dl class="tt-datos">`). Lo desconocido se dice: «Sin dato» y, si se sabe, el motivo;
+// nunca un hueco ni un valor inventado (principio 2). El texto va como texto (Astro lo escapa); para algo más rico, usa el slot.
+interface Props {
+  etiqueta: string;
+  valor?: string | number | null;
+  /** Por qué falta el dato. */
+  motivo?: string;
+  /** Fuente de datos (identificadores, medidas): tipografía de datos. */
+  datos?: boolean;
+}
+const { etiqueta, valor, motivo, datos = false } = Astro.props;
+const conSlot = Astro.slots.has('default');
+const hay = valor !== undefined && valor !== null && valor !== '';
+---
+
+<div>
+  <dt>{etiqueta}</dt>
+  <dd>
+    {
+      conSlot ? (
+        <slot />
+      ) : hay ? (
+        <span class:list={[datos && 'tt-dato']}>{valor}</span>
+      ) : (
+        <>
+          <span class="tt-sin-dato">Sin dato</span>
+          {motivo && <span class="tt-motivo">{motivo}</span>}
+        </>
+      )
+    }
+  </dd>
+</div>

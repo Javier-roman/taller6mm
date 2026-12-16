@@ -5,6 +5,11 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Fase 2 · T2 de la Trastienda: lectura del catálogo (2026-12-16)
+- `/trastienda/{plataformas,replicas,piezas,interfaces,relaciones,cotas}` y sus fichas: solo lectura, listas con búsqueda, filtros, orden y paginación siempre en SQL (parámetros validados con Zod; lo inválido se ignora con aviso), nivel de fidelidad, publicación (derivada de los activos) y estado de la fuente por separado, `is_demo` marcado, procedencia y licencia de los modelos, cotas con fuente, confianza y fecha (lo pendiente, «sin dato» con motivo) e historial del registro leído de `audit_log` (quién, cuándo y acción; sin IP ni petición).
+- Autorización explícita `exigirLectura` (staff y admin) en cada ruta, límite de ritmo suave por sesión (120 lecturas por minuto y cuenta) y 0 KB de JavaScript de cliente. Las lecturas no se auditan (una fila por visita no aporta seguridad y gasta escrituras).
+- Contrato con T3: el historial busca en `audit_log.entidad` los textos `plataforma`, `replica`, `pieza`, `interfaz`, `relacion` y `cota` (`ENTIDAD_AUDITORIA` en `packages/db/src/trastienda.ts`); las escrituras de T3 deben usar esos mismos.
+
 ### Fase 2 · T1 de la Trastienda: entrada y auditoría (2026-12-15)
 - `/trastienda` solo con sesión: correo + contraseña (scrypt), una cuenta admin creada por `pnpm trastienda:crear-admin`, sin registro abierto; roles `staff` y `admin`. Sesión con cookie `__Host-`/`HttpOnly`/`SameSite=Lax`, CSRF y comprobación de origen, límite de ritmo y bloqueo progresivo, respuestas uniformes. Paquete `@taller6mm/auth` (sin dependencias nuevas).
 - Migración `core` 0006: `staff_users`, `staff_sessions` y `audit_log` de solo añadir (disparadores). El test de cadena de suministro admite solo guardas `RAISE(ABORT)`.

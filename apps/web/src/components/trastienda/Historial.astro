@@ -1,0 +1,61 @@
+---
+// Historial de un registro leído de `audit_log`: quién, cuándo y qué acción. Sin IP ni datos de la petición. El actor se muestra
+// por su correo; si la cuenta ya no existe o no hubo actor, se dice. Hasta que T3 escriba en el catálogo, casi siempre estará vacío.
+
+import type { EntradaHistorial, Relacionado } from '@taller6mm/db/trastienda';
+import { HISTORIAL_MAX } from '@taller6mm/db/trastienda';
+import { fechaLegible } from '../../lib/trastienda-lectura';
+
+interface Props {
+  historial: Relacionado<EntradaHistorial>;
+  usuarioId: string;
+  esAdmin: boolean;
+}
+const { historial, usuarioId, esAdmin } = Astro.props;
+---
+
+<section class="tt-seccion" aria-labelledby="historial">
+  <h2 id="historial">Historial</h2>
+  {
+    historial.filas.length === 0 ? (
+      <p class="t6-mensaje t6-mensaje--desconocido">Sin cambios registrados: nadie ha creado ni modificado este registro desde la Trastienda.</p>
+    ) : (
+      <>
+        <section class="t6-tabla" aria-labelledby="tabla-historial" tabindex="0">
+          <table>
+            <caption id="tabla-historial">Cambios registrados, del más reciente al más antiguo</caption>
+            <thead>
+              <tr>
+                <th scope="col">Cuándo (UTC)</th>
+                <th scope="col">Acción</th>
+                <th scope="col">Quién</th>
+              </tr>
+            </thead>
+            <tbody>
+              {historial.filas.map((h) => (
+                <tr>
+                  <th scope="row"><time datetime={h.cuando}>{fechaLegible(h.cuando)}</time></th>
+                  <td><code>{h.accion}</code></td>
+                  <td>
+                    {h.actor_email ? (
+                      esAdmin || h.actor_id === usuarioId ? h.actor_email : <span class="tt-sin-dato">Otra persona del personal</span>
+                    ) : h.actor_id ? (
+                      <span class="tt-sin-dato">Cuenta que ya no existe</span>
+                    ) : (
+                      <span class="tt-sin-dato">Sin actor (acción del sistema)</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        {historial.total > historial.filas.length && (
+          <p class="tt-resumen">
+            Se muestran las {HISTORIAL_MAX} más recientes de {historial.total} entradas.
+          </p>
+        )}
+      </>
+    )
+  }
+</section>

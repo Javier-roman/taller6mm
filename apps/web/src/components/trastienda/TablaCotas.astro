@@ -1,0 +1,95 @@
+---
+// Cotas de un registro, siempre con su fuente, confianza y fecha. Pasan por `cotaDesdeFila`: una cota pendiente (o una fila que no
+// cumpla las reglas de fuente, confianza y fecha) sale como «Sin dato» con su motivo, jamás con un número (principio 2).
+
+import type { CotaConId } from '@taller6mm/db/trastienda';
+import { cotaDesdeFila } from '@taller6mm/domain';
+import { Chip } from '@taller6mm/ui/componentes';
+import { etiquetaConfianza, etiquetaVerificacion, fechaLegible, rutaFicha } from '../../lib/trastienda-lectura';
+import Enlace from './Enlace.astro';
+
+interface Props {
+  cotas: CotaConId[];
+  titulo?: string;
+  /** ¿El registro dueño es de ejemplo? El chip «Ejemplo» solo sale en la cota que NO coincide con su registro (la excepción). */
+  demoRegistro?: boolean;
+}
+const { cotas, titulo = 'Cotas', demoRegistro = false } = Astro.props;
+const filas = cotas.map((c) => ({
+  id: c.id,
+  demo: c.is_demo === 1,
+  v: cotaDesdeFila({
+    subject_type: c.subject_type,
+    subject_id: c.subject_id,
+    key: c.key,
+    value: c.value,
+    value_min: c.value_min,
+    value_max: c.value_max,
+    unit: c.unit,
+    status: c.status,
+    sources: c.sources,
+    confidence: c.confidence,
+    checked_on: c.checked_on,
+    note: c.note,
+  }),
+}));
+---
+
+<!-- biome-ignore lint/a11y/noNoninteractiveTabindex: región desplazable con nombre; sin foco no se lee con teclado (como Tabla.tsx). -->
+<section class="t6-tabla" aria-labelledby="tabla-cotas" tabindex="0">
+  <table>
+    <caption id="tabla-cotas">{titulo}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Cota</th>
+        <th scope="col">Valor</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Confianza</th>
+        <th scope="col">Comprobada</th>
+        <th scope="col">Fuentes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        filas.length === 0 ? (
+          <tr>
+            <td colspan="6"><p class="t6-mensaje t6-mensaje--desconocido">Este registro no tiene cotas en el catálogo.</p></td>
+          </tr>
+        ) : (
+          filas.map(({ id, v, demo }) => {
+            const est = etiquetaVerificacion(v.estado);
+            const conf = etiquetaConfianza(v.confianza);
+            return (
+              <tr>
+                <th scope="row">
+                  <a href={rutaFicha('cotas', id)}>{v.etiqueta}</a>
+                  {demo !== demoRegistro && <> <Chip tono="aviso">{demo ? 'Ejemplo' : 'Dato real'}</Chip></>}
+                </th>
+                <td>
+                  {v.conocida ? (
+                    <span class="tt-dato">{v.texto}</span>
+                  ) : (
+                    <>
+                      <span class="tt-sin-dato">Sin dato</span>
+                      <span class="tt-motivo">{v.nota ?? 'Pendiente: aún no hay una medida con fuente.'}</span>
+                    </>
+                  )}
+                </td>
+                <td><Chip tono={est.tono}>{est.texto}</Chip></td>
+                <td>{v.conocida ? <Chip tono={conf.tono}>{conf.texto}</Chip> : <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
+                <td>{fechaLegible(v.consultadaEl) ?? <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
+                <td>
+                  {v.fuentes.length === 0 ? (
+                    <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin fuente</span></>
+                  ) : (
+                    <ul class="tt-lista">{v.fuentes.map((f) => <li><Enlace url={f} /></li>)}</ul>
+                  )}
+                </td>
+              </tr>
+            );
+          })
+        )
+      }
+    </tbody>
+  </table>
+</section>

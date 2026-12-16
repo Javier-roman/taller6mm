@@ -1,0 +1,66 @@
+---
+// Formulario de búsqueda, filtros y orden de una lista. Es un `<form method="get">` nativo: funciona sin JavaScript y el estado
+// vive en la URL (se puede copiar y volver con «atrás»). Cambiar cualquier cosa vuelve a la página 1 porque el formulario no
+// envía `pagina`. Los valores no válidos ya los descartó el servidor (leerListado) y se avisa arriba.
+import type { ConsultaLista, Entidad } from '@taller6mm/db/trastienda';
+import { ORDENES, TAMANOS_PAGINA } from '@taller6mm/db/trastienda';
+import { Boton, Campo, Selector } from '@taller6mm/ui/componentes';
+import { type DefinicionFiltro, rutaLista, TEXTO_ORDEN } from '../../lib/trastienda-lectura';
+
+interface Props {
+  entidad: Entidad;
+  consulta: ConsultaLista;
+  filtros: DefinicionFiltro[];
+}
+const { entidad, consulta, filtros } = Astro.props;
+const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
+---
+
+<search>
+<form method="get" action={rutaLista(entidad)} aria-label="Buscar y filtrar">
+  <div class="tt-filtros">
+    <Campo etiqueta="Buscar" name="q" type="search" defaultValue={consulta.q} maxLength={80} placeholder="Nombre o identificador" />
+    {
+      filtros.map((f) => (
+        <Selector
+          etiqueta={f.etiqueta}
+          name={f.nombre}
+          marcador="Todos"
+          opciones={f.opciones.map((o) => ({ valor: o.valor, texto: o.texto }))}
+          defaultValue={consulta.filtros[f.nombre] ?? ''}
+        />
+      ))
+    }
+    <details class="tt-mas">
+      <summary>Orden y paginación</summary>
+      <div class="tt-mas__campos">
+    <Selector
+      etiqueta="Ordenar por"
+      name="orden"
+      opciones={ORDENES[entidad].map((o) => ({ valor: o, texto: TEXTO_ORDEN[o] ?? o }))}
+      defaultValue={consulta.orden}
+    />
+    <Selector
+      etiqueta="Dirección"
+      name="dir"
+      opciones={[
+        { valor: 'asc', texto: 'Ascendente' },
+        { valor: 'desc', texto: 'Descendente' },
+      ]}
+      defaultValue={consulta.descendente ? 'desc' : 'asc'}
+    />
+    <Selector
+      etiqueta="Resultados por página"
+      name="tam"
+      opciones={TAMANOS_PAGINA.map((t) => ({ valor: String(t), texto: String(t) }))}
+      defaultValue={String(consulta.tam)}
+    />
+      </div>
+    </details>
+  </div>
+  <div class="tt-filtros__acciones">
+    <Boton variante="laton" type="submit">Aplicar</Boton>
+    {hayFiltro && <a href={rutaLista(entidad)}>Quitar filtros</a>}
+  </div>
+</form>
+</search>

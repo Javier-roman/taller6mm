@@ -1,0 +1,54 @@
+---
+import type { FichaPlataforma } from '@taller6mm/db/trastienda';
+import { rutaFicha, textoRol } from '../../../lib/trastienda-lectura';
+import BloqueFuente from '../BloqueFuente.astro';
+import Dato from '../Dato.astro';
+import JsonDato from '../JsonDato.astro';
+import Relacionados from '../Relacionados.astro';
+import TablaCotas from '../TablaCotas.astro';
+
+interface Props {
+  ficha: FichaPlataforma;
+}
+const { ficha } = Astro.props;
+const p = ficha.plataforma;
+---
+
+<section class="tt-seccion" aria-labelledby="datos">
+  <h2 id="datos">Datos</h2>
+  <dl class="tt-datos">
+    <Dato etiqueta="Identificador" valor={p.id} datos />
+    <Dato etiqueta="Nombre" valor={p.name} />
+    <Dato etiqueta="Familia" valor={p.family_name} />
+    <Dato etiqueta="Mecanismos"><JsonDato texto={p.mechanisms} /></Dato>
+    <Dato etiqueta="Variantes"><JsonDato texto={p.variants} /></Dato>
+    <Dato etiqueta="Pozo de cargador" motivo="No se ha indicado qué interfaz usa el pozo.">
+      {p.magazine_well_interface_id ? <a href={rutaFicha('interfaces', p.magazine_well_interface_id)}>{p.magazine_well_interface_name}</a> : <span class="tt-sin-dato">Sin dato</span>}
+    </Dato>
+    <BloqueFuente estado={p.status} url={p.source_url} fecha={p.source_checked_on} confianza={p.confidence} />
+    <Dato etiqueta="Notas" valor={p.notes} motivo="Sin notas." />
+  </dl>
+</section>
+<Relacionados
+  id="interfaces"
+  titulo="Interfaces que expone"
+  vacio="No se ha registrado ninguna interfaz para esta plataforma."
+  items={ficha.interfaces.map((i) => ({ href: rutaFicha('interfaces', i.interface_id), texto: i.interface_name, detalle: i.note ?? (i.role ? textoRol(i.role) : null) }))}
+/>
+<Relacionados
+  id="replicas"
+  titulo="Réplicas"
+  vacio="Todavía no hay réplicas de esta plataforma."
+  total={ficha.replicas.total}
+  items={ficha.replicas.filas.map((r) => ({ href: rutaFicha('replicas', r.id), texto: `${r.brand_name} ${r.model}`, detalle: `Fidelidad ${r.level}` }))}
+/>
+<Relacionados
+  id="marcas"
+  titulo="Fabricantes conocidos"
+  vacio="Sin fabricantes registrados."
+  items={ficha.marcas.map((m) => ({ href: null, texto: m.nombre }))}
+/>
+<section class="tt-seccion" aria-labelledby="cotas">
+  <h2 id="cotas">Cotas</h2>
+  <TablaCotas demoRegistro={ficha.plataforma.is_demo === 1} cotas={ficha.cotas} titulo="Cotas de la plataforma" />
+</section>

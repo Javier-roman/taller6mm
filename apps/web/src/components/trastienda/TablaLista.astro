@@ -1,0 +1,281 @@
+---
+// Tabla de una lista del catálogo (T2). Una sola tabla accesible (`caption`, cabeceras con `scope`, primera columna como
+// cabecera de fila y región enfocable con teclado). Las cabeceras ordenables son enlaces con `aria-sort`. Cada columna dice la
+// verdad de su dato: el nivel de fidelidad (T0–T3) y la publicación (derivada de los activos) van separados del estado de la
+// fuente; los datos de ejemplo (`is_demo`) llevan siempre su marca.
+import type {
+  ConsultaLista,
+  Entidad,
+  FilaCota,
+  FilaInterfaz,
+  FilaPieza,
+  FilaPlataforma,
+  FilaRelacion,
+  FilaReplica,
+  Pagina,
+} from '@taller6mm/db/trastienda';
+import { idRelacion } from '@taller6mm/db/trastienda';
+import { cotaDesdeFila } from '@taller6mm/domain';
+import { Chip, InsigniaFidelidad } from '@taller6mm/ui/componentes';
+import {
+  ENTIDADES_INFO,
+  enlaceSeguro,
+  etiquetaConfianza,
+  etiquetaLicencia,
+  etiquetaPublicacion,
+  etiquetaVerificacion,
+  fechaLegible,
+  rutaDeSujeto,
+  rutaFicha,
+  textoRol,
+  textoSujeto,
+  textoTipoPieza,
+  textoTipoRelacion,
+  urlLista,
+} from '../../lib/trastienda-lectura';
+
+interface Props {
+  entidad: Entidad;
+  consulta: ConsultaLista;
+  resultado: Pagina<unknown>;
+}
+const { entidad, consulta, resultado } = Astro.props;
+
+interface Col {
+  titulo: string;
+  orden?: string;
+}
+const COLUMNAS: Record<Entidad, Col[]> = {
+  plataformas: [
+    { titulo: 'Plataforma', orden: 'nombre' },
+    { titulo: 'Familia', orden: 'familia' },
+    { titulo: 'Fuente', orden: 'verificacion' },
+    { titulo: 'Réplicas', orden: 'replicas' },
+    { titulo: 'Comprobada' },
+  ],
+  replicas: [
+    { titulo: 'Réplica', orden: 'nombre' },
+    { titulo: 'Plataforma', orden: 'plataforma' },
+    { titulo: 'Fidelidad', orden: 'nivel' },
+    { titulo: 'Publicación', orden: 'publicacion' },
+    { titulo: 'Licencias' },
+    { titulo: 'Fuente' },
+  ],
+  piezas: [
+    { titulo: 'Pieza', orden: 'nombre' },
+    { titulo: 'Tipo', orden: 'tipo' },
+    { titulo: 'Marca', orden: 'marca' },
+    { titulo: 'Familia', orden: 'familia' },
+    { titulo: 'Fidelidad', orden: 'nivel' },
+    { titulo: 'Publicación', orden: 'publicacion' },
+  ],
+  interfaces: [
+    { titulo: 'Interfaz', orden: 'nombre' },
+    { titulo: 'Tipo', orden: 'tipo' },
+    { titulo: 'Fuente', orden: 'verificacion' },
+    { titulo: 'Confianza' },
+    { titulo: 'Usos', orden: 'usos' },
+  ],
+  relaciones: [
+    { titulo: 'Origen', orden: 'origen' },
+    { titulo: 'Tipo', orden: 'tipo' },
+    { titulo: 'Destino', orden: 'destino' },
+    { titulo: 'Rol' },
+    { titulo: 'Matiz' },
+  ],
+  cotas: [
+    { titulo: 'Cota', orden: 'clave' },
+    { titulo: 'Sujeto', orden: 'sujeto' },
+    { titulo: 'Valor' },
+    { titulo: 'Estado', orden: 'estado' },
+    { titulo: 'Confianza' },
+    { titulo: 'Comprobada', orden: 'fecha' },
+  ],
+};
+const columnas = COLUMNAS[entidad];
+const todasDemo = resultado.filas.length > 0 && (resultado.filas as { is_demo: number }[]).every((f) => f.is_demo === 1);
+const filas = resultado.filas;
+const sentido = (orden: string | undefined) =>
+  orden && orden === consulta.orden ? (consulta.descendente ? 'descending' : 'ascending') : undefined;
+const hrefOrden = (orden: string) =>
+  urlLista(entidad, consulta, orden === consulta.orden ? { dir: consulta.descendente ? null : 'desc' } : { orden, dir: null });
+const nivel = (n: string) => (['T0', 'T1', 'T2', 'T3'].includes(n) ? (n as 'T0' | 'T1' | 'T2' | 'T3') : null);
+const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
+---
+
+{todasDemo && <p class="t6-mensaje t6-mensaje--aviso"><span>Todos los resultados de esta página son datos de ejemplo (<code>is_demo</code>).</span></p>}
+<!-- biome-ignore lint/a11y/noNoninteractiveTabindex: región desplazable con nombre; sin foco no se lee con teclado (como Tabla.tsx). -->
+<section class="t6-tabla" aria-labelledby="tabla-lista" tabindex="0">
+  <table>
+    <caption id="tabla-lista">{ENTIDADES_INFO[entidad].plural} (página {resultado.pagina} de {resultado.paginas})</caption>
+    <thead>
+      <tr>
+        {
+          columnas.map((c) => (
+            <th scope="col" aria-sort={sentido(c.orden)}>
+              {c.orden ? (
+                <a class="tt-orden" href={hrefOrden(c.orden)}>
+                  {c.titulo}
+                  <span class="t6-sr">{sentido(c.orden) === 'ascending' ? ' (orden ascendente; pulsa para invertir)' : sentido(c.orden) === 'descending' ? ' (orden descendente; pulsa para invertir)' : ' (pulsa para ordenar)'}</span>
+                  <span aria-hidden="true">{sentido(c.orden) === 'ascending' ? ' ↑' : sentido(c.orden) === 'descending' ? ' ↓' : ''}</span>
+                </a>
+              ) : (
+                c.titulo
+              )}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        filas.length === 0 && (
+          <tr>
+            <td colspan={columnas.length}>
+              <p class="t6-mensaje t6-mensaje--desconocido">
+                {resultado.total > 0
+                  ? `No hay página ${consulta.pagina}: con estos filtros solo hay ${resultado.paginas}.`
+                  : 'Ningún registro cumple estos filtros. Prueba a quitar alguno o a cambiar el texto.'}
+              </p>
+            </td>
+          </tr>
+        )
+      }
+      {
+        entidad === 'plataformas' &&
+          (filas as FilaPlataforma[]).map((f) => {
+            const e = etiquetaVerificacion(f.status);
+            return (
+              <tr>
+                <th scope="row">
+                  <a href={rutaFicha('plataformas', f.id)}>{f.name}</a>
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  <span class="tt-motivo tt-dato">{f.id}</span>
+                </th>
+                <td>{f.family_name}</td>
+                <td><Chip tono={e.tono}>{e.texto}</Chip></td>
+                <td class="tt-dato">{f.n_replicas}</td>
+                <td>{fechaLegible(f.source_checked_on) ?? <span class="tt-sin-dato">Sin dato</span>}</td>
+              </tr>
+            );
+          })
+      }
+      {
+        entidad === 'replicas' &&
+          (filas as FilaReplica[]).map((f) => {
+            const p = etiquetaPublicacion(f.publication);
+            return (
+              <tr>
+                <th scope="row">
+                  <a href={rutaFicha('replicas', f.id)}>{f.brand_name} {f.model}</a>
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  <span class="tt-motivo tt-dato">{f.id}</span>
+                </th>
+                <td><a href={rutaFicha('plataformas', f.platform_id)}>{f.platform_name}</a></td>
+                <td><InsigniaFidelidad nivel={nivel(f.level)} compacta /></td>
+                <td><Chip tono={p.tono}>{p.texto}</Chip></td>
+                <td>
+                  {lic(f.licenses).length === 0 ? (
+                    <span class="tt-sin-dato">Sin modelos</span>
+                  ) : (
+                    <span class="tt-estados">{lic(f.licenses).map((l) => { const x = etiquetaLicencia(l); return <Chip tono={x.tono}>{x.texto}</Chip>; })}</span>
+                  )}
+                </td>
+                <td>{enlaceSeguro(f.source_url) ? <>Citada{f.source_checked_on ? `, ${fechaLegible(f.source_checked_on)}` : ''}</> : f.source_url ? <Chip tono="error">URL no válida</Chip> : <span class="tt-sin-dato">Sin fuente</span>}</td>
+              </tr>
+            );
+          })
+      }
+      {
+        entidad === 'piezas' &&
+          (filas as FilaPieza[]).map((f) => {
+            const p = etiquetaPublicacion(f.publication);
+            return (
+              <tr>
+                <th scope="row">
+                  <a href={rutaFicha('piezas', f.id)}>{f.display_name ?? f.name}</a>
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  {f.pose_of && <> <Chip>Pose</Chip></>}
+                  <span class="tt-motivo tt-dato">{f.id}</span>
+                </th>
+                <td>{textoTipoPieza(f.kind)}</td>
+                <td>{f.brand_name ?? <span class="tt-sin-dato">Sin marca</span>}</td>
+                <td>{f.family_name ?? <span class="tt-sin-dato">Sin familia</span>}</td>
+                <td><InsigniaFidelidad nivel={nivel(f.level)} compacta /></td>
+                <td><Chip tono={p.tono}>{p.texto}</Chip></td>
+              </tr>
+            );
+          })
+      }
+      {
+        entidad === 'interfaces' &&
+          (filas as FilaInterfaz[]).map((f) => {
+            const e = etiquetaVerificacion(f.status);
+            const c = etiquetaConfianza(f.confidence);
+            return (
+              <tr>
+                <th scope="row">
+                  <a href={rutaFicha('interfaces', f.id)}>{f.name}</a>
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  <span class="tt-motivo tt-dato">{f.id}</span>
+                </th>
+                <td>{f.kind ?? <span class="tt-sin-dato">Sin dato</span>}</td>
+                <td><Chip tono={e.tono}>{e.texto}</Chip></td>
+                <td><Chip tono={c.tono}>{c.texto}</Chip></td>
+                <td class="tt-dato">{f.n_usos}</td>
+              </tr>
+            );
+          })
+      }
+      {
+        entidad === 'relaciones' &&
+          (filas as FilaRelacion[]).map((f) => {
+            const origen = rutaDeSujeto(f.origen_tipo, f.origen_id);
+            const destino = rutaDeSujeto(f.destino_tipo, f.destino_id);
+            return (
+              <tr>
+                <th scope="row">
+                  {origen ? <a href={origen}>{f.origen_nombre}</a> : f.origen_nombre}
+                  <span class="tt-motivo">{textoSujeto(f.origen_tipo)}</span>
+                </th>
+                <td><a href={rutaFicha('relaciones', idRelacion(f))}>{textoTipoRelacion(f.tipo)}</a>{!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}</td>
+                <td>
+                  {destino ? <a href={destino}>{f.destino_nombre}</a> : f.destino_nombre}
+                  <span class="tt-motivo">{textoSujeto(f.destino_tipo)}</span>
+                </td>
+                <td>{f.rol ? textoRol(f.rol) : <span class="tt-sin-dato">No aplica</span>}</td>
+                <td>{f.nota ?? <span class="tt-sin-dato">Sin matiz</span>}</td>
+              </tr>
+            );
+          })
+      }
+      {
+        entidad === 'cotas' &&
+          (filas as FilaCota[]).map((f) => {
+            const v = cotaDesdeFila(f);
+            const e = etiquetaVerificacion(v.estado);
+            const c = etiquetaConfianza(v.confianza);
+            const sujeto = rutaDeSujeto(f.subject_type, f.subject_id);
+            return (
+              <tr>
+                <th scope="row">
+                  <a href={rutaFicha('cotas', f.id)}>{v.etiqueta}</a>
+                  {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Ejemplo</Chip></>}
+                  <span class="tt-motivo tt-dato">{f.key}</span>
+                </th>
+                <td>
+                  {sujeto ? <a href={sujeto}>{f.subject_name ?? f.subject_id}</a> : (f.subject_name ?? f.subject_id)}
+                  <span class="tt-motivo">{textoSujeto(f.subject_type)}</span>
+                </td>
+                <td>{v.conocida ? <span class="tt-dato">{v.texto}</span> : <span class="tt-sin-dato">Sin dato</span>}</td>
+                <td><Chip tono={e.tono}>{e.texto}</Chip></td>
+                <td><Chip tono={c.tono}>{c.texto}</Chip></td>
+                <td>{fechaLegible(v.consultadaEl) ?? <span class="tt-sin-dato">Sin dato</span>}</td>
+              </tr>
+            );
+          })
+      }
+    </tbody>
+  </table>
+</section>
+{(entidad === 'replicas' || entidad === 'piezas') && <p class="tt-resumen">Publicación: se deriva de los modelos (manda el más abierto) y no se edita aquí.</p>}

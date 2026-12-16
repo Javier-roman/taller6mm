@@ -44,10 +44,12 @@ y un disparador impide `UPDATE` y `DELETE` sobre la tabla. Sin borrados reales e
 | # | Rebanada | Contenido | Revisión |
 |---|---|---|---|
 | T1 ✅ | Entrada y auditoría | Correo + contraseña propios (scrypt), cuenta admin por script, roles, `audit_log` con disparadores, cascarón `/trastienda` con «quién soy» y cierre de sesión | `revisor-seguridad` |
-| T2 | Lectura | Listas y fichas de lectura de las seis entidades, con historial | `critico-diseno` |
+| T2 ✅ | Lectura | Listas y fichas de lectura de las seis entidades, con historial | `critico-diseno` |
 | T3 | Edición del catálogo | Crear y editar plataformas, piezas e interfaces; cotas con fuente obligatoria; baja lógica | `revisor-seguridad`, `revisor-fidelidad` |
 | T4 | Réplicas y assets | Alta de réplicas, estado «solo preview» o «pública», lista de procedencia, atribución CC | `revisor-fidelidad` |
 | T5 | Visor de auditoría y reindexado | Búsqueda en `audit_log`, reconstrucción del índice, exportación | `auditor-rendimiento` |
+
+**T2 (16-12-2026):** listas y fichas de solo lectura de las seis entidades (las «relaciones» son la unión de las cuatro tablas puente). Decisiones: no se audita la lectura (denegaciones ya se auditan, y una fila por visita gasta la cuota de escrituras sin ganar seguridad); freno de lectura de 120 por minuto y cuenta; la «publicación» de réplicas y piezas se deriva del mejor estado de sus activos y se muestra aparte del estado de la fuente; el historial solo expone quién, cuándo y acción. Contrato con T3: `audit_log.entidad` = `plataforma|replica|pieza|interfaz|relacion|cota` (`ENTIDAD_AUDITORIA`); el id de una relación en la auditoría es `tipo~origen~destino~rol`. Lista de contraseñas comunes de T1: no ampliada (sin fuente con licencia verificada por registro; queda para cuando haya más personal).
 
 Orden recomendado: T1 → T2 → T3 → T4 → T5. Al acabar, informe de la Fase 2.
 

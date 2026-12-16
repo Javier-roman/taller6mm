@@ -1,0 +1,35 @@
+---
+// Lista de registros relacionados con enlace (cada uno con su ficha). Si hay más de los que caben, lo dice con el total.
+interface Item {
+  href: string | null;
+  texto: string;
+  detalle?: string | null;
+}
+interface Props {
+  id: string;
+  titulo: string;
+  items: Item[];
+  total?: number;
+  vacio: string;
+}
+const { id, titulo, items, total = items.length, vacio } = Astro.props;
+---
+
+<section class="tt-seccion" aria-labelledby={id}>
+  <h2 id={id}>{titulo} ({total})</h2>
+  {
+    items.length === 0 ? (
+      <p class="t6-mensaje t6-mensaje--desconocido">{vacio}</p>
+    ) : (
+      <ul class="tt-lista">
+        {items.map((i) => (
+          <li>
+            {i.href ? <a href={i.href}>{i.texto}</a> : i.texto}
+            {i.detalle && <span class="tt-motivo">{i.detalle}</span>}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {total > items.length && <p class="tt-resumen">Se muestran {items.length} de {total}.</p>}
+</section>

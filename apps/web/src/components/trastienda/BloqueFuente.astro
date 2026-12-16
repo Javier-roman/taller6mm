@@ -1,0 +1,29 @@
+---
+// Fuente, confianza y fecha de comprobación de un registro (plataformas, interfaces, réplicas). Si falta, lo dice con el motivo.
+import { Chip } from '@taller6mm/ui/componentes';
+import { etiquetaConfianza, etiquetaVerificacion, fechaLegible } from '../../lib/trastienda-lectura';
+import Dato from './Dato.astro';
+import Enlace from './Enlace.astro';
+
+interface Props {
+  estado?: string | null;
+  url: string | null;
+  fecha: string | null;
+  confianza?: string | null;
+  conConfianza?: boolean;
+}
+const { estado, url, fecha, confianza, conConfianza = true } = Astro.props;
+const est = estado ? etiquetaVerificacion(estado) : null;
+const conf = etiquetaConfianza(confianza);
+const f = fechaLegible(fecha);
+---
+
+{est && <Dato etiqueta="Estado de la fuente">
+    <Chip tono={est.tono}>{est.texto}</Chip>
+    {estado === 'pending' && url && <span class="tt-motivo">Hay fuente, pero el registro sigue pendiente de verificar del todo (mira las notas).</span>}
+  </Dato>}
+<Dato etiqueta="Fuente" motivo="Este registro no cita ninguna fuente todavía.">
+  {url ? <Enlace url={url} /> : <><span class="tt-sin-dato">Sin dato</span><span class="tt-motivo">Este registro no cita ninguna fuente todavía.</span></>}
+</Dato>
+{conConfianza && <Dato etiqueta="Confianza"><Chip tono={conf.tono}>{conf.texto}</Chip></Dato>}
+<Dato etiqueta="Comprobada el" valor={f} motivo="Nadie ha anotado cuándo se comprobó la fuente." />

@@ -115,7 +115,8 @@ export type NombreLimite =
   | 'sitemap'
   | 'trastienda-login'
   | 'trastienda-cuenta'
-  | 'trastienda-denegaciones';
+  | 'trastienda-denegaciones'
+  | 'trastienda-lectura';
 /** 60 búsquedas por minuto y cliente (con caché y SQL acotado, cada una cuesta pocas lecturas); 120 fichas; 10 sitemaps. */
 export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   busqueda: { limite: 60, duracionMs: 60_000 },
@@ -127,6 +128,9 @@ export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   // Por correo: más holgado que por IP, para que una sola IP no mantenga fuera al admin; el freno real de la cuenta es el bloqueo progresivo.
   'trastienda-cuenta': { limite: 30, duracionMs: 15 * 60_000 },
   'trastienda-denegaciones': { limite: 30, duracionMs: 15 * 60_000 },
+  // Lectura de la Trastienda (T2): freno suave por sesión. 120 páginas por minuto (por cuenta, no por sesión: abrir varias sesiones no multiplica el cupo) es mucho más de lo que lee una persona y corta un
+  // script que recorra el catálogo entero con una cookie robada.
+  'trastienda-lectura': { limite: 120, duracionMs: 60_000 },
 };
 export const limiteBusqueda = new LimiteDeRitmo(VENTANAS.busqueda);
 export const limiteFichas = new LimiteDeRitmo(VENTANAS.fichas);
@@ -138,6 +142,7 @@ const EN_MEMORIA: Readonly<Record<NombreLimite, LimiteDeRitmo>> = {
   'trastienda-login': new LimiteDeRitmo(VENTANAS['trastienda-login']),
   'trastienda-cuenta': new LimiteDeRitmo(VENTANAS['trastienda-cuenta']),
   'trastienda-denegaciones': new LimiteDeRitmo(VENTANAS['trastienda-denegaciones']),
+  'trastienda-lectura': new LimiteDeRitmo(VENTANAS['trastienda-lectura']),
 };
 
 /** Contador en memoria de un límite por nombre (el que usa Cloudflare para la Trastienda, que no pasa por `nombreLimiteDeRuta`). */

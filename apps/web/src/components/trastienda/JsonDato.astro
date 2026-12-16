@@ -1,0 +1,25 @@
+---
+// Una columna JSON (mecanismos, variantes, parámetros) como lista legible y escapada; nunca como HTML.
+import { jsonLegible } from '../../lib/trastienda-lectura';
+
+interface Props {
+  texto: string | null | undefined;
+  vacio?: string;
+}
+const { texto, vacio = 'Sin dato' } = Astro.props;
+const v = jsonLegible(texto);
+---
+
+{
+  v === null ? (
+    <span class="tt-sin-dato">{vacio}</span>
+  ) : typeof v === 'string' ? (
+    <span class="tt-dato">{v}</span>
+  ) : (
+    <ul class="tt-lista">
+      {v.map((p) => (
+        <li><span class="tt-dato">{/^\d+$/.test(p.clave) ? '' : `${p.clave}: `}{p.valor}</span></li>
+      ))}
+    </ul>
+  )
+}

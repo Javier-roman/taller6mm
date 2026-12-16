@@ -1,0 +1,57 @@
+---
+import type { FichaCota } from '@taller6mm/db/trastienda';
+import { cotaDesdeFila } from '@taller6mm/domain';
+import { Chip } from '@taller6mm/ui/componentes';
+import { etiquetaConfianza, etiquetaVerificacion, fechaLegible, rutaDeSujeto, textoSujeto, textoUnidad } from '../../../lib/trastienda-lectura';
+import Dato from '../Dato.astro';
+import Enlace from '../Enlace.astro';
+
+interface Props {
+  ficha: FichaCota;
+}
+const { ficha } = Astro.props;
+const c = ficha.cota;
+const v = cotaDesdeFila(c);
+const est = etiquetaVerificacion(v.estado);
+const conf = etiquetaConfianza(v.confianza);
+const sujeto = rutaDeSujeto(c.subject_type, c.subject_id);
+---
+
+<section class="tt-seccion" aria-labelledby="datos">
+  <h2 id="datos">Datos</h2>
+  <dl class="tt-datos">
+    <Dato etiqueta="Cota" valor={v.etiqueta} />
+    <Dato etiqueta="Clave" valor={c.key} datos />
+    <Dato etiqueta="Sujeto">
+      {sujeto ? <a href={sujeto}>{ficha.sujeto_nombre ?? c.subject_id}</a> : (ficha.sujeto_nombre ?? c.subject_id)}
+      <span class="tt-motivo">{textoSujeto(c.subject_type)} · <span class="tt-dato">{c.subject_id}</span></span>
+    </Dato>
+    <Dato etiqueta="Valor">
+      {
+        v.conocida ? (
+          <span class="tt-dato">{v.texto}</span>
+        ) : (
+          <>
+            <span class="tt-sin-dato">Sin dato</span>
+            <span class="tt-motivo">{v.nota ?? 'Pendiente: aún no hay una medida con fuente.'}</span>
+          </>
+        )
+      }
+    </Dato>
+    <Dato etiqueta="Unidad" valor={textoUnidad(c.unit)} />
+    <Dato etiqueta="Estado"><Chip tono={est.tono}>{est.texto}</Chip></Dato>
+    <Dato etiqueta="Confianza"><Chip tono={conf.tono}>{conf.texto}</Chip></Dato>
+    <Dato etiqueta="Comprobada el" valor={fechaLegible(v.consultadaEl)} motivo="Sin fecha: una cota sin comprobar no es un dato." />
+    <Dato etiqueta="Fuentes">
+      {
+        v.fuentes.length === 0 ? (
+          <><span class="tt-sin-dato">Sin fuente</span><span class="tt-motivo">Sin fuente no hay valor: la cota queda pendiente.</span></>
+        ) : (
+          <ul class="tt-lista">{v.fuentes.map((f) => <li><Enlace url={f} /></li>)}</ul>
+        )
+      }
+    </Dato>
+    <Dato etiqueta="Nota" valor={c.note} motivo="Sin nota." />
+    <Dato etiqueta="Datos de ejemplo" valor={c.is_demo === 1 ? 'Sí (is_demo)' : 'No'} />
+  </dl>
+</section>
