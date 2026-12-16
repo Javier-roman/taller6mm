@@ -5,6 +5,12 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
+- Alta, edición, baja lógica y restauración de interfaces; alta, edición y «marcar sin dato» de cotas (de interfaces y plataformas). Una cota se guarda con fuente `https`, confianza y fecha de comprobación no futura, o queda sin dato con su motivo. Formularios que funcionan sin JavaScript (POST + redirección con aviso), errores atados a su campo con resumen enlazado, pantalla propia de confirmación para la baja, 0 KB de JS de cliente.
+- Escritura segura reutilizable: `exigirEscritura`, CSRF y origen, freno de 30 escrituras por minuto y cuenta (falla cerrado), Zod estricto (NFC, límites, campos desconocidos rechazados), concurrencia optimista por `version` y errores sin detalles internos. `CUERPO_MAX` de la Trastienda sube de 8 a 32 KB.
+- Cada cambio y su fila de `audit_log` (antes y después, actor, hash de IP con sal diaria, petición) van en el mismo lote y condicionados a la misma versión; un conflicto no deja auditoría. Reindexado de búsqueda con marca `reindex_pending` en la misma transacción (reintentable) e invalidación de la caché de filtros de 60 s.
+- Migración `core` 0007 (aditiva): `version`, `updated_at` y `deleted_at` en `interfaces`, `version` y `updated_at` en `dimensions` y tabla `reindex_pending`. Las consultas públicas ignoran las interfaces dadas de baja. Runbook `docs/runbooks/trastienda-edicion.md`.
+
 ### Fase 2 · T2 de la Trastienda: lectura del catálogo (2026-12-16)
 - `/trastienda/{plataformas,replicas,piezas,interfaces,relaciones,cotas}` y sus fichas: solo lectura, listas con búsqueda, filtros, orden y paginación siempre en SQL (parámetros validados con Zod; lo inválido se ignora con aviso), nivel de fidelidad, publicación (derivada de los activos) y estado de la fuente por separado, `is_demo` marcado, procedencia y licencia de los modelos, cotas con fuente, confianza y fecha (lo pendiente, «sin dato» con motivo) e historial del registro leído de `audit_log` (quién, cuándo y acción; sin IP ni petición).
 - Autorización explícita `exigirLectura` (staff y admin) en cada ruta, límite de ritmo suave por sesión (120 lecturas por minuto y cuenta) y 0 KB de JavaScript de cliente. Las lecturas no se auditan (una fila por visita no aporta seguridad y gasta escrituras).
