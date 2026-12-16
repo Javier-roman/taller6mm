@@ -95,17 +95,17 @@ test.describe('listas', () => {
     await page.goto(`/trastienda/plataformas?q=${X}&tam=25`);
     await expect(page.getByRole('heading', { level: 1, name: 'Plataformas' })).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'resultados' })).toContainText('60');
-    await expect(page.locator('#tabla-lista tbody tr')).toHaveCount(25);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(25);
     await expect(page.getByText('Página 1 de 3')).toBeVisible();
     await page.getByRole('link', { name: 'Siguiente' }).click();
     await expect(page).toHaveURL(/pagina=2/);
     await page.getByRole('link', { name: 'Última' }).click();
-    await expect(page.locator('#tabla-lista tbody tr')).toHaveCount(10);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(10);
     await expect(page.getByText('Página 3 de 3')).toBeVisible();
     await expect(page.locator('[aria-disabled="true"]', { hasText: 'Siguiente' })).toBeVisible();
     // Orden descendente por nombre: el primero es la plataforma 59 (los números van con ceros).
-    await page.goto(`/trastienda/plataformas?q=${X}&orden=id&dir=desc`);
-    await expect(page.locator('#tabla-lista tbody tr').first()).toContainText(id('plat-59'));
+    await page.goto(`/trastienda/plataformas?q=${X}&orden=nombre&dir=desc`);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr').first()).toContainText(id('plat-59'));
     await expect(page.locator('th[aria-sort="descending"]')).toHaveCount(1);
   });
 
@@ -114,15 +114,23 @@ test.describe('listas', () => {
   }) => {
     await entrar(page);
     await page.goto(`/trastienda/replicas?q=${X}`);
-    await expect(page.locator('#tabla-lista tbody tr')).toHaveCount(2);
-    await expect(page.locator('#tabla-lista tbody tr', { hasText: `Modelo A ${X}` })).toContainText('Solo preview');
-    await expect(page.locator('#tabla-lista tbody tr', { hasText: `Modelo A ${X}` })).toContainText('CC BY');
-    await expect(page.locator('#tabla-lista tbody tr', { hasText: `Modelo A ${X}` })).toContainText('Ejemplo');
-    await expect(page.locator('#tabla-lista tbody tr', { hasText: `Modelo B ${X}` })).toContainText('Sin modelo');
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(2);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
+      'Solo preview',
+    );
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
+      'CC BY',
+    );
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
+      'Ejemplo',
+    );
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo B ${X}` })).toContainText(
+      'Sin modelo',
+    );
     await page.goto(`/trastienda/replicas?q=${X}&publicacion=sin-modelo`);
-    await expect(page.locator('#tabla-lista tbody tr')).toHaveCount(1);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(1);
     await page.goto(`/trastienda/replicas?q=${X}&nivel=T1&marca=${id('marca-a')}`);
-    await expect(page.locator('#tabla-lista tbody tr')).toHaveCount(1);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(1);
     await page.goto(`/trastienda/replicas?q=${X}&demo=no`);
     await expect(page.getByText('Ningún registro cumple estos filtros')).toBeVisible();
   });
@@ -137,7 +145,7 @@ test.describe('listas', () => {
     for (const e of ENTIDADES) {
       const r = await page.goto(`/trastienda/${e}`);
       expect(r?.status(), e).toBe(200);
-      await expect(page.locator('#tabla-lista')).toBeVisible();
+      await expect(page.locator('[aria-labelledby="tabla-lista"]')).toBeVisible();
       expect((await axe(page)).violations, e).toEqual([]);
     }
     expect(errores).toEqual([]);
@@ -154,7 +162,7 @@ test.describe('listas', () => {
     await expect(page.getByText('Se han ignorado algunos parámetros de la URL')).toBeVisible();
     await expect(page.getByText('«zzz» no existe')).toBeVisible();
     await expect(page.getByText('viene repetido')).toBeVisible();
-    await expect(page.locator('#tabla-lista')).toBeVisible();
+    await expect(page.locator('[aria-labelledby="tabla-lista"]')).toBeVisible();
     expect(aviso).toBeDefined();
     expect((await axe(page)).violations).toEqual([]);
   });
@@ -164,18 +172,18 @@ test.describe('listas', () => {
     await page.goto(`/trastienda/plataformas?q=${X}&pagina=99`);
     await expect(page.getByText('No hay página 99').first()).toBeVisible();
     await page.getByRole('link', { name: 'Ir a la última' }).click();
-    await expect(page.locator('#tabla-lista tbody tr')).toHaveCount(10);
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(10);
   });
 
   test('teclado: buscar y filtrar con Tab y Enter, y el foco siempre se ve', async ({ page }) => {
     await entrar(page);
     await page.goto('/trastienda/plataformas');
-    await page.getByLabel('Buscar').focus();
+    await page.getByRole('searchbox', { name: 'Buscar' }).focus();
     await page.keyboard.type(X);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`q=${X}`));
     await expect(page.getByRole('status').filter({ hasText: 'resultados' })).toContainText('60');
-    await page.getByLabel('Buscar').focus();
+    await page.getByRole('searchbox', { name: 'Buscar' }).focus();
     for (let i = 0; i < 6; i++) await page.keyboard.press('Tab'); // Familia, Estado de la fuente, Datos de ejemplo, Orden, Dirección, Tamaño
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Aplicar' })).toBeFocused();
@@ -210,7 +218,7 @@ test.describe('fichas', () => {
     await page.goto(`/trastienda/replicas/${id('rep-a')}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(`Modelo A ${X}`);
     // Cota pendiente: «Sin dato» y su motivo; ningún número.
-    const cota = page.locator('#tabla-cotas tbody tr', { hasText: 'Peso' });
+    const cota = page.locator('[aria-labelledby="tabla-cotas"] tbody tr', { hasText: 'Peso' });
     await expect(cota).toContainText('Sin dato');
     await expect(cota).toContainText('Sin medir todavía');
     expect(await cota.textContent()).not.toMatch(/\d+\s*mm/);
@@ -221,7 +229,7 @@ test.describe('fichas', () => {
     await expect(page.getByText('Autor de ejemplo, CC BY 4.0')).toBeVisible();
     await expect(page.getByText('Sin revisar')).toBeVisible();
     // Historial: quién (correo o «ya no existe»), cuándo y acción; sin IP ni request id.
-    const filas = page.locator('#tabla-historial tbody tr');
+    const filas = page.locator('[aria-labelledby="tabla-historial"] tbody tr');
     await expect(filas).toHaveCount(3);
     await expect(filas.first()).toContainText('catalogo.editar');
     await expect(filas.first()).toContainText('Cuenta que ya no existe');
@@ -237,7 +245,7 @@ test.describe('fichas', () => {
   }) => {
     await entrar(page);
     await page.goto(`/trastienda/interfaces/${id('rail')}`);
-    const cota = page.locator('#tabla-cotas tbody tr', { hasText: 'ancho' });
+    const cota = page.locator('[aria-labelledby="tabla-cotas"] tbody tr', { hasText: 'ancho' });
     await expect(cota).toContainText('21,2');
     await expect(cota).toContainText('Verificado');
     await expect(cota).toContainText('Alta');
@@ -251,13 +259,13 @@ test.describe('fichas', () => {
   test('relación y cota tienen su ficha', async ({ page }) => {
     await entrar(page);
     await page.goto(`/trastienda/relaciones?q=${X}`);
-    const fila = page.locator('#tabla-lista tbody tr', { hasText: 'Pieza → interfaz' });
+    const fila = page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: 'Pieza → interfaz' });
     await expect(fila).toHaveCount(1);
     await fila.getByRole('link', { name: 'Pieza → interfaz' }).click();
     await expect(page.getByText('Requiere').first()).toBeVisible();
     await expect(page.getByText('La relación en sí no guarda fuente propia')).toBeVisible();
     await page.goto(`/trastienda/cotas?q=${X}&verificacion=pending`);
-    await page.locator('#tabla-lista tbody tr').first().getByRole('link').first().click();
+    await page.locator('[aria-labelledby="tabla-lista"] tbody tr').first().getByRole('link').first().click();
     await expect(page.getByText('Sin fuente no hay valor')).toBeVisible();
     await expect(page.getByText('Sin dato').first()).toBeVisible();
   });

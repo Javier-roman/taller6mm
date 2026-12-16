@@ -215,3 +215,13 @@
     align-items: center;
   }
 }
+
+/* WCAG 2.5.8 (objetivo mínimo de 24 px): los enlaces sueltos de tablas y listas no son «en línea» dentro de un párrafo. */
+@layer components {
+  .t6-tabla a,
+  .tt-lista a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--espacio-6);
+  }
+}
