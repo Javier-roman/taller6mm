@@ -9,7 +9,19 @@ import path from 'node:path';
 import { crearOReiniciarAdmin, hashContrasena, registrarAuditoria } from '../packages/auth/src/index.ts';
 import { BaseDeDatosNode } from '../packages/platform/src/node/sqlite.ts';
 
-const USOS = ['sesion', 'bloqueo', 'lectura', 'staff', 'ritmo'];
+const USOS = [
+  'sesion',
+  'bloqueo',
+  'lectura',
+  'staff',
+  'ritmo',
+  'edita1',
+  'edita2',
+  'edita3',
+  'edita4',
+  'edita5',
+  'edita6',
+];
 const PROYECTOS = ['movil-390', 'escritorio-1440'];
 
 export const cuentasE2E = (base) => [base, ...USOS.flatMap((u) => PROYECTOS.map((p) => `${u}-${p}.${base}`))];
@@ -24,6 +36,11 @@ export async function sembrarCuentasNode(datos, base, contrasena) {
     // Las cuentas `staff-…` son personal sin rol de administrador (la lectura es para los dos roles).
     await db.prepare("UPDATE staff_users SET role = 'staff' WHERE email LIKE 'staff-%'").run();
     await sembrarCatalogoLectura(db, base);
+    // Solo en la base de los e2e: una auditoría que «se cae» cuando el cambio lleva esta marca, para probar que el cambio no se guarda
+    // si falla su fila de auditoría (T3a). No existe fuera de las pruebas y las demás no la activan.
+    db.exec(
+      "CREATE TRIGGER IF NOT EXISTS e2e_fallo_auditoria BEFORE INSERT ON audit_log WHEN NEW.despues_json LIKE '%e2e-fallo-auditoria%' BEGIN SELECT RAISE(ABORT, 'e2e: auditoría caída'); END",
+    );
   } finally {
     db.close();
   }

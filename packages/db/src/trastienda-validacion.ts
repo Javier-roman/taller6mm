@@ -80,6 +80,8 @@ export function leerCampos(formulario: URLSearchParams, permitidos: readonly str
     }
     valores.set(clave, valor);
   }
+  // Un campo que el formulario no manda (un envío hecho a mano) cuenta como vacío: lo decide la validación, no un «campo requerido» de Zod.
+  for (const c of permitidos) if (c !== 'version' && !valores.has(c)) valores.set(c, '');
   return { valores: Object.fromEntries(valores), rechazados };
 }
 
@@ -123,15 +125,23 @@ function aErrores(error: z.ZodError, orden: readonly string[]): { errores: Error
   return { errores, resumen: claves.map((c) => errores[c] as string) };
 }
 
+/**
+ * Valida y, si hay errores de campo, añade además las reglas cruzadas calculadas con lo que llegó en bruto (un campo que falló
+ * cuenta como «presente»): así una persona ve TODOS los errores de una vez y no uno por envío. `cruzadas` devuelve los mensajes por campo.
+ */
 function resolver<T>(
   esquema: z.ZodType<T>,
   valores: Readonly<Record<string, string>>,
   orden: readonly string[],
+  cruzadas?: (crudo: Readonly<Record<string, string>>) => Errores,
 ): Validado<T> {
   const r = esquema.safeParse(valores);
   if (r.success) return { ok: true, valor: r.data };
-  const { errores, resumen } = aErrores(r.error, orden);
-  return { ok: false, errores, resumen };
+  const { errores } = aErrores(r.error, orden);
+  for (const [campo, mensaje] of Object.entries(cruzadas?.(valores) ?? {}))
+    if (!(campo in errores)) errores[campo] = mensaje;
+  const claves = Object.keys(errores).sort((a, b) => (orden.indexOf(a) + 1 || 99) - (orden.indexOf(b) + 1 || 99));
+  return { ok: false, errores, resumen: claves.map((c) => errores[c] as string) };
 }
 
 /** Rechazo de campos desconocidos o repetidos (sin eco del contenido: solo los nombres, truncados). */
@@ -218,9 +228,31 @@ function reglasInterfaz(d: DatosInterfaz, ctx: z.RefinementCtx): void {
     falta('source_url', 'Una fecha de comprobación necesita la URL de la fuente comprobada.');
 }
 
+/** Reglas cruzadas con los valores en bruto: «hay algo escrito» basta (si está mal escrito, ya tiene su propio error de campo). */
+function cruzadasInterfaz(crudo: Readonly<Record<string, string>>): Errores {
+  const hay = (c: string) => (crudo[c] ?? '').trim() !== '';
+  const errores: Errores = {};
+  const ctx = {
+    addIssue: (i: { path?: PropertyKey[]; message?: string }) => {
+      const campo = String(i.path?.[0]);
+      if (!(campo in errores)) errores[campo] = i.message ?? '';
+    },
+  };
+  reglasInterfaz(
+    {
+      status: (crudo['status'] ?? '') as DatosInterfaz['status'],
+      source_url: hay('source_url') ? 'presente' : null,
+      source_checked_on: hay('source_checked_on') ? 'presente' : null,
+      confidence: hay('confidence') ? (crudo['confidence'] as DatosInterfaz['confidence']) : null,
+    } as DatosInterfaz,
+    ctx as unknown as z.RefinementCtx,
+  );
+  return errores;
+}
+
 export function validarInterfaz(valores: Readonly<Record<string, string>>, hoy: string): Validado<DatosInterfaz> {
   const esquema = z.strictObject(baseInterfaz(hoy)).superRefine(reglasInterfaz);
-  return resolver(esquema, valores, ORDEN_INTERFAZ);
+  return resolver(esquema, valores, ORDEN_INTERFAZ, cruzadasInterfaz);
 }
 export function validarInterfazAlta(
   valores: Readonly<Record<string, string>>,
@@ -236,7 +268,7 @@ export function validarInterfazAlta(
         .refine((v) => !SLUGS_RESERVADOS.includes(v), 'Ese identificador está reservado.'),
     );
   const esquema = z.strictObject({ id, ...baseInterfaz(hoy) }).superRefine(reglasInterfaz);
-  return resolver(esquema, valores, ORDEN_INTERFAZ);
+  return resolver(esquema, valores, ORDEN_INTERFAZ, cruzadasInterfaz);
 }
 
 // --- Cota -----------------------------------------------------------------------------------------------------------------
@@ -342,11 +374,37 @@ const baseCota = (hoy: string, estados: readonly [string, ...string[]]) => ({
   note: opcional(500, 'La nota', true),
 });
 
+function cruzadasCota(crudo: Readonly<Record<string, string>>): Errores {
+  const hay = (c: string) => (crudo[c] ?? '').trim() !== '';
+  const errores: Errores = {};
+  const ctx = {
+    addIssue: (i: { path?: PropertyKey[]; message?: string }) => {
+      const campo = String(i.path?.[0]);
+      if (!(campo in errores)) errores[campo] = i.message ?? '';
+    },
+  };
+  reglasCota(
+    {
+      value: hay('value') ? 0 : null,
+      value_min: hay('value_min') ? 0 : null,
+      value_max: hay('value_max') ? 0 : null,
+      unit: 'mm',
+      status: (crudo['status'] ?? '') as DatosCota['status'],
+      sources: hay('sources') ? ['presente'] : [],
+      confidence: hay('confidence') ? (crudo['confidence'] as DatosCota['confidence']) : null,
+      checked_on: hay('checked_on') ? 'presente' : null,
+      note: hay('note') ? 'presente' : null,
+    },
+    ctx as unknown as z.RefinementCtx,
+  );
+  return errores;
+}
+
 export function validarCotaEdicion(valores: Readonly<Record<string, string>>, hoy: string): Validado<DatosCota> {
   const esquema = z
     .strictObject(baseCota(hoy, ESTADOS_COTA_EDICION))
     .superRefine(reglasCota as (d: unknown, c: z.RefinementCtx) => void);
-  return resolver(esquema as unknown as z.ZodType<DatosCota>, valores, ORDEN_COTA);
+  return resolver(esquema as unknown as z.ZodType<DatosCota>, valores, ORDEN_COTA, cruzadasCota);
 }
 export function validarCotaAlta(valores: Readonly<Record<string, string>>, hoy: string): Validado<DatosCotaAlta> {
   const subject = z
@@ -374,7 +432,7 @@ export function validarCotaAlta(valores: Readonly<Record<string, string>>, hoy: 
     .strictObject({ subject, key, ...baseCota(hoy, ESTADOS_COTA_ALTA) })
     .superRefine(reglasCota as unknown as (d: unknown, c: z.RefinementCtx) => void)
     .transform(({ subject: s, ...resto }) => ({ ...s, ...resto }));
-  return resolver(esquema as unknown as z.ZodType<DatosCotaAlta>, valores, ORDEN_COTA);
+  return resolver(esquema as unknown as z.ZodType<DatosCotaAlta>, valores, ORDEN_COTA, cruzadasCota);
 }
 
 /** Motivo al marcar una cota como «sin dato»: obligatorio (el CHECK lo deja en NULL y la nota es lo único que explica por qué). */

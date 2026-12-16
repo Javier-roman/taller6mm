@@ -72,7 +72,7 @@ describe('leerCampos', () => {
   test('descarta csrf, rechaza desconocidos y repetidos, y no se deja engañar por __proto__', () => {
     const f = new URLSearchParams('csrf=x&name=a&is_demo=1&name=b&__proto__=x');
     const r = leerCampos(f, ['name', 'kind']);
-    expect(r.valores).toEqual({ name: 'a' });
+    expect(r.valores).toEqual({ name: 'a', kind: '' }); // lo que no llega cuenta como vacío
     expect(r.rechazados).toEqual(['is_demo', 'name', '__proto__']);
   });
 });
@@ -84,6 +84,14 @@ describe('interfaz', () => {
       ok: true,
       valor: { name: 'Picatinny', kind: 'raíl', description: null, source_url: null },
     });
+  });
+  test('con un campo mal escrito, las reglas cruzadas también se enseñan: todos los errores de una vez', () => {
+    const r = validarInterfaz(
+      { ...interfazOk, status: 'verified', source_url: 'http://ejemplo.test/x', source_checked_on: '2999-01-01' },
+      HOY,
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errores).sort()).toEqual(['confidence', 'source_checked_on', 'source_url']);
   });
   test('verificada exige URL, fecha y confianza, campo a campo', () => {
     const r = validarInterfaz({ ...interfazOk, status: 'verified' }, HOY);
