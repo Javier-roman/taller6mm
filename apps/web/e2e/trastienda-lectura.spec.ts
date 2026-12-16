@@ -197,9 +197,11 @@ test.describe('listas', () => {
     await expect(page).toHaveURL(new RegExp(`q=${X}`));
     await expect(page.getByRole('status').filter({ hasText: 'resultados' })).toContainText('60');
     await page.getByRole('searchbox', { name: 'Buscar' }).focus();
-    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab'); // Familia, Estado de la fuente, Datos de ejemplo, Orden, Dirección, Tamaño
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Aplicar' })).toBeFocused();
+    // Buscar → filtros → «Orden y paginación» (desplegable nativo) → Aplicar: todo alcanzable solo con Tab.
+    const aplicar = page.getByRole('button', { name: 'Aplicar' });
+    for (let i = 0; i < 12 && !(await aplicar.evaluate((e) => e === document.activeElement)); i++)
+      await page.keyboard.press('Tab');
+    await expect(aplicar).toBeFocused();
   });
 
   test('sin JavaScript de cliente: ni scripts ni islas en las listas', async ({ page }) => {

@@ -4,7 +4,6 @@
 
 import type { EntradaHistorial, Relacionado } from '@taller6mm/db/trastienda';
 import { HISTORIAL_MAX } from '@taller6mm/db/trastienda';
-import { Aviso } from '@taller6mm/ui/componentes';
 import { fechaLegible } from '../../lib/trastienda-lectura';
 
 interface Props {
@@ -19,9 +18,7 @@ const { historial, usuarioId, esAdmin } = Astro.props;
   <h2 id="historial">Historial</h2>
   {
     historial.filas.length === 0 ? (
-      <Aviso tipo="info" titulo="Sin cambios registrados">
-        Este registro no consta en el registro de auditoría: nadie lo ha creado ni modificado desde la Trastienda.
-      </Aviso>
+      <p class="t6-mensaje t6-mensaje--desconocido">Sin cambios registrados: nadie ha creado ni modificado este registro desde la Trastienda.</p>
     ) : (
       <>
         <section class="t6-tabla" aria-labelledby="tabla-historial" tabindex="0">

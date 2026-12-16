@@ -115,7 +115,7 @@ const tabla =
 export const etiquetaVerificacion = tabla(
   {
     verified: { texto: 'Verificado', tono: 'ok' },
-    cited: { texto: 'Citado', tono: 'laton' },
+    cited: { texto: 'Citado', tono: 'neutro' },
     pending: { texto: 'Pendiente', tono: 'desconocido' },
     proposed: { texto: 'Propuesto', tono: 'aviso' },
   },
@@ -124,7 +124,7 @@ export const etiquetaVerificacion = tabla(
 export const etiquetaPublicacion = tabla(
   {
     publico: { texto: 'Pública', tono: 'ok' },
-    preview: { texto: 'Solo preview', tono: 'aviso' },
+    preview: { texto: 'Solo preview', tono: 'neutro' },
     interno: { texto: 'Interna', tono: 'neutro' },
   },
   { texto: 'Sin modelo', tono: 'desconocido' },
@@ -133,8 +133,8 @@ export const etiquetaLicencia = tabla(
   {
     own: { texto: 'Propia', tono: 'ok' },
     ceded: { texto: 'Cedida', tono: 'ok' },
-    cc0: { texto: 'CC0', tono: 'laton' },
-    'cc-by': { texto: 'CC BY', tono: 'laton' },
+    cc0: { texto: 'CC0', tono: 'neutro' },
+    'cc-by': { texto: 'CC BY', tono: 'neutro' },
     'third-party-reference': { texto: 'Referencia de terceros', tono: 'error' },
   },
   { texto: 'Sin licencia', tono: 'desconocido' },
@@ -142,7 +142,7 @@ export const etiquetaLicencia = tabla(
 export const etiquetaConfianza = tabla(
   {
     high: { texto: 'Alta', tono: 'ok' },
-    medium: { texto: 'Media', tono: 'laton' },
+    medium: { texto: 'Media', tono: 'neutro' },
     low: { texto: 'Baja', tono: 'aviso' },
   },
   { texto: 'Sin dato', tono: 'desconocido' },

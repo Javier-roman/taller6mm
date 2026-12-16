@@ -2,7 +2,7 @@
 // Procedencia y licencia de los activos (modelos) de una réplica o pieza: es lo que decide si algo puede publicarse (principio 5).
 // Se muestra todo lo que consta; lo que falta (atribución, revisor) se dice, porque una atribución ausente en CC BY es un problema.
 import type { ActivoFila } from '@taller6mm/db/trastienda';
-import { Chip } from '@taller6mm/ui/componentes';
+import { Chip, InsigniaFidelidad } from '@taller6mm/ui/componentes';
 import { etiquetaLicencia, etiquetaPublicacion, fechaLegible } from '../../lib/trastienda-lectura';
 import Enlace from './Enlace.astro';
 
@@ -29,12 +29,12 @@ const { activos } = Astro.props;
                 <span class="tt-dato">{a.id}</span>
                 <Chip tono={p.tono}>{p.texto}</Chip>
                 <Chip tono={l.tono}>{l.texto}</Chip>
-                <Chip>{a.level}</Chip>
+                <InsigniaFidelidad nivel={(['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === a.level) ?? null} compacta />
+                <Chip tono={a.publishable === 1 ? 'ok' : 'error'}>{a.publishable === 1 ? 'Publicable' : 'No publicable'}</Chip>
                 {a.is_demo === 1 && <Chip tono="aviso">Ejemplo</Chip>}
               </p>
               <dl class="tt-datos">
-                <div><dt>Publicable</dt><dd>{a.publishable === 1 ? 'Sí' : 'No'}</dd></div>
-                <div>
+                                <div>
                   <dt>Atribución</dt>
                   <dd>{a.attribution ?? <span class="tt-sin-dato">Sin atribución</span>}</dd>
                 </div>

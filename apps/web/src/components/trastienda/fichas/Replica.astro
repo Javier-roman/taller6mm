@@ -1,7 +1,7 @@
 ---
 import type { FichaReplica } from '@taller6mm/db/trastienda';
-import { InsigniaFidelidad } from '@taller6mm/ui/componentes';
-import { rutaFicha } from '../../../lib/trastienda-lectura';
+import { Chip, InsigniaFidelidad } from '@taller6mm/ui/componentes';
+import { etiquetaPublicacion, rutaFicha } from '../../../lib/trastienda-lectura';
 import BloqueFuente from '../BloqueFuente.astro';
 import Dato from '../Dato.astro';
 import Procedencia from '../Procedencia.astro';
@@ -12,6 +12,9 @@ interface Props {
 }
 const { ficha } = Astro.props;
 const r = ficha.replica;
+const ORDEN = { publico: 3, preview: 2, interno: 1 } as const;
+const mejor = ficha.activos.map((a) => a.publication_state as keyof typeof ORDEN).sort((x, y) => (ORDEN[y] ?? 0) - (ORDEN[x] ?? 0))[0] ?? null;
+const pub = etiquetaPublicacion(mejor);
 const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === r.level) ?? null;
 ---
 
@@ -24,6 +27,10 @@ const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === r.level) ?? 
     <Dato etiqueta="Plataforma"><a href={rutaFicha('plataformas', r.platform_id)}>{r.platform_name}</a></Dato>
     <Dato etiqueta="Mecanismo" valor={r.mechanism} motivo="No se conoce el mecanismo." />
     <Dato etiqueta="Nivel de fidelidad"><InsigniaFidelidad nivel={nivel} /></Dato>
+    <Dato etiqueta="Publicación (derivada)">
+      <Chip tono={pub.tono}>{pub.texto}</Chip>
+      <span class="tt-motivo">{ficha.activos.length === 0 ? 'Sin modelos registrados.' : `Se deriva de ${ficha.activos.length} ${ficha.activos.length === 1 ? 'modelo' : 'modelos'}: manda el más abierto.`}</span>
+    </Dato>
     <BloqueFuente url={r.source_url} fecha={r.source_checked_on} conConfianza={false} />
     <Dato etiqueta="Notas" valor={r.notes} motivo="Sin notas." />
   </dl>

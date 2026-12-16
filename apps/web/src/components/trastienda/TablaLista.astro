@@ -19,6 +19,7 @@ import { cotaDesdeFila } from '@taller6mm/domain';
 import { Chip, InsigniaFidelidad } from '@taller6mm/ui/componentes';
 import {
   ENTIDADES_INFO,
+  enlaceSeguro,
   etiquetaConfianza,
   etiquetaLicencia,
   etiquetaPublicacion,
@@ -56,8 +57,8 @@ const COLUMNAS: Record<Entidad, Col[]> = {
     { titulo: 'Réplica', orden: 'nombre' },
     { titulo: 'Plataforma', orden: 'plataforma' },
     { titulo: 'Fidelidad', orden: 'nivel' },
-    { titulo: 'Publicación (derivada)', orden: 'publicacion' },
-    { titulo: 'Licencia de los modelos' },
+    { titulo: 'Publicación', orden: 'publicacion' },
+    { titulo: 'Licencias' },
     { titulo: 'Fuente' },
   ],
   piezas: [
@@ -66,7 +67,7 @@ const COLUMNAS: Record<Entidad, Col[]> = {
     { titulo: 'Marca', orden: 'marca' },
     { titulo: 'Familia', orden: 'familia' },
     { titulo: 'Fidelidad', orden: 'nivel' },
-    { titulo: 'Publicación (derivada)', orden: 'publicacion' },
+    { titulo: 'Publicación', orden: 'publicacion' },
   ],
   interfaces: [
     { titulo: 'Interfaz', orden: 'nombre' },
@@ -178,7 +179,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
                     <span class="tt-estados">{lic(f.licenses).map((l) => { const x = etiquetaLicencia(l); return <Chip tono={x.tono}>{x.texto}</Chip>; })}</span>
                   )}
                 </td>
-                <td>{f.source_url ? <>Citada{f.source_checked_on ? `, ${fechaLegible(f.source_checked_on)}` : ''}</> : <span class="tt-sin-dato">Sin fuente</span>}</td>
+                <td>{enlaceSeguro(f.source_url) ? <>Citada{f.source_checked_on ? `, ${fechaLegible(f.source_checked_on)}` : ''}</> : f.source_url ? <Chip tono="error">URL no válida</Chip> : <span class="tt-sin-dato">Sin fuente</span>}</td>
               </tr>
             );
           })
@@ -275,3 +276,4 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
     </tbody>
   </table>
 </section>
+{(entidad === 'replicas' || entidad === 'piezas') && <p class="tt-resumen">Publicación: se deriva de los modelos (manda el más abierto) y no se edita aquí.</p>}

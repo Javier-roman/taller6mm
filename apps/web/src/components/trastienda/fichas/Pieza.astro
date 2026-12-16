@@ -1,7 +1,7 @@
 ---
 import type { FichaPieza } from '@taller6mm/db/trastienda';
-import { InsigniaFidelidad } from '@taller6mm/ui/componentes';
-import { rutaFicha, textoRol, textoTipoPieza } from '../../../lib/trastienda-lectura';
+import { Chip, InsigniaFidelidad } from '@taller6mm/ui/componentes';
+import { etiquetaPublicacion, rutaFicha, textoRol, textoTipoPieza } from '../../../lib/trastienda-lectura';
 import Dato from '../Dato.astro';
 import JsonDato from '../JsonDato.astro';
 import Procedencia from '../Procedencia.astro';
@@ -13,6 +13,9 @@ interface Props {
 }
 const { ficha } = Astro.props;
 const p = ficha.pieza;
+const ORDEN = { publico: 3, preview: 2, interno: 1 } as const;
+const mejor = ficha.activos.map((a) => a.publication_state as keyof typeof ORDEN).sort((x, y) => (ORDEN[y] ?? 0) - (ORDEN[x] ?? 0))[0] ?? null;
+const pub = etiquetaPublicacion(mejor);
 const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === p.level) ?? null;
 ---
 
@@ -29,6 +32,10 @@ const nivel = (['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === p.level) ?? 
     </Dato>
     <Dato etiqueta="Familia del generador" valor={p.generator_family} motivo="No procede de un generador paramétrico." datos />
     <Dato etiqueta="Nivel de fidelidad"><InsigniaFidelidad nivel={nivel} /></Dato>
+    <Dato etiqueta="Publicación (derivada)">
+      <Chip tono={pub.tono}>{pub.texto}</Chip>
+      <span class="tt-motivo">{ficha.activos.length === 0 ? 'Sin modelos registrados.' : `Se deriva de ${ficha.activos.length} ${ficha.activos.length === 1 ? 'modelo' : 'modelos'}: manda el más abierto.`}</span>
+    </Dato>
     {
       p.pose_of && (
         <Dato etiqueta="Es una pose de">

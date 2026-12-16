@@ -32,7 +32,7 @@
     align-items: center;
     min-block-size: var(--objetivo-tactil);
     padding-inline: var(--espacio-3);
-    border-block-end: var(--espacio-1) solid transparent;
+    border-block-end: var(--trazo-foco) solid transparent;
     color: var(--niebla);
     font-size: var(--texto-s);
     text-decoration: none;
@@ -181,14 +181,52 @@
     overflow-wrap: anywhere;
   }
 
+  /* «Sin dato» en niebla (AA también sobre la fila en hover) y con un cuadrito discontinuo: el estado no depende solo del color. */
   .tt-sin-dato {
-    color: var(--estado-desconocido);
+    color: var(--niebla);
+  }
+
+  .tt-sin-dato::before {
+    content: "";
+    display: inline-block;
+    inline-size: var(--espacio-2);
+    block-size: var(--espacio-2);
+    margin-inline-end: var(--espacio-1);
+    border: var(--trazo-fino) dashed var(--estado-desconocido);
   }
 
   .tt-motivo {
     display: block;
     color: var(--niebla);
+    font-size: var(--texto-xs);
+    font-weight: var(--peso-regular);
+  }
+
+  .tt-datos .tt-dato {
     font-size: var(--texto-s);
+  }
+
+  .tt-filtros__acciones {
+    margin-block-end: var(--espacio-6);
+  }
+
+  .tt-mas {
+    grid-column: 1 / -1;
+  }
+
+  .tt-mas > summary {
+    min-block-size: var(--objetivo-tactil);
+    display: flex;
+    align-items: center;
+    color: var(--niebla);
+    cursor: pointer;
+  }
+
+  .tt-mas__campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacio-12) * 4), 1fr));
+    gap: var(--espacio-4);
+    padding-block: var(--espacio-3);
   }
 
   .tt-dato {

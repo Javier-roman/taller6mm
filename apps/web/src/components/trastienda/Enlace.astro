@@ -1,6 +1,7 @@
 ---
 // Enlace a una URL de fuente. Solo es `<a>` si es https (enlaceSeguro); el resto (javascript:, data:, http…) se enseña como texto
 // y nunca llega a un `href`. Con `rel` para no filtrar la página de origen: la Trastienda es interna.
+import { Chip } from '@taller6mm/ui/componentes';
 import { enlaceSeguro } from '../../lib/trastienda-lectura';
 
 interface Props {
@@ -14,6 +15,6 @@ const seguro = enlaceSeguro(url);
   seguro ? (
     <a href={seguro} rel="noopener noreferrer nofollow" target="_blank" class="tt-dato">{seguro}<span class="t6-sr"> (se abre en otra pestaña)</span></a>
   ) : url ? (
-    <span class="tt-dato">{url} <span class="tt-motivo">No es una URL https: se muestra como texto, sin enlace.</span></span>
+    <span><Chip tono="error">URL no válida</Chip> <span class="tt-dato">{url}</span> <span class="tt-motivo">No es una URL https: se muestra como texto, sin enlace.</span></span>
   ) : null
 }

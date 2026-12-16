@@ -31,6 +31,9 @@ const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
         />
       ))
     }
+    <details class="tt-mas">
+      <summary>Orden y paginación</summary>
+      <div class="tt-mas__campos">
     <Selector
       etiqueta="Ordenar por"
       name="orden"
@@ -52,6 +55,8 @@ const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
       opciones={TAMANOS_PAGINA.map((t) => ({ valor: String(t), texto: String(t) }))}
       defaultValue={String(consulta.tam)}
     />
+      </div>
+    </details>
   </div>
   <div class="tt-filtros__acciones">
     <Boton variante="laton" type="submit">Aplicar</Boton>
