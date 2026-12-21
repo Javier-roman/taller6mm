@@ -18,7 +18,8 @@ import { conCabeceras, respuestaInterna, servirObjetosPublicos } from '../lib/se
 
 type Manejador = (req: IncomingMessage, res: ServerResponse) => void | Promise<void>;
 
-const PREFIJOS_OBJETOS = ['/assets/armeria/', '/assets/replicas/'];
+// Todo `/assets/`: lo que no esté en las listas blancas cae en Astro (404), pero antes pasa por el freno de ritmo.
+const PREFIJOS_OBJETOS = ['/assets/'];
 
 /** Request mínima (método, URL y cabeceras) para las rutas de objetos; el cuerpo nunca se lee. */
 function aRequest(req: IncomingMessage): Request {

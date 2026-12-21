@@ -12,12 +12,13 @@ export interface EntornoFreno {
 }
 
 /**
- * Freno de ritmo de los assets (límite `activos`, falla cerrado). En `local` no se aplica: allí no hay IP de cliente y todas
- * las pruebas compartirían una sola clave `anon`. En preview y producción, siempre.
+ * Freno de ritmo de los assets (límite `activos`, falla cerrado con respaldo en memoria). Solo se aplica a peticiones con IP de cliente.
  */
 export function frenadorDeActivos(ent: EntornoFreno): (request: Request) => Promise<Response | null> {
   return async (request) => {
-    if (ent.ENVIRONMENT === 'local') return null;
+    // Sin IP de cliente (local, pruebas) todo cuenta como la clave `anon` y se frenaría a todos juntos: no se aplica. Se decide
+    // por la IP y no por el nombre del entorno (el de primer nivel de wrangler es `local`: un deploy sin entorno quedaría abierto).
+    if (!request.headers.get(ent.cabeceraIpCliente)) return null;
     const limite = ent.limitadorRitmo?.('activos') ?? limiteEnMemoria('activos');
     return frenarSiProcede(
       request,
@@ -53,7 +54,7 @@ export type ContactoLegal = { readonly tipo: 'correo'; readonly correo: string }
  */
 export function contactoLegal(valor: string | undefined): ContactoLegal {
   const v = valor?.trim() ?? '';
-  return v.length <= 254 && /^[^\s@<>"'()\\,;:]+@[^\s@<>"'()\\,;:]+\.[^\s@<>"'()\\,;:]+$/.test(v)
+  return v.length <= 254 && /^[^\s@<>"'()\\,;:?&=#%/]+@[^\s@<>"'()\\,;:?&=#%/]+\.[^\s@<>"'()\\,;:?&=#%/]+$/.test(v)
     ? { tipo: 'correo', correo: v }
     : { tipo: 'repositorio' };
 }

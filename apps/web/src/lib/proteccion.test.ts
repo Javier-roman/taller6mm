@@ -44,7 +44,18 @@ describe('origenConfigurado', () => {
 describe('contactoLegal', () => {
   test('un correo válido se usa; cualquier otra cosa remite al repositorio', () => {
     expect(contactoLegal(' avisos@ejemplo.test ')).toEqual({ tipo: 'correo', correo: 'avisos@ejemplo.test' });
-    for (const malo of [undefined, '', 'sin-arroba', 'a@b', 'a b@c.d', 'x@y.z"><script>', `${'a'.repeat(300)}@x.test`])
+    for (const malo of [
+      undefined,
+      '',
+      'sin-arroba',
+      'a@b',
+      'a b@c.d',
+      'a@b.c?subject=x&body=y',
+      'a@b.c#x',
+      'a@b.c/x',
+      'x@y.z"><script>',
+      `${'a'.repeat(300)}@x.test`,
+    ])
       expect(contactoLegal(malo)).toEqual({ tipo: 'repositorio' });
   });
 });

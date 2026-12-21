@@ -149,20 +149,23 @@ describe('límite de ritmo detrás de la interfaz (M3a)', () => {
     log.mockRestore();
   });
 
-  test('los límites contra extracción FALLAN CERRADO: 503 con Retry-After, sin IP en el log', async () => {
+  test('los límites contra extracción NO fallan abiertos: con el almacén roto, contador en memoria; sin IP en el log', async () => {
     const roto = {
       comprobar() {
         throw new Error('disco lleno 203.0.113.9');
       },
     };
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    for (const nombre of ['busqueda', 'fichas', 'activos'] as const) {
-      const r = await frenarSiProcede(peticion, roto, 's', 0, undefined, nombre);
-      expect(r?.status, nombre).toBe(503);
-      expect(r?.headers.get('retry-after')).toBe('30');
-      expect(r?.headers.get('cache-control')).toBe('no-store');
-    }
-    expect(JSON.stringify(log.mock.calls)).not.toContain('203.0.113.9');
+    // Respaldo en memoria (límite de `activos`: 240): pasa hasta el cupo y luego frena, aunque el almacén siga roto.
+    const cliente = new Request('https://x.test/', { headers: { 'cf-connecting-ip': '203.0.113.50' } });
+    for (let i = 0; i < 240; i++)
+      expect(await frenarSiProcede(cliente, roto, 'resp', 1_000_000, undefined, 'activos')).toBeNull();
+    const r = await frenarSiProcede(cliente, roto, 'resp', 1_000_000, undefined, 'activos');
+    expect(r?.status).toBe(429);
+    expect(r?.headers.get('cache-control')).toBe('no-store');
+    // El error del almacén se registra como mucho una vez por minuto, y sin IP.
+    expect(log.mock.calls.length).toBeLessThanOrEqual(1);
+    expect(JSON.stringify(log.mock.calls)).not.toContain('203.0.113');
     log.mockRestore();
   });
 
@@ -177,7 +180,7 @@ describe('límite de ritmo detrás de la interfaz (M3a)', () => {
     aviso.mockRestore();
   });
 
-  test('cada cliente frenado deja UNA línea de log, sin IP, con el hash rotado', async () => {
+  test('cada cliente frenado deja UNA línea de log, sin IP ni identificador del cliente', async () => {
     const l = new LimiteDeRitmo({ limite: 1, duracionMs: 60_000 });
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const otra = new Request('https://x.test/', { headers: { 'cf-connecting-ip': '198.51.100.77' } });
@@ -186,7 +189,7 @@ describe('límite de ritmo detrás de la interfaz (M3a)', () => {
     const linea = String(aviso.mock.calls[0]?.[0]);
     expect(linea).not.toContain('198.51.100.77');
     expect(JSON.parse(linea)).toMatchObject({ evento: 'ritmo_excedido', limite: 'fichas' });
-    expect(JSON.parse(linea).cliente).toMatch(/^[0-9a-f]{16}$/);
+    expect(JSON.parse(linea)).toEqual({ evento: 'ritmo_excedido', limite: 'fichas' });
     aviso.mockRestore();
   });
 });

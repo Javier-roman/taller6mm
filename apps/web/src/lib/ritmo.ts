@@ -125,7 +125,7 @@ export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   fichas: { limite: 120, duracionMs: 60_000 },
   sitemap: { limite: 10, duracionMs: 60_000 },
   // Assets públicos (vistas de La Armería y modelos de réplica), contra la descarga en bloque de la biblioteca. Una persona carga
-  // unas decenas por visita (y con caché inmutable, una sola vez); 240 por minuto deja holgura y un rastreador tarda horas.
+  // unas decenas por visita (y con caché inmutable, una sola vez); 240 por minuto deja holgura. Es un freno de ancho de banda y un detector, NO una defensa de la biblioteca: hoy son unas 40 URLs y se bajan en segundos; además el contador es por isolate y ubicación en Cloudflare.
   activos: { limite: 240, duracionMs: 60_000 },
   // Trastienda: 10 intentos de inicio de sesión por IP (y por correo) cada 15 minutos; las denegaciones solo se auditan hasta 30 por IP
   // y 15 minutos, para que nadie llene `audit_log` desde fuera.
@@ -181,21 +181,24 @@ export function limiteDeRuta(pathname: string): LimiteDeRitmo | null {
 export const FALLA_CERRADO: ReadonlySet<NombreLimite> = new Set<NombreLimite>(['busqueda', 'fichas', 'activos']);
 
 /**
- * Contador de peticiones frenadas, sin datos personales: una línea JSON por cliente, límite y día (la clave ya es el HMAC con
- * sal diaria, nunca la IP). Acotado para que un ataque no llene el log ni la memoria.
+ * Contador de peticiones frenadas. La línea de log lleva solo el nombre del límite: NO el identificador del cliente, que
+ * aunque sea un HMAC con sal diaria seguiría siendo un seudónimo de la IP (docs/08 §6.3). Para no repetir la línea por
+ * cada petición frenada se recuerda en memoria (acotada a 1000 claves; al llenarse se vacía y puede repetir el aviso)
+ * qué clientes ya se avisaron: esa clave no sale del proceso.
  */
 const frenadasYaAvisadas = new Set<string>();
 const MAX_AVISOS = 1000;
 
-function avisarFrenada(nombre: NombreLimite | undefined, clave: string, usos: number): void {
+function avisarFrenada(nombre: NombreLimite | undefined, clave: string): void {
   const id = `${nombre ?? 'ritmo'}|${clave}`;
   if (frenadasYaAvisadas.has(id)) return;
   if (frenadasYaAvisadas.size >= MAX_AVISOS) frenadasYaAvisadas.clear();
   frenadasYaAvisadas.add(id);
-  console.warn(
-    JSON.stringify({ evento: 'ritmo_excedido', limite: nombre ?? 'ritmo', cliente: clave, limiteVentana: usos }),
-  );
+  console.warn(JSON.stringify({ evento: 'ritmo_excedido', limite: nombre ?? 'ritmo' }));
 }
+
+/** El fallo del almacén se registra como mucho una vez por minuto (sin esto, una línea por petición mientras dure). */
+let ultimoErrorRitmo = 0;
 
 /** Respuesta 429 si el cliente se pasó del límite; `null` si puede seguir. Sin datos personales en el cuerpo. */
 export async function frenarSiProcede(
@@ -213,16 +216,29 @@ export async function frenarSiProcede(
     clave = await claveDeCliente(request, secreto, ahora, cabeceraIp);
     v = await limite.comprobar(clave, ahora);
   } catch (error) {
-    console.error('ritmo: no se pudo comprobar el límite', error instanceof Error ? error.name : typeof error);
-    // Falla abierto salvo en los límites contra extracción: ahí, 503 (sin IP ni clave en el log).
+    if (ahora - ultimoErrorRitmo >= 60_000) {
+      ultimoErrorRitmo = ahora;
+      console.error('ritmo: no se pudo comprobar el límite', error instanceof Error ? error.name : typeof error);
+    }
+    // Falla abierto salvo en los límites contra extracción. Ahí se usa de respaldo el contador en memoria del proceso (el freno
+    // sigue activo y la web no se cae por un disco lleno); solo si también eso falla, 503. Sin IP ni clave en el log.
     if (!nombre || !FALLA_CERRADO.has(nombre)) return null;
+    try {
+      if (limiteEnMemoria(nombre).comprobar(clave, ahora).permitido) return null;
+      return new Response('Demasiadas consultas seguidas. Espera un momento y vuelve a intentarlo.', {
+        status: 429,
+        headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '30', 'cache-control': 'no-store' },
+      });
+    } catch {
+      // Cae al 503 de abajo.
+    }
     return new Response('Servicio no disponible un momento. Vuelve a intentarlo en unos segundos.', {
       status: 503,
       headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '30', 'cache-control': 'no-store' },
     });
   }
   if (v.permitido) return null;
-  avisarFrenada(nombre, clave, nombre ? VENTANAS[nombre].limite : 0);
+  avisarFrenada(nombre, clave);
   return new Response('Demasiadas consultas seguidas. Espera un momento y vuelve a intentarlo.', {
     status: 429,
     headers: {

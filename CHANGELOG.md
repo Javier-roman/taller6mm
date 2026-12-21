@@ -7,7 +7,7 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ### Seguridad · protección contra la extracción automática (2026-12-22)
 - `robots.txt` con `Content-Signal: search=yes, ai-input=no, ai-train=no`, rutas internas cerradas y un grupo para agentes de IA mantenido en `src/lib/agentes-ia.ts`. Reserva de derechos de TDM legible por máquinas (`/.well-known/tdmrep.json`, política ODRL, cabeceras `tdm-reservation` y `tdm-policy`, `<meta>`), y `X-Robots-Tag: noai, noimageai` solo en los assets.
-- Límite de ritmo `activos` (240/min por cliente) en las rutas de assets; búsqueda, fichas y assets fallan cerrado (503). Línea de log anónima (`ritmo_excedido`) por cliente frenado.
+- Límite de ritmo `activos` (240/min por cliente, por isolate en Cloudflare: freno de abuso y detector, no defensa de la biblioteca) en las rutas de assets; búsqueda, fichas y assets no fallan abiertos (respaldo en memoria y, si también falla, 503). Línea de log `ritmo_excedido` sin identificador del cliente.
 - `/condiciones` (BORRADOR pendiente de abogado) enlazada desde el pie; canal de avisos configurable con `CONTACTO_LEGAL`. Diseño documentado (no implementado) de URLs firmadas, Turnstile, resolución mínima y marca invisible en docs/08 §6.4.
 
 ### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
