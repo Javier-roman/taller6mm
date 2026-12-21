@@ -15,6 +15,7 @@ import {
   compat,
   esc,
   hojaSvg,
+  ultimo,
   ic,
   insigniaT0,
   marcadorT0,
@@ -22,6 +23,7 @@ import {
   pasoPicatinny,
   replica,
 } from './lib.mjs';
+import { paginaEstados } from './estados.mjs';
 import { variantes } from './variantes.mjs';
 
 const raiz = dirname(fileURLToPath(import.meta.url));
@@ -101,7 +103,7 @@ export function accionesCand(id, { montada = false, siguiente = '' } = {}) {
   if (v === 'compatible') return { cuerpo: '', pie: `<div class="cand__tira">${boton('Montar en la óptica', 'laton', ic.check)}${ficha}</div>` };
   if (v === 'adaptador') {
     return {
-      cuerpo: `${bloqueAdaptador()}<p class="atajos">Se añaden dos piezas en un clic. Se puede deshacer con <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>.</p>`,
+      cuerpo: `${bloqueAdaptador()}<p class="atajos">Se añaden dos piezas en un clic. Se puede deshacer (<span class="kbd">Ctrl+Z</span>).</p>`,
       pie: `${boton('Montar óptica y montura', 'laton', ic.adaptador)}<div class="cand__tira">${boton('Elegir otra óptica', 'acero')}${ficha}</div>`,
     };
   }
@@ -154,8 +156,9 @@ export function resumenTexto(esc_) {
   return m.length ? `Montado: ${m.join('; ')}.` : 'Sin piezas montadas.';
 }
 
-export function shell({ titulo, css, cuerpo, bodyClass = '', tema = '', extraHead = '' }) {
-  const ui = '../../../../packages/ui/src/styles';
+export function shell({ titulo, css, cuerpo, bodyClass = '', tema = '', extraHead = '', enRaiz = false }) {
+  const ui = enRaiz ? '../../../packages/ui/src/styles' : '../../../../packages/ui/src/styles';
+  const comun = enRaiz ? '_comun' : '../_comun';
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -169,8 +172,8 @@ export function shell({ titulo, css, cuerpo, bodyClass = '', tema = '', extraHea
 <link rel="stylesheet" href="${ui}/componentes.css">
 <link rel="stylesheet" href="${ui}/controles.css">
 <link rel="stylesheet" href="${ui}/datos.css">
-<link rel="stylesheet" href="../_comun/fuentes.css">
-<link rel="stylesheet" href="../_comun/banco.css">
+<link rel="stylesheet" href="${comun}/fuentes.css">
+<link rel="stylesheet" href="${comun}/banco.css">
 <link rel="stylesheet" href="${css}">
 ${tema}${extraHead}
 </head>
@@ -190,6 +193,7 @@ export const deshacerRehacer = `<div class="fila"><button type="button" class="t
 export const compartir = `<button type="button" class="t6-boton t6-boton--acero">${ic.enlace} Compartir enlace</button>`;
 
 export const util = {
+  ultimo,
   boton,
   compat,
   ic,
@@ -228,4 +232,5 @@ for (const [id, v] of Object.entries(variantes)) {
     writeFileSync(join(raiz, id, `${pagina}.html`), html);
   }
 }
+writeFileSync(join(raiz, 'estados.html'), paginaEstados({ ...util, hojaSvg }));
 console.log('Propuestas generadas.');

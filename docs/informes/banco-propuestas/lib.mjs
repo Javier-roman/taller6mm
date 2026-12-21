@@ -273,6 +273,7 @@ const ETIQUETA = {
  * @param {'etiquetas'|'numeros'|'pines'} o.modo
  * @param {Record<string,string>} o.estados  ranura → estado del nodo
  */
+export const ultimo = { nodos: null };
 export function hojaSvg({ montadas = {}, vista = null, sel = null, modo = 'etiquetas', estados = {}, titulo = '' }) {
   const NODOS = structuredClone(NODOS_BASE);
   const piezas = [];
@@ -304,6 +305,7 @@ export function hojaSvg({ montadas = {}, vista = null, sel = null, modo = 'etiqu
       NODOS[vista.ranura] = { x: x + w / 2, y: Math.max(y - 22, 30) };
     }
   }
+  ultimo.nodos = NODOS;
   const nodos = Object.keys(NODOS)
     .map((k, i) => {
       const est = estados[k] ?? (montadas[k] ? 'ocupada' : 'vacia');
@@ -374,7 +376,7 @@ export function hojaSvg({ montadas = {}, vista = null, sel = null, modo = 'etiqu
     <path class="ln fill-c" d="M130 162h215v7H130z" />
     <path class="rl" d="${ticks(133, 342, 162, 7)}" />
   </g>`;
-  return `<svg class="hoja-svg" viewBox="0 -52 840 400" role="img" aria-label="${esc(titulo || 'Plano esquemático de la réplica con sus ranuras')}" xmlns="http://www.w3.org/2000/svg">
+  return `<svg class="hoja-svg" viewBox="${modo === 'etiquetas' ? '0 -52 840 400' : '10 4 820 318'}" role="img" aria-label="${esc(titulo || 'Plano esquemático de la réplica con sus ranuras')}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="rayado" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="rayado" d="M0 0v6" /></pattern>
   </defs>

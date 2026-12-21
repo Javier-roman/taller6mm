@@ -10,6 +10,7 @@ export const TEMA_SOCIO = `<style id="tema-socio">
 }
 </style>`;
 
+const ALTO = { a: 800, b: 860, c: 780 };
 export function tiendaHtml(u, id) {
   const { esc } = u;
   return `<!doctype html>
@@ -38,7 +39,7 @@ export function tiendaHtml(u, id) {
       <p class="t-nota">Tema del socio: acento <code>${ACENTO.laton}</code>. Texto oscuro sobre acento: <strong>9,0:1</strong>; acento sobre la lámina del Banco: <strong>7,9:1</strong> (AA ≥ 4,5:1).</p>
     </aside>
     <section aria-label="Configurador incrustado">
-      <iframe class="t-iframe" title="Configurador del Banco (Taller6mm)" src="embed.html" style="height:800px" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+      <iframe class="t-iframe" title="Configurador del Banco (Taller6mm)" src="embed.html" style="height:${ALTO[id]}px" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
       <p class="t-pie-iframe">${esc('iframe de 940 px de ancho; su altura la ajusta el mensaje «resize» del Banco. Los botones de compra los pone la tienda con su SKU: aquí aún no hay ninguno.')}</p>
     </section>
   </div>
