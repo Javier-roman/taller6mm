@@ -150,6 +150,8 @@ Por orden, solo cuando haga falta:
 | 0006 | Modelos de IA del pipeline | Pendiente |
 | 0007 | Emparejado | Pendiente |
 | 0012 | Esquema del catálogo en `core` (ids estables, cotas con CHECK, semillas is_demo) | Propuesta |
+| 0015 | Configurador embebible: iframe con cargador ligero, contrato versionado ([ADR-0015](adr/0015-configurador-embebible-iframe-con-cargador.md)) | Propuesta |
+| 0016 | El Banco v1: vistas 2D y 3D por disponibilidad y plataformas M4 y AK ([ADR-0016](adr/0016-banco-v1-vistas-2d-3d-por-disponibilidad.md)) | Propuesta |
 
 ## Criterios de aceptación
 - [ ] El diagrama y las tablas reflejan lo implementado al cierre de cada fase.
