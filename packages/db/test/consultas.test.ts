@@ -111,11 +111,11 @@ describe('buscar', () => {
 
   test('filtra por tipo, pagina y acota', async () => {
     const todo = await buscar(bases(), params('tipo=part'), 'local');
-    expect(todo.total).toBe(214); // 219 piezas menos 5 poses (una sola ficha por pieza)
+    expect(todo.total).toBe(212); // 217 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
     expect(todo.paginas).toBe(11);
     const p7 = await buscar(bases(), params('tipo=part&pagina=11'), 'local');
-    expect(p7.resultados).toHaveLength(14);
+    expect(p7.resultados).toHaveLength(12);
     const fuera = await buscar(bases(), params('tipo=part&pagina=25'), 'local');
     expect(fuera.resultados).toEqual([]);
   });
@@ -130,7 +130,7 @@ describe('buscar', () => {
     // Las piezas no declaran plataforma: solo salen las de familias que sirven a cualquier plataforma (ópticas y linternas
     // de las semillas de fichas citadas, tandas 1 y 2: miras, magnificadores, linternas, apoyos, bípodes y monturas), no las
     // específicas de AR.
-    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(55);
+    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(53);
     expect((await buscar(bases(), params('marca=no-existe'), 'local')).total).toBe(0);
   });
 
@@ -260,7 +260,7 @@ describe('nombres editoriales y poses (B4)', () => {
       id: string;
       display_name: string | null;
     }>();
-    expect(results).toHaveLength(219);
+    expect(results).toHaveLength(217);
     for (const p of results) {
       expect(p.display_name, p.id).toBeTruthy();
       const nombre = p.display_name ?? '';
@@ -451,7 +451,7 @@ describe('filtros y sitemap', () => {
   test('rutas del sitemap cubren plataformas y piezas', async () => {
     const rutas = await rutasDeFichas(env.CORE, 'local');
     expect(rutas.filter((r) => r.startsWith('/plataformas/'))).toHaveLength(101);
-    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(214);
+    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(212);
   });
 });
 

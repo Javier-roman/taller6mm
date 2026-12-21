@@ -37,7 +37,7 @@
       "motivo": "404."
     }
   ],
-  "marcas": ["Tokyo Marui", "APS", "Holosun", "Vector Optics", "Vortex Optics", "Streamlight", "SureFire"],
+  "marcas": ["Tokyo Marui", "APS", "Holosun", "Vector Optics", "Vortex Optics", "Streamlight"],
   "replicas": [
     {
       "id": "tokyo-marui-m4a1-carbine-next-gen",
@@ -1038,76 +1038,6 @@
           "fecha_consulta": "2026-12-15",
           "confianza": "alta",
           "nota": "Length (Max) «5.43 inches (13.79 centimeters)»."
-        }
-      ]
-    },
-    {
-      "id": "surefire-m600df",
-      "nombre": "SureFire M600DF Scout Light",
-      "familia": "linterna",
-      "marca": "SureFire",
-      "modelo": "M600DF Scout Light",
-      "tipo": "accessory",
-      "requiere": ["picatinny-mil-std-1913"],
-      "ofrece": [],
-      "fuente": {
-        "url": "https://www.surefire.com/m600df-scout-light-weaponlight/",
-        "fecha_consulta": "2026-12-15"
-      },
-      "notas": "Montura M75 de tornillo a raíl MIL-STD-1913. 1.500 lúmenes (SF18650B); peso con baterías: 146 g.",
-      "cotas": [
-        {
-          "clave": "longitud total",
-          "valor": 141,
-          "unidad": "mm",
-          "fuente": "https://www.surefire.com/m600df-scout-light-weaponlight/",
-          "fecha_consulta": "2026-12-15",
-          "confianza": "alta",
-          "nota": "Length «5.56 in (14.1 cm)»."
-        },
-        {
-          "clave": "diámetro del bisel",
-          "valor": 1.125,
-          "unidad": "in",
-          "fuente": "https://www.surefire.com/m600df-scout-light-weaponlight/",
-          "fecha_consulta": "2026-12-15",
-          "confianza": "alta",
-          "nota": "Bezel diameter «1.125 in (2.9 cm)»."
-        }
-      ]
-    },
-    {
-      "id": "surefire-m300c",
-      "nombre": "SureFire M300C WeaponLight",
-      "familia": "linterna",
-      "marca": "SureFire",
-      "modelo": "M300C WeaponLight",
-      "tipo": "accessory",
-      "requiere": ["picatinny-mil-std-1913"],
-      "ofrece": [],
-      "fuente": {
-        "url": "https://surefire.com/products/product/illumination/weapon-lights/m300c",
-        "fecha_consulta": "2026-12-15"
-      },
-      "notas": "Montura M75 integral a raíl MIL-STD-1913. 500 lúmenes; peso con baterías: 116 g.",
-      "cotas": [
-        {
-          "clave": "longitud total",
-          "valor": 104,
-          "unidad": "mm",
-          "fuente": "https://surefire.com/products/product/illumination/weapon-lights/m300c",
-          "fecha_consulta": "2026-12-15",
-          "confianza": "alta",
-          "nota": "Length «4.1 in (10.4 cm)»."
-        },
-        {
-          "clave": "diámetro del bisel",
-          "valor": 1.125,
-          "unidad": "in",
-          "fuente": "https://surefire.com/products/product/illumination/weapon-lights/m300c",
-          "fecha_consulta": "2026-12-15",
-          "confianza": "alta",
-          "nota": "Bezel diameter «1.125 in (2.9 cm)»."
         }
       ]
     },

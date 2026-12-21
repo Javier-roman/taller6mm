@@ -1,7 +1,7 @@
 # Casos de veredicto candidatos · M4/AR (B5, tanda 2)
 
 Base de los 30 builds de oro de B2 (ADR-0016). Es un **documento**, no un esquema: B1 y B2 deciden cómo se codifican.
-Generado el 21-12-2026. Todo sale de fichas oficiales de Tokyo Marui, APS y Holosun (más las de Streamlight y SureFire que ya constaban en la tanda 1). Ver `semilla-m4-tanda1.json`, `semilla-m4-tanda2.json` y `compat-m4-candidatos.json`.
+Generado el 21-12-2026. Todo sale de fichas oficiales de Tokyo Marui, APS y Holosun (más las de Streamlight que ya constaban en la tanda 1). Ver `semilla-m4-tanda1.json`, `semilla-m4-tanda2.json` y `compat-m4-candidatos.json`.
 
 ## Cómo leerlo
 - **Veredicto** es el que debería dar el motor **si todos los hechos de la cadena están en la base**. Los nombres son los de `packages/compat/src/verdict.ts`: `compatible`, `compatible_con_adaptador`, `requiere_modificacion`, `incompatible`, `desconocido`.
@@ -111,7 +111,8 @@ Por tipo (grupo de familia): bocachas 6, guardamanos 7, pistoletes 4, empuñadur
 - **requiere_modificacion**: con la definición de docs/03 («limar, cortar, calzar») ninguna ficha leída documenta un caso así. Las acciones que sí constan (quitar el asa de transporte, cambiar la placa del tubo, ajustar el motor) se tratan como condiciones o como `desconocido`. El umbral de ≥ 4 casos de este veredicto queda **sin alcanzar con fuente**.
 - La interfaz `montaje-guardamanos-m4-aeg` es una asignación de confianza baja solo para tres guardamanos (141, 156 y 1979). Los guardamanos flotantes no la llevan: ninguna ficha dice cómo se fijan.
 - Los enlaces `requiere`/`ofrece` no llevan confianza propia en el modelo actual: la que aquí se indica por caso es la que B1 debería poder guardar por enlace.
-- Las fichas de SureFire de la tanda 1 se leyeron aunque su robots.txt veta a los bots de IA; esta tanda no se apoya en ellas (decisión de Javi pendiente sobre mantener o retirar `surefire-m300c` y `surefire-m600df`).
+- SureFire queda fuera de la semilla: su robots.txt veta a los bots de IA, así que se retiraron las dos linternas de SureFire de la tanda 1 (ver docs/fuentes/diligencia-b5-2026-12-21.md).
+- Hallazgo 13: el alto del cuerpo del HS515CM queda en `desconocido`/null; el 1,63 in de la ficha solo aparece en el nombre «QD 1.63 Mount» (altura de la montura), sin ejes etiquetados, y no se usa para ningún caso de alineación.
 
 ## Qué falta para subir la confianza
 1. Leer la tabla oficial de opciones de Tokyo Marui (PDF): convertiría muchos `desconocido` y `baja` en `compatible` o `incompatible` con fuente de primera mano.

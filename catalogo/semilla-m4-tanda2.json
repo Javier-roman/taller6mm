@@ -1959,13 +1959,13 @@
         },
         {
           "clave": "alto del cuerpo",
-          "valor": 1.63,
+          "valor": null,
           "unidad": "in",
-          "fuente": "https://www.holosun.com/products/hs515cm",
-          "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "estado": "verified",
-          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "Pendiente de revisión: la ficha publica 1.63 in solo dentro del nombre «QD 1.63 Mount» (altura de la montura) y sin etiquetar los ejes de «Body Dimensions»; no se sostiene como alto del cuerpo."
         },
         {
           "clave": "ventana · diámetro",

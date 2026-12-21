@@ -15,12 +15,14 @@ Lecturas puntuales de fichas de fabricante para la semilla M4/AR (`catalogo/semi
 | dytac.com | Dominio en venta (llms.txt): no hay ficha de fabricante. |
 | madbull.com | robots.txt responde 403. |
 | angrygun.com | Tienda Shopify multimarca con precios; su robots.txt remite a interfaces para agentes. No es ficha de fabricante. |
-| surefire.com (fichas nuevas) | robots.txt veta de forma expresa a bots de IA; la tanda 1 ya había leído dos fichas y no se añaden más. |
+| surefire.com | Su robots.txt veta de forma expresa a los bots de IA (no se copia el texto). SureFire queda fuera: se retiraron `surefire-m300c` y `surefire-m600df` de la tanda 1. Se puede reabrir si cambia el robots.txt o con permiso de la marca. |
 | streamlight.com y vortexoptics.com (fichas nuevas) | Permitido para `*`, pero no hacen falta más para el umbral. Vortex pide `Crawl-delay: 10` y bloquea URL con parámetros. |
 | armorerworks.com y matrixairsoft.com | Son tiendas con catálogo propio; no se leyó ninguna ficha. |
 | cyma.com.hk, king-arms.com.tw, gg-armament.com, element-airsoft.com, lancer-tactical.com, ptsairsoft.com | El dominio probado no resuelve. |
 | tokyo-marui.co.jp/pdf/p_pdf2.pdf | Tabla de compatibilidad: sus símbolos no se extraen como texto. Pendiente de lectura humana. |
-| holosun.com/products/hs403b | 404 (ya constaba). |
+| holosun.com/products/hs403b | 404 (ya constaba; fue una petición extra, sin datos). |
+| aps-concept.com `product_id=3` | Petición extra a una ficha que no se usó. |
+| angrygun.com (sitemap) | Una sola petición al sitemap de una tienda: no se usó ningún dato y no se repetirá. Regla: ni tiendas ni sus sitemaps. |
 
 Peticiones sobrantes, sin consecuencia: `holosun.com/products/hs403b` (404 ya conocido), una ficha de APS de prueba (`product_id=3`) y el `sitemap.xml` de angrygun.com (una sola petición, sin usar sus datos).
 

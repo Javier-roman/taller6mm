@@ -60,7 +60,7 @@ test('los casos cubren los veredictos (≥ 4 cada uno salvo requiere_modificacio
 });
 
 test('todo accesorio citado en un caso existe en la semilla y ningún `compatible` va sin evidencia', () => {
-  for (const m of casos.matchAll(/`((?:aps|holosun|tokyo-marui|streamlight|surefire|vortex)-[a-z0-9-]+)`/g))
+  for (const m of casos.matchAll(/`((?:aps|holosun|tokyo-marui|streamlight|vortex)-[a-z0-9-]+)`/g))
     assert.ok(ids.has(m[1]), `caso cita «${m[1]}», que no está en la semilla`);
   for (const f of casos.matchAll(/^\| ([A-Z]\d+) \|(.*)\| compatible \|(.*)\| (alta|media|baja) \|$/gm))
     assert.ok(f[3].trim().length > 20, `${f[1]}: veredicto sin evidencia`);
