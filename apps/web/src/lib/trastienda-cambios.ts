@@ -150,7 +150,8 @@ const ACCIONES: Readonly<Record<string, string>> = {
   'cota.pendiente': 'Marcó la cota sin dato',
 };
 /** La acción auditada en lenguaje natural; una acción desconocida (de otro módulo) se enseña tal cual, sin inventar. */
-export const accionLegible = (accion: string): string => ACCIONES[accion] ?? accion;
+export const accionLegible = (accion: string): string =>
+  (Object.hasOwn(ACCIONES, accion) ? ACCIONES[accion] : undefined) ?? accion;
 
 /** Entidad auditada → tipo de cambio que sabemos pintar (las demás solo muestran su acción). */
 export const entidadDeCambio = (entidad: string): EntidadCambio | null =>

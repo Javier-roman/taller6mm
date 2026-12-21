@@ -127,7 +127,7 @@ let cambios: Cambio[] = [];
 let creado = false;
 if (aviso && aviso.version !== null && !fallo) {
   const objetivo: { kind: EntidadCambio; id: string } | null =
-    aviso.cota !== null ? { kind: 'cota', id: String(aviso.cota) } : entidad === 'interfaces' || entidad === 'cotas' ? { kind: entidad === 'cotas' ? 'cota' : 'interfaz', id: idHistorial } : null;
+    aviso.cota !== null && (entidad !== 'cotas' || String(aviso.cota) === idHistorial) ? { kind: 'cota', id: String(aviso.cota) } : entidad === 'interfaces' || entidad === 'cotas' ? { kind: entidad === 'cotas' ? 'cota' : 'interfaz', id: idHistorial } : null;
   try {
     const fila = objetivo ? await cambioDeVersion(entorno().CORE, objetivo.kind, objetivo.id, aviso.version) : null;
     if (objetivo && fila && entidadDeCambio(objetivo.kind)) {
