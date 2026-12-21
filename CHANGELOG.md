@@ -5,6 +5,11 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Fase 2 · T3b de la Trastienda: edición de plataformas y piezas (2026-12-21)
+- Alta, edición, baja lógica con «Deshacer» y restauración de plataformas y piezas, con la misma escritura segura, auditoría atómica antes/después y reindexado reintentable de T3a. Migración `core` 0008 (aditiva).
+- Integridad: no se da de baja lo que tiene réplicas, relaciones, poses o modelos vivos (motivo y enlace a la lista filtrada); comprobación reutilizable de extremos vivos para T3c. Las consultas públicas ignoran plataformas y piezas dadas de baja.
+- Corrección: el filtro `baja` de las listas de la Trastienda se ignoraba. El inicio ofrece «Crear una plataforma» y «Crear una pieza».
+
 ### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
 - Alta, edición, baja lógica y restauración de interfaces; alta, edición y «marcar sin dato» de cotas (de interfaces y plataformas). Una cota se guarda con fuente `https`, confianza y fecha de comprobación no futura, o queda sin dato con su motivo. Formularios que funcionan sin JavaScript (POST + redirección con aviso), errores atados a su campo con resumen enlazado, pantalla propia de confirmación para la baja, 0 KB de JS de cliente.
 - Escritura segura reutilizable: `exigirEscritura`, CSRF y origen, freno de 30 escrituras por minuto y cuenta (falla cerrado), Zod estricto (NFC, límites, campos desconocidos rechazados), concurrencia optimista por `version` y errores sin detalles internos. `CUERPO_MAX` de la Trastienda sube de 8 a 32 KB.
