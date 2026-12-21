@@ -26,18 +26,27 @@ const lista = $('dev-eventos');
 const estado = $('dev-estado');
 const crudo = $('dev-json');
 let total = 0;
+let ultimo = '';
 
 for (const tipo of TIPOS) {
   host.addEventListener(`taller6mm:${tipo}`, (ev) => {
     const detalle = (ev as CustomEvent<unknown>).detail;
     const linea = resumirEvento(tipo, detalle);
     if (!linea) return;
+    // El configurador puede avisar dos veces seguidas por el mismo cambio: se muestra una.
+    if (linea.resumen === ultimo && tipo !== 'ready') return;
+    ultimo = linea.resumen;
     // Si el configurador se recarga (p. ej. al cambiar de idioma), recupera el tema que tenía la tienda.
     if (tipo === 'ready' && pagina.dataset['tema'] === 'oscuro') apiDe(host)?.setTheme(TEMAS_SOCIO.oscuro);
     total += 1;
     const li = document.createElement('li');
     const hora = document.createElement('time');
-    hora.textContent = new Date().toLocaleTimeString('es-ES', { hour12: false });
+    hora.textContent = new Date().toLocaleTimeString('es-ES', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
     const etiqueta = document.createElement('code');
     etiqueta.textContent = linea.tipo;
     const texto = document.createElement('span');
@@ -59,17 +68,28 @@ const botonTema = $<HTMLButtonElement>('dev-tema');
 botonTema.addEventListener('click', () => {
   const oscuro = botonTema.getAttribute('aria-pressed') !== 'true';
   botonTema.setAttribute('aria-pressed', String(oscuro));
-  botonTema.textContent = oscuro ? 'Tema claro de la tienda' : 'Tema oscuro de la tienda';
   pagina.dataset['tema'] = oscuro ? 'oscuro' : 'claro';
   apiDe(host)?.setTheme(oscuro ? TEMAS_SOCIO.oscuro : TEMAS_SOCIO.claro);
 });
 
-const botonIdioma = $<HTMLButtonElement>('dev-idioma');
-botonIdioma.addEventListener('click', () => {
-  const aEn = botonIdioma.dataset['lang'] === 'es';
-  botonIdioma.dataset['lang'] = aEn ? 'en' : 'es';
-  botonIdioma.setAttribute('aria-pressed', String(aEn));
-  botonIdioma.textContent = aEn ? 'Idioma: inglés' : 'Idioma: español';
-  apiDe(host)?.setLocale(aEn ? 'en' : 'es');
-  estado.textContent = 'Idioma cambiado: el configurador se recarga.';
+const botonCopiar = $<HTMLButtonElement>('dev-copiar');
+botonCopiar.addEventListener('click', () => {
+  const texto = $('dev-fragmento').textContent ?? '';
+  navigator.clipboard
+    .writeText(texto)
+    .then(() => {
+      botonCopiar.textContent = 'Copiado';
+    })
+    .catch(() => {
+      botonCopiar.textContent = 'No se pudo copiar';
+    });
+  setTimeout(() => {
+    botonCopiar.textContent = 'Copiar el fragmento';
+  }, 2000);
+});
+
+// La tienda es ficticia: el botón de la cesta lo dice en vez de parecer roto.
+const botonCesta = $<HTMLButtonElement>('tienda-cesta');
+botonCesta.addEventListener('click', () => {
+  $('tienda-cesta-aviso').textContent = 'Demostración: esta tienda no tiene cesta ni vende nada.';
 });

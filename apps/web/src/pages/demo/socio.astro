@@ -71,9 +71,11 @@ const FRAGMENTO = `<div data-taller6mm-banco data-socio="mi-tienda" data-platafo
                 <div><dt>Calibre</dt><dd>6 mm</dd></div>
                 <div><dt>Sistema</dt><dd>AEG (eléctrico)</dd></div>
                 <div><dt>Referencia</dt><dd>DEMO-0001</dd></div>
-                <div><dt>Precio y stock</dt><dd>Los pone la tienda (no son datos reales)</dd></div>
+                <div><dt>Stock</dt><dd>Lo pone la tienda</dd></div>
               </dl>
-              <p class="ficha-acciones"><button type="button" class="tienda-boton" disabled>Añadir a la cesta (demostración)</button></p>
+              <p class="ficha-precio">Precio de tu tienda</p>
+              <p class="ficha-acciones"><button type="button" class="tienda-boton" id="tienda-cesta">Añadir a la cesta</button></p>
+              <p id="tienda-cesta-aviso" class="ficha-aviso" role="status"></p>
             </div>
           </section>
 
@@ -94,18 +96,19 @@ const FRAGMENTO = `<div data-taller6mm-banco data-socio="mi-tienda" data-platafo
         <p class="dev-nota">Este panel no forma parte de la tienda: enseña la integración en directo.</p>
 
         <section aria-labelledby="t-codigo">
-          <h3 id="t-codigo">Integración: 3 líneas</h3>
-          <pre class="dev-codigo"><code>{FRAGMENTO}</code></pre>
-          <p class="dev-nota">El cargador pesa unos 2 KB. Aquí se usa <code>tienda-demo</code>; tu id lo damos al darte de alta.</p>
+          <h3 id="t-codigo">Integración: un div y un script</h3>
+          <pre class="dev-codigo"><code id="dev-fragmento">{FRAGMENTO}</code></pre>
+          <p class="dev-nota">En el fragmento, <code>mi-tienda</code> es tu id (te lo damos al darte de alta); esta demo usa <code>tienda-demo</code>. El tercer bloque es opcional.</p>
         </section>
 
         <section aria-labelledby="t-controles">
           <h3 id="t-controles">Pruébalo</h3>
           <div class="dev-controles">
             <button type="button" id="dev-tema" aria-pressed="false">Tema oscuro de la tienda</button>
+            <button type="button" id="dev-copiar">Copiar el fragmento</button>
             <button type="button" id="dev-idioma" aria-pressed="false" data-lang="es">Idioma: español</button>
           </div>
-          <p class="dev-nota" id="dev-nota-controles">El tema se envía al configurador con <code>setTheme</code>. La interfaz del configurador está solo en español por ahora.</p>
+          <p class="dev-nota" id="dev-nota-controles">El tema se envía al configurador con <code>setTheme</code>. El idioma (<code>setLocale</code>) llegará con la traducción.</p>
         </section>
 
         <section aria-labelledby="t-eventos">

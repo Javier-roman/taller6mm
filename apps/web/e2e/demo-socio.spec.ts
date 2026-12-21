@@ -40,7 +40,13 @@ test.describe('demo de integración para tiendas (/demo/socio)', () => {
     // Tema de la tienda: cambia la página y no rompe el iframe.
     await page.getByRole('button', { name: 'Tema oscuro de la tienda' }).click();
     await expect(page.locator('#demo-pagina')).toHaveAttribute('data-tema', 'oscuro');
-    await expect(page.getByRole('button', { name: 'Tema claro de la tienda' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Tema oscuro de la tienda' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    // El configurador recibe el tema (fondo oscuro del socio) y el iframe ajusta su alto al contenido (no los 640 px iniciales).
+    await expect(dentro.locator('body')).toHaveCSS('background-color', 'rgb(22, 26, 31)');
+    await expect.poll(async () => (await marco.boundingBox())?.height ?? 9999).toBeLessThan(640);
     expect(errores).toEqual([]);
   });
 

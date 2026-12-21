@@ -28,6 +28,10 @@
   --tienda-sobre-acento: #0a1a2e;
 }
 
+.demo-aviso p {
+  margin: 0;
+}
+
 .demo-aviso {
   margin: 0;
   padding: var(--espacio-2) var(--espacio-4);
@@ -223,8 +227,17 @@
   font-weight: 600;
 }
 
-.tienda-boton:disabled {
-  opacity: 0.6;
+.ficha .ficha-precio {
+  margin: 0;
+  color: var(--tienda-texto);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ficha-aviso {
+  min-block-size: 1.5em;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
 }
 
 .config {
@@ -263,19 +276,24 @@
   text-align: center;
 }
 
-.tienda :focus-visible,
-.dev :focus-visible {
+.tienda :focus-visible {
   outline: 2px solid var(--tienda-acento);
+  outline-offset: 2px;
+}
+
+.dev :focus-visible {
+  outline: var(--trazo-foco) solid var(--naranja-senal);
   outline-offset: 2px;
 }
 
 /* ---- Panel del desarrollador (identidad Taller6mm) ---- */
 .dev {
   min-inline-size: 0;
-  background: var(--negro-pavonado);
+  background-color: var(--negro-pavonado);
+  background-image: var(--reticula);
   color: var(--hueso);
   font-family: var(--fuente-interfaz);
-  border-inline-start: var(--trazo-fino) solid var(--acero);
+  border-inline-start: var(--trazo-foco) solid var(--trazo-fuerte);
 }
 
 .dev-interior {
@@ -297,7 +315,7 @@
   margin: 0;
   font-size: var(--texto-l);
   font-weight: var(--peso-semi);
-  color: var(--laton-claro);
+  color: var(--hueso);
 }
 
 .dev h3 {
@@ -328,7 +346,6 @@
   border-radius: var(--radio-m);
   color: var(--hueso);
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .dev-controles {
@@ -396,4 +413,30 @@
   cursor: pointer;
   margin-block-end: var(--espacio-2);
   font-size: var(--texto-s);
+}
+
+.dev-cab {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.dev-cab .dev-nota {
+  margin-block-start: 0;
+}
+
+.dev-marca {
+  margin: 0;
+  color: var(--cota);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-rotulo);
+}
+
+.dev summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--objetivo-tactil);
+}
+
+.tienda-marca {
+  min-block-size: 2.75rem;
 }

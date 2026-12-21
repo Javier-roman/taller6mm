@@ -69,6 +69,20 @@ Astro.response.headers.set(EMBED_ANCESTORS_HEADER, socio.origenes.join(' '));
     </div>
   </main>
 
+  <style is:global>
+    /* Embebido: el alto lo marca el contenido (el cargador ajusta el iframe) y el tema del socio, si lo hay, pinta fondo y texto. */
+    html,
+    body {
+      min-block-size: 0;
+    }
+    body {
+      background: var(--t6m-partner-surface, var(--negro-pavonado));
+      color: var(--t6m-partner-text, var(--hueso));
+    }
+    .banco-embed {
+      padding: var(--espacio-4);
+    }
+  </style>
   <script is:inline type="application/json" id="banco-config" set:html={jsonSeguro(config)} />
   <script>
     import '../../components/banco/embed-cliente.ts';

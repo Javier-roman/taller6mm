@@ -90,7 +90,7 @@ export function resumirEvento(tipo: string, detalle: unknown): LineaEvento | nul
       if (!v) return null;
       return {
         tipo,
-        resumen: `Veredicto global: ${v} · ${nodos} ${nodos === 1 ? 'pieza evaluada' : 'piezas evaluadas'}`,
+        resumen: `Veredicto global: ${v} · ${nodos} ${nodos === 1 ? 'pieza evaluada' : 'piezas evaluadas'}${nodos === 0 ? ' (réplica base sin accesorios)' : ''}`,
       };
     }
     case 'go-to-shop':
