@@ -42,8 +42,8 @@ for (const tipo of TIPOS) {
     etiqueta.textContent = linea.tipo;
     const texto = document.createElement('span');
     texto.textContent = linea.resumen;
-    li.append(hora, ' ', etiqueta, ' ', texto);
-    lista.prepend(li);
+    for (const nodo of [hora, etiqueta, texto]) li.appendChild(nodo);
+    lista.insertBefore(li, lista.firstChild);
     while (lista.children.length > MAX_LINEAS) lista.lastElementChild?.remove();
     estado.textContent = `${total} ${total === 1 ? 'evento recibido' : 'eventos recibidos'}.`;
     // JSON acotado: solo el tipo y el resumen ya saneados, no el mensaje entero (no se vuelca nada sin validar).
