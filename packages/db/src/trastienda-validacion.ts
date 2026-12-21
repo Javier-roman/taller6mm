@@ -25,6 +25,19 @@ const MAX_URL = 1024;
 export type Errores = Record<string, string>;
 export type Validado<T> = { ok: true; valor: T } | { ok: false; errores: Errores; resumen: string[] };
 
+/** «Rosca de boca 14 mm» → `rosca-de-boca-14-mm`: sin tildes, en minúsculas y con el separador pedido. Vacío si no queda nada. */
+export function slugDe(texto: string, separador: '-' | '_' = '-'): string {
+  const limpio = texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, separador)
+    .replace(new RegExp(`^${separador}+|${separador}+$`, 'g'), '')
+    .slice(0, 80)
+    .replace(new RegExp(`${separador}+$`), '');
+  return limpio;
+}
+
 /** Texto del usuario: NFC, saltos de línea unificados y sin espacios en los extremos. */
 export const limpiarTexto = (v: string): string => v.normalize('NFC').replace(/\r\n?/g, '\n').trim();
 // \p{C} = control, formato, sustitutos, uso privado y sin asignar. En campos de varias líneas se admite el salto de línea.
@@ -258,16 +271,31 @@ export function validarInterfazAlta(
   valores: Readonly<Record<string, string>>,
   hoy: string,
 ): Validado<DatosInterfazAlta> {
+  // El identificador se puede dejar vacío: el sistema lo genera del nombre (el administrador no tiene por qué saber qué es un slug).
   const id = z
     .string()
     .transform((v) => v.trim())
     .pipe(
       z
         .string()
-        .regex(SLUG_RE, 'El identificador usa minúsculas, números y guiones (máximo 80), y empieza por letra o número.')
+        .refine(
+          (v) => v === '' || SLUG_RE.test(v),
+          'El identificador usa minúsculas, números y guiones (máximo 80), y empieza por letra o número.',
+        )
         .refine((v) => !SLUGS_RESERVADOS.includes(v), 'Ese identificador está reservado.'),
     );
-  const esquema = z.strictObject({ id, ...baseInterfaz(hoy) }).superRefine(reglasInterfaz);
+  const esquema = z
+    .strictObject({ id, ...baseInterfaz(hoy) })
+    .superRefine(reglasInterfaz)
+    .superRefine((d, ctx) => {
+      if (d.id === '' && (slugDe(d.name) === '' || SLUGS_RESERVADOS.includes(slugDe(d.name))))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['id'],
+          message: 'No se ha podido generar un identificador a partir del nombre: escríbelo a mano.',
+        });
+    })
+    .transform((d) => ({ ...d, id: d.id === '' ? slugDe(d.name) : d.id }));
   return resolver(esquema, valores, ORDEN_INTERFAZ, cruzadasInterfaz);
 }
 
@@ -300,7 +328,7 @@ export const CAMPOS_COTA = [
   'checked_on',
   'note',
 ] as const;
-const ORDEN_COTA = ['subject', 'key', ...CAMPOS_COTA];
+const ORDEN_COTA = ['subject', 'key', 'key_nueva', ...CAMPOS_COTA];
 
 const numeroOpcional = (etiqueta: string) =>
   z
@@ -417,6 +445,11 @@ export function validarCotaEdicion(valores: Readonly<Record<string, string>>, ho
     .superRefine(reglasCota as (d: unknown, c: z.RefinementCtx) => void);
   return resolver(esquema as unknown as z.ZodType<DatosCota>, valores, ORDEN_COTA, cruzadasCota);
 }
+/**
+ * Alta de una cota. El sujeto llega de una lista (`interface:id` / `platform:id`) y la medida, de la lista de medidas que ya existen
+ * (`key`) o, si es nueva, como nombre en español (`key_nueva`) del que el sistema deriva la clave. Que la clave elegida exista de
+ * verdad en el catálogo lo comprueba quien llama (necesita la base); aquí solo se cuida su forma.
+ */
 export function validarCotaAlta(valores: Readonly<Record<string, string>>, hoy: string): Validado<DatosCotaAlta> {
   const subject = z
     .string()
@@ -430,21 +463,37 @@ export function validarCotaAlta(valores: Readonly<Record<string, string>>, hoy: 
         !(SUJETOS_EDITABLES as readonly string[]).includes(tipo) ||
         !SLUG_RE.test(id)
       ) {
-        ctx.addIssue({ code: 'custom', message: 'El sujeto debe ser una interfaz o una plataforma existente.' });
+        ctx.addIssue({ code: 'custom', message: 'Elige a qué pertenece la medida (una interfaz o una plataforma).' });
         return z.NEVER;
       }
       return { subject_type: tipo as DatosCotaAlta['subject_type'], subject_id: id };
     });
-  const key = z
-    .string()
-    .transform((v) => v.trim())
-    .pipe(z.string().regex(CLAVE_COTA_RE, 'La clave usa minúsculas, números, punto, guion y guion bajo (máximo 80).'));
+  // Las claves reales del catálogo llevan espacios y tildes («diámetro nominal»): aquí solo se exige texto limpio y corto.
+  const key = texto(80, 'La medida');
+  const keyNueva = texto(60, 'El nombre de la medida nueva');
   const esquema = z
-    .strictObject({ subject, key, ...baseCota(hoy, ESTADOS_COTA_ALTA) })
+    .strictObject({ subject, key, key_nueva: keyNueva, ...baseCota(hoy, ESTADOS_COTA_ALTA) })
     .superRefine(reglasCota as unknown as (d: unknown, c: z.RefinementCtx) => void)
-    .transform(({ subject: s, ...resto }) => ({ ...s, ...resto }));
-  return resolver(esquema as unknown as z.ZodType<DatosCotaAlta>, valores, ORDEN_COTA, cruzadasCota);
+    .superRefine((d, ctx) => {
+      if (d.key === '' && d.key_nueva === '') ctx.addIssue({ code: 'custom', path: ['key'], message: FALTA_MEDIDA });
+      else if (d.key === '' && !CLAVE_COTA_RE.test(slugDe(d.key_nueva, '_')))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['key'],
+          message: 'El nombre de la medida nueva necesita letras o números.',
+        });
+    })
+    .transform(({ subject: s, key: k, key_nueva: n, ...resto }) => ({
+      ...s,
+      key: k !== '' ? k : slugDe(n, '_'),
+      ...resto,
+    }));
+  return resolver(esquema as unknown as z.ZodType<DatosCotaAlta>, valores, ORDEN_COTA, (crudo) => ({
+    ...cruzadasCota(crudo),
+    ...((crudo['key'] ?? '').trim() === '' && (crudo['key_nueva'] ?? '').trim() === '' ? { key: FALTA_MEDIDA } : {}),
+  }));
 }
+const FALTA_MEDIDA = 'Elige la medida de la lista o escribe el nombre de una nueva.';
 
 /** Motivo al marcar una cota como «sin dato»: obligatorio (el CHECK lo deja en NULL y la nota es lo único que explica por qué). */
 export function validarMotivoPendiente(valores: Readonly<Record<string, string>>): Validado<{ note: string }> {

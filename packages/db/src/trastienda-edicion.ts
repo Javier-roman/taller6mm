@@ -12,7 +12,13 @@
 //      Solo las interfaces están en el índice: las cotas no son texto buscable.
 // Sin dependencias de `@taller6mm/auth`: la fila de auditoría llega por una fábrica inyectada (`auditar`).
 import type { AlmacenDatos, SentenciaEnlazada } from '@taller6mm/platform';
-import type { DatosCota, DatosCotaAlta, DatosInterfaz, DatosInterfazAlta } from './trastienda-validacion.ts';
+import {
+  type DatosCota,
+  type DatosCotaAlta,
+  type DatosInterfaz,
+  type DatosInterfazAlta,
+  SUJETOS_EDITABLES,
+} from './trastienda-validacion.ts';
 
 export interface FragmentoSql {
   readonly sql: string;
@@ -38,7 +44,11 @@ export interface Escritor {
   readonly actorId: string;
 }
 
-export type MotivoFallo = 'conflicto' | 'no-existe' | 'duplicada' | 'en-uso' | 'estado' | 'sujeto';
+/**
+ * `conflicto` es el ÚNICO motivo que la web responde con 409 (versión desfasada). `campo` es un error de validación ligado a un
+ * campo del formulario (422); el resto son 422 sin campo concreto o 404.
+ */
+export type MotivoFallo = 'conflicto' | 'no-existe' | 'duplicada' | 'en-uso' | 'estado' | 'sujeto' | 'campo';
 export interface Exito {
   readonly ok: true;
   readonly id: string;
@@ -52,6 +62,10 @@ export interface Fallo {
   readonly ok: false;
   readonly motivo: MotivoFallo;
   readonly mensaje: string;
+  /** Campo del formulario al que se liga el error (`checked_on`, `unit`…). */
+  readonly campo?: string;
+  /** Registro que ya existe (`duplicada`): id de la interfaz o de la cota, para enlazarlo. */
+  readonly existente?: string;
 }
 export type Resultado = Exito | Fallo;
 
@@ -65,12 +79,18 @@ function fuentesDe(texto: string): string[] {
   }
 }
 
-const fallo = (motivo: MotivoFallo, mensaje: string): Fallo => ({ ok: false, motivo, mensaje });
+const fallo = (motivo: MotivoFallo, mensaje: string, extra: { campo?: string; existente?: string } = {}): Fallo => ({
+  ok: false,
+  motivo,
+  mensaje,
+  ...extra,
+});
+const hoyDe = (ms: number) => iso(ms).slice(0, 10);
 const iso = (ms: number) => new Date(ms).toISOString();
 const esUnica = (e: unknown): boolean => e instanceof Error && /UNIQUE|PRIMARY KEY/i.test(e.message);
 
 const MENSAJE_CONFLICTO =
-  'Otra persona ha modificado este registro mientras lo editabas. No se ha guardado nada: recarga la página para ver la versión actual y vuelve a aplicar tu cambio.';
+  'Otra persona ha modificado este registro mientras lo editabas. No se ha guardado nada: revisa la diferencia y guarda tu cambio sobre la versión actual.';
 
 // --- Interfaces ----------------------------------------------------------------------------------------------------------
 
@@ -200,7 +220,23 @@ async function cambiarInterfaz(
   return { ok: true, id, version: versionEsperada + 1, indicePendiente };
 }
 
-export async function crearInterfaz(e: Escritor, datos: DatosInterfazAlta): Promise<Resultado> {
+/**
+ * El tipo («raíl», «rosca»…) es texto libre, y «Rosca» y «rosca» acaban como dos filtros. Si ya existe uno que solo difiere en
+ * mayúsculas, se guarda con la grafía que ya existe (la más usada). No toca ningún dato ya guardado.
+ */
+export async function tipoCanonico(core: AlmacenDatos, kind: string | null): Promise<string | null> {
+  if (kind === null) return null;
+  const f = await core
+    .prepare(
+      'SELECT kind FROM interfaces WHERE kind = ? COLLATE NOCASE GROUP BY kind ORDER BY COUNT(*) DESC, kind LIMIT 1',
+    )
+    .bind(kind)
+    .first<{ kind: string }>();
+  return f?.kind ?? kind;
+}
+
+export async function crearInterfaz(e: Escritor, entrada: DatosInterfazAlta): Promise<Resultado> {
+  const datos = { ...entrada, kind: await tipoCanonico(e.core, entrada.kind) };
   const ahora = e.ahora();
   const despues = { ...datosEditables(datos), version: 0, baja: false };
   const insertar = e.core
@@ -234,7 +270,8 @@ export async function crearInterfaz(e: Escritor, datos: DatosInterfazAlta): Prom
       marcaReindexado(e.core, 'interface', datos.id, ahora),
     ]);
   } catch (error) {
-    if (esUnica(error)) return fallo('duplicada', 'Ya existe una interfaz con ese identificador.');
+    if (esUnica(error))
+      return fallo('duplicada', 'Ya existe una interfaz con ese identificador.', { campo: 'id', existente: datos.id });
     throw error;
   }
   const indicePendiente = await drenarReindexados(e);
@@ -258,8 +295,9 @@ export async function editarInterfaz(
   e: Escritor,
   id: string,
   versionEsperada: number,
-  datos: DatosInterfaz,
+  entrada: DatosInterfaz,
 ): Promise<Resultado> {
+  const datos = { ...entrada, kind: await tipoCanonico(e.core, entrada.kind) };
   const actual = await leerInterfazEdicion(e.core, id);
   if (actual && actual.deleted_at === null && actual.version === versionEsperada) {
     const mismo = (Object.keys(datosEditables(datos)) as (keyof DatosInterfaz)[]).every((k) => actual[k] === datos[k]);
@@ -420,8 +458,16 @@ export async function crearCota(e: Escritor, datos: DatosCotaAlta): Promise<Resu
       }),
     ]);
   } catch (error) {
-    if (esUnica(error))
-      return fallo('duplicada', 'Ya existe una cota con esa clave para ese sujeto. Edítala en su ficha.');
+    if (esUnica(error)) {
+      const ya = await e.core
+        .prepare('SELECT id FROM dimensions WHERE subject_type = ? AND subject_id = ? AND key = ?')
+        .bind(datos.subject_type, datos.subject_id, datos.key)
+        .first<{ id: number }>();
+      return fallo('duplicada', 'Ya existe esa medida para ese sujeto. Edítala en su ficha.', {
+        campo: 'key',
+        ...(ya ? { existente: String(ya.id) } : {}),
+      });
+    }
     throw error;
   }
   if ((resultados[0]?.meta.changes ?? 0) !== 1) return fallo('sujeto', 'El sujeto no existe o está de baja.');
@@ -439,6 +485,9 @@ async function cambiarCota(
 ): Promise<Resultado> {
   const antes = await leerCotaEdicion(e.core, id);
   if (!antes) return fallo('no-existe', 'La cota no existe.');
+  // Solo las cotas de interfaces y plataformas se editan en T3a; las de réplicas y piezas llegan con T4 (el formulario tampoco las ofrece).
+  if (!(SUJETOS_EDITABLES as readonly string[]).includes(antes.subject_type))
+    return fallo('estado', 'Las cotas de este tipo de registro aún no se pueden editar desde la Trastienda.');
   const invalido = validarAntes?.(antes);
   if (invalido) return invalido;
   if (antes.version !== versionEsperada) return fallo('conflicto', MENSAJE_CONFLICTO);
@@ -494,21 +543,60 @@ async function cambiarCota(
   return { ok: true, id: String(id), version: versionEsperada + 1, indicePendiente: false };
 }
 
-export function editarCota(e: Escritor, id: number, versionEsperada: number, datos: DatosCota): Promise<Resultado> {
-  return cambiarCota(e, id, versionEsperada, 'cota.editar', datos, (antes) => {
-    if (antes.unit !== datos.unit)
-      return fallo('estado', 'La unidad no se puede cambiar: crea otra cota con la unidad correcta.');
-    // Un dato nuevo no puede heredar la fecha de comprobación del anterior: sería decir que se comprobó un día en que no se hizo.
-    const fuentesAntes = fuentesDe(antes.sources);
-    const cambiaDato =
-      antes.value !== datos.value ||
+/**
+ * Regla de honestidad de la fecha de comprobación (replanteada tras el informe de UX, B2): la fecha dice CUÁNDO se comprobó el dato,
+ * así que lo que no se puede hacer es cambiar la medida o la fuente conservando la fecha de una comprobación ANTERIOR (sería decir
+ * que el dato nuevo se miró un día en que no se miró). Antes se exigía «fecha distinta», lo que impedía corregir dos veces el mismo
+ * día (la única fecha distinta era futura). Ahora:
+ *   - la fecha nunca es futura (la valida Zod con el reloj del servidor);
+ *   - si cambian valor o fuentes, la fecha no puede ser anterior a la ya guardada;
+ *   - si cambian valor o fuentes y la fecha sigue siendo la guardada y es de un día pasado, el servidor la pone en HOY (el cambio
+ *     se está comprobando ahora) y el aviso de guardado enseña ese cambio de fecha;
+ *   - si la fecha guardada ya es de hoy, se acepta igual: una segunda corrección el mismo día es legítima.
+ */
+function cambiaElDato(antes: FilaCotaEdicion, datos: DatosCota): boolean {
+  return (
+    antes.status !== 'pending' &&
+    (antes.value !== datos.value ||
       antes.value_min !== datos.value_min ||
       antes.value_max !== datos.value_max ||
-      JSON.stringify(fuentesAntes) !== JSON.stringify(datos.sources);
-    if (cambiaDato && antes.status !== 'pending' && antes.checked_on === datos.checked_on)
-      return fallo('estado', 'Has cambiado la medida o la fuente: actualiza también la fecha de comprobación.');
-    return null;
-  });
+      JSON.stringify(fuentesDe(antes.sources)) !== JSON.stringify(datos.sources))
+  );
+}
+
+export function editarCota(e: Escritor, id: number, versionEsperada: number, datos: DatosCota): Promise<Resultado> {
+  const hoy = hoyDe(e.ahora());
+  return cambiarCota(
+    e,
+    id,
+    versionEsperada,
+    'cota.editar',
+    (antes) =>
+      cambiaElDato(antes, datos) &&
+      antes.checked_on !== null &&
+      datos.checked_on === antes.checked_on &&
+      antes.checked_on < hoy
+        ? { ...datos, checked_on: hoy }
+        : datos,
+    (antes) => {
+      if (antes.unit !== datos.unit)
+        return fallo('campo', 'La unidad no se puede cambiar: crea otra cota con la unidad correcta.', {
+          campo: 'unit',
+        });
+      if (
+        cambiaElDato(antes, datos) &&
+        antes.checked_on !== null &&
+        datos.checked_on !== null &&
+        datos.checked_on < antes.checked_on
+      )
+        return fallo(
+          'campo',
+          `Has cambiado la medida o la fuente: la fecha no puede ser anterior a la última comprobación (${antes.checked_on}). Usa la de hoy.`,
+          { campo: 'checked_on' },
+        );
+      return null;
+    },
+  );
 }
 
 /** «Sin dato»: vacía valor, fuente, confianza y fecha (lo que exige el CHECK) y deja el motivo en la nota. La unidad se conserva. */
