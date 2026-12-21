@@ -1,0 +1,26 @@
+{
+  "name": "@taller6mm/banco",
+  "version": "0.0.0",
+  "private": true,
+  "description": "El Banco (configurador): estado del build, deshacer, URL compartible y puente del iframe. Núcleo en TS puro, sin E/S ni DOM.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./store": "./src/store.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@taller6mm/compat": "workspace:*",
+    "nanostores": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@taller6mm/config": "workspace:*",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
