@@ -151,6 +151,12 @@ const CotaSemilla = z
     clave: z.string().min(1),
     valor: z.number().nonnegative().nullable(),
     unidad: z.enum(['mm', 'in', 'count']),
+    /**
+     * Cuánto respalda la fuente la cifra (mismo criterio que `DIMENSION_STATUSES`): `verified` = leída tal cual en la ficha
+     * del fabricante del producto; `cited` = fuente pública no oficial, cifra ambigua o sacada de un listado. Explícito en
+     * cada cota (no se deduce); la desconocida lleva `null`.
+     */
+    estado: z.enum(['verified', 'cited']).nullable(),
     fuente: z.string().url().startsWith('https://').nullable(),
     fecha_consulta: Fecha.nullable(),
     confianza: SpanishConfidence.nullable(),
@@ -160,6 +166,15 @@ const CotaSemilla = z
     const conocida = c.valor !== null;
     if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
       ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
+    if (conocida && !c.estado)
+      ctx.addIssue({
+        code: 'custom',
+        message: `«${c.clave}»: una cota con valor necesita su estado (verified o cited)`,
+      });
+    if (!conocida && c.estado)
+      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota desconocida no lleva estado` });
+    if (c.estado === 'verified' && c.confianza !== 'alta')
+      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota verificada lleva confianza alta` });
     if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
       ctx.addIssue({
         code: 'custom',
@@ -168,39 +183,69 @@ const CotaSemilla = z
   });
 const FuenteSemilla = z.object({ url: z.string().url().startsWith('https://'), fecha_consulta: Fecha });
 
-export const SemillaM4Tanda1Schema = z.object({
-  esquema: z.literal('semilla-m4-tanda1/v1'),
-  generado: Fecha,
-  fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
-  marcas: z.array(z.string()),
-  replicas: z.array(
-    z.object({
-      id: z.string(),
-      plataforma: z.string(),
-      marca: z.string(),
-      modelo: z.string(),
-      mecanismo: z.string().nullable(),
-      fuente: FuenteSemilla,
-      notas: z.string(),
-      cotas: z.array(CotaSemilla),
-    }),
-  ),
-  accesorios: z.array(
-    z.object({
-      id: z.string(),
-      nombre: z.string(),
-      familia: z.string(),
-      marca: z.string(),
-      modelo: z.string(),
-      tipo: z.enum(['accessory', 'consumable', 'part']),
-      requiere: z.array(z.string()),
-      ofrece: z.array(z.string()),
-      fuente: FuenteSemilla,
-      notas: z.string(),
-      cotas: z.array(CotaSemilla),
-    }),
-  ),
-});
+/**
+ * Dominios de la ficha oficial de cada marca (docs/fuentes/marcas.md, grupo A, y las marcas de óptica y linterna de la
+ * semilla). Una cota `verified` solo puede citar una URL de estos dominios: si no, es `cited`.
+ */
+export const DOMINIOS_OFICIALES: Readonly<Record<string, readonly string[]>> = {
+  'Tokyo Marui': ['tokyo-marui.co.jp'],
+  APS: ['aps-concept.com'],
+  Holosun: ['holosun.com'],
+  'Vector Optics': ['vectoroptics.com'],
+  'Vortex Optics': ['vortexoptics.com'],
+  Streamlight: ['streamlight.com'],
+  SureFire: ['surefire.com'],
+};
+
+/** ¿La URL pertenece al dominio oficial de la marca (o a un subdominio suyo)? */
+export function esDominioOficial(marca: string, url: string): boolean {
+  const host = new URL(url).hostname.toLowerCase();
+  return (DOMINIOS_OFICIALES[marca] ?? []).some((d) => host === d || host.endsWith(`.${d}`));
+}
+
+export const SemillaM4Tanda1Schema = z
+  .object({
+    esquema: z.literal('semilla-m4-tanda1/v1'),
+    generado: Fecha,
+    fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
+    marcas: z.array(z.string()),
+    replicas: z.array(
+      z.object({
+        id: z.string(),
+        plataforma: z.string(),
+        marca: z.string(),
+        modelo: z.string(),
+        mecanismo: z.string().nullable(),
+        fuente: FuenteSemilla,
+        notas: z.string(),
+        cotas: z.array(CotaSemilla),
+      }),
+    ),
+    accesorios: z.array(
+      z.object({
+        id: z.string(),
+        nombre: z.string(),
+        familia: z.string(),
+        marca: z.string(),
+        modelo: z.string(),
+        tipo: z.enum(['accessory', 'consumable', 'part']),
+        requiere: z.array(z.string()),
+        ofrece: z.array(z.string()),
+        fuente: FuenteSemilla,
+        notas: z.string(),
+        cotas: z.array(CotaSemilla),
+      }),
+    ),
+  })
+  .superRefine((semilla, ctx) => {
+    for (const s of [...semilla.replicas, ...semilla.accesorios])
+      for (const c of s.cotas)
+        if (c.estado === 'verified' && !(c.fuente && esDominioOficial(s.marca, c.fuente)))
+          ctx.addIssue({
+            code: 'custom',
+            message: `«${s.id}» · «${c.clave}»: verified exige una fuente del dominio oficial de ${s.marca}`,
+          });
+  });
 export type SemillaM4Tanda1 = z.infer<typeof SemillaM4Tanda1Schema>;
 
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
