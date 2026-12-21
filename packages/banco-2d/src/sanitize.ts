@@ -383,6 +383,16 @@ interface Contexto {
   descartados: number;
 }
 
+/** Rechazos duros comunes a cualquier atributo, también los del `<svg>` raíz que luego se descartan. */
+function revisaPeligro(nombre: string, valor: string): void {
+  if (nombre.startsWith('on')) rechaza('manejador de evento');
+  if (nombre === 'style') rechaza('atributo style');
+  if ((nombre === 'href' || nombre.endsWith(':href')) && valor.trim()[0] !== '#') rechaza('href no admitido');
+  const bajo = valor.toLowerCase();
+  if (bajo.includes('javascript:') || bajo.includes('data:') || bajo.includes('vbscript:') || bajo.includes('url('))
+    rechaza('esquema o url() no admitidos');
+}
+
 function serializaAtributos(nodo: XNode, ctx: Contexto): string {
   let out = '';
   for (const [nombre, valor] of nodo.attrs) {
@@ -516,7 +526,11 @@ export function sanitizeSvgFragment(src: unknown, options: SanitizeOptions): San
       viewBox = leeViewBox(primero);
       nodos = primero.children;
       // Los atributos del `<svg>` raíz (salvo viewBox) se descartan: el tamaño lo decide quien coloca la pieza.
-      ctx.descartados += [...primero.attrs.keys()].filter((k) => k !== 'viewbox').length;
+      for (const [k, v] of primero.attrs) {
+        if (k === 'viewbox') continue;
+        revisaPeligro(k, v);
+        ctx.descartados++;
+      }
     }
     for (const n of nodos) if (n.tag === 'svg') return rechaza('<svg> anidado');
     const markup = nodos.map((n) => serializa(n, ctx)).join('');

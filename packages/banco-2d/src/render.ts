@@ -53,7 +53,8 @@ export interface Aviso {
     | 'resolutor-fallo'
     | 'perfil-generico'
     | 'build-truncado'
-    | 'replica-desconocida';
+    | 'replica-desconocida'
+    | 'ilustracion-replica';
   readonly mensaje: string;
   readonly nodoId?: string;
 }
@@ -172,8 +173,13 @@ interface Pieza {
   readonly viewBox: readonly [number, number, number, number] | null;
 }
 
-function nivelDeVista(vista: { kind: string; level?: Nivel } | undefined): Nivel {
-  return vista && vista.kind === 'render' && vista.level ? vista.level : 'T0';
+const NIVELES: ReadonlySet<string> = new Set(['T0', 'T1', 'T2', 'T3']);
+
+/** Nivel de la vista 2D; lista blanca: lo que no sea T0-T3 (snapshot sin validar) se queda en T0. */
+function nivelDeVista(vista: { kind: string; level?: string } | undefined): Nivel {
+  return vista && vista.kind === 'render' && vista.level !== undefined && NIVELES.has(vista.level)
+    ? (vista.level as Nivel)
+    : 'T0';
 }
 
 function ancla(perfil: Perfil, clave: string): Caja | null {
@@ -248,8 +254,8 @@ const GRADIENTES: Readonly<Record<Material, readonly (readonly [number, string])
     [1, C.carbon],
   ],
   madera: [
-    [0, C.laton],
-    [0.5, C['verde-ranger']],
+    [0, C.kraft],
+    [0.5, C.fde],
     [1, C['tinta-papel']],
   ],
 };
@@ -280,7 +286,7 @@ function defsGlobales(p: string, ancho: number, altoEscena: number): string {
   );
 }
 
-function siluetaSvg(p: string, perfil: Perfil, ocultas: ReadonlySet<string>): string {
+function siluetaSvg(p: string, perfil: Perfil, ocultas: ReadonlySet<string>, fantasma: ReadonlySet<string>): string {
   if (perfil.regiones.length === 0) {
     // Perfil genérico: zonas sin forma de réplica, solo para situar las piezas.
     return Object.entries(perfil.anclas)
@@ -300,7 +306,8 @@ function siluetaSvg(p: string, perfil: Perfil, ocultas: ReadonlySet<string>): st
       const brillo = r.brillo
         ? `<path d="${r.brillo}" fill="none" stroke="${C.hueso}" stroke-opacity="0.32" stroke-width="1.6" stroke-linecap="round"/>`
         : '';
-      return `<g filter="url(#${p}borde)"><path d="${r.d}" fill="url(#${p}m-${r.material})" stroke="${C['negro-pavonado']}" stroke-width="1.3" stroke-linejoin="round"/></g>${detalle}${brillo}`;
+      const velo = fantasma.has(r.id) ? ' opacity="0.4"' : '';
+      return `<g${velo}><g filter="url(#${p}borde)"><path d="${r.d}" fill="url(#${p}m-${r.material})" stroke="${C['negro-pavonado']}" stroke-width="1.3" stroke-linejoin="round"/></g>${detalle}${brillo}</g>`;
     })
     .join('');
 }
@@ -362,7 +369,10 @@ export function renderVista2D(
 ): Vista2D {
   const avisos: Aviso[] = [];
   const idp = opciones.idPrefix !== undefined && prefijoValido(opciones.idPrefix) ? opciones.idPrefix : 'b2d-';
-  const perfilId = opciones.perfil ?? perfilDeSlug(snapshot.platform.slug);
+  const perfilId: PerfilId =
+    opciones.perfil !== undefined && PERFIL_IDS.includes(opciones.perfil)
+      ? opciones.perfil
+      : perfilDeSlug(snapshot.platform.slug);
   const perfil = perfilPorId(perfilId);
   if (perfilId === 'generico')
     avisos.push({
@@ -421,7 +431,7 @@ export function renderVista2D(
   });
   if (baseIlus) {
     avisos.push({
-      codigo: 'ranura-sin-ancla',
+      codigo: 'ilustracion-replica',
       mensaje:
         'La ilustración de la réplica se encaja en el marco del perfil; las ranuras siguen el esquema, no la imagen.',
     });
@@ -508,7 +518,7 @@ export function renderVista2D(
   // ── Defs de cada pieza (se usan dos veces: sombra y figura) ────────────────────────────────────────────────────
   const defsPiezas: string[] = [];
   for (const pz of piezas) {
-    if (pz.i === 0 && pz.markup === null) continue;
+    if (pz.i === 0) continue;
     const figura =
       pz.markup !== null
         ? ilustracion(pz)
@@ -562,7 +572,12 @@ export function renderVista2D(
       .filter((pz) => pz.markup !== null && pz.slotKey !== null && pz.padre === 'root')
       .flatMap((pz) => REGIONES_SUSTITUIDAS[pz.slotKey as string] ?? []),
   );
-  const silueta = ilusBase ? '' : siluetaSvg(idp, perfil, ocultas);
+  const fantasma = new Set(
+    piezas
+      .filter((pz) => pz.markup === null && pz.slotKey !== null && pz.padre === 'root')
+      .flatMap((pz) => REGIONES_SUSTITUIDAS[pz.slotKey as string] ?? []),
+  );
+  const silueta = ilusBase ? '' : siluetaSvg(idp, perfil, ocultas, fantasma);
   const sueloDef = ilusBase
     ? `<g id="${idp}suelo">${ilustracion(piezas[0] as Pieza)}</g>`
     : `<g id="${idp}suelo">${perfil.regiones.map((r) => `<path d="${r.d}" fill="${C['negro-pavonado']}"/>`).join('')}</g>`;
@@ -621,9 +636,9 @@ export function renderVista2D(
         return (
           `<circle cx="${f(x + 10)}" cy="${f(y - 4)}" r="10" fill="${C['negro-pavonado']}"/>` +
           texto(x + 10, y, 12, C.hueso, String(pz.i), ' text-anchor="middle" font-weight="600"') +
-          texto(x + 28, y, 13.5, C['tinta-papel'], pz.titulo, ' font-weight="600"') +
+          texto(x + 28, y, 13.5, C['tinta-papel'], limpia(pz.titulo, 38), ' font-weight="600"') +
           texto(
-            x + 28 + Math.min(pz.titulo.length, 40) * 6.4 + 8,
+            x + 28 + Math.min([...limpia(pz.titulo, 38)].length, 39) * 6.4 + 10,
             y,
             12,
             C.acero,
@@ -664,6 +679,8 @@ export function renderVista2D(
   }));
   return { svg, pieces, avisos };
 }
+
+const PERFIL_IDS: readonly string[] = ['ar', 'ak', 'generico'];
 
 function prefijoValido(s: string): boolean {
   if (s.length === 0 || s.length > 24) return false;

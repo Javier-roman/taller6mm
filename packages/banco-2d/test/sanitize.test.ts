@@ -58,6 +58,12 @@ describe('sanitizeSvgFragment', () => {
     ['atributo repetido', '<svg viewBox="0 0 1 1"><rect width="1" width="2"/></svg>'],
     ['viewBox negativo', '<svg viewBox="0 0 -1 1"><rect width="1" height="1"/></svg>'],
     ['etiqueta sin cerrar', '<svg viewBox="0 0 1 1"><rect width="1" height="1">'],
+    ['on* en el <svg> raíz', '<svg viewBox="0 0 1 1" onload="x()"><rect width="1" height="1"/></svg>'],
+    ['style en el <svg> raíz', '<svg viewBox="0 0 1 1" style="fill:red"><rect width="1" height="1"/></svg>'],
+    [
+      'href externo en el <svg> raíz',
+      '<svg viewBox="0 0 1 1" href="https://e.example/x"><rect width="1" height="1"/></svg>',
+    ],
     ['vacío', ''],
   ];
   it.each(rechazos)('rechaza: %s', (_n, src) => {

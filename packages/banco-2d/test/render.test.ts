@@ -230,14 +230,74 @@ describe('renderVista2D · seguridad', () => {
         .map(([a, b]) => `<svg viewBox="0 0 10 10">${a}<rect width="1" height="1"/>${b}</svg>`),
     );
     fc.assert(
-      fc.property(hostil, fc.string(), (fragmento, nombre) => {
-        const snap = conPartes(snapshotM4.parts.map((p) => (p.slug === 'optica-ejemplo' ? { ...p, name: nombre } : p)));
-        const { svg, pieces } = renderVista2D(snap, conNodos([nodoBase]), () => fragmento);
+      fc.property(hostil, fc.string(), fc.string(), fc.string(), (fragmento, nombre, nombreReplica, nivel) => {
+        const feo = { kind: 'render', level: nivel, license: 'own', attribution: null, derivation: null };
+        const snap = conPartes(
+          snapshotM4.parts.map((p) =>
+            p.slug === 'optica-ejemplo' ? { ...p, name: nombre, view2d: feo as unknown as typeof p.view2d } : p,
+          ),
+        );
+        const sinReplica: CatalogSnapshot = {
+          ...snap,
+          replicas: [{ ...(snap.replicas[0] as CatalogSnapshot['replicas'][number]), name: nombreReplica }],
+        };
+        const { svg, pieces } = renderVista2D(sinReplica, conNodos([nodoBase]), () => fragmento);
         expect(infracciones(svg)).toEqual([]);
+        const todos = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+        expect(new Set(todos).size).toBe(todos.length);
         expect(pieces).toHaveLength(2);
+        // Réplica ausente: el slug que llega sin validar tampoco rompe nada.
+        const fuera = renderVista2D(
+          snap,
+          { ...conNodos([nodoBase]), root: { ...buildM4Basica.root, replicaSlug: nombre } },
+          () => fragmento,
+        );
+        expect(infracciones(fuera.svg)).toEqual([]);
       }),
       { numRuns: 300 },
     );
+  });
+});
+
+describe('renderVista2D · casos límite', () => {
+  const REPLICA =
+    '<svg viewBox="0 0 100 40"><defs><linearGradient id="g"><stop offset="0" stop-color="#fff"/></linearGradient></defs><rect width="100" height="40" fill="url(#g)"/></svg>';
+  const ids = (s: string) => [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] ?? '');
+
+  it('réplica con ilustración: ids únicos, aviso propio y capas coherentes', () => {
+    const resolutor = (slug: string) => (slug === 'marca-m4-ejemplo' ? REPLICA : resolverEjemplo(slug));
+    const r = renderVista2D(snapshotM4, buildM4Optica, resolutor);
+    expect(new Set(ids(r.svg)).size).toBe(ids(r.svg).length);
+    expect(r.avisos.map((a) => a.codigo)).toContain('ilustracion-replica');
+    expect(r.avisos.map((a) => a.codigo)).not.toContain('ranura-sin-ancla');
+    expect(r.pieces).toHaveLength(8);
+    expect(r.pieces[0]?.ilustrada).toBe(true);
+  });
+
+  it('nombres de 64 caracteres: la leyenda los recorta y el nombre completo sigue en pieces y en el título', () => {
+    const largo = 'N'.repeat(63) + 'Z';
+    const snap = conPartes(snapshotM4.parts.map((p) => (p.slug === 'optica-ejemplo' ? { ...p, name: largo } : p)));
+    const r = renderVista2D(snap, conNodos([nodoBase]), sinResolutor);
+    expect(r.pieces[1]?.titulo.startsWith('NNNN')).toBe(true);
+    expect(r.svg).toContain(`>${'N'.repeat(38)}…</text>`);
+    expect(r.svg).toContain('<title>1. ' + 'N'.repeat(63));
+  });
+
+  it('un nivel inventado en un snapshot sin validar se queda en T0 y no llega al atributo', () => {
+    const feo = { kind: 'render', level: 'T9" onload="x', license: 'own', attribution: null, derivation: null };
+    const snap = conPartes(
+      snapshotM4.parts.map((p) =>
+        p.slug === 'optica-ejemplo' ? { ...p, view2d: feo as unknown as typeof p.view2d } : p,
+      ),
+    );
+    const r = renderVista2D(snap, conNodos([nodoBase]), resolverEjemplo);
+    expect(r.pieces[1]?.nivel).toBe('T0');
+    expect(infracciones(r.svg)).toEqual([]);
+  });
+
+  it('un perfil no válido en las opciones se ignora', () => {
+    const r = renderVista2D(snapshotM4, buildM4Basica, sinResolutor, { perfil: '__proto__' as never });
+    expect(r.svg).toContain('data-perfil="ar"');
   });
 });
 

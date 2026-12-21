@@ -5,8 +5,7 @@
   "description": "Renderizador 2D con profundidad de una build del Banco: SVG puro y determinista, con niveles honestos.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./fixtures": "./src/fixtures.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
