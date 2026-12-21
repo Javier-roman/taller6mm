@@ -634,7 +634,7 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
           min: c.valor_min,
           max: c.valor_max,
           unit,
-          status: 'cited',
+          status: c.estado === 'verificado' ? 'verified' : 'cited',
           sources: c.fuentes,
           confidence: confidence(c.confianza),
           checkedOn: c.fecha_consulta,

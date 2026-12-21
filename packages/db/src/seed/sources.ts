@@ -89,7 +89,7 @@ export const CotasFileSchema = z.object({
       fuentes: z.array(z.string()),
       fecha_consulta: Fecha.nullable(),
       confianza: SpanishConfidence.nullable(),
-      estado: z.enum(['citado', 'pendiente']),
+      estado: z.enum(['verificado', 'citado', 'pendiente']),
       nota: z.string().nullable(),
     }),
   ),
