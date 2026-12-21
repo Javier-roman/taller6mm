@@ -51,6 +51,7 @@ export const TIPOS_RELACION = [
 ] as const;
 export type TipoRelacion = (typeof TIPOS_RELACION)[number];
 export const DEMO = ['si', 'no'] as const;
+export const BAJA = ['si', 'no'] as const;
 
 /** Claves de orden permitidas por entidad (la primera es la de por defecto). */
 export const ORDENES = {
@@ -64,11 +65,11 @@ export const ORDENES = {
 
 /** Nombres de los filtros que admite cada entidad (el valor se valida en la web; aquí solo se enlaza). */
 export const FILTROS = {
-  plataformas: ['familia', 'verificacion', 'demo'],
+  plataformas: ['familia', 'verificacion', 'demo', 'baja'],
   replicas: ['plataforma', 'marca', 'nivel', 'publicacion', 'demo'],
-  piezas: ['familia', 'tipo', 'marca', 'nivel', 'publicacion', 'demo'],
+  piezas: ['familia', 'tipo', 'marca', 'nivel', 'publicacion', 'demo', 'baja', 'pose'],
   interfaces: ['tipo', 'verificacion', 'demo', 'baja'],
-  relaciones: ['tipo', 'interfaz'],
+  relaciones: ['tipo', 'interfaz', 'plataforma', 'pieza'],
   cotas: ['sujeto', 'verificacion', 'confianza', 'demo'],
 } as const satisfies Record<Entidad, readonly string[]>;
 
@@ -103,6 +104,8 @@ export interface FilaPlataforma {
   confidence: string | null;
   source_checked_on: string | null;
   is_demo: number;
+  /** Baja lógica (T3b): instante ISO, o `null` si está vigente. */
+  deleted_at: string | null;
   n_replicas: number;
 }
 export interface FilaReplica {
@@ -134,6 +137,7 @@ export interface FilaPieza {
   level: string;
   pose_of: string | null;
   is_demo: number;
+  deleted_at: string | null;
   publication: Publicacion | null;
 }
 export interface FilaInterfaz {
@@ -207,6 +211,10 @@ interface Definicion {
 const igual =
   (columna: string) =>
   (valor: string): Condicion => ({ sql: `${columna} = ?`, valores: [valor] });
+/** Filtro de baja lógica: `si` = solo las dadas de baja, `no` = solo las vigentes. */
+const baja =
+  (columna: string) =>
+  (valor: string): Condicion => ({ sql: `${columna} IS ${valor === 'si' ? 'NOT ' : ''}NULL`, valores: [] });
 const demo =
   (columna: string) =>
   (valor: string): Condicion => ({
@@ -258,11 +266,16 @@ const RELACIONES = `(
 
 const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
   plataformas: {
-    columnas: `p.id, p.name, p.family_id, f.name AS family_name, p.status, p.confidence, p.source_checked_on, p.is_demo,
+    columnas: `p.id, p.name, p.family_id, f.name AS family_name, p.status, p.confidence, p.source_checked_on, p.is_demo, p.deleted_at,
       (SELECT COUNT(*) FROM replicas r WHERE r.platform_id = p.id) AS n_replicas`,
     desde: 'platforms p JOIN platform_families f ON f.id = p.family_id',
     buscar: ['p.id', 'p.name'],
-    filtros: { familia: igual('p.family_id'), verificacion: igual('p.status'), demo: demo('p.is_demo') },
+    filtros: {
+      familia: igual('p.family_id'),
+      verificacion: igual('p.status'),
+      demo: demo('p.is_demo'),
+      baja: baja('p.deleted_at'),
+    },
     orden: {
       nombre: 'p.name COLLATE NOCASE',
       id: 'p.id',
@@ -297,7 +310,7 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
   },
   piezas: {
     columnas: `t.id, t.name, t.display_name, t.kind, t.brand_id, b.name AS brand_name, t.part_family_id, f.name AS family_name,
-      t.level, t.pose_of, t.is_demo, ${PUB_PIEZA} AS publication`,
+      t.level, t.pose_of, t.is_demo, t.deleted_at, ${PUB_PIEZA} AS publication`,
     desde: 'parts t LEFT JOIN brands b ON b.id = t.brand_id LEFT JOIN part_families f ON f.id = t.part_family_id',
     buscar: ['t.id', 't.name', 't.display_name', 'b.name'],
     filtros: {
@@ -307,6 +320,8 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
       nivel: igual('t.level'),
       publicacion: filtroPublicacion(PUB_PIEZA),
       demo: demo('t.is_demo'),
+      baja: baja('t.deleted_at'),
+      pose: igual('t.pose_of'),
     },
     orden: {
       nombre: 'COALESCE(t.display_name, t.name) COLLATE NOCASE',
@@ -331,7 +346,7 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
       tipo: (valor) => ({ sql: 'i.kind = ? COLLATE NOCASE', valores: [valor] }),
       verificacion: igual('i.status'),
       demo: demo('i.is_demo'),
-      baja: (valor) => ({ sql: `i.deleted_at IS ${valor === 'si' ? 'NOT ' : ''}NULL`, valores: [] }),
+      baja: baja('i.deleted_at'),
     },
     orden: {
       nombre: 'i.name COLLATE NOCASE',
@@ -350,6 +365,9 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
     filtros: {
       tipo: igual('r.tipo'),
       interfaz: (valor) => ({ sql: "r.destino_tipo = 'interface' AND r.destino_id = ?", valores: [valor] }),
+      // Las relaciones de UN registro (el aviso «quita primero esas relaciones» de la baja lleva aquí).
+      plataforma: (valor) => ({ sql: "r.origen_tipo = 'platform' AND r.origen_id = ?", valores: [valor] }),
+      pieza: (valor) => ({ sql: "r.origen_tipo = 'part' AND r.origen_id = ?", valores: [valor] }),
     },
     orden: {
       tipo: 'r.tipo',
@@ -582,6 +600,9 @@ export interface FichaPlataforma {
     confidence: string | null;
     notes: string | null;
     is_demo: number;
+    version: number;
+    updated_at: string | null;
+    deleted_at: string | null;
   };
   interfaces: InterfazDeRegistro[];
   replicas: Relacionado<{ id: string; model: string; brand_name: string; level: string; is_demo: number }>;
@@ -592,7 +613,8 @@ export async function fichaPlataforma(db: Db, id: string): Promise<FichaPlatafor
   const plataforma = await one<FichaPlataforma['plataforma']>(
     db,
     `SELECT p.id, p.name, p.family_id, f.name AS family_name, p.mechanisms, p.variants, p.magazine_well_interface_id,
-            mw.name AS magazine_well_interface_name, p.status, p.source_url, p.source_checked_on, p.confidence, p.notes, p.is_demo
+            mw.name AS magazine_well_interface_name, p.status, p.source_url, p.source_checked_on, p.confidence, p.notes, p.is_demo,
+            p.version, p.updated_at, p.deleted_at
        FROM platforms p JOIN platform_families f ON f.id = p.family_id LEFT JOIN interfaces mw ON mw.id = p.magazine_well_interface_id
       WHERE p.id = ?`,
     id,
@@ -672,6 +694,9 @@ export interface FichaPieza {
     pose_label: string | null;
     notes: string | null;
     is_demo: number;
+    version: number;
+    updated_at: string | null;
+    deleted_at: string | null;
   };
   poses: { id: string; name: string; pose_label: string | null }[];
   interfaces: InterfazDeRegistro[];
@@ -683,7 +708,7 @@ export async function fichaPieza(db: Db, id: string): Promise<FichaPieza | null>
     db,
     `SELECT t.id, t.name, t.display_name, t.kind, t.generator_family, t.part_family_id, f.name AS family_name, t.brand_id,
             b.name AS brand_name, t.level, t.parameters, t.pose_of, COALESCE(o.display_name, o.name) AS pose_of_name, t.pose_label,
-            t.notes, t.is_demo
+            t.notes, t.is_demo, t.version, t.updated_at, t.deleted_at
        FROM parts t LEFT JOIN part_families f ON f.id = t.part_family_id LEFT JOIN brands b ON b.id = t.brand_id
        LEFT JOIN parts o ON o.id = t.pose_of WHERE t.id = ?`,
     id,
@@ -908,7 +933,7 @@ export async function opcionesSujetos(db: Db): Promise<OpcionSujeto[]> {
     ),
     rows<{ id: string; nombre: string }>(
       db,
-      'SELECT id, name AS nombre FROM platforms ORDER BY name COLLATE NOCASE, id LIMIT 1000',
+      'SELECT id, name AS nombre FROM platforms WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE, id LIMIT 1000',
     ),
   ]);
   return [

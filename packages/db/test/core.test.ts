@@ -42,6 +42,7 @@ describe('0001_catalogo', () => {
       '0005_replica_assets_revision_no_vacia.sql',
       '0006_trastienda_auth.sql',
       '0007_catalogo_edicion.sql',
+      '0008_catalogo_plataformas_piezas.sql',
     ]);
     const tables = await db
       .prepare(

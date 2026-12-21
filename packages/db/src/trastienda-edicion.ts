@@ -12,6 +12,7 @@
 //      Solo las interfaces están en el índice: las cotas no son texto buscable.
 // Sin dependencias de `@taller6mm/auth`: la fila de auditoría llega por una fábrica inyectada (`auditar`).
 import type { AlmacenDatos, SentenciaEnlazada } from '@taller6mm/platform';
+import { reindexarPieza, reindexarPlataforma } from './trastienda-indice.ts';
 import {
   type DatosCota,
   type DatosCotaAlta,
@@ -66,6 +67,8 @@ export interface Fallo {
   readonly campo?: string;
   /** Registro que ya existe (`duplicada`): id de la interfaz o de la cota, para enlazarlo. */
   readonly existente?: string;
+  /** `en-uso`: qué lo bloquea, por clave y cantidad (la web lo traduce a un enlace con su filtro). */
+  readonly bloqueos?: Readonly<Record<string, number>>;
 }
 export type Resultado = Exito | Fallo;
 
@@ -79,17 +82,21 @@ function fuentesDe(texto: string): string[] {
   }
 }
 
-const fallo = (motivo: MotivoFallo, mensaje: string, extra: { campo?: string; existente?: string } = {}): Fallo => ({
+export const fallo = (
+  motivo: MotivoFallo,
+  mensaje: string,
+  extra: { campo?: string; existente?: string; bloqueos?: Readonly<Record<string, number>> } = {},
+): Fallo => ({
   ok: false,
   motivo,
   mensaje,
   ...extra,
 });
 const hoyDe = (ms: number) => iso(ms).slice(0, 10);
-const iso = (ms: number) => new Date(ms).toISOString();
-const esUnica = (e: unknown): boolean => e instanceof Error && /UNIQUE|PRIMARY KEY/i.test(e.message);
+export const iso = (ms: number) => new Date(ms).toISOString();
+export const esUnica = (e: unknown): boolean => e instanceof Error && /UNIQUE|PRIMARY KEY/i.test(e.message);
 
-const MENSAJE_CONFLICTO =
+export const MENSAJE_CONFLICTO =
   'Otra persona ha modificado este registro mientras lo editabas. No se ha guardado nada: revisa la diferencia y guarda tu cambio sobre la versión actual.';
 
 // --- Interfaces ----------------------------------------------------------------------------------------------------------
@@ -140,7 +147,7 @@ export async function usosDeInterfaz(core: AlmacenDatos, id: string): Promise<nu
 }
 
 /** Marca de reindexado: solo si la auditoría inmediatamente anterior del batch se escribió (`changes() = 1`). */
-const marcaReindexado = (core: AlmacenDatos, kind: string, id: string, ahoraMs: number) =>
+export const marcaReindexado = (core: AlmacenDatos, kind: string, id: string, ahoraMs: number) =>
   core
     .prepare(
       `INSERT INTO reindex_pending (kind, entity_id, requested_at) SELECT ?, ?, ? WHERE changes() = 1
@@ -405,16 +412,17 @@ const instantaneaDatosCota = (
   version,
 });
 
-/** Sujeto vivo: una interfaz de baja no recibe cotas (sus datos desaparecen de lo público con ella). */
+/** Sujeto vivo: una interfaz o plataforma de baja no recibe cotas (sus datos desaparecen de lo público con ella). */
 const SQL_SUJETO_VIVO = `(CASE d.subject_type
     WHEN 'interface' THEN NOT EXISTS (SELECT 1 FROM interfaces i WHERE i.id = d.subject_id AND i.deleted_at IS NOT NULL)
+    WHEN 'platform' THEN NOT EXISTS (SELECT 1 FROM platforms p WHERE p.id = d.subject_id AND p.deleted_at IS NOT NULL)
     ELSE 1 END)`;
 
 export async function crearCota(e: Escritor, datos: DatosCotaAlta): Promise<Resultado> {
   const existeSujeto =
     datos.subject_type === 'interface'
       ? 'SELECT 1 FROM interfaces WHERE id = ? AND deleted_at IS NULL'
-      : 'SELECT 1 FROM platforms WHERE id = ?';
+      : 'SELECT 1 FROM platforms WHERE id = ? AND deleted_at IS NULL';
   const sujeto = await e.core.prepare(existeSujeto).bind(datos.subject_id).first();
   if (!sujeto) return fallo('sujeto', 'El sujeto no existe o está de baja.');
   const ahora = e.ahora();
@@ -674,6 +682,8 @@ async function drenar(e: Pick<Escritor, 'core' | 'busqueda'>): Promise<boolean> 
   for (const m of marcas.results) {
     try {
       if (m.kind === 'interface') await reindexarInterfaz(e.core, e.busqueda, m.entity_id);
+      else if (m.kind === 'platform') await reindexarPlataforma(e.core, e.busqueda, m.entity_id);
+      else if (m.kind === 'part') await reindexarPieza(e.core, e.busqueda, m.entity_id);
       // Se borra solo si nadie la ha renovado mientras tanto (una escritura nueva cambia `requested_at`).
       await e.core
         .prepare('DELETE FROM reindex_pending WHERE kind = ? AND entity_id = ? AND requested_at = ?')

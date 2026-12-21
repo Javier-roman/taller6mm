@@ -100,6 +100,11 @@ export const platforms = sqliteTable(
     confidence: text('confidence', { enum: CONFIDENCE }),
     notes: text('notes'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
+    /** Edición (0008): ver `interfaces.version`. */
+    version: integer('version').notNull().default(0),
+    updatedAt: text('updated_at'),
+    /** Baja lógica (0008): NULL = vigente. Nunca se borra la fila; lo público la oculta. */
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     index('platforms_family_idx').on(t.familyId),
@@ -276,6 +281,11 @@ export const parts = sqliteTable(
     parameters: text('parameters'),
     notes: text('notes'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
+    /** Edición (0008): ver `interfaces.version`. */
+    version: integer('version').notNull().default(0),
+    updatedAt: text('updated_at'),
+    /** Baja lógica (0008): NULL = vigente. Nunca se borra la fila; lo público la oculta. */
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     index('parts_family_idx').on(t.partFamilyId),

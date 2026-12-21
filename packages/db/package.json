@@ -13,6 +13,8 @@
     "./trastienda": "./src/trastienda.ts",
     "./trastienda-parametros": "./src/trastienda-parametros.ts",
     "./trastienda-edicion": "./src/trastienda-edicion.ts",
+    "./trastienda-edicion-catalogo": "./src/trastienda-edicion-catalogo.ts",
+    "./trastienda-integridad": "./src/trastienda-integridad.ts",
     "./trastienda-validacion": "./src/trastienda-validacion.ts"
   },
   "scripts": {

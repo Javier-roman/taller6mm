@@ -515,3 +515,203 @@ export function validarMotivoPendiente(valores: Readonly<Record<string, string>>
   const esquema = z.strictObject({ note: requerido(500, 'El motivo') });
   return resolver(esquema, valores, ['note']);
 }
+
+// --- Plataforma y pieza (T3b) ---------------------------------------------------------------------------------------------
+
+/** Identificador de una familia, marca o interfaz elegida de una lista: vacío = sin elegir; si no, un slug. Que EXISTA lo comprueba el servicio. */
+const referencia = (etiqueta: string) =>
+  z
+    .string()
+    .transform((v) => v.trim())
+    .refine((v) => v === '' || SLUG_RE.test(v), `${etiqueta}: elige una opción de la lista.`);
+const referenciaObligatoria = (etiqueta: string) =>
+  referencia(etiqueta).refine((v) => v !== '', `${etiqueta}: elige una opción de la lista.`);
+const aNull = (v: string): string | null => (v === '' ? null : v);
+
+/** Lista «uno por línea» (mecanismos, variantes): sin vacíos ni repetidos (sin distinguir mayúsculas), con tope de elementos y de longitud. */
+const lineas = (maxElementos: number, maxLongitud: number, etiqueta: string) =>
+  z
+    .string()
+    .transform((v) => v.normalize('NFC').replace(/\r\n?/g, '\n'))
+    .transform((v, ctx) => {
+      const salida: string[] = [];
+      const vistos = new Set<string>();
+      for (const crudo of v.split('\n')) {
+        const l = crudo.trim().replace(/\s+/g, ' ');
+        if (l === '') continue;
+        if (PROHIBIDO_UNA_LINEA.test(l)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `${etiqueta}: hay caracteres no permitidos (de control o invisibles).`,
+          });
+          return z.NEVER;
+        }
+        if ([...l].length > maxLongitud) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `${etiqueta}: cada línea admite como máximo ${maxLongitud} caracteres.`,
+          });
+          return z.NEVER;
+        }
+        if (vistos.has(l.toLowerCase())) continue;
+        vistos.add(l.toLowerCase());
+        salida.push(l);
+      }
+      if (salida.length > maxElementos) {
+        ctx.addIssue({ code: 'custom', message: `${etiqueta}: como máximo ${maxElementos} líneas.` });
+        return z.NEVER;
+      }
+      return salida;
+    });
+
+/** El identificador del alta: vacío = lo genera el sistema del nombre. */
+const idDeAlta = z
+  .string()
+  .transform((v) => v.trim())
+  .pipe(
+    z
+      .string()
+      .refine(
+        (v) => v === '' || SLUG_RE.test(v),
+        'El identificador usa minúsculas, números y guiones (máximo 80), y empieza por letra o número.',
+      )
+      .refine((v) => !SLUGS_RESERVADOS.includes(v), 'Ese identificador está reservado.'),
+  );
+function reglasIdGenerado(d: { id: string; name: string }, ctx: z.RefinementCtx): void {
+  if (d.id === '' && (slugDe(d.name) === '' || SLUGS_RESERVADOS.includes(slugDe(d.name))))
+    ctx.addIssue({
+      code: 'custom',
+      path: ['id'],
+      message: 'No se ha podido generar un identificador a partir del nombre: escríbelo a mano.',
+    });
+}
+
+export const ESTADOS_PLATAFORMA = ['verified', 'pending'] as const;
+export const TIPOS_PIEZA_EDICION = ['part', 'accessory', 'consumable'] as const;
+
+export interface DatosPlataforma {
+  name: string;
+  family_id: string;
+  mechanisms: string[];
+  variants: string[];
+  magazine_well_interface_id: string | null;
+  status: (typeof ESTADOS_PLATAFORMA)[number];
+  source_url: string | null;
+  source_checked_on: string | null;
+  confidence: (typeof CONFIANZAS)[number] | null;
+  notes: string | null;
+}
+export interface DatosPlataformaAlta extends DatosPlataforma {
+  id: string;
+}
+export const CAMPOS_PLATAFORMA = [
+  'name',
+  'family_id',
+  'mechanisms',
+  'variants',
+  'magazine_well_interface_id',
+  'status',
+  'source_url',
+  'source_checked_on',
+  'confidence',
+  'notes',
+] as const;
+const ORDEN_PLATAFORMA = ['id', ...CAMPOS_PLATAFORMA];
+
+const basePlataforma = (hoy: string) => ({
+  name: requerido(120, 'El nombre'),
+  family_id: referenciaObligatoria('La familia'),
+  mechanisms: lineas(8, 30, 'Los mecanismos'),
+  variants: lineas(40, 80, 'Las variantes'),
+  magazine_well_interface_id: referencia('El pozo de cargador').transform(aNull),
+  status: enumeracion(ESTADOS_PLATAFORMA, 'El estado de la fuente'),
+  source_url: urlOpcional,
+  source_checked_on: fechaOpcional(hoy),
+  confidence: opcionalEnum(CONFIANZAS, 'La confianza'),
+  notes: opcional(1000, 'Las notas', true),
+});
+
+/** Mismas reglas que `platforms_verified_has_source_ck`, dichas campo a campo (y «una fecha sin fuente no es un dato»). */
+function reglasPlataforma(
+  d: Pick<DatosPlataforma, 'status' | 'source_url' | 'source_checked_on' | 'confidence'>,
+  ctx: z.RefinementCtx,
+): void {
+  const falta = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  if (d.status === 'verified') {
+    if (!d.source_url) falta('source_url', 'Una plataforma verificada necesita la URL de su fuente (https).');
+    if (!d.source_checked_on)
+      falta('source_checked_on', 'Una plataforma verificada necesita la fecha en que se comprobó la fuente.');
+    if (!d.confidence) falta('confidence', 'Una plataforma verificada necesita indicar la confianza.');
+  }
+  if (d.source_checked_on && !d.source_url)
+    falta('source_url', 'Una fecha de comprobación necesita la URL de la fuente comprobada.');
+}
+function cruzadasPlataforma(crudo: Readonly<Record<string, string>>): Errores {
+  const hay = (c: string) => (crudo[c] ?? '').trim() !== '';
+  const errores: Errores = {};
+  const ctx = {
+    addIssue: (i: { path?: PropertyKey[]; message?: string }) => {
+      const campo = String(i.path?.[0]);
+      if (!(campo in errores)) errores[campo] = i.message ?? '';
+    },
+  };
+  reglasPlataforma(
+    {
+      status: (crudo['status'] ?? '') as DatosPlataforma['status'],
+      source_url: hay('source_url') ? 'presente' : null,
+      source_checked_on: hay('source_checked_on') ? 'presente' : null,
+      confidence: hay('confidence') ? (crudo['confidence'] as DatosPlataforma['confidence']) : null,
+    },
+    ctx as unknown as z.RefinementCtx,
+  );
+  return errores;
+}
+
+export function validarPlataforma(valores: Readonly<Record<string, string>>, hoy: string): Validado<DatosPlataforma> {
+  const esquema = z.strictObject(basePlataforma(hoy)).superRefine(reglasPlataforma);
+  return resolver(esquema, valores, ORDEN_PLATAFORMA, cruzadasPlataforma);
+}
+export function validarPlataformaAlta(
+  valores: Readonly<Record<string, string>>,
+  hoy: string,
+): Validado<DatosPlataformaAlta> {
+  const esquema = z
+    .strictObject({ id: idDeAlta, ...basePlataforma(hoy) })
+    .superRefine(reglasPlataforma)
+    .superRefine(reglasIdGenerado)
+    .transform((d) => ({ ...d, id: d.id === '' ? slugDe(d.name) : d.id }));
+  return resolver(esquema, valores, ORDEN_PLATAFORMA, cruzadasPlataforma);
+}
+
+export interface DatosPieza {
+  name: string;
+  display_name: string | null;
+  kind: (typeof TIPOS_PIEZA_EDICION)[number];
+  brand_id: string | null;
+  part_family_id: string | null;
+  notes: string | null;
+}
+export interface DatosPiezaAlta extends DatosPieza {
+  id: string;
+}
+export const CAMPOS_PIEZA = ['name', 'display_name', 'kind', 'brand_id', 'part_family_id', 'notes'] as const;
+const ORDEN_PIEZA = ['id', ...CAMPOS_PIEZA];
+
+const basePieza = () => ({
+  name: requerido(120, 'El nombre técnico'),
+  display_name: opcional(120, 'El nombre visible'),
+  kind: enumeracion(TIPOS_PIEZA_EDICION, 'El tipo'),
+  brand_id: referencia('La marca').transform(aNull),
+  part_family_id: referencia('La familia').transform(aNull),
+  notes: opcional(1000, 'Las notas', true),
+});
+export function validarPieza(valores: Readonly<Record<string, string>>): Validado<DatosPieza> {
+  return resolver(z.strictObject(basePieza()), valores, ORDEN_PIEZA);
+}
+export function validarPiezaAlta(valores: Readonly<Record<string, string>>): Validado<DatosPiezaAlta> {
+  const esquema = z
+    .strictObject({ id: idDeAlta, ...basePieza() })
+    .superRefine(reglasIdGenerado)
+    .transform((d) => ({ ...d, id: d.id === '' ? slugDe(d.name) : d.id }));
+  return resolver(esquema, valores, ORDEN_PIEZA);
+}

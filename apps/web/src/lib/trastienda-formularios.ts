@@ -18,7 +18,10 @@ export async function sujetoDeCota(valor: string | null | undefined): Promise<Su
           .bind(id)
           .first<{ name: string }>()
       : tipo === 'platform'
-        ? await core.prepare('SELECT name FROM platforms WHERE id = ?').bind(id).first<{ name: string }>()
+        ? await core
+            .prepare('SELECT name FROM platforms WHERE id = ? AND deleted_at IS NULL')
+            .bind(id)
+            .first<{ name: string }>()
         : null;
   return fila ? { valor: `${tipo}:${id}`, nombre: fila.name } : null;
 }

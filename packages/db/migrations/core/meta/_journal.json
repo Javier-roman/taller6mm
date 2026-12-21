@@ -57,6 +57,13 @@
       "when": 1797412204929,
       "tag": "0007_catalogo_edicion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797883928873,
+      "tag": "0008_catalogo_plataformas_piezas",
+      "breakpoints": true
     }
   ]
 }

@@ -162,17 +162,22 @@ const MAX_IDS_FILTRO = 70;
 /** Ids de cada tipo que pertenecen a una familia de plataformas (los que la base sabe asignar), acotados. */
 async function idsDeFamilia(core: Db, familia: string, entorno: Entorno): Promise<Record<TipoBusqueda, string[]>> {
   const [platforms, replicas, parts] = await Promise.all([
-    rows<{ id: string }>(core, 'SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT 70', familia),
     rows<{ id: string }>(
       core,
-      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?${filtroReplicas(entorno)} ORDER BY r.id LIMIT 70`,
+      'SELECT id FROM platforms WHERE family_id = ? AND deleted_at IS NULL ORDER BY id LIMIT 70',
+      familia,
+    ),
+    rows<{ id: string }>(
+      core,
+      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ? AND p.deleted_at IS NULL${filtroReplicas(entorno)} ORDER BY r.id LIMIT 70`,
       familia,
     ),
     rows<{ id: string }>(
       core,
       `SELECT p.id AS id FROM parts p JOIN part_families f ON f.id = p.part_family_id
-       WHERE f.applies_to_all = 1
-          OR f.id IN (SELECT part_family_id FROM part_family_platform_families WHERE platform_family_id = ?)
+       WHERE p.deleted_at IS NULL
+         AND (f.applies_to_all = 1
+          OR f.id IN (SELECT part_family_id FROM part_family_platform_families WHERE platform_family_id = ?))
        ORDER BY p.id LIMIT 70`,
       familia,
     ),
@@ -204,7 +209,7 @@ async function hidratar(
     const filas = await rows<{ id: string; name: string; familia: string; mechanisms: string }>(
       core,
       `SELECT p.id, p.name, f.name AS familia, p.mechanisms FROM platforms p
-       JOIN platform_families f ON f.id = p.family_id WHERE p.id IN (${en})`,
+       JOIN platform_families f ON f.id = p.family_id WHERE p.id IN (${en}) AND p.deleted_at IS NULL`,
       ...ids,
     );
     return filas.map((f) => ({
@@ -225,7 +230,7 @@ async function hidratar(
     }>(
       core,
       `SELECT r.id, r.model, r.notes, b.id AS marca_id, b.name AS marca, p.name AS plataforma, r.level FROM replicas r
-       JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id IN (${en})${filtroReplicas(entorno)}`,
+       JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id IN (${en}) AND p.deleted_at IS NULL${filtroReplicas(entorno)}`,
       ...ids,
     );
     return filas.map((f) => ({
@@ -244,7 +249,7 @@ async function hidratar(
   }>(
     core,
     `SELECT p.id, p.name, p.display_name, p.level, f.name AS familia FROM parts p
-     LEFT JOIN part_families f ON f.id = p.part_family_id WHERE p.id IN (${en})`,
+     LEFT JOIN part_families f ON f.id = p.part_family_id WHERE p.id IN (${en}) AND p.deleted_at IS NULL`,
     ...ids,
   );
   return filas.map((f) => ({
@@ -418,7 +423,7 @@ export function opcionesFiltros(
       ),
       rows<{ id: string; name: string }>(
         core,
-        'SELECT DISTINCT f.id, f.name FROM platform_families f JOIN platforms p ON p.family_id = f.id ORDER BY f.name COLLATE NOCASE',
+        'SELECT DISTINCT f.id, f.name FROM platform_families f JOIN platforms p ON p.family_id = f.id WHERE p.deleted_at IS NULL ORDER BY f.name COLLATE NOCASE',
       ),
     ]);
     return {
@@ -631,7 +636,7 @@ export async function cargarPieza(core: Db, slug: string, entorno: Entorno): Pro
     core,
     `SELECT p.id, p.name, p.display_name, p.pose_of, p.level, p.notes, p.is_demo, b.name AS marca, f.name AS familia
      FROM parts p LEFT JOIN brands b ON b.id = p.brand_id LEFT JOIN part_families f ON f.id = p.part_family_id
-     WHERE p.id = ?`,
+     WHERE p.id = ? AND p.deleted_at IS NULL`,
     slug,
   );
   if (!p) return null;
@@ -646,7 +651,7 @@ export async function cargarPieza(core: Db, slug: string, entorno: Entorno): Pro
     activoDe(core, 'part_id', p.id, entorno),
     rows<{ id: string; pose_label: string | null }>(
       core,
-      'SELECT id, pose_label FROM parts WHERE pose_of = ? ORDER BY id LIMIT 20',
+      'SELECT id, pose_label FROM parts WHERE pose_of = ? AND deleted_at IS NULL ORDER BY id LIMIT 20',
       p.id,
     ),
   ]);
@@ -688,7 +693,7 @@ export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno)
   }>(
     core,
     `SELECT p.id, p.name, f.name AS familia, p.family_id, p.mechanisms, p.variants, p.status, p.source_url, p.source_checked_on,
-            p.notes, p.is_demo FROM platforms p JOIN platform_families f ON f.id = p.family_id WHERE p.id = ?`,
+            p.notes, p.is_demo FROM platforms p JOIN platform_families f ON f.id = p.family_id WHERE p.id = ? AND p.deleted_at IS NULL`,
     slug,
   );
   if (!p) return null;
@@ -788,12 +793,18 @@ export function rutasDeFichas(core: Db, entorno: Entorno, ahora = Date.now()): P
   const publico = soloPublico(entorno);
   return cacheRutas.obtener(core, publico ? 'rutas-publicas' : 'rutas', ahora, async () => {
     const [platforms, replicas, parts] = await Promise.all([
-      rows<{ id: string }>(core, `SELECT id FROM platforms ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+      rows<{ id: string }>(
+        core,
+        `SELECT id FROM platforms WHERE deleted_at IS NULL ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`,
+      ),
       rows<{ id: string }>(
         core,
         `SELECT r.id AS id FROM replicas r WHERE 1 = 1${filtroReplicas(entorno)} ORDER BY r.id LIMIT ${MAX_RUTAS_POR_TABLA}`,
       ),
-      rows<{ id: string }>(core, `SELECT id FROM parts WHERE pose_of IS NULL ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`),
+      rows<{ id: string }>(
+        core,
+        `SELECT id FROM parts WHERE pose_of IS NULL AND deleted_at IS NULL ORDER BY id LIMIT ${MAX_RUTAS_POR_TABLA}`,
+      ),
     ]);
     return [
       ...platforms.map((r) => rutaDe('platform', r.id)),
