@@ -1,0 +1,1642 @@
+{
+  "esquema": "semilla-tanda3/v1",
+  "titulo": "Semilla tanda 3: MP5, G36 y SCAR (B5)",
+  "generado": "2026-12-21",
+  "nota": "Réplicas y accesorios de las plataformas MP5, G36 y SCAR con ficha oficial del fabricante (Tokyo Marui y LCT), leídos el 21-12-2026 a razón de una petición cada 6 s. Todo es is_demo. Cada cota con valor es de la propia web de la marca (`verified`); sin valor es `pending` con motivo. El peso se cita en las notas porque el catálogo no tiene unidad de masa.",
+  "fuentes_descartadas": [
+    {
+      "fuente": "icsbb.com",
+      "motivo": "Su robots.txt veta de forma expresa a los bots de IA (incluido ClaudeBot) y declara ai-train=no. Fuera."
+    },
+    {
+      "fuente": "classicarmy.com",
+      "motivo": "Es una tienda Shopify, no ficha de fabricante; su robots.txt remite a interfaces para agentes. No se leyó ninguna ficha."
+    },
+    {
+      "fuente": "store.kwausa.com",
+      "motivo": "Tienda; su robots.txt responde 403."
+    },
+    {
+      "fuente": "cybergun.com",
+      "motivo": "Sitio comercial y de licencias, no ficha técnica de fabricante; solo se pidió el índice de su sitemap (una petición sin usar). Fuera."
+    },
+    {
+      "fuente": "umarex.com",
+      "motivo": "Sitio corporativo de la matriz alemana (armas de aire y fuego). Su robots.txt permite el acceso, pero no se exploró en busca de fichas de airsoft: no se leyó ninguna ficha."
+    },
+    {
+      "fuente": "ghkairsoft.com",
+      "motivo": "Permitido, pero GHK no figura entre los fabricantes de estas plataformas en `plataformas.json`; no se leyó ficha."
+    },
+    {
+      "fuente": "jinggong.com",
+      "motivo": "robots.txt responde 404; no se leyó ninguna ficha porque no se llegó a confirmar que fuera el dominio oficial del fabricante."
+    },
+    {
+      "fuente": "VFC, G&G, Cyma, Ares, WE, ICS, Classic Army (dominios probados a ciegas)",
+      "motivo": "Los nombres probados (vfcairsoft.com, vfc-airsoft.com, ics-airsoft.com.tw, gandg.com.tw, cymaairsoft.com, ares-airsoft.com, ares-airsoft.com.tw, we-tech.com.tw, classicarmy.com.hk) no resuelven; las búsquedas solo devolvieron tiendas. Sin dominio oficial confirmado no se siembra: G36 y SCAR quedan con 3 réplicas cada una."
+    },
+    {
+      "fuente": "lctairsoft.com (portada y listado de accesorios del receptor TP5)",
+      "motivo": "La portada respondió 403 (no se insistió); el listado de receptores TP5 está vacío («No data»)."
+    }
+  ],
+  "marcas": ["Tokyo Marui", "LCT"],
+  "interfaces_propuestas": [
+    {
+      "id": "rail-20mm-segun-marui",
+      "nombre": "Raíl de 20 mm de ancho según Tokyo Marui",
+      "tipo": "raíl",
+      "descripcion": "Raíl para ópticas y accesorios que Tokyo Marui describe solo por su ancho (幅20mm) y a veces como compatible con «Picatinny y otros». No se afirma que sea la norma Picatinny.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/379",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Sin cotas más allá del ancho. Pendiente de norma: no sustituye a `picatinny-mil-std-1913`."
+    },
+    {
+      "id": "montaje-superior-mp5-next-gen",
+      "nombre": "Montaje superior de la serie MP5 Next Generation (Tokyo Marui)",
+      "tipo": "raíl",
+      "descripcion": "Punto de fijación propio de la serie MP5 Next Generation sobre el que van la base de 20 mm y la montura del Micro ProSight de Marui. La ficha no publica cómo se fija.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/453",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "baja",
+      "notas": "Propuesta de esta tanda: solo se sabe que son piezas «次世代MP5用» dedicadas."
+    }
+  ],
+  "familias_nuevas": [
+    {
+      "id": "clip-cargadores",
+      "nombre": "Clip o acople de cargadores",
+      "grupo": "cargadores",
+      "parametros": [],
+      "interfaces": [],
+      "aplica_a": ["mp5"],
+      "marcas_ejemplo": ["Tokyo Marui"],
+      "nivel_esperado": "T0",
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/455",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Propuesta de la tanda 3 de contenido: Marui vende un clip doble para MP5 Next Generation."
+    },
+    {
+      "id": "adaptador-tambor",
+      "nombre": "Adaptador de tambor o cargador de gran capacidad",
+      "grupo": "cargadores",
+      "parametros": [],
+      "interfaces": [],
+      "aplica_a": ["mp5", "g36", "ar15", "ak", "g3"],
+      "marcas_ejemplo": ["Tokyo Marui"],
+      "nivel_esperado": "T0",
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/380",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Propuesta de la tanda 3 de contenido: adaptadores del tambor doble de Marui por serie."
+    }
+  ],
+  "replicas": [
+    {
+      "id": "tokyo-marui-mp5-a4-next-gen",
+      "plataforma": "mp5",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5 A4 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/504",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Culata fija. Peso publicado: 2.790 g con cargador vacío y batería. Mecanismo de la serie Next Generation (retroceso, 3 ráfagas, FET). Cargador de acero prensado de 72 bolas; la ficha dice que no es compatible con los cargadores de los MP5 de la serie Standard.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 680,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/504",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada; la ficha da una sola longitud (culata fija)."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 229,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/504",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 72,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/504",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-sd6-next-gen",
+      "plataforma": "mp5sd",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5 SD6 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Culata telescópica. Peso publicado: 3.180 g con cargador vacío y sin batería. Cargador de 72 bolas no compatible con los de la serie Standard.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 600,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 760,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 229,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 72,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-a5-next-gen",
+      "plataforma": "mp5",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5 A5 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Culata telescópica. Peso publicado: 3.100 g con cargador vacío y batería. Cargador de 72 bolas no compatible con los de la serie Standard.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 500,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 660,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 229,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 72,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5a5-hg-standard",
+      "plataforma": "mp5",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5A5 (Standard, ハイグレードバージョン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard (electric_standard). Peso publicado: 1.900 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 490,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 660,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 227,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5a4-hg-standard",
+      "plataforma": "mp5",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5A4 (Standard, ハイグレードバージョン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/10",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Culata fija. Peso publicado: 2.100 g con cargador vacío y batería; la ficha indica el uso de un conector de conversión para la batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 680,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/10",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada; la ficha da una sola longitud (culata fija)."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 227,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/10",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/10",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-ras-standard",
+      "plataforma": "mp5",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5 R.A.S. (Standard)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 2.600 g con cargador vacío y batería. El nombre «R.A.S.» es el de la ficha; la ficha no detalla el guardamanos en el texto leído.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 502,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 732,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 230,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-sd6-standard",
+      "plataforma": "mp5sd",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5 SD6 (Standard)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 2.000 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 609,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 779,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 230,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-sd5-standard",
+      "plataforma": "mp5sd",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5 SD5 (Standard)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/12",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Culata fija. Peso publicado: 2.150 g con cargador vacío y batería; la ficha indica el uso de un conector de conversión para la batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 778,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/12",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada; la ficha da una sola longitud (culata fija)."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 230,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/12",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/12",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-j-standard",
+      "plataforma": "mp5-lcc",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5-J (Standard)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 2.150 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 582,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 735,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 227,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5k-a4-standard",
+      "plataforma": "mp5k",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5K A4 (Standard, クルツ)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/7",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 1.500 g con cargador vacío y batería (batería tipo AK). Sin culata.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 325,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/7",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada; la ficha da una sola longitud (culata fija)."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 110,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/7",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/7",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5k-a4-pdw-standard",
+      "plataforma": "mp5k",
+      "marca": "Tokyo Marui",
+      "modelo": "MP5K A4 PDW (Standard, クルツ PDW)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 1.980 g con cargador vacío y batería (batería tipo AK).",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 393,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 629,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 141,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g36c-standard",
+      "plataforma": "g36",
+      "marca": "Tokyo Marui",
+      "modelo": "G36C (Standard)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, serie Standard. Las dos longitudes son las de la ficha (la segunda con «ストック伸長時», culata extendida). Peso publicado: 2.850 g con cargador vacío y batería.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 500,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 718,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 247,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g36c-custom-next-gen",
+      "plataforma": "g36",
+      "marca": "Tokyo Marui",
+      "modelo": "G36C Custom (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.930 g con cargador vacío (sin indicar batería). El paquete incluye una empuñadura delantera corta, una empuñadura de goma y piezas para regular la carrillera. La longitud con la culata «展開時» (desplegada) es la segunda.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 530,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 745,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 260,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g36k-next-gen",
+      "plataforma": "g36",
+      "marca": "Tokyo Marui",
+      "modelo": "G36K (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.900 g con cargador vacío y batería. La ficha publica «615mm / 860 mm (ストック展開時)».",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 615,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 860,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-scar-l-next-gen",
+      "plataforma": "scar-l",
+      "marca": "Tokyo Marui",
+      "modelo": "SCAR-L (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, variante Flat Dark Earth (la página lista también negro). Peso publicado: 3.300 g con cargador vacío. Cargador de acero prensado de 82 bolas; la ficha dice que no es compatible con los cargadores de la serie Standard.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 635,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha: 635 mm con la culata plegada, 826 mm (posición intermedia) y 899 mm con la culata extendida. Se guardan los dos extremos."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 899,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha: 635 mm con la culata plegada, 826 mm (posición intermedia) y 899 mm con la culata extendida. Se guardan los dos extremos."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 82,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-scar-l-cqc-next-gen",
+      "plataforma": "scar-l",
+      "marca": "Tokyo Marui",
+      "modelo": "SCAR-L CQC (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, variante Flat Dark Earth (la página lista también negro). Peso publicado: 3.250 g con cargador vacío. Cargador de 82 bolas no compatible con los de la serie Standard.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 541,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha: 541 mm con la culata plegada, 732 mm (posición intermedia) y 795 mm con la culata extendida. Se guardan los dos extremos."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 795,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha: 541 mm con la culata plegada, 732 mm (posición intermedia) y 795 mm con la culata extendida. Se guardan los dos extremos."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 260,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 82,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-scar-h-next-gen",
+      "plataforma": "scar-h",
+      "marca": "Tokyo Marui",
+      "modelo": "SCAR-H (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante, variante Flat Dark Earth (la página lista también negro). Peso publicado: 3.630 g (configuración STD, con cargador vacío). Cargador de acero prensado de 90 bolas; la ficha dice que no es compatible con los cargadores de la serie Standard. La ficha publica un único «銃身長 300 mm» para las dos longitudes de cañón.",
+      "cotas": [
+        {
+          "clave": "longitud total (culata retraída)",
+          "valor": 711,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha para la versión de 16 pulgadas: 711 mm con la culata plegada, 902 mm (intermedia) y 965 mm extendida. Para la versión de 13 pulgadas la ficha da 635, 826 y 889 mm. Se guardan los extremos de la de 16 pulgadas."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 965,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha para la versión de 16 pulgadas: 711 mm con la culata plegada, 902 mm (intermedia) y 965 mm extendida. Para la versión de 13 pulgadas la ficha da 635, 826 y 889 mm. Se guardan los extremos de la de 16 pulgadas."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        }
+      ]
+    },
+    {
+      "id": "lct-tp5-a2-pro-aeg",
+      "plataforma": "mp5",
+      "marca": "LCT",
+      "modelo": "TP5 A2 PRO AEG (BAG203-GC-00-00)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (serie TP5). Receptor de acero según la ficha; cargador de 90 bolas; muelle de cambio rápido sí; sin retroceso. Peso publicado: «2.94kgs». Mosfet GATE ASTER II con Bluetooth según la ficha.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 680,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Overall Length 680 mm» de la ficha; no aclara el estado de la culata."
+        },
+        {
+          "clave": "longitud del cañón interior (publicada)",
+          "valor": 225,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Inner Barrel Length … 225mm» de la ficha."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Magazine 90 Rounds» de la ficha."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicada)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Muzzle Thread 14 mm CCW»: a izquierdas (inversa). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "lct-tp5-a2-aeg",
+      "plataforma": "mp5",
+      "marca": "LCT",
+      "modelo": "TP5 A2 AEG",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2208&cid=69&cid2=81&cid3=156",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (serie TP5). Receptor de acero según la ficha; cargador de 90 bolas; muelle de cambio rápido sí; sin retroceso. La ficha publica el peso como «29.4kgs», cifra imposible (probable errata de 2.94 kg): no se usa ninguna cifra de peso.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 680,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2208&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Overall Length 680 mm» de la ficha; no aclara el estado de la culata."
+        },
+        {
+          "clave": "longitud del cañón interior (publicada)",
+          "valor": 225,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2208&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Inner Barrel Length … 225mm» de la ficha."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2208&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Magazine 90 Rounds» de la ficha."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicada)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2208&cid=69&cid2=81&cid3=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Muzzle Thread 14 mm CCW»: a izquierdas (inversa). El paso no se publica."
+        }
+      ]
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "tokyo-marui-new-prosight",
+      "nombre": "Tokyo Marui NEW ProSight (punto rojo)",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "NEWプロサイト",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/144",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Punto rojo con aro de montaje de aluminio incluido para raíles de 20 mm, de pistola a fusil. Pilas LR44 (2). La ficha no publica dimensiones ni peso. Marui lo lista para MP5 (Next Generation y Standard), G36, SCAR-L y SCAR-H en su selector de opciones por modelo.",
+      "cotas": [
+        {
+          "clave": "ancho de raíl de montaje (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/144",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«幅20mmのレイル対応»"
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": "pending",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones ni peso."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-prosight",
+      "nombre": "Tokyo Marui Micro ProSight (punto rojo)",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロプロサイト",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Punto rojo ultraligero de lente de resina (colores negro, FDE y blanco). Incluye base para raíl de 20 mm. Se presenta pensado para pistolas de gas, pero Marui lo lista como opción de MP5, G36 y SCAR. Pila CR2032; 2 niveles de brillo. Peso publicado: 16 g.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 48,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/396",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha."
+        },
+        {
+          "clave": "ancho de raíl de montaje (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/396",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Base incluida para raíl de «幅20mm»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mount-ring-high-25-4",
+      "nombre": "Tokyo Marui anillas de montaje altas (25,4 mm)",
+      "familia": "montura-optica",
+      "marca": "Tokyo Marui",
+      "modelo": "マウントリングHIGH",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": ["anillo-optica-25-4mm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/379",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Dos anillas de perfil alto para ópticas de tubo de 1 pulgada, para bases de 20 mm. Marui las lista, entre otros, para MP5 Standard (A4, SD5, SD6 y Kurz) y no para las de la serie Next Generation.",
+      "cotas": [
+        {
+          "clave": "diámetro interior del anillo (publicado)",
+          "valor": 25.4,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/379",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "リング内径 25.4 mm (1 pulgada)."
+        },
+        {
+          "clave": "altura al centro del tubo (publicada)",
+          "valor": 30.7,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/379",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "センター高 de la ficha."
+        },
+        {
+          "clave": "altura del asiento (publicada)",
+          "valor": 18,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/379",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 de la ficha."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-prosight-mid-high-mount",
+      "nombre": "Tokyo Marui montura media y alta para Micro ProSight",
+      "familia": "montura-optica",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロプロサイト用 ミドル/ハイマウント",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Juego de dos monturas de resina para raíl de 20 mm, solo para el Micro ProSight (la ficha dice «専用»): media (asiento a 20 mm) y alta (28 mm). Pesos publicados: 22 g y 24 g.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 48,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha."
+        },
+        {
+          "clave": "altura del asiento, montura media (publicada)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 del Middle."
+        },
+        {
+          "clave": "altura del asiento, montura alta (publicada)",
+          "valor": 28,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 del High."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-next-gen-mount-base",
+      "nombre": "Tokyo Marui base de montaje para MP5 Next Generation",
+      "familia": "montura-optica",
+      "marca": "Tokyo Marui",
+      "modelo": "次世代MP5用マウントベース",
+      "tipo": "accessory",
+      "requiere": ["montaje-superior-mp5-next-gen"],
+      "ofrece": ["rail-20mm-segun-marui"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/453",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Base de aluminio inyectado de 20 mm de ancho, para la serie MP5 Next Generation. Peso publicado: 107 g. Marui la lista para MP5 A4, A5 y SD6 Next Generation; no aparece en el selector de las MP5 Standard.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 113,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/453",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha."
+        },
+        {
+          "clave": "altura del asiento (publicada)",
+          "valor": 11,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/453",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 de la ficha."
+        },
+        {
+          "clave": "ancho de raíl que ofrece (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/453",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«幅20mm»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-next-gen-micro-prosight-mount",
+      "nombre": "Tokyo Marui montura para Micro ProSight de MP5 Next Generation",
+      "familia": "montura-optica",
+      "marca": "Tokyo Marui",
+      "modelo": "次世代MP5用マイクロプロサイトマウント",
+      "tipo": "accessory",
+      "requiere": ["montaje-superior-mp5-next-gen"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/454",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Montura de plástico reforzado dedicada a la serie MP5 Next Generation, con mira de respaldo integrada, para el Micro ProSight (se vende aparte). Peso publicado: 12 g.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 73,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/454",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha."
+        },
+        {
+          "clave": "altura del asiento (publicada)",
+          "valor": 4,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/454",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 de la ficha."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-vertical-foregrip",
+      "nombre": "Tokyo Marui empuñadura delantera vertical",
+      "familia": "empunadura-vertical",
+      "marca": "Tokyo Marui",
+      "modelo": "バーティカルフォアグリップ",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/081",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Empuñadura vertical desmontable con funda de goma con canales para los dedos, para raíl inferior de 20 mm; la fijación se ajusta con un dial. La ficha no publica dimensiones. Marui la lista para el G36K Next Generation.",
+      "cotas": [
+        {
+          "clave": "ancho de raíl de montaje (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/081",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«幅20mm»"
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": "pending",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-tactical-bipod",
+      "nombre": "Tokyo Marui bípode táctico",
+      "familia": "bipode",
+      "marca": "Tokyo Marui",
+      "modelo": "タクティカルバイポッド",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/197",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bípode plegable y desmontable con 6 alturas de pata, cierto juego de movimiento en la base y portacorreas desmontable; incluye adaptadores de tornillo y de raíl para réplicas AEG. Marui lo lista para el G36K Next Generation. La ficha no publica longitudes de pata.",
+      "cotas": [
+        {
+          "clave": "ancho de raíl de montaje (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/197",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«20mm幅マウントレイル対応»"
+        },
+        {
+          "clave": "número de posiciones de altura (publicado)",
+          "valor": 6,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/197",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«6段階» de la ficha."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-tactical-sling-set",
+      "nombre": "Tokyo Marui correa táctica de tres puntos",
+      "familia": "correa",
+      "marca": "Tokyo Marui",
+      "modelo": "タクティカルスリングセット",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/126",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Correa de tres puntos que pasa a un punto con un cierre; la ficha avisa de que puede hacer falta un adaptador trasero aparte. Sin dimensiones publicadas. Marui la lista para MP5 y G36K.",
+      "cotas": [
+        {
+          "clave": "longitud",
+          "valor": null,
+          "unidad": "mm",
+          "estado": "pending",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-quick-adjust-two-point-sling",
+      "nombre": "Tokyo Marui correa de dos puntos de ajuste rápido",
+      "familia": "correa",
+      "marca": "Tokyo Marui",
+      "modelo": "クイックアジャスト・ツーポイントスリング",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/391",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Correa de dos puntos QD con almohadilla; negro, verde ranger y marrón coyote. Marui la lista para MP5 Next Generation y Standard (Kurz, SD5, SD6).",
+      "cotas": [
+        {
+          "clave": "rango de ajuste rápido (publicado)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/391",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«約30cm» de la ficha: cifra aproximada de la propia marca."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-an-peq16-battery-case",
+      "nombre": "Tokyo Marui caja de batería tipo AN/PEQ-16",
+      "familia": "bateria",
+      "marca": "Tokyo Marui",
+      "modelo": "AN/PEQ-16バッテリーケース",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/199",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Estuche de imitación (sin láser) para raíl de 20 mm que sirve como caja externa de batería Mini-S con un espaciador incluido; negro y FDE. La ficha avisa de comprobar el modelo antes de usarla como caja de batería. Marui la lista para el G36K Next Generation.",
+      "cotas": [
+        {
+          "clave": "ancho de raíl de montaje (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/199",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«20mm幅マウントレイル対応»"
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": "pending",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-rail-cover-set",
+      "nombre": "Tokyo Marui juego de cubrerraíles",
+      "familia": "protector-rail",
+      "marca": "Tokyo Marui",
+      "modelo": "レイルカバーセット",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-segun-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/201",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tres cubrerraíles de goma (corto, medio, largo) para raíl de 20 mm; negro y FDE. La ficha no publica las longitudes. Marui lo lista para el G36K Next Generation.",
+      "cotas": [
+        {
+          "clave": "ancho de raíl que cubre (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/201",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«20mm幅»"
+        },
+        {
+          "clave": "longitud del cubrerraíl largo",
+          "valor": null,
+          "unidad": "mm",
+          "estado": "pending",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica las longitudes."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mp5-next-gen-double-magazine-clip",
+      "nombre": "Tokyo Marui clip doble de cargadores para MP5 Next Generation",
+      "familia": "clip-cargadores",
+      "marca": "Tokyo Marui",
+      "modelo": "次世代MP5用ダブルマガジンクリップ",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/455",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Clip de plástico reforzado que une dos cargadores de la serie MP5 Next Generation. Peso publicado: 52 g.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 70,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/455",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 de la ficha."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-twin-drum-adapter",
+      "nombre": "Tokyo Marui adaptador del tambor doble a otras series",
+      "familia": "adaptador-tambor",
+      "marca": "Tokyo Marui",
+      "modelo": "ツインドラムマガジン用変換アダプター",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/380",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Una sola ficha con seis variantes de adaptador (M4 Next Generation, AK Next Generation, G36, MP5, AK47 y G3) para el tambor doble de Marui (se vende aparte). Cada adaptador solo vale para su serie; el selector de Marui lo lista como «serie MP5», «serie G36» o «serie M4 Next Generation» según el modelo.",
+      "cotas": [
+        {
+          "clave": "número de variantes de adaptador (publicado)",
+          "valor": 6,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/1/380",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Las seis series de la ficha."
+        }
+      ]
+    },
+    {
+      "id": "lct-tp001-tp5-90rds-magazine",
+      "nombre": "LCT TP001 cargador de 90 bolas para TP5",
+      "familia": "cargador-mp5",
+      "marca": "LCT",
+      "modelo": "TP001",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2226&cid=70&cid2=90&cid3=28",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador oficial de la serie TP5 de LCT. La ficha dice «For LCT TP5 series» y que no puede asegurar la compatibilidad con productos que no sean de LCT. Sin dimensiones publicadas.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2226&cid=70&cid2=90&cid3=28",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«90rds» del nombre de la ficha y «Magazine 90 Rounds» de la réplica TP5 A2 PRO."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": "pending",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    }
+  ]
+}

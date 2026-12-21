@@ -222,4 +222,6 @@ export interface RawCatalog {
   piezas: Record<string, unknown>;
   /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
   semillaM4Tanda1: unknown;
+  /** `catalogo/semilla-tanda3-mp5-g36-scar.json`: réplicas y accesorios de MP5, G36 y SCAR (B5, tanda 3). Opcional. */
+  semillaTanda3?: unknown;
 }
