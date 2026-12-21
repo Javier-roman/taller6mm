@@ -81,3 +81,76 @@ test('el catálogo tiene la amplitud mínima esperada', () => {
   assert.ok(familias.length >= 60);
   assert.ok(interfaces.length >= 60);
 });
+
+// Informe de fidelidad de la semilla (B1, I1): la rosca de boca de 14 mm CCW no se afirma donde no existe de serie
+// ni donde depende del modelo; las relaciones que quedan sin fuente llevan su matiz.
+const ROSCA = 'rosca-m14x1-ccw';
+const SIN_ROSCA_DE_SERIE = [
+  'peacemaker',
+  'python',
+  'sw-m29',
+  'webley',
+  'dan-wesson',
+  'kar98',
+  'mosin',
+  'm1903',
+  'lee-enfield',
+  'winchester',
+  'hpa-conversion',
+];
+const DEPENDE_DEL_MODELO = [
+  'ak12',
+  'ak-tacticos',
+  'rpk',
+  'mp5k',
+  'ump',
+  'mpx',
+  'famas',
+  'scorpion-evo',
+  'ruso-vss',
+  'asval',
+  'svd',
+  'm249',
+  'mk46',
+  'pkm',
+  'mg42',
+  'm60',
+  'rpd',
+  'vsr10',
+  'mb-vsr-clones',
+  'l96',
+  'm24-m40',
+  'awm',
+  'm870',
+  'm4-super90',
+  'saiga12',
+  'thompson',
+  'mp40',
+  'stg44',
+  'sterling',
+  'sks',
+  'm1-carbine',
+];
+
+test('la rosca 14 mm CCW no está donde no existe de serie ni donde depende del modelo', () => {
+  const porId = new Map(plataformas.map((p) => [p.id, p]));
+  for (const id of SIN_ROSCA_DE_SERIE)
+    assert.ok(!porId.get(id).interfaces.includes(ROSCA), `${id}: no lleva rosca de serie`);
+  for (const id of DEPENDE_DEL_MODELO) {
+    const p = porId.get(id);
+    assert.ok(!p.interfaces.includes(ROSCA), `${id}: la rosca depende del modelo y no tiene ficha por réplica`);
+    assert.ok(p.interfaces_notas?.[ROSCA]?.startsWith('Propuesta'), `${id}: falta la nota «Propuesta» con el motivo`);
+  }
+});
+
+test('las plataformas con rosca y GBBR dicen que depende del modelo', () => {
+  for (const p of plataformas)
+    if (p.interfaces.includes(ROSCA) && p.mecanismos.includes('GBBR') && p.id !== 'mws')
+      assert.match(p.interfaces_notas?.[ROSCA] ?? '', /GBBR, según modelo/, `${p.id}: falta la nota de GBBR`);
+});
+
+test('los fabricantes no llevan paréntesis partidos', () => {
+  for (const p of plataformas)
+    for (const f of p.fabricantes)
+      assert.equal(f.includes('(') === f.includes(')'), true, `${p.id}: fabricante partido «${f}»`);
+});
