@@ -2,7 +2,7 @@
 (() => {
   const TAG = 'taller6mm-banco';
   const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
-  const script = document.currentScript || document.querySelector('script[src$="/embed/loader.js"]');
+  const script = document.currentScript;
   let base;
   try {
     base = new URL(script.src);
@@ -33,7 +33,7 @@
     f.title = attr('title') || 'Configurador de réplicas de airsoft';
     f.loading = 'lazy';
     f.referrerPolicy = 'no-referrer';
-    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
     f.style.cssText = 'width:100%;height:640px;border:0;display:block';
     el.appendChild(f);
 

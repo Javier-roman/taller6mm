@@ -70,6 +70,8 @@ export function baseHeaders(environment: Environment, embed = false): Record<str
     headers['permissions-policy'] =
       'accelerometer=(), gyroscope=(), magnetometer=(), camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()';
     headers['cache-control'] = 'no-store';
+    // Un socio con COEP `require-corp` no podría cargar el iframe con `same-origin`; es un documento sin datos privados.
+    headers['cross-origin-resource-policy'] = 'cross-origin';
   }
   return headers;
 }

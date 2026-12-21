@@ -130,6 +130,7 @@ describe('embebido del Banco (ADR-0015)', () => {
     expect(headers.get('cache-control')).toBe('no-store');
     expect(headers.get('permissions-policy')).not.toContain('(self)');
     expect(headers.get('cross-origin-opener-policy')).toBe('same-origin');
+    expect(headers.get('cross-origin-resource-policy')).toBe('cross-origin');
   });
 
   test('cabecera interna inválida: sigue sin poder enmarcarse y no se filtra', () => {

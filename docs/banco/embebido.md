@@ -14,7 +14,7 @@ Por código: `Taller6mmBanco.mount(elemento, { socio, plataforma, lang })` devue
 Eventos sobre el elemento (`CustomEvent`, datos en `detail`): `taller6mm:ready`, `taller6mm:build-changed`, `taller6mm:go-to-shop`, `taller6mm:add-to-cart`.
 
 ## 2. El iframe
-Atributos que pone el cargador: `sandbox="allow-scripts allow-same-origin allow-popups"`, `referrerpolicy="no-referrer"`, `loading="lazy"`, `title` accesible, sin permisos (`allow`) y altura inicial 640 px que ajusta el mensaje `resize` (0-20000). Solo se carga por `https`; `http` únicamente si la página anfitriona es ella misma local (desarrollo), nunca en producción.
+Atributos que pone el cargador: `sandbox="allow-scripts allow-same-origin"` (sin `allow-popups` ni `allow-forms`: los enlaces de compra los abre la página del socio), `referrerpolicy="no-referrer"`, `loading="lazy"`, `title` accesible, sin permisos (`allow`) y altura inicial 640 px que ajusta el mensaje `resize` (0-20000). Solo se carga por `https`; `http` únicamente si la página anfitriona es ella misma local (desarrollo), nunca en producción.
 
 ## 3. Mensajes (`postMessage` v1)
 Esquemas Zod en `packages/compat/src/contract/embed-message.ts` (tabla en [contrato.md](contrato.md) §4). Todos llevan `{origen:'taller6mm-banco', v:1, type}`.

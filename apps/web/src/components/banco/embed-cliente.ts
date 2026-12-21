@@ -72,6 +72,7 @@ async function main(): Promise<void> {
     skus: socio.skus,
     post: (m, to) => window.parent.postMessage(m, to),
     onSetBuild: (b) => {
+      if (config.socio.platforms.length > 0 && !config.socio.platforms.includes(b.root.platformSlug)) return;
       store.load(b);
       store.reconcile({ undoable: false });
     },
@@ -79,9 +80,11 @@ async function main(): Promise<void> {
     catalogEpoch: () => store.$snapshot.get()?.catalogEpoch ?? '0000000000000000',
     platformSlug: () => store.$build.get()?.root.platformSlug ?? config.plataforma,
   });
-  window.addEventListener('message', (ev) =>
-    bridge.receive({ origin: ev.origin, data: ev.data, fromParent: ev.source === window.parent }),
-  );
+  window.addEventListener('message', (ev) => {
+    // Defensa en profundidad: el puente también lo comprueba, pero aquí se corta antes de tocar nada.
+    if (ev.source !== window.parent || !config.origenes.includes(ev.origin)) return;
+    bridge.receive({ origin: ev.origin, data: ev.data, fromParent: true });
+  });
 
   // Build inicial desde la URL (si la hay).
   const leido = readFragment(location.hash);
@@ -131,8 +134,8 @@ async function main(): Promise<void> {
   const nombre = (slug: string) => snapshot.parts.find((p) => p.slug === slug)?.name ?? slug;
 
   const selRanura = $<HTMLSelectElement>('sel-ranura');
-  $('form-anadir').addEventListener('submit', (e) => {
-    e.preventDefault();
+  // `click` y no `submit`: el iframe va con sandbox sin `allow-forms`, que cancelaría el envío del formulario.
+  $('btn-anadir').addEventListener('click', () => {
     const [owner, slotKey] = selRanura.value.split('|');
     if (!owner || !slotKey || !selPieza.value) return;
     const r = store.dispatch({
