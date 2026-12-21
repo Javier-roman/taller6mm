@@ -89,3 +89,20 @@ Cada modelo lleva `emparejado_plataforma` con la plataforma, una **puntuación**
 - `is_demo: true` se mantiene por encargo (datos de staging que no deben llegar a producción sin revisión); las dimensiones se mapearán en B1 a `status: cited` con esta fuente.
 - Marcas: revisar a ojo los SVG con `marca_origen` (Magpul, Aimpoint, EOTech, Trijicon, KAC, SureFire) antes de publicar.
 - Copias de la app (JS y HTML) usadas solo para la inspección: borradas; el permiso no las cubre.
+
+## Ampliación del permiso (21-12-2026)
+Segunda confirmación escrita del autor, sin datos personales aquí (el correo íntegro, con cabeceras, se archiva fuera del repo; pendiente anotar su ubicación privada y su huella SHA-256). **Pendiente de que Javi confirme que llegó desde la dirección oficial publicada en la web del autor.**
+
+Acepta, con efecto sobre el permiso inicial:
+1. **Sin crédito ni aval:** se puede usar sin nombrar al autor ni a Hopup-Lab en ningún sitio. No se presenta como avalado por él. Se conserva un registro interno del origen (manifiesto y este documento).
+2. **Derecho a modificar de forma sustancial** ilustraciones y datos (formas, proporciones, estilo, color, tamaño, formato), combinarlos con obra propia y quitar metadatos y marcas. Las adaptaciones se usan y licencian como obra propia, sin reclamar haber creado los dibujos originales.
+3. **Alcance:** licencia mundial, perpetua y no exclusiva, con permiso de sublicenciar el uso a las tiendas que incrusten el configurador (incluido un servicio de pago de la tienda).
+4. **Retirada:** solo aplicable a **usos nuevos**; no afecta a adaptaciones ya publicadas.
+5. **Autoría:** confirma ser autor único y que, hasta donde sabe, los dibujos no reproducen obras de terceros. Matiz: el propio material declara fotos de referencia de tiendas en su campo `source`; la confirmación del autor no cubre derechos que no sean suyos.
+6. Sin exclusividad: él conserva sus derechos.
+
+### Qué sigue vigente (no lo cambia este permiso)
+- Etiquetado honesto (ADR-0011): lo derivado sigue siendo **T0 «ilustrativa»**; una variación sustancial nunca se presenta como más fiel.
+- Sin logos ni marcajes de marcas (seis SVG por revisar: Magpul, Aimpoint, EOTech, Trijicon, KAC, SureFire).
+- Revisión de procedencia de Javi antes de `preview` o `publico`, y el repo público no versiona la biblioteca ni los dibujos originales.
+- Las adaptaciones publicadas se guardan con su registro interno de origen (manifiesto privado); limpiar metadatos en lo público no autoriza a perder ese registro.
