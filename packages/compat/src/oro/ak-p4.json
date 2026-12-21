@@ -1,0 +1,53 @@
+{
+  "id": "ak-p4",
+  "casos": "AK-P4",
+  "titulo": "PK009 sobre LCT LCK-104: «various designs LCK» sin exclusión",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk009-lck104-pistol-grip",
+        "name": "LCT PK009 pistolete LCK104"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "lct-pk009-lck104-pistol-grip",
+        "target": "replica",
+        "slug": "lct-lck-104-aeg",
+        "verdict": "compatible",
+        "reason": "La ficha dice «LCT various designs LCK» y no excluye la LCK-104.",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=563&cid=70&cid2=94",
+        "conf": "medium",
+        "slotKey": null
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lck-104-aeg",
+        "name": "LCT LCK-104"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lck-104-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "grip",
+      "part": "lct-pk009-lck104-pistol-grip"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=563&cid=70&cid2=94"
+    }
+  ],
+  "evidencia": "«LCT various designs LCK» y LCK-104 no está excluido (pid 563): evidencia positiva pero no nombra el modelo, confianza media."
+}

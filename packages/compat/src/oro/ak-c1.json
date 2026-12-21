@@ -1,0 +1,53 @@
+{
+  "id": "ak-c1",
+  "casos": "AK-C1",
+  "titulo": "PK173 (culata fija de madera) sobre LCT LCK-74M",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk173-lck74-wooden-fixed-stock",
+        "name": "LCT PK173 culata fija de madera LCK74"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "lct-pk173-lck74-wooden-fixed-stock",
+        "target": "replica",
+        "slug": "lct-lck-74m-aeg",
+        "verdict": "compatible",
+        "reason": "LCK-74M figura en la lista oficial de la ficha.",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=673&cid=70&cid2=95",
+        "conf": "high",
+        "slotKey": null
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lck-74m-aeg",
+        "name": "LCT LCK-74M"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lck-74m-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "stock",
+      "part": "lct-pk173-lck74-wooden-fixed-stock"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible",
+      "confidence": "high",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=673&cid=70&cid2=95"
+    }
+  ],
+  "evidencia": "LCK-74M está en la lista oficial de PK173 (pid 673)."
+}

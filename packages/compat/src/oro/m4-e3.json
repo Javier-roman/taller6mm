@@ -1,0 +1,73 @@
+{
+  "id": "m4-e3",
+  "casos": "M4-E3",
+  "titulo": "Tope de mano M-LOK sobre la MWS (solo raíl Picatinny en la ficha)",
+  "spec": {
+    "parts": [
+      {
+        "slug": "aps-dynamic-hand-stop-type-b-mlok",
+        "name": "APS Dynamic Hand Stop Type B (M-LOK)"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "picatinny-mil-std-1913",
+        "name": "Picatinny (MIL-STD-1913)",
+        "kind": "raíl"
+      },
+      {
+        "slug": "mlok",
+        "name": "M-LOK",
+        "kind": "raíl"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ar15",
+        "key": "handguard.accessory",
+        "accepts": "picatinny-mil-std-1913",
+        "url": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+        "conf": "high",
+        "card": "many",
+        "replica": "tokyo-marui-m4a1-mws"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "aps-dynamic-hand-stop-type-b-mlok",
+        "cls": "handguard",
+        "requires": "mlok",
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1214",
+        "conf": "medium"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "handguard.accessory",
+      "part": "aps-dynamic-hand-stop-type-b-mlok"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "El tope es M-LOK (APS 1214); la ficha de la MWS solo cita raíl Picatinny, sin ranuras M-LOK.",
+  "nota": "El caso candidato proponía incompatible (media) por interfaces distintas. Ninguna de las dos normas tiene fuente primaria, y la política del motor exige fuente en ambas para descartar: queda desconocido hasta que M-LOK y Picatinny estén verificadas."
+}

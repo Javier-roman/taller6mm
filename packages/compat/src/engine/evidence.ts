@@ -29,7 +29,7 @@ export function ruleEvidence(fact: FactKind, subject: string, f: RuleFact): Evid
 }
 
 /**
- * Una interfaz sin verificar (pendiente o propuesta) nunca da confianza alta; sin fuente baja a `low` y su evidencia no
+ * Una interfaz sin verificar (pendiente o propuesta) nunca da confianza alta; sin fuente se queda en `medium` y su evidencia no
  * lleva URL (solo rebaja: lo que sostiene el veredicto son las reglas con fuente).
  */
 export function interfaceEvidence(iface: Iface): Evidence {
@@ -38,7 +38,7 @@ export function interfaceEvidence(iface: Iface): Evidence {
     ? iface.status === 'verified'
       ? src.confidence
       : minConfidence(src.confidence, 'medium')
-    : 'low';
+    : 'medium';
   return {
     fact: 'interface',
     kind: 'interfaz',
@@ -82,5 +82,12 @@ export function dedupe(evidence: readonly Evidence[]): Evidence[] {
   }
   return out;
 }
+
+/**
+ * La fuente que se enseña: el hecho más débil de entre los que tienen URL. Una norma sin fuente primaria no se puede
+ * enlazar: baja la confianza (`minOf`) pero no es «la fuente» del informe; sigue visible en `evidence`.
+ */
+export const weakestSourced = (evidence: readonly Evidence[]): Evidence | null =>
+  weakest(evidence.filter((e) => e.sources.length > 0));
 
 export const minOf = (evidence: readonly Evidence[]): FactConfidence | null => weakest(evidence)?.confidence ?? null;

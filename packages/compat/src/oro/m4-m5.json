@@ -1,0 +1,54 @@
+{
+  "id": "m4-m5",
+  "casos": "M4-M5",
+  "titulo": "Tambor doble de Tokyo Marui sobre la MWS (gas)",
+  "spec": {
+    "parts": [
+      {
+        "slug": "tokyo-marui-twin-drum-magazine",
+        "name": "Tokyo Marui Twin Drum Magazine"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "tokyo-marui-twin-drum-magazine",
+        "target": "replica",
+        "slug": "tokyo-marui-m4a1-mws",
+        "verdict": "incompatible",
+        "reason": "La ficha del tambor solo lista las AEG Standard y High Cycle de la serie M4; la MWS es de gas.",
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/370",
+        "conf": "medium",
+        "slotKey": null
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "magazine",
+      "part": "tokyo-marui-twin-drum-magazine"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "incompatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.tokyo-marui.co.jp/products/option/1/370"
+    }
+  ],
+  "evidencia": "La ficha del tambor solo lista AEG Standard y High Cycle de la serie M4 (option/1/370). Hay lista explícita de réplicas válidas y la MWS queda fuera: confianza media.",
+  "nota": "Una lista de modelos no es una exclusión nominal: este caso es el más débil de los incompatibles y debe revisarse con la tabla oficial de opciones de Tokyo Marui cuando se lea."
+}

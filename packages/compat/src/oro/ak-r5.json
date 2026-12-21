@@ -1,0 +1,53 @@
+{
+  "id": "ak-r5",
+  "casos": "AK-R5",
+  "titulo": "PK218 sobre LCT LCK-12: excluida por la ficha",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk218-lck-rear-rail",
+        "name": "LCT PK218 raíl trasero LCK"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "lct-pk218-lck-rear-rail",
+        "target": "replica",
+        "slug": "lct-lck-12-aeg",
+        "verdict": "incompatible",
+        "reason": "La ficha excluye la LCK-12 de forma explícita.",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=868&cid=70&cid2=114",
+        "conf": "high",
+        "slotKey": null
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lck-12-aeg",
+        "name": "LCT LCK-12"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lck-12-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "rail.top",
+      "part": "lct-pk218-lck-rear-rail"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "incompatible",
+      "confidence": "high",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=868&cid=70&cid2=114"
+    }
+  ],
+  "evidencia": "La ficha de PK218 excluye LCK-12 de forma explícita (pid 868)."
+}

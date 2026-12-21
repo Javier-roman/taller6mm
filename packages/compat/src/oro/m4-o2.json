@@ -1,0 +1,53 @@
+{
+  "id": "m4-o2",
+  "casos": "M4-O2",
+  "titulo": "Holosun HS515CM sobre la M4A1 Standard: hay que quitar el asa",
+  "spec": {
+    "parts": [
+      {
+        "slug": "holosun-hs515cm",
+        "name": "Holosun HS515CM"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "holosun-hs515cm",
+        "target": "replica",
+        "slug": "tokyo-marui-m4a1-carbine-standard",
+        "verdict": "requiere_modificacion",
+        "reason": "El raíl superior solo queda libre quitando el asa de transporte.",
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+        "conf": "medium",
+        "slotKey": "rail.top"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-carbine-standard",
+        "name": "Tokyo Marui M4A1 Carbine Standard"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-carbine-standard"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "rail.top",
+      "part": "holosun-hs515cm"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "requiere_modificacion",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.tokyo-marui.co.jp/products/electric/standard/40"
+    }
+  ],
+  "evidencia": "H3: con el asa de transporte quitada admite ópticas para raíl de 20 mm (standard/40)."
+}

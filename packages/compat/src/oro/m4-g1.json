@@ -1,0 +1,53 @@
+{
+  "id": "m4-g1",
+  "casos": "M4-G1",
+  "titulo": "Guardamanos M-LOK de APS sobre la Next Gen",
+  "spec": {
+    "parts": [
+      {
+        "slug": "aps-mil-spec-mlok-10-5-handguard",
+        "name": "APS Mil Spec M-LOK 10.5\" Tactical Hand Guard"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "aps-mil-spec-mlok-10-5-handguard",
+        "target": "replica",
+        "slug": "tokyo-marui-m4a1-carbine-next-gen",
+        "verdict": "compatible",
+        "reason": "APS escribe «Fits APS / TM / EMG AEG Guns».",
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1979",
+        "conf": "low",
+        "slotKey": null
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-carbine-next-gen",
+        "name": "Tokyo Marui M4A1 Carbine Next Gen"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-carbine-next-gen"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "handguard",
+      "part": "aps-mil-spec-mlok-10-5-handguard"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible",
+      "confidence": "low",
+      "sourceIncludes": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1979"
+    }
+  ],
+  "evidencia": "APS: «Fits APS / TM / EMG AEG Guns». Nombra a Tokyo Marui, sin modelo ni cotas: confianza baja."
+}

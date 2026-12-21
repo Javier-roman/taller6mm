@@ -1,0 +1,81 @@
+{
+  "id": "ak-a2",
+  "casos": "AK-A2",
+  "titulo": "PK437 sobre LCT LCKM: roscas distintas con fuente",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk437-24cw-to-14ccw-adapter",
+        "name": "LCT PK437 adaptador de rosca 24 CW a 14 CCW"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca",
+        "src": {
+          "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+          "conf": "medium"
+        }
+      },
+      {
+        "slug": "rosca-24x1-5-cw",
+        "name": "Rosca de boca 24 mm a derechas (CW)",
+        "kind": "rosca",
+        "src": {
+          "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+          "conf": "medium"
+        }
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ak",
+        "key": "muzzle",
+        "accepts": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+        "conf": "high",
+        "card": "many",
+        "replica": "lct-lckm-aeg"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "lct-pk437-24cw-to-14ccw-adapter",
+        "cls": "muzzle",
+        "requires": "rosca-24x1-5-cw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+        "conf": "high"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lckm-aeg",
+        "name": "LCT LCKM"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lckm-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-pk437-24cw-to-14ccw-adapter"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "incompatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96"
+    }
+  ],
+  "evidencia": "PK437 entra en 24 mm CW; LCKM tiene 14 mm CCW (pid 2244, 200). Son dos roscas de boca con fuente y no hay adaptador: se excluyen."
+}

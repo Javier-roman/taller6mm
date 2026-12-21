@@ -19,7 +19,16 @@ import {
   type Part,
   type Slot,
 } from './compile.ts';
-import { dedupe, dimensionEvidence, interfaceEvidence, minOf, rankOf, ruleEvidence, weakest } from './evidence.ts';
+import {
+  dedupe,
+  dimensionEvidence,
+  interfaceEvidence,
+  minOf,
+  rankOf,
+  ruleEvidence,
+  weakest,
+  weakestSourced,
+} from './evidence.ts';
 import { classMatches, clean, isRailKey, limit, slotLabel } from './text.ts';
 import {
   type AdapterProposal,
@@ -75,7 +84,7 @@ function proposalOf(c: Compiled, path: Adapter[], slotIface: string, partIface: 
   return {
     parts: path.map((a) => ({ partSlug: a.partSlug, name: clean(c.parts.get(a.partSlug)?.name ?? '') })),
     confidence: minOf(unique) ?? 'low',
-    source: weakest(unique) as Evidence,
+    source: (weakestSourced(unique) ?? weakest(unique)) as Evidence,
     evidence: unique,
   };
 }
@@ -425,13 +434,13 @@ function finish(c: Compiled, node: BuildNode, checks: Check[], adapters: Adapter
     reason = 'No hay ninguna fuente que respalde un veredicto para esta pieza.';
     used = [];
   }
-  const source = weakest(used);
+  const source = weakestSourced(used);
   return {
     nodeId: node.id,
     partSlug: node.partSlug,
     verdict,
     reason: limit(reason),
-    confidence: source?.confidence ?? null,
+    confidence: minOf(used),
     source,
     evidence: used,
     adapters,
