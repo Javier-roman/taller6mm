@@ -626,10 +626,10 @@
   .tt-baja-bloqueada {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: var(--espacio-1);
     max-inline-size: 65ch;
-    text-align: start;
+    text-align: end;
   }
 
   .tt-baja-bloqueada .tt-motivo {

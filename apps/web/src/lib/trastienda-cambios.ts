@@ -51,7 +51,7 @@ const ETIQUETAS: Readonly<Record<EntidadCambio, ReadonlyArray<readonly [string, 
   ],
   pieza: [
     ['name', 'Nombre técnico'],
-    ['display_name', 'Nombre visible'],
+    ['display_name', 'Nombre en la web'],
     ['kind', 'Tipo'],
     ['brand_id', 'Marca'],
     ['part_family_id', 'Familia'],

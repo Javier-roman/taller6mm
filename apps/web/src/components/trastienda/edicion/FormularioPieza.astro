@@ -44,8 +44,8 @@ const opciones = (l: readonly { id: string; nombre: string }[]) => l.map((o) => 
   {version !== null && <input type="hidden" name="version" value={String(version)} />}
   <fieldset class="tt-grupo">
     <legend>Identidad</legend>
-    <Campo etiqueta="Nombre interno" name="name" idControl="campo-name" required maxLength={120} defaultValue={v('name')} error={errores['name']} ayuda="El nombre de trabajo (obligatorio); la web muestra el nombre visible si lo rellenas." />
-    <Campo etiqueta="Nombre visible (opcional)" name="display_name" idControl="campo-display_name" maxLength={120} defaultValue={v('display_name')} error={errores['display_name']} ayuda="Cómo se muestra en la web. Si lo dejas vacío, se muestra el nombre técnico." />
+    <Campo etiqueta="Nombre" name="name" idControl="campo-name" required maxLength={120} defaultValue={v('name')} error={errores['name']} ayuda="Cómo se llama la pieza en la Trastienda." />
+    <Campo etiqueta="Nombre en la web (opcional)" name="display_name" idControl="campo-display_name" maxLength={120} defaultValue={v('display_name')} error={errores['display_name']} ayuda="Solo si en la web debe llamarse distinto. Si lo dejas vacío, la web usa el Nombre." />
     {
       modo === 'crear' ? (
         <Campo
