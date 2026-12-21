@@ -154,14 +154,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.985 g con cargador vacío y batería. Guardamanos fino con M-LOK en ambos lados y raíl de 20 mm (3, 5 y 7 ranuras, según la ficha); incluye una montura para el Micro Prosight de Tokyo Marui. Cargadores del AK74 no compatibles; adaptador incluido para cargadores AK estándar con limitaciones.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 715,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -218,14 +218,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 3.300 g con cargador vacío y batería. Culata plegable con botón de bloqueo. Trae 2 adaptadores de cargador (cargadores AK estándar sin autostop ni retén; no admite los del AK47 Next Generation); los del AK74 no son compatibles.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 643,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -282,14 +282,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.900 g con cargador vacío (la ficha no aclara si incluye batería). El AK-102 pertenece a la serie AK-100; se asocia a la plataforma «ak74» del catálogo por ser la más cercana, sin afirmar que sean la misma. Incluye base lateral de montaje y guardamanos con raíl de 20 mm. No compatible con cargadores del tipo estándar.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 602,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -346,14 +346,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 3.040 g con cargador vacío. Culata plegable lateral; base de montaje lateral: para una óptica hace falta el riel lateral de 20 mm que se vende aparte. Cargadores no compatibles con el tipo estándar.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 700,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -410,14 +410,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.630 g con cargador vacío. Culata plegable lateral; guardamanos de madera. Cargador de 74 no intercambiable con el tipo estándar; hay un cargador de 480 de venta aparte.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 499,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -474,14 +474,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.960 g con cargador vacío. Culata plegable lateral de acero estampado; base de montaje lateral (óptica con el riel lateral AK74 de 20 mm, aparte). Cargador no compatible con el tipo estándar.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 703,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -538,14 +538,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.800 g con cargador vacío y batería. Culata plegable bajo el cuerpo con botón de bloqueo. Batería de 8,4 V NiMH 1300 mAh tipo AK. El cargador de 600 es solo de la serie AK; los cargadores de la línea Next Generation no son compatibles con el tipo estándar.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (publicada, sin calificar)",
           "valor": 642,
           "unidad": "mm",
           "estado": "cited",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "全長 publicada (primera cifra de la ficha)."
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
         },
         {
           "clave": "longitud total (culata extendida)",
