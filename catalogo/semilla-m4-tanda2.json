@@ -336,13 +336,13 @@
       "marca": "APS",
       "modelo": "110mm Mock Silencer Black (BB016B)",
       "tipo": "accessory",
-      "requiere": ["rosca-m14x1-ccw", "rosca-m14x1-cw"],
+      "requiere": ["rosca-m14x1-ccw"],
       "ofrece": [],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=169",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Silenciador de adorno de airsoft. La ficha declara que no se puede modificar para funcionar como silenciador real ni admite material insonorizante. Trae rosca de 14 mm «+/-» (ambos sentidos).",
+      "notas": "Silenciador de adorno de airsoft. La ficha declara que no se puede modificar para funcionar como silenciador real ni admite material insonorizante. Trae rosca de 14 mm «+/-» (ambos sentidos): solo se asigna la inversa porque `requiere` no distingue «una u otra» de «las dos»; la otra consta en esta nota.",
       "cotas": [
         {
           "clave": "diámetro de rosca (publicado)",
@@ -379,7 +379,7 @@
         "url": "https://www.tokyo-marui.co.jp/products/option/2/422",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Silenciador de airsoft para boca de 16 mm a derechas. La ficha avisa expresamente: no se puede montar en bocas de 14 mm inversa. Peso publicado: 594 g.",
+      "notas": "Silenciador de airsoft para boca de 16 mm a derechas. La ficha avisa expresamente: no se puede montar en bocas de 14 mm inversa. Peso publicado: 594 g (valor de la ficha, a revisar: parece alto para un silenciador de aluminio).",
       "cotas": [
         {
           "clave": "longitud total",
@@ -416,7 +416,7 @@
         "url": "https://www.tokyo-marui.co.jp/products/option/2/086",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Trazadora para boca de 14 mm inversa; necesita BB luminosas aparte. Peso publicado: 634 g sin pilas (4 pilas AAA).",
+      "notas": "Trazadora para boca de 14 mm inversa; necesita BB luminosas aparte. Peso publicado: 634 g (valor de la ficha, a revisar) sin pilas (4 pilas AAA).",
       "cotas": [
         {
           "clave": "diámetro de rosca (publicado)",
@@ -447,13 +447,13 @@
       "marca": "APS",
       "modelo": "Boar 1.0 M-LOK 13\" (EE081)",
       "tipo": "accessory",
-      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "requiere": [],
       "ofrece": ["mlok"],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1181",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Guardamanos CNC con sistema M-LOK. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. Dice que incluye «sides rail» sin precisar el estándar: no se asigna Picatinny.",
+      "notas": "Guardamanos CNC con sistema M-LOK. La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada. Dice que incluye «sides rail» sin precisar el estándar: no se asigna Picatinny.",
       "cotas": [
         {
           "clave": "longitud nominal (en el nombre)",
@@ -474,13 +474,13 @@
       "marca": "APS",
       "modelo": "Phantom 6.0 M-LOK 13.5\" (EE114)",
       "tipo": "accessory",
-      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "requiere": [],
       "ofrece": ["mlok", "picatinny-mil-std-1913"],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1904",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Guardamanos flotante con ranuras M-LOK en tres lados y raíl MIL-STD-1913 en la cara superior, según la ficha. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. Los pesos de la ficha (200 g y 250 g) no se asignan a cada longitud.",
+      "notas": "Guardamanos flotante con ranuras M-LOK en tres lados y raíl MIL-STD-1913 en la cara superior, según la ficha. La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada. Los pesos de la ficha (200 g y 250 g) no se asignan a cada longitud.",
       "cotas": [
         {
           "clave": "longitud nominal (en el nombre)",
@@ -501,13 +501,13 @@
       "marca": "APS",
       "modelo": "Phantom 5.0 M-LOK 10\" (EE113)",
       "tipo": "accessory",
-      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "requiere": [],
       "ofrece": ["mlok", "picatinny-mil-std-1913"],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1903",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Misma descripción de la serie Phantom (flotante, M-LOK en tres lados, raíl superior). La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta.",
+      "notas": "Misma descripción de la serie Phantom (flotante, M-LOK en tres lados, raíl superior). La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada.",
       "cotas": [
         {
           "clave": "longitud nominal (en el nombre)",
@@ -556,12 +556,12 @@
       "modelo": "RIS Hand Guard (EE016)",
       "tipo": "accessory",
       "requiere": ["montaje-guardamanos-m4-aeg"],
-      "ofrece": ["picatinny-mil-std-1913"],
+      "ofrece": [],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=141",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Guardamanos metálico de cuatro caras con raíl, partido en mitad superior e inferior, con espacio para batería Ni-MH de 9,6 V. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. La ficha dice «4 sides rail» sin nombrar el estándar: se asigna Picatinny con confianza baja.",
+      "notas": "Guardamanos metálico de cuatro caras con raíl, partido en mitad superior e inferior, con espacio para batería Ni-MH de 9,6 V. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. La ficha dice «4 sides rail» sin nombrar el estándar: no se asigna Picatinny. La fijación montaje-guardamanos-m4-aeg es una asignación de confianza baja (la ficha solo dice «ASR / M4»).",
       "cotas": [
         {
           "clave": "longitud del guardamanos (publicada)",
@@ -583,12 +583,12 @@
       "modelo": "7\" OD Free Float Unit (EE039)",
       "tipo": "accessory",
       "requiere": ["montaje-guardamanos-m4-aeg"],
-      "ofrece": ["picatinny-mil-std-1913"],
+      "ofrece": [],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=156",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Guardamanos flotante delgado de cuatro caras con raíl. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. Estándar del raíl sin nombrar en la ficha: Picatinny con confianza baja.",
+      "notas": "Guardamanos flotante delgado de cuatro caras con raíl. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. Estándar del raíl sin nombrar en la ficha: no se asigna Picatinny. Fijación de confianza baja.",
       "cotas": [
         {
           "clave": "longitud del guardamanos (publicada)",
@@ -609,13 +609,13 @@
       "marca": "APS",
       "modelo": "Evolution Tech 4.0 M-LOK 13.5\" (EE084)",
       "tipo": "accessory",
-      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "requiere": [],
       "ofrece": ["mlok"],
       "fuente": {
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1184",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Guardamanos M-LOK con adaptadores de raíl y anclaje QD incluidos, según la ficha. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta.",
+      "notas": "Guardamanos M-LOK con adaptadores de raíl y anclaje QD incluidos, según la ficha. La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada.",
       "cotas": [
         {
           "clave": "longitud nominal (en el nombre)",
@@ -878,7 +878,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "media",
           "estado": "verified",
-          "nota": "Ficha: «11 x 2 x 2cm space for LiPo / NiMH battery»; orden asumido largo × ancho × alto."
+          "nota": "Ficha: «11 x 2 x 2cm space for LiPo / NiMH battery»; orden asumido largo × ancho × alto (cifra interpretada)."
         },
         {
           "clave": "ancho del hueco de batería",
@@ -888,7 +888,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "media",
           "estado": "verified",
-          "nota": "Ficha: «11 x 2 x 2cm space»; orden asumido largo × ancho × alto."
+          "nota": "Ficha: «11 x 2 x 2cm space»; orden asumido largo × ancho × alto (cifra interpretada)."
         },
         {
           "clave": "alto del hueco de batería",
@@ -898,7 +898,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "media",
           "estado": "verified",
-          "nota": "Ficha: «11 x 2 x 2cm space»; orden asumido largo × ancho × alto."
+          "nota": "Ficha: «11 x 2 x 2cm space»; orden asumido largo × ancho × alto (cifra interpretada)."
         }
       ]
     },
@@ -1465,7 +1465,7 @@
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=147",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Juego de aro delta (tres juegos de componentes) «compatible con AEG aftermarket de la serie ASR / M4». Es la pieza donde se fijan los guardamanos de la tanda: sin cotas publicadas.",
+      "notas": "Juego de aro delta (tres juegos de componentes) «compatible con AEG aftermarket de la serie ASR / M4». No se sabe qué guardamanos la usan (los flotantes suelen llevar su propia tuerca): sin cotas publicadas.",
       "cotas": [
         {
           "clave": "diámetro interior",
@@ -1677,7 +1677,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -1687,7 +1687,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -1697,7 +1697,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ventana · ancho",
@@ -1744,7 +1744,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -1754,7 +1754,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -1764,7 +1764,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ventana · ancho",
@@ -1811,7 +1811,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -1821,7 +1821,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -1831,7 +1831,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ventana · ancho",
@@ -1841,7 +1841,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Window Size 0.58\" × 0.77\"."
+          "nota": "Window Size 0.58\" × 0.77\": orden ancho × alto asumido."
         },
         {
           "clave": "ventana · alto",
@@ -1851,7 +1851,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Window Size 0.58\" × 0.77\"."
+          "nota": "Window Size 0.58\" × 0.77\": orden ancho × alto asumido."
         }
       ]
     },
@@ -1878,7 +1878,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -1888,7 +1888,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -1898,7 +1898,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ventana · ancho",
@@ -1945,7 +1945,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -1955,7 +1955,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -1965,7 +1965,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Body Dimensions»."
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ventana · diámetro",
@@ -2002,7 +2002,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Dimension (in) Body»."
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -2012,7 +2012,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Dimension (in) Body»."
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -2022,7 +2022,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Dimension (in) Body»."
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "distancia de ojo",
@@ -2035,17 +2035,17 @@
           "nota": "Eye Relief 67 mm."
         },
         {
-          "clave": "altura de montura · estándar",
+          "clave": "altura de montura · primera cifra",
           "valor": 1.41,
           "unidad": "in",
           "fuente": "https://www.holosun.com/products/hm3x-micro",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
+          "confianza": "media",
           "estado": "verified",
-          "nota": "«Central Height Mount 1.41 / 1.63»: la ficha publica dos alturas."
+          "nota": "«Central Height Mount 1.41 / 1.63»: la ficha publica dos alturas sin etiquetarlas (habla de co-testigo absoluto y de 1/3 inferior)."
         },
         {
-          "clave": "altura de montura · con espaciador",
+          "clave": "altura de montura · segunda cifra",
           "valor": 1.63,
           "unidad": "in",
           "fuente": "https://www.holosun.com/products/hm3x-micro",
@@ -2079,7 +2079,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Dimension (in) Body»."
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "ancho del cuerpo",
@@ -2089,7 +2089,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Dimension (in) Body»."
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "alto del cuerpo",
@@ -2099,7 +2099,7 @@
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
           "estado": "verified",
-          "nota": "Orden largo × ancho × alto, tal como lo publica Holosun en «Dimension (in) Body»."
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
         },
         {
           "clave": "distancia de ojo",
@@ -2112,17 +2112,17 @@
           "nota": "Eye Relief 65 mm."
         },
         {
-          "clave": "altura de montura · estándar",
+          "clave": "altura de montura · primera cifra",
           "valor": 1.41,
           "unidad": "in",
           "fuente": "https://www.holosun.com/products/hm6x",
           "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
+          "confianza": "media",
           "estado": "verified",
-          "nota": "«Central Height Mount 1.41 / 1.63»: la ficha publica dos alturas."
+          "nota": "«Central Height Mount 1.41 / 1.63»: la ficha publica dos alturas sin etiquetarlas (habla de co-testigo absoluto y de 1/3 inferior)."
         },
         {
-          "clave": "altura de montura · con espaciador",
+          "clave": "altura de montura · segunda cifra",
           "valor": 1.63,
           "unidad": "in",
           "fuente": "https://www.holosun.com/products/hm6x",

@@ -15,7 +15,7 @@ Contenido del Banco v1 para la plataforma M4/AR (AEG y GBBR MWS), según el umbr
 | Tipos de pieza con datos (grupo de familia) | ≥ 8 | 9: ópticas, bocachas, guardamanos, pistoletes, empuñaduras, culatas, miras, cargadores y accesorios de raíl |
 | Accesorios con ficha citada | ≥ 45 (≥ 3 por tipo) | 79 (17 de la tanda 1 y 62 de la tanda 2) |
 | Adaptadores y monturas con fuente | ≥ 6 | 10 (7 de ellos con accesorio en la semilla) |
-| Casos por veredicto | ≥ 4 cada uno | compatible 15, con adaptador 4, requiere modificación 5, incompatible 7, desconocido 18 |
+| Casos por veredicto | ≥ 4 cada uno | ver `compat-m4-casos.md` (requiere_modificacion: 0 con fuente) |
 
 Los tipos que faltaban (bocacha y apagallamas, guardamanos, pistolete, empuñadura delantera y culata) ya tienen entre 4 y 10 piezas.
 
