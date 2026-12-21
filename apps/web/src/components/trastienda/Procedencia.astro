@@ -10,6 +10,14 @@ interface Props {
   activos: ActivoFila[];
 }
 const { activos } = Astro.props;
+/** Por qué no es publicable, en orden de gravedad: una referencia de terceros no se publica nunca (principio 5). */
+function motivoNoPublicable(a: ActivoFila): string {
+  if (a.license_status === 'third-party-reference') return 'No se publicará nunca: es una referencia interna de terceros.';
+  if (a.is_demo === 1) return 'No se publica: es un dato de ejemplo.';
+  if (!a.provenance_reviewed_by) return 'Aún no se puede publicar: falta revisar la procedencia y la licencia.';
+  if (a.license_status === 'cc-by' && !a.attribution) return 'Aún no se puede publicar: la licencia CC BY exige atribución y falta.';
+  return 'Pendiente de que alguien lo marque como publicable.';
+}
 ---
 
 <section class="tt-seccion" aria-labelledby="procedencia">
@@ -32,7 +40,7 @@ const { activos } = Astro.props;
                 <Chip tono={a.publishable === 1 ? 'ok' : 'error'}>{a.publishable === 1 ? 'Publicable' : 'No publicable'}</Chip>
                 {a.is_demo === 1 && <Chip tono="aviso">Ejemplo</Chip>}
               </p>
-              {a.publishable !== 1 && <p class="tt-motivo">No se puede publicar todavía: {a.provenance_reviewed_by ? 'la licencia o la atribución no lo permiten.' : 'falta revisar la procedencia y la licencia.'}</p>}
+              {a.publishable !== 1 && <p class="tt-motivo">{motivoNoPublicable(a)}</p>}
               <dl class="tt-datos">
                                 <div>
                   <dt>Atribución</dt>

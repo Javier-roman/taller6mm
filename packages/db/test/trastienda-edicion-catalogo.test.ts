@@ -234,6 +234,33 @@ describe('plataformas', () => {
     expect((await enIndice('platform', id))[0]).toMatchObject({ name: 'Nombre nuevo', aliases: 'AEG' });
   });
 
+  test('una plataforma verificada no cambia de datos sin renovar la fecha de comprobación', async () => {
+    const id = nuevoId('ver');
+    const v = {
+      status: 'verified' as const,
+      source_url: 'https://ejemplo.test/fuente',
+      source_checked_on: '2026-12-01',
+      confidence: 'high' as const,
+    };
+    await crearPlataforma(escritor(), plataforma(id, v));
+    const mismaFecha = await editarPlataforma(escritor(), id, 0, {
+      ...cuerpoPl(plataforma(id, v)),
+      name: 'Otro nombre',
+    });
+    expect(mismaFecha).toMatchObject({ ok: false, motivo: 'campo', campo: 'source_checked_on' });
+    // Solo las notas pueden cambiar sin volver a comprobar; con fecha nueva, el cambio de datos sí se guarda.
+    expect(
+      await editarPlataforma(escritor(), id, 0, { ...cuerpoPl(plataforma(id, v)), notes: 'Solo una nota' }),
+    ).toMatchObject({ ok: true, version: 1 });
+    expect(
+      await editarPlataforma(escritor(), id, 1, {
+        ...cuerpoPl(plataforma(id, v)),
+        name: 'Otro nombre',
+        notes: 'Solo una nota',
+        source_checked_on: '2026-12-10',
+      }),
+    ).toMatchObject({ ok: true, version: 2 });
+  });
   test('concurrencia: versión vieja → conflicto sin rastro; carrera dentro del batch tampoco audita', async () => {
     const id = nuevoId('pl');
     await crearPlataforma(escritor(), plataforma(id));

@@ -343,6 +343,27 @@ export async function editarPlataforma(
     const viejo = editablesPlataforma(actual);
     if ((Object.keys(nuevo) as (keyof typeof nuevo)[]).every((k) => nuevo[k] === viejo[k]))
       return { ok: true, id, version: actual.version, sinCambios: true, indicePendiente: false };
+    // «Verificada» dice que alguien comprobó estos datos contra la fuente en esa fecha: si cambian los datos (o la URL) y la fecha
+    // se queda igual, la ficha seguiría afirmando una comprobación que no los cubrió (ADR-0011).
+    const sustantivos = [
+      'name',
+      'family_id',
+      'mechanisms',
+      'variants',
+      'magazine_well_interface_id',
+      'source_url',
+    ] as const;
+    if (
+      actual.status === 'verified' &&
+      d.status === 'verified' &&
+      nuevo.source_checked_on === viejo.source_checked_on &&
+      sustantivos.some((k) => nuevo[k] !== viejo[k])
+    )
+      return fallo(
+        'campo',
+        'Has cambiado datos de una plataforma verificada: vuelve a comprobar la fuente y actualiza la fecha, o márcala como pendiente.',
+        { campo: 'source_checked_on' },
+      );
   }
   const refs = referenciasPlataforma(d);
   return cambiar(e, CFG_PLATAFORMA, id, versionEsperada, {
