@@ -91,7 +91,7 @@ Cada modelo lleva `emparejado_plataforma` con la plataforma, una **puntuación**
 - Copias de la app (JS y HTML) usadas solo para la inspección: borradas; el permiso no las cubre.
 
 ## Ampliación del permiso (21-12-2026)
-Segunda confirmación escrita del autor, sin datos personales aquí (el correo íntegro, con cabeceras, se archiva fuera del repo; pendiente anotar su ubicación privada y su huella SHA-256). **Pendiente de que Javi confirme que llegó desde la dirección oficial publicada en la web del autor.**
+Segunda confirmación escrita del autor, sin datos personales aquí (el correo íntegro, con cabeceras, se archiva fuera del repo; pendiente anotar su ubicación privada y su huella SHA-256). Javi confirmó (21-12-2026) que llegó desde la dirección oficial publicada en la web del autor.
 
 Acepta, con efecto sobre el permiso inicial:
 1. **Sin crédito ni aval:** se puede usar sin nombrar al autor ni a Hopup-Lab en ningún sitio. No se presenta como avalado por él. Se conserva un registro interno del origen (manifiesto y este documento).
