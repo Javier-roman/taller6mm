@@ -5,7 +5,7 @@
 //   - la página de la tienda y el iframe salen del MISMO origen, así que el socio de demostración se enmarca a sí mismo:
 //     a su lista fija (solo locales) se añade UN origen exacto, el de la propia petición, y solo si es válido. Nunca un comodín;
 //   - el panel de desarrollador solo pinta con `textContent` lo que llega por `postMessage` (datos no fiables).
-import { OriginSchema, type PartnerTheme } from '@taller6mm/compat';
+import { MAX_PARTNER_ORIGINS, OriginSchema, type PartnerTheme } from '@taller6mm/compat';
 import type { Socio } from './embed-banco';
 
 /** Id del socio de demostración (`socios/demo/tienda-demo.json`). */
@@ -21,7 +21,12 @@ export const demoDisponible = (entorno: string | undefined): boolean => entorno 
  * Un socio que no es de demostración se devuelve tal cual.
  */
 export function conOrigenPropio(socio: Socio, origenPropio: string): Socio {
-  if (!socio.demo || !OriginSchema.safeParse(origenPropio).success || socio.origenes.includes(origenPropio))
+  if (
+    !socio.demo ||
+    !OriginSchema.safeParse(origenPropio).success ||
+    socio.origenes.includes(origenPropio) ||
+    socio.origenes.length >= MAX_PARTNER_ORIGINS
+  )
     return socio;
   return { ...socio, origenes: [...socio.origenes, origenPropio] };
 }
