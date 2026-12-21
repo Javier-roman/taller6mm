@@ -134,6 +134,13 @@ const ownerShape = z.strictObject({ type: z.enum(['platform', 'part']), slug: Sl
 export const SnapshotSlotSchema = z
   .strictObject({
     owner: ownerShape,
+    /**
+     * Ámbito de réplica (opcional, solo con dueño `platform`). Una plataforma agrupa réplicas que difieren en lo que
+     * importa (rosca de boca CCW frente a CW): un hecho que no vale para TODAS no puede colgar de la plataforma. Con este
+     * campo la ranura vale solo para esa réplica y sustituye a la de plataforma de la misma clave. La base aún no lo
+     * guarda (una migración aditiva lo hará): hasta entonces `construirSnapshot` nunca lo emite.
+     */
+    replicaSlug: SlugSchema.optional(),
     slotKey: SlotKeySchema,
     acceptsInterface: SlugSchema,
     cardinality: z.enum(['one', 'many']),
@@ -172,6 +179,15 @@ export const SnapshotOverrideSchema = z.strictObject({
   ...factShape,
 });
 
+/**
+ * Equivalencia declarada entre interfaces y DIRECCIONAL (p. ej. una ranura Picatinny acepta una pieza Weaver, no al
+ * revés): «una ranura que ofrece `slotInterface` acepta una pieza que requiere `partInterface`». Sin transitividad.
+ * Opcional y hoy sin tabla en la base: ninguna equivalencia tiene aún fuente primaria (principio 2).
+ */
+export const SnapshotEquivalenceSchema = z
+  .strictObject({ slotInterface: SlugSchema, partInterface: SlugSchema, ...factShape })
+  .refine((e) => e.slotInterface !== e.partInterface, 'Una equivalencia relaciona dos interfaces distintas');
+
 const unico = (items: readonly string[]) => new Set(items).size === items.length;
 
 export const CatalogSnapshotSchema = z
@@ -193,6 +209,8 @@ export const CatalogSnapshotSchema = z
     mounts: z.array(SnapshotMountSchema).max(5000),
     adapters: z.array(SnapshotAdapterSchema).max(2000),
     overrides: z.array(SnapshotOverrideSchema).max(2000),
+    /** Opcional (B2): ausente = ninguna equivalencia declarada. Añadirlo no cambia `schemaVersion`. */
+    interfaceEquivalences: z.array(SnapshotEquivalenceSchema).max(500).optional(),
   })
   .superRefine((s, ctx) => {
     const fail = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
@@ -224,6 +242,8 @@ export const CatalogSnapshotSchema = z
       if (!ifaces.has(x.acceptsInterface)) fail(['slots', i, 'acceptsInterface'], 'Interfaz desconocida');
       const ok = x.owner.type === 'platform' ? x.owner.slug === s.platform.slug : parts.has(x.owner.slug);
       if (!ok) fail(['slots', i, 'owner'], 'El dueño de la ranura no está en el snapshot');
+      if (x.replicaSlug !== undefined && (x.owner.type !== 'platform' || !replicas.has(x.replicaSlug)))
+        fail(['slots', i, 'replicaSlug'], 'El ámbito de réplica exige dueño plataforma y una réplica del snapshot');
     });
     s.mounts.forEach((x, i) => {
       if (!parts.has(x.partSlug)) fail(['mounts', i, 'partSlug'], 'Pieza desconocida');
@@ -232,6 +252,10 @@ export const CatalogSnapshotSchema = z
     s.adapters.forEach((x, i) => {
       if (!parts.has(x.partSlug)) fail(['adapters', i, 'partSlug'], 'Pieza desconocida');
       if (!ifaces.has(x.fromInterface) || !ifaces.has(x.toInterface)) fail(['adapters', i], 'Interfaz desconocida');
+    });
+    s.interfaceEquivalences?.forEach((x, i) => {
+      if (!ifaces.has(x.slotInterface) || !ifaces.has(x.partInterface))
+        fail(['interfaceEquivalences', i], 'Interfaz desconocida');
     });
     s.overrides.forEach((x, i) => {
       if (!parts.has(x.partSlug)) fail(['overrides', i, 'partSlug'], 'Pieza desconocida');
