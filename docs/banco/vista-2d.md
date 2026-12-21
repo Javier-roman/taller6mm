@@ -10,7 +10,7 @@ renderVista2D(snapshot, build, resolverActivo, opciones?) → { svg, pieces, avi
 - `resolverActivo(slug) → string | null` devuelve la ilustración SVG de una pieza (o de la réplica) si la hay. Lo pone la web con lo que haya publicado; el paquete no hace E/S.
 - `pieces[]` va en **orden de lectura** (réplica y luego los nodos del build): `slug`, `nodoId`, `slotKey`, `titulo`, `nivel` (T0–T3), `etiqueta` («ilustrativa», …), `ilustrada`, `bbox` y `capa`. La UI usa `nivel`/`etiqueta` para su insignia y `bbox` para resaltar o enfocar.
 - `avisos[]` son datos, no excepciones: plataforma o catálogo distintos, pieza fuera del catálogo, padre inexistente, ranura sin posición en el esquema, índice de raíl fuera del raíl (se acota), solape en la misma ranura, ilustración rechazada, resolutor que falla, perfil genérico.
-- Opciones: `idPrefix` (por defecto `b2d-`; evita colisiones entre dos SVG en la misma página), `perfil` (`ar`, `ak`, `generico`; por defecto sale del slug de la plataforma), `leyenda`, `fondo` (`papel` o `transparente`), `accesibilidad` (`imagen` o `grupo`) y `lang`.
+- Opciones: `tema` (`oscuro` por defecto, penumbra de la Armería según docs/02; `claro` para tiendas; ambos con contraste AA), `idPrefix` (por defecto `b2d-`; evita colisiones entre dos SVG en la misma página), `perfil` (`ar`, `ak`, `generico`; por defecto sale del slug de la plataforma), `leyenda`, `fondo` (`papel` o `transparente`), `accesibilidad` (`imagen` o `grupo`) y `lang`.
 
 ## Honestidad (ADR-0011)
 - El **nivel** de cada pieza sale de `view2d` en el snapshot, nunca del resolutor: `esquematica` → T0; `render` → su `level`. Y solo se muestra ese nivel si lo dibujado es una ilustración aceptada; si no, la pieza es un **marcador** y es T0.
@@ -27,7 +27,16 @@ Orden de pintado por plano (0 lado lejano, 1 carcasa, 2 guardamanos y piezas del
 - **Perspectiva atmosférica**: neblina del color del papel que aumenta hacia la boca; el lado lejano (`rail.side.r`) va detrás, atenuado.
 - Todo color sale de `@taller6mm/ui/tokens`. La geometría de las sombras (desenfoque, desplazamiento, opacidad) son constantes con nombre en `render.ts`: candidatas a tokens cuando `packages/ui` tenga tokens de SVG.
 
-## Ilustraciones del resolutor
+## Ilustraciones del resolutor: punto de enganche
+`resolverActivo(slug)` es el único enganche para ilustraciones adaptadas de piezas (y de la réplica). Contrato esperado, para quien las prepare:
+- **Entrada**: el `slug` estable de la pieza (o de la réplica). **Salida**: `string` con un `<svg viewBox="x y ancho alto">` o `null` si no hay (entonces sale el marcador T0; nunca otra pieza).
+- **Ancla y marco**: el `viewBox` define el marco y debe ser el rectángulo ajustado de la pieza **de perfil, mirando a la derecha** (boca a la derecha, luz arriba-izquierda). El renderizador lo encaja en la caja de su ranura con `meet`, centrado; la base de la pieza (la cara que apoya en el raíl o en el cuerpo) va **abajo** del marco para que la sombra de contacto asiente bien. Para la réplica entera, el marco es el del perfil (`caja` en `perfiles.ts`).
+- **Capa**: no la decide la ilustración sino la ranura (plano 0-6, ver abajo); el fragmento solo dibuja la figura, sin sombra proyectada ni fondo (los pone el renderizador, así 2D y 3D comparten luz).
+- **Nivel**: lo decide el catálogo (`view2d` de la pieza en el snapshot), no el fragmento; con licencia o atribución, las lleva el snapshot.
+- **Restricciones**: solo la lista blanca de abajo (formas, degradados, `defs`, `title`/`desc`), colores `#hex` (idealmente de los tokens), sin imágenes ni texto; hasta 40 000 caracteres.
+- Cualquier fragmento que no cumpla se rechaza entero y la pieza queda como marcador con un aviso `fragmento-rechazado`.
+
+### Qué se admite
 Un fragmento es un `<svg viewBox="…">` (recomendado: dice el marco en que está dibujado) o una lista de elementos sueltos (se asume `0 0 100 100`). Se encaja en la caja de su ranura con `preserveAspectRatio="xMidYMid meet"`. Una ilustración aceptada de una pieza del cuerpo (cargador, culata, empuñadura, guardamanos, boca) **sustituye** la región homónima de la silueta; un marcador no (se superpone y la silueta sigue visible).
 
 ### Saneado (lista blanca estricta)

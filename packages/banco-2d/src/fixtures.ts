@@ -144,7 +144,7 @@ const grad = (id: string, a: string, b: string, c: string): string =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="0.45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
 
 const OPTICA =
-  `<svg viewBox="0 0 150 64"><defs>${grad('c', C['trazo-fuerte'], C.acero, C['negro-pavonado'])}${grad('b', C.grafito, C.carbon, C['negro-pavonado'])}` +
+  `<svg viewBox="0 0 150 64"><defs>${grad('c', C.niebla, C['trazo-fuerte'], C.acero)}${grad('b', C['trazo-fuerte'], C.acero, C.grafito)}` +
   `<radialGradient id="l" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="${C.cota}"/><stop offset="0.6" stop-color="${C.acero}"/><stop offset="1" stop-color="${C['negro-pavonado']}"/></radialGradient></defs>` +
   `<path d="M38,49 L112,49 L108,59 L42,59 Z" fill="url(#c)" stroke="${C['negro-pavonado']}" stroke-width="1.2"/>` +
   `<rect x="46" y="42" width="14" height="9" fill="url(#b)" stroke="${C['negro-pavonado']}" stroke-width="1"/><rect x="92" y="42" width="14" height="9" fill="url(#b)" stroke="${C['negro-pavonado']}" stroke-width="1"/>` +
@@ -156,11 +156,10 @@ const OPTICA =
   `<path d="M60,12 L60,48 M90,12 L90,48" stroke="${C['negro-pavonado']}" stroke-opacity="0.6" stroke-width="2"/></svg>`;
 
 const CARGADOR_AR =
-  `<svg viewBox="0 0 90 124"><defs>${grad('m', C.niebla, C['trazo-fuerte'], C.acero)}</defs>` +
-  `<path d="M2,2 L68,2 L88,108 Q90,122 76,122 L24,122 Q10,122 8,108 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.5" stroke-linejoin="round"/>` +
-  `<path d="M16,34 L76,34 M20,60 L80,60 M24,86 L84,86" stroke="${C['negro-pavonado']}" stroke-opacity="0.5" stroke-width="2" fill="none"/>` +
-  `<path d="M6,6 L8,100" stroke="${C.hueso}" stroke-opacity="0.45" stroke-width="2" fill="none"/>` +
-  `<rect x="6" y="112" width="76" height="8" fill="${C.carbon}" stroke="${C['negro-pavonado']}" stroke-width="1"/></svg>`;
+  `<svg viewBox="0 0 78 154"><defs>${grad('m', C.hueso, C.niebla, C['trazo-fuerte'])}</defs>` +
+  `<path d="M2,2 L48,2 L74,136 Q76,152 62,152 L36,152 Q21,152 19,138 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.5" stroke-linejoin="round"/>` +
+  `<path d="M10,40 L56,40 M13,70 L62,70 M16,100 L67,100 M19,128 L72,128" stroke="${C['negro-pavonado']}" stroke-opacity="0.5" stroke-width="2" fill="none"/>` +
+  `<path d="M5,6 L22,138" stroke="${C.hueso}" stroke-opacity="0.6" stroke-width="2" fill="none"/></svg>`;
 
 const CARGADOR_AK =
   `<svg viewBox="0 0 144 150"><defs>${grad('m', C.niebla, C['trazo-fuerte'], C.acero)}</defs>` +
@@ -181,7 +180,7 @@ const BOCACHA_AK =
   `<path d="M4,4 L64,4" stroke="${C.hueso}" stroke-opacity="0.5" stroke-width="1.4" fill="none"/></svg>`;
 
 const LINTERNA =
-  `<svg viewBox="0 0 92 36"><defs>${grad('m', C['trazo-fuerte'], C.grafito, C['negro-pavonado'])}` +
+  `<svg viewBox="0 0 92 36"><defs>${grad('m', C.niebla, C['trazo-fuerte'], C.acero)}` +
   `<radialGradient id="h" cx="0.4" cy="0.4" r="0.8"><stop offset="0" stop-color="${C['laton-claro']}"/><stop offset="1" stop-color="${C.laton}"/></radialGradient></defs>` +
   `<path d="M4,8 L64,8 L64,28 L4,28 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.3"/>` +
   `<path d="M64,4 L86,2 L86,34 L64,32 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.3"/>` +
@@ -190,7 +189,7 @@ const LINTERNA =
   `<path d="M6,11 L62,11" stroke="${C.hueso}" stroke-opacity="0.4" stroke-width="1.6" fill="none"/></svg>`;
 
 const EMPUNADURA =
-  `<svg viewBox="0 0 40 84"><defs>${grad('m', C.acero, C.grafito, C['negro-pavonado'])}</defs>` +
+  `<svg viewBox="0 0 40 84"><defs>${grad('m', C['trazo-fuerte'], C.acero, C.grafito)}</defs>` +
   `<path d="M4,2 L36,2 L36,10 L30,74 Q29,82 20,82 Q10,82 9,74 L4,10 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.3" stroke-linejoin="round"/>` +
   `<path d="M10,22 L32,22 M10,36 L31,36 M11,50 L30,50 M12,64 L29,64" stroke="${C['negro-pavonado']}" stroke-opacity="0.6" stroke-width="2" fill="none"/>` +
   `<path d="M7,8 L12,72" stroke="${C.hueso}" stroke-opacity="0.4" stroke-width="1.6" fill="none"/></svg>`;

@@ -187,8 +187,33 @@ describe('renderVista2D · accesibilidad', () => {
       [colors['tinta-papel'], colors.hueso, 4.5],
       [colors.acero, colors.hueso, 4.5],
       [colors.hueso, colors['negro-pavonado'], 4.5],
+      // Tema oscuro (por defecto): texto principal y secundario sobre la lámina, chip y rótulo.
+      [colors.hueso, colors.carbon, 4.5],
+      [colors.niebla, colors.carbon, 4.5],
+      [colors.hueso, colors.grafito, 4.5],
+      [colors['negro-pavonado'], colors.hueso, 4.5],
+      [colors['tinta-papel'], colors.hueso, 4.5],
     ];
     for (const [fg, bg, min] of pares) expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(min);
+  });
+});
+
+describe('renderVista2D · tema', () => {
+  it('oscuro por defecto y claro por opción, con la misma estructura y las mismas piezas', () => {
+    const oscuro = renderVista2D(snapshotM4, buildM4Optica, resolverEjemplo);
+    const claro = renderVista2D(snapshotM4, buildM4Optica, resolverEjemplo, { tema: 'claro' });
+    expect(oscuro.svg).toContain(`fill="${colors.carbon}"`);
+    expect(oscuro.svg).not.toContain(
+      `<rect width="1200" height="${oscuro.svg.match(/viewBox="0 0 1200 ([\d.]+)"/)?.[1]}" fill="${colors.papel}"`,
+    );
+    expect(claro.svg).toContain(`fill="${colors.papel}"`);
+    expect(claro.pieces).toEqual(oscuro.pieces);
+    expect(infracciones(claro.svg)).toEqual([]);
+  });
+
+  it('un tema desconocido cae en el oscuro', () => {
+    const r = renderVista2D(snapshotM4, buildM4Basica, sinResolutor, { tema: 'rojo' as never });
+    expect(r.svg).toContain(`fill="${colors.carbon}"`);
   });
 });
 

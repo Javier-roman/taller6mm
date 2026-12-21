@@ -20,6 +20,7 @@ import {
   tamanoPorRanura,
 } from './perfiles.ts';
 import { sanitizeSvgFragment } from './sanitize.ts';
+import { TEMAS, type Tema } from './temas.ts';
 
 export type Nivel = 'T0' | 'T1' | 'T2' | 'T3';
 
@@ -72,6 +73,8 @@ export interface OpcionesVista2D {
   readonly perfil?: PerfilId;
   /** Leyenda numerada bajo la lámina (por defecto sí). */
   readonly leyenda?: boolean;
+  /** Tema de la lámina: `oscuro` (por defecto, penumbra de la Armería) o `claro` (tiendas). Ambos con contraste AA. */
+  readonly tema?: 'oscuro' | 'claro';
   /** `papel` (lámina propia, por defecto) o `transparente` (la web pone su fondo). */
   readonly fondo?: 'papel' | 'transparente';
   /** `imagen`: el SVG entero es una imagen con su descripción (por defecto). `grupo`: cada pieza es una imagen. */
@@ -236,64 +239,46 @@ function coloca(perfil: Perfil, clave: string, idx: number | undefined, padre: C
 // ── Ensamblado del SVG ───────────────────────────────────────────────────────────────────────────────────────────
 const C = colors;
 
-const GRADIENTES: Readonly<Record<Material, readonly (readonly [number, string])[]>> = {
-  polimero: [
-    [0, C.acero],
-    [0.35, C.grafito],
-    [1, C['negro-pavonado']],
-  ],
-  aluminio: [
-    [0, C['trazo-fuerte']],
-    [0.3, C.acero],
-    [1, C.carbon],
-  ],
-  acero: [
-    [0, C.niebla],
-    [0.28, C['trazo-fuerte']],
-    [0.7, C.acero],
-    [1, C.carbon],
-  ],
-  madera: [
-    [0, C.kraft],
-    [0.5, C.fde],
-    [1, C['tinta-papel']],
-  ],
-};
-
-function defsGlobales(p: string, ancho: number, altoEscena: number): string {
-  const grad = (Object.keys(GRADIENTES) as Material[])
+function defsGlobales(p: string, ancho: number, altoEscena: number, T: Tema): string {
+  const grad = (Object.keys(T.materiales) as Material[])
     .map((m) => {
-      const paradas = GRADIENTES[m].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
+      const paradas = T.materiales[m].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
       return `<linearGradient id="${p}m-${m}" x1="0" y1="0" x2="0.12" y2="1">${paradas}</linearGradient>`;
     })
     .join('');
   const sombras = SOMBRAS.map(
     ([dx, dy, d, o], k) =>
-      `<filter id="${p}sombra-${k + 1}" x="-20%" y="-30%" width="150%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="${d}"/><feOffset dx="${dx}" dy="${dy}" result="s"/><feFlood flood-color="${C['negro-pavonado']}" flood-opacity="${o}"/><feComposite in2="s" operator="in"/></filter>`,
+      `<filter id="${p}sombra-${k + 1}" x="-20%" y="-30%" width="150%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="${d}"/><feOffset dx="${dx}" dy="${dy}" result="s"/><feFlood flood-color="${T.sombra}" flood-opacity="${f(Math.min(0.9, o * T.sombraK))}"/><feComposite in2="s" operator="in"/></filter>`,
   ).join('');
   return (
     `<defs>${grad}${sombras}` +
-    `<filter id="${p}sombra-suelo" x="-10%" y="-20%" width="130%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="16" dy="30" result="s"/><feFlood flood-color="${C['negro-pavonado']}" flood-opacity="0.26"/><feComposite in2="s" operator="in"/></filter>` +
+    `<filter id="${p}sombra-suelo" x="-10%" y="-20%" width="130%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dx="16" dy="30" result="s"/><feFlood flood-color="${T.sombra}" flood-opacity="${f(Math.min(0.85, 0.26 * T.sombraK))}"/><feComposite in2="s" operator="in"/></filter>` +
     // Luz de borde: franja clara en los cantos que miran a la luz (arriba-izquierda) y oscura en los opuestos.
-    `<filter id="${p}borde" x="-5%" y="-5%" width="110%" height="115%"><feOffset in="SourceAlpha" dx="1.6" dy="1.6" result="d1"/><feComposite in="SourceAlpha" in2="d1" operator="out" result="luz"/><feFlood flood-color="${C.hueso}" flood-opacity="0.5"/><feComposite in2="luz" operator="in" result="luzc"/><feOffset in="SourceAlpha" dx="-1.6" dy="-1.6" result="d2"/><feComposite in="SourceAlpha" in2="d2" operator="out" result="som"/><feFlood flood-color="${C['negro-pavonado']}" flood-opacity="0.55"/><feComposite in2="som" operator="in" result="somc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="luzc"/><feMergeNode in="somc"/></feMerge></filter>` +
+    `<filter id="${p}borde" x="-5%" y="-5%" width="110%" height="115%"><feOffset in="SourceAlpha" dx="1.6" dy="1.6" result="d1"/><feComposite in="SourceAlpha" in2="d1" operator="out" result="luz"/><feFlood flood-color="${T.rimLuz}" flood-opacity="${T.rimLuzOp}"/><feComposite in2="luz" operator="in" result="luzc"/><feOffset in="SourceAlpha" dx="-1.6" dy="-1.6" result="d2"/><feComposite in="SourceAlpha" in2="d2" operator="out" result="som"/><feFlood flood-color="${T.trazo}" flood-opacity="0.55"/><feComposite in2="som" operator="in" result="somc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="luzc"/><feMergeNode in="somc"/></feMerge></filter>` +
     `<filter id="${p}contacto" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="2.2"/></filter>` +
-    `<radialGradient id="${p}luz" cx="0.22" cy="0.08" r="0.9"><stop offset="0" stop-color="${C.hueso}" stop-opacity="0.75"/><stop offset="1" stop-color="${C.papel}" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="${p}neblina" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${C.papel}" stop-opacity="0"/><stop offset="0.55" stop-color="${C.papel}" stop-opacity="0"/><stop offset="1" stop-color="${C.papel}" stop-opacity="0.3"/></linearGradient>` +
-    `<linearGradient id="${p}mesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C['tinta-papel']}" stop-opacity="0"/><stop offset="1" stop-color="${C['tinta-papel']}" stop-opacity="0.10"/></linearGradient>` +
-    `<pattern id="${p}rayado" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${C['tinta-papel']}" stroke-opacity="0.35" stroke-width="1.2"/></pattern>` +
+    `<radialGradient id="${p}luz" cx="0.22" cy="0.08" r="0.9"><stop offset="0" stop-color="${T.luz}" stop-opacity="${T.luzOp}"/><stop offset="1" stop-color="${T.fondo}" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="${p}neblina" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.fondo}" stop-opacity="0"/><stop offset="0.55" stop-color="${T.fondo}" stop-opacity="0"/><stop offset="1" stop-color="${T.fondo}" stop-opacity="0.3"/></linearGradient>` +
+    `<linearGradient id="${p}mesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.mesa}" stop-opacity="0"/><stop offset="1" stop-color="${T.mesa}" stop-opacity="${T.mesaOp}"/></linearGradient>` +
+    `<pattern id="${p}rayado" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${T.rayado}" stroke-opacity="${T.rayadoOp}" stroke-width="1.2"/></pattern>` +
     `<clipPath id="${p}lamina"><rect x="0" y="0" width="${ancho}" height="${altoEscena}"/></clipPath>` +
     `</defs>`
   );
 }
 
-function siluetaSvg(p: string, perfil: Perfil, ocultas: ReadonlySet<string>, fantasma: ReadonlySet<string>): string {
+function siluetaSvg(
+  p: string,
+  perfil: Perfil,
+  ocultas: ReadonlySet<string>,
+  fantasma: ReadonlySet<string>,
+  T: Tema,
+): string {
   if (perfil.regiones.length === 0) {
     // Perfil genérico: zonas sin forma de réplica, solo para situar las piezas.
     return Object.entries(perfil.anclas)
       .filter(([k]) => perfil.fijas.has(k))
       .map(
         ([, a]) =>
-          `<rect x="${f(a.x)}" y="${f(a.y)}" width="${f(a.w)}" height="${f(a.h)}" fill="url(#${p}rayado)" stroke="${C.acero}" stroke-width="1" stroke-dasharray="5 4"/>`,
+          `<rect x="${f(a.x)}" y="${f(a.y)}" width="${f(a.w)}" height="${f(a.h)}" fill="url(#${p}rayado)" stroke="${T.marcas}" stroke-width="1" stroke-dasharray="5 4"/>`,
       )
       .join('');
   }
@@ -301,13 +286,13 @@ function siluetaSvg(p: string, perfil: Perfil, ocultas: ReadonlySet<string>, fan
     .filter((r) => !ocultas.has(r.id))
     .map((r) => {
       const detalle = r.detalle
-        ? `<path d="${r.detalle}" fill="none" stroke="${C['negro-pavonado']}" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/>`
+        ? `<path d="${r.detalle}" fill="none" stroke="${T.trazo}" stroke-opacity="${T.detalleOp}" stroke-width="1.1" stroke-linecap="round"/>`
         : '';
       const brillo = r.brillo
-        ? `<path d="${r.brillo}" fill="none" stroke="${C.hueso}" stroke-opacity="0.32" stroke-width="1.6" stroke-linecap="round"/>`
+        ? `<path d="${r.brillo}" fill="none" stroke="${C.hueso}" stroke-opacity="${T.brilloOp}" stroke-width="1.6" stroke-linecap="round"/>`
         : '';
       const velo = fantasma.has(r.id) ? ' opacity="0.4"' : '';
-      return `<g${velo}><g filter="url(#${p}borde)"><path d="${r.d}" fill="url(#${p}m-${r.material})" stroke="${C['negro-pavonado']}" stroke-width="1.3" stroke-linejoin="round"/></g>${detalle}${brillo}</g>`;
+      return `<g${velo}><g filter="url(#${p}borde)"><path d="${r.d}" fill="url(#${p}m-${r.material})" stroke="${T.trazo}" stroke-width="1.3" stroke-linejoin="round"/></g>${detalle}${brillo}</g>`;
     })
     .join('');
 }
@@ -331,19 +316,19 @@ function posicionRotulo(caja: Caja, otros: readonly Caja[]): number | null {
   return null;
 }
 
-function marcador(p: string, pz: Pieza, otros: readonly Caja[]): string {
+function marcador(p: string, pz: Pieza, otros: readonly Caja[], T: Tema): string {
   const { x, y, w, h } = pz.caja;
   const xr = posicionRotulo(pz.caja, otros);
   const tira =
     xr === null
       ? ''
-      : `<rect x="${f(xr)}" y="${f(y + h / 2 - 9)}" width="118" height="18" fill="${C.hueso}" fill-opacity="0.94"/>` +
-        texto(xr + 59, y + h / 2 + 4, 10.5, C['tinta-papel'], 'sin ilustración todavía', ' text-anchor="middle"');
+      : `<rect x="${f(xr)}" y="${f(y + h / 2 - 9)}" width="118" height="18" fill="${T.rotuloFondo}" fill-opacity="0.94"/>` +
+        texto(xr + 59, y + h / 2 + 4, 10.5, T.rotuloTexto, 'sin ilustración todavía', ' text-anchor="middle"');
   return (
-    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${C.hueso}" fill-opacity="0.38"/>` +
+    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${T.marcaRelleno}" fill-opacity="${T.marcaRellenoOp}"/>` +
     `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="url(#${p}rayado)"/>` +
-    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="none" stroke="${C.hueso}" stroke-opacity="0.85" stroke-width="3.4"/>` +
-    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="none" stroke="${C['tinta-papel']}" stroke-width="1.5" stroke-dasharray="6 4"/>` +
+    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="none" stroke="${T.marcaHalo}" stroke-opacity="0.85" stroke-width="3.4"/>` +
+    `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="none" stroke="${T.marcaTrazo}" stroke-width="1.5" stroke-dasharray="6 4"/>` +
     tira
   );
 }
@@ -368,6 +353,7 @@ export function renderVista2D(
   opciones: OpcionesVista2D = {},
 ): Vista2D {
   const avisos: Aviso[] = [];
+  const T = opciones.tema === 'claro' ? TEMAS.claro : TEMAS.oscuro;
   const idp = opciones.idPrefix !== undefined && prefijoValido(opciones.idPrefix) ? opciones.idPrefix : 'b2d-';
   const perfilId: PerfilId =
     opciones.perfil !== undefined && PERFIL_IDS.includes(opciones.perfil)
@@ -526,6 +512,7 @@ export function renderVista2D(
             idp,
             pz,
             piezas.filter((o) => o.i !== pz.i && o.i > 0).map((o) => o.caja),
+            T,
           );
     defsPiezas.push(`<g id="${idp}g${pz.i}">${figura}</g>`);
   }
@@ -539,11 +526,11 @@ export function renderVista2D(
     const lejano = pz.capa === 0;
     const contacto =
       pz.capa >= 3
-        ? `<ellipse cx="${f(bb.x + bb.w / 2)}" cy="${f(bb.y + bb.h - 1)}" rx="${f(bb.w * 0.46)}" ry="3.2" fill="${C['negro-pavonado']}" fill-opacity="0.55" filter="url(#${idp}contacto)"/>`
+        ? `<ellipse cx="${f(bb.x + bb.w / 2)}" cy="${f(bb.y + bb.h - 1)}" rx="${f(bb.w * 0.46)}" ry="3.2" fill="${T.sombra}" fill-opacity="${f(Math.min(0.9, 0.55 * T.sombraK))}" filter="url(#${idp}contacto)"/>`
         : '';
     const insignia =
-      `<circle cx="${f(bb.x + 2)}" cy="${f(bb.y + 2)}" r="10" fill="${C['negro-pavonado']}" stroke="${C.hueso}" stroke-width="1.6"/>` +
-      texto(bb.x + 2, bb.y + 6.2, 12, C.hueso, String(pz.i), ' text-anchor="middle" font-weight="600"');
+      `<circle cx="${f(bb.x + 2)}" cy="${f(bb.y + 2)}" r="10" fill="${T.insigniaFondo}" stroke="${T.insigniaBorde}" stroke-width="1.6"/>` +
+      texto(bb.x + 2, bb.y + 6.2, 12, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"');
     const desc = `${etiquetaNivel}${pz.markup === null ? ', sin ilustración todavía' : ''}${pz.slotKey ? `, ranura ${limpia(pz.slotKey, 40)}` : ''}`;
     return (
       `<g id="${idp}pz${pz.i}" data-pieza="${escapa(pz.slug)}" data-nivel="${pz.nivel}" data-capa="${pz.capa}"${grupo ? ' role="img"' : ''}${lejano ? ' opacity="0.6"' : ''}>` +
@@ -577,7 +564,7 @@ export function renderVista2D(
       .filter((pz) => pz.markup === null && pz.slotKey !== null && pz.padre === 'root')
       .flatMap((pz) => REGIONES_SUSTITUIDAS[pz.slotKey as string] ?? []),
   );
-  const silueta = ilusBase ? '' : siluetaSvg(idp, perfil, ocultas, fantasma);
+  const silueta = ilusBase ? '' : siluetaSvg(idp, perfil, ocultas, fantasma, T);
   const sueloDef = ilusBase
     ? `<g id="${idp}suelo">${ilustracion(piezas[0] as Pieza)}</g>`
     : `<g id="${idp}suelo">${perfil.regiones.map((r) => `<path d="${r.d}" fill="${C['negro-pavonado']}"/>`).join('')}</g>`;
@@ -591,9 +578,9 @@ export function renderVista2D(
   const fondo =
     opciones.fondo === 'transparente'
       ? ''
-      : `<rect width="${ANCHO}" height="${alto}" fill="${C.papel}"/><rect width="${ANCHO}" height="${ALTO_ESCENA}" fill="url(#${idp}luz)"/>` +
+      : `<rect width="${ANCHO}" height="${alto}" fill="${T.fondo}"/><rect width="${ANCHO}" height="${ALTO_ESCENA}" fill="url(#${idp}luz)"/>` +
         `<rect x="0" y="${ALTO_ESCENA - 120}" width="${ANCHO}" height="120" fill="url(#${idp}mesa)"/>` +
-        `<path d="M0,${ALTO_ESCENA - 1.5} H${ANCHO}" stroke="${C.acero}" stroke-width="1.5" stroke-opacity="0.6"/>`;
+        `<path d="M0,${ALTO_ESCENA - 1.5} H${ANCHO}" stroke="${T.marcas}" stroke-width="1.5" stroke-opacity="0.6"/>`;
 
   const marcas = [
     [14, 14, 1, 1],
@@ -603,23 +590,23 @@ export function renderVista2D(
   ]
     .map(
       ([x, y, sx, sy]) =>
-        `<path d="M${f((x ?? 0) + (sx ?? 1) * 16)},${f(y ?? 0)} H${f(x ?? 0)} V${f((y ?? 0) + (sy ?? 1) * 16)}" fill="none" stroke="${C.acero}" stroke-width="1.5"/>`,
+        `<path d="M${f((x ?? 0) + (sx ?? 1) * 16)},${f(y ?? 0)} H${f(x ?? 0)} V${f((y ?? 0) + (sy ?? 1) * 16)}" fill="none" stroke="${T.marcas}" stroke-width="1.5"/>`,
     )
     .join('');
 
   const cabecera =
-    texto(34, 46, 22, C['tinta-papel'], 'Vista 2D · perfil', ' font-weight="600"', FONT_GRABADO) +
-    texto(34, 68, 14, C.acero, limpia(replica?.name ?? build.root.replicaSlug, 80)) +
-    `<rect x="${ANCHO - 34 - 218}" y="26" width="218" height="26" fill="${C.hueso}" stroke="${C.acero}" stroke-width="1.2"/>` +
+    texto(34, 46, 22, T.texto, 'Vista 2D · perfil', ' font-weight="600"', FONT_GRABADO) +
+    texto(34, 68, 14, T.textoSec, limpia(replica?.name ?? build.root.replicaSlug, 80)) +
+    `<rect x="${ANCHO - 34 - 218}" y="26" width="218" height="26" fill="${T.chipFondo}" stroke="${T.chipBorde}" stroke-width="1.2"/>` +
     texto(
       ANCHO - 34 - 109,
       44,
       13,
-      C['tinta-papel'],
+      T.chipTexto,
       `Réplica: ${piezas[0]?.nivel ?? 'T0'} · ${ETIQUETAS[piezas[0]?.nivel ?? 'T0']}`,
       ' text-anchor="middle" font-weight="600"',
     );
-  const pie = texto(34, ALTO_ESCENA - 22, 11.5, C.acero, 'Esquema sin cotas: las posiciones no son medidas.');
+  const pie = texto(34, ALTO_ESCENA - 22, 11.5, T.textoSec, 'Esquema sin cotas: las posiciones no son medidas.');
 
   let leyendaSvg = '';
   if (leyenda) {
@@ -634,14 +621,14 @@ export function renderVista2D(
         const nota =
           pz.markup === null ? (pz.i === 0 ? 'silueta propia' : 'sin ilustración todavía') : 'con ilustración';
         return (
-          `<circle cx="${f(x + 10)}" cy="${f(y - 4)}" r="10" fill="${C['negro-pavonado']}"/>` +
-          texto(x + 10, y, 12, C.hueso, String(pz.i), ' text-anchor="middle" font-weight="600"') +
-          texto(x + 28, y, 13.5, C['tinta-papel'], limpia(pz.titulo, 38), ' font-weight="600"') +
+          `<circle cx="${f(x + 10)}" cy="${f(y - 4)}" r="10" fill="${T.insigniaFondo}"/>` +
+          texto(x + 10, y, 12, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"') +
+          texto(x + 28, y, 13.5, T.texto, limpia(pz.titulo, 38), ' font-weight="600"') +
           texto(
             x + 28 + Math.min([...limpia(pz.titulo, 38)].length, 39) * 6.4 + 10,
             y,
             12,
-            C.acero,
+            T.textoSec,
             `${pz.nivel} ${ETIQUETAS[pz.nivel]} · ${nota}`,
           )
         );
@@ -654,7 +641,7 @@ export function renderVista2D(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ANCHO} ${f(alto)}" width="${ANCHO}" height="${f(alto)}" lang="${lang}" role="${rootRole}" aria-labelledby="${idp}t ${idp}d" data-vista="2d" data-perfil="${perfil.id}">` +
     `<title id="${idp}t">Vista 2D de perfil de ${nombreReplica}</title>` +
     `<desc id="${idp}d">${escapa(`Esquema sin cotas. ${lectura}`)}</desc>` +
-    defsGlobales(idp, ANCHO, ALTO_ESCENA).replace('</defs>', `${sueloDef}${defsPiezas.join('')}</defs>`) +
+    defsGlobales(idp, ANCHO, ALTO_ESCENA, T).replace('</defs>', `${sueloDef}${defsPiezas.join('')}</defs>`) +
     fondo +
     marcas +
     cabecera +
