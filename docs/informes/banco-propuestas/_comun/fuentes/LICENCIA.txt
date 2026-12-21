@@ -1,0 +1,2 @@
+IBM Plex Sans Condensed e IBM Plex Mono: Copyright IBM Corp., licencia SIL Open Font License 1.1
+(https://openfontlicense.org). Distribuidas a través de Fontsource (@fontsource/ibm-plex-*), solo woff2 latinos.

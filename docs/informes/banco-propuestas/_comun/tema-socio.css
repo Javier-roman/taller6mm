@@ -1,0 +1,6 @@
+/* Tema del socio (ADR-0015): solo se sobrescribe una lista blanca de variables. Acentos aprobados por contraste:
+   texto oscuro sobre acento 9,0:1; acento sobre lámina 7,9:1 (6,5:1 sobre panel elevado); mínimo AA 4,5:1. */
+:root {
+  --laton: #5fc4b8;
+  --laton-claro: #86d6cc;
+}

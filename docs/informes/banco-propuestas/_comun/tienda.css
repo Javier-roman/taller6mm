@@ -1,0 +1,20 @@
+/* Tienda ficticia y neutra: colores propios de la tienda simulada, fuera del sistema de diseño del Banco. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f4f6; color: #1f2937; font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.5; }
+.aviso-demo { padding: 4px 16px; background: #1f2937; color: #e5e7eb; font-size: 12px; text-align: center; }
+.t-cab { display: flex; align-items: center; gap: 32px; padding: 14px 32px; background: #fff; border-bottom: 1px solid #d1d5db; }
+.t-logo { padding: 6px 14px; border: 2px dashed #9ca3af; color: #6b7280; font-size: 13px; font-weight: 600; }
+.t-cab nav { display: flex; gap: 24px; flex: 1; }
+.t-cab a { color: #374151; text-decoration: none; font-weight: 500; }
+.t-cab a[aria-current] { color: #111827; border-bottom: 2px solid #111827; }
+.t-cesta { color: #374151; font-weight: 600; }
+.t-main { max-width: 1360px; margin: 0 auto; padding: 16px 32px 32px; }
+.t-migas { margin: 0 0 12px; color: #6b7280; font-size: 13px; }
+.t-migas a { color: #4b5563; }
+.t-grid { display: grid; grid-template-columns: 300px 940px; gap: 32px; align-items: start; }
+.t-lateral h2 { margin: 0 0 8px; font-size: 22px; }
+.t-lateral p, .t-lateral li { color: #4b5563; }
+.t-lateral ul { padding-left: 18px; }
+.t-nota { padding: 10px 12px; background: #fff; border: 1px solid #d1d5db; font-size: 13px; }
+.t-iframe { display: block; width: 940px; border: 1px solid #9ca3af; background: #fff; }
+.t-pie-iframe { margin: 8px 0 0; color: #6b7280; font-size: 12px; }

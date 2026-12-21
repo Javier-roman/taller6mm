@@ -15,6 +15,7 @@
       "!**/dist",
       "!apps/pipeline/.venv",
       "!docs/informes/propuestas-sistema",
+      "!docs/informes/banco-propuestas",
       "!pnpm-lock.yaml",
       "!packages/ui/src/styles/tokens.css",
       "!packages/ui/src/styles/theme.css"
