@@ -111,11 +111,11 @@ describe('buscar', () => {
 
   test('filtra por tipo, pagina y acota', async () => {
     const todo = await buscar(bases(), params('tipo=part'), 'local');
-    expect(todo.total).toBe(152); // 157 piezas menos 5 poses (una sola ficha por pieza)
+    expect(todo.total).toBe(167); // 172 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
-    expect(todo.paginas).toBe(8);
-    const p7 = await buscar(bases(), params('tipo=part&pagina=8'), 'local');
-    expect(p7.resultados).toHaveLength(12);
+    expect(todo.paginas).toBe(9);
+    const p7 = await buscar(bases(), params('tipo=part&pagina=9'), 'local');
+    expect(p7.resultados).toHaveLength(7);
     const fuera = await buscar(bases(), params('tipo=part&pagina=25'), 'local');
     expect(fuera.resultados).toEqual([]);
   });
@@ -128,8 +128,8 @@ describe('buscar', () => {
     expect(fam.total).toBeGreaterThan(0);
     expect(fam.resultados.every((x) => x.tipo === 'platform')).toBe(true);
     // Las piezas no declaran plataforma: solo salen las de familias que sirven a cualquier plataforma (ópticas y linternas
-    // de la semilla de fichas citadas: 8 miras, 1 magnificador y 5 linternas), no las específicas de AR.
-    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(14);
+    // de la semilla de fichas citadas: 8 miras, 1 magnificador y 5 linternas; con la tanda 3, más monturas, correas, bípodes, baterías y cubrerraíles), no las específicas de AR.
+    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(27);
     expect((await buscar(bases(), params('marca=no-existe'), 'local')).total).toBe(0);
   });
 
@@ -259,7 +259,7 @@ describe('nombres editoriales y poses (B4)', () => {
       id: string;
       display_name: string | null;
     }>();
-    expect(results).toHaveLength(157);
+    expect(results).toHaveLength(172);
     for (const p of results) {
       expect(p.display_name, p.id).toBeTruthy();
       const nombre = p.display_name ?? '';
@@ -450,7 +450,7 @@ describe('filtros y sitemap', () => {
   test('rutas del sitemap cubren plataformas y piezas', async () => {
     const rutas = await rutasDeFichas(env.CORE, 'local');
     expect(rutas.filter((r) => r.startsWith('/plataformas/'))).toHaveLength(101);
-    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(152);
+    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(167);
   });
 });
 

@@ -30,6 +30,7 @@ import {
   type RawCatalog,
   SemillaM4Tanda1Schema,
 } from './sources.ts';
+import { SemillaTanda3Schema } from './tanda3.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
 type IsoDate = typeof IsoDateSchema._output;
@@ -160,7 +161,10 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
   });
 
 /** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
-type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number];
+type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number] & {
+  /** Solo la tanda 3: `verified` si la fuente es el dominio oficial de la marca. */
+  estado?: 'verified' | 'pending';
+};
 export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
   const unit = c.unidad === 'count' ? 'count' : 'mm';
   if (c.valor === null) return { ...pending(subjectType, subjectId, c.clave, c.nota), unit } as const;
@@ -173,7 +177,7 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
     min: null,
     max: null,
     unit,
-    status: 'cited',
+    status: c.estado === 'verified' ? 'verified' : 'cited',
     sources: [c.fuente ?? ''],
     confidence: confidence(c.confianza),
     checkedOn: c.fecha_consulta as IsoDate,
@@ -202,15 +206,34 @@ const DEMO_CLEANUP = [
   'DELETE FROM `brands` WHERE `is_demo` = 1',
 ];
 
+/** Semilla M4 (tanda 1) + tanda 3 (MP5, G36, SCAR) como una sola; la tanda 3 es opcional. */
+function parseSemillas(raw: RawCatalog) {
+  const t1 = SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1);
+  if (raw.semillaTanda3 === undefined) return { semilla: t1, interfacesPropuestas: [], familiasNuevas: [] };
+  const t3 = SemillaTanda3Schema.parse(raw.semillaTanda3);
+  return {
+    semilla: {
+      ...t1,
+      marcas: [...new Set([...t1.marcas, ...t3.marcas])],
+      replicas: [...t1.replicas, ...t3.replicas],
+      accesorios: [...t1.accesorios, ...t3.accesorios],
+    },
+    interfacesPropuestas: t3.interfaces_propuestas,
+    familiasNuevas: t3.familias_nuevas,
+  };
+}
+
 function parseAll(raw: RawCatalog) {
+  const { semilla, interfacesPropuestas, familiasNuevas } = parseSemillas(raw);
   return {
     interfaces: InterfacesFileSchema.parse(raw.interfaces).interfaces,
     plataformas: PlataformasFileSchema.parse(raw.plataformas),
-    familias: FamiliasFileSchema.parse(raw.familias).familias,
+    familias: [...FamiliasFileSchema.parse(raw.familias).familias, ...familiasNuevas],
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
     nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
     replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
-    semilla: SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1),
+    semilla,
+    interfacesPropuestas,
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -309,6 +332,21 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
             isDemo: true,
           });
         }
+  // Interfaces que propone la tanda 3 (sin norma en el catálogo): `pending`, con su fuente y su confianza.
+  for (const n of src.interfacesPropuestas)
+    if (!interfaceRows.has(n.id))
+      interfaceRows.set(n.id, {
+        id: n.id,
+        name: n.nombre,
+        kind: n.tipo,
+        description: n.descripcion,
+        status: 'pending',
+        sourceUrl: n.fuente.url,
+        sourceCheckedOn: n.fuente.fecha_consulta,
+        confidence: confidence(n.confianza),
+        notes: n.notas,
+        isDemo: true,
+      });
   report.proposedInterfaces = [...new Set(report.proposedInterfaces)].sort();
   add(core.interfaces, [...interfaceRows.values()]);
 
