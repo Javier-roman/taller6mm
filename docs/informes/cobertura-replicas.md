@@ -1,11 +1,11 @@
 # Mapa de cobertura de réplicas
 
-Fecha: 23-12-2026. Objetivo de Javi: cubrir **todas las réplicas posibles**, sin saltarse la honestidad de datos.
+Fecha: 21-12-2026. Objetivo de Javi: cubrir **todas las réplicas posibles**, sin saltarse la honestidad de datos.
 
 ## De dónde sale la lista
-Inventario de **nombres de modelos** que ofrece el selector de [Hopup-Lab](https://hopup-lab.app/) (otro configurador gratuito y no comercial), leído una sola vez el 23-12-2026. Los nombres de modelos son hechos públicos y sirven aquí **solo como lista de comprobación de qué cubrir**.
+Inventario de **nombres de modelos** que ofrece el selector de [Hopup-Lab](https://hopup-lab.app/) (otro configurador gratuito y no comercial), leído una sola vez el 21-12-2026. Los nombres de modelos son hechos públicos y sirven aquí **solo como lista de comprobación de qué cubrir**.
 
-**Qué NO se ha tomado de ese sitio** (principio 5, sin licencia visible): sus imágenes, sus miniaturas de piezas, sus recuentos de piezas ni ningún dato de compatibilidad. Cada réplica del catálogo se rellena con **fuentes oficiales de su fabricante**, con robots.txt respetado y sin rastreo de tiendas. Sus condiciones (página «About & privacy», leída el 23-12-2026) **prohíben extraer, copiar o redistribuir sus ilustraciones de piezas o su biblioteca de piezas, y usarlas en otra app, web, producto o conjunto de datos, sin permiso escrito** de su autor (contacto en su página). Por eso aquí no hay ni una ilustración, ni un recuento de piezas, ni un dato de piezas o de compatibilidad de ese sitio: solo nombres de modelos y familias comerciales, que son denominaciones de producto de sus fabricantes. Si algún día se quisiera usar algo más, hay que pedir permiso por escrito a su autor.
+**Qué NO se ha tomado de ese sitio** (principio 5, sin licencia visible): sus imágenes, sus miniaturas de piezas, sus recuentos de piezas ni ningún dato de compatibilidad. Cada réplica del catálogo se rellena con **fuentes oficiales de su fabricante**, con robots.txt respetado y sin rastreo de tiendas. Sus condiciones (página «About & privacy», leída el 21-12-2026) **prohíben extraer, copiar o redistribuir sus ilustraciones de piezas o su biblioteca de piezas, y usarlas en otra app, web, producto o conjunto de datos, sin permiso escrito** de su autor (contacto en su página). Por eso aquí no hay ni una ilustración, ni un recuento de piezas, ni un dato de piezas o de compatibilidad de ese sitio: solo nombres de modelos y familias comerciales, que son denominaciones de producto de sus fabricantes. Si algún día se quisiera usar algo más, hay que pedir permiso por escrito a su autor.
 
 ## Estado frente al catálogo
 - **Plataformas (familias)**: el catálogo ya tiene 101 (`catalogo/plataformas.json`), que cubren casi toda la lista.
