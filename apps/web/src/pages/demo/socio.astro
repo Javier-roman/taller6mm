@@ -13,9 +13,16 @@ export const prerender = false;
 if (!demoDisponible(entorno().ENVIRONMENT)) return Astro.rewrite('/404');
 Astro.response.headers.set('cache-control', 'no-store');
 
-const FRAGMENTO = `<div data-taller6mm-banco data-socio="mi-tienda" data-plataforma="${PLATAFORMA_DEMO}"></div>
-<script src="https://<dominio-del-banco>/embed/loader.js" async></script>
-<script>document.querySelector('[data-taller6mm-banco]').addEventListener('taller6mm:build-changed', (e) => console.log(e.detail));</script>`;
+const FRAGMENTO = `<div data-taller6mm-banco
+     data-socio="mi-tienda"
+     data-plataforma="${PLATAFORMA_DEMO}"></div>
+<script async
+  src="https://<dominio-del-banco>/embed/loader.js"></script>
+<script>
+  document.querySelector('[data-taller6mm-banco]')
+    .addEventListener('taller6mm:build-changed',
+      (e) => console.log(e.detail));
+</script>`;
 ---
 
 <Base title="Tienda de demostración" description="Demostración de integración del configurador de réplicas en la web de una tienda (tienda ficticia)." noindex>
@@ -106,7 +113,6 @@ const FRAGMENTO = `<div data-taller6mm-banco data-socio="mi-tienda" data-platafo
           <div class="dev-controles">
             <button type="button" id="dev-tema" aria-pressed="false">Tema oscuro de la tienda</button>
             <button type="button" id="dev-copiar">Copiar el fragmento</button>
-            <button type="button" id="dev-idioma" aria-pressed="false" data-lang="es">Idioma: español</button>
           </div>
           <p class="dev-nota" id="dev-nota-controles">El tema se envía al configurador con <code>setTheme</code>. El idioma (<code>setLocale</code>) llegará con la traducción.</p>
         </section>
