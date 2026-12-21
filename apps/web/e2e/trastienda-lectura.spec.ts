@@ -118,7 +118,7 @@ test.describe('listas', () => {
     await expect(page.locator('[aria-disabled="true"]', { hasText: 'Siguiente' })).toBeVisible();
     // Orden descendente por nombre: el primero es la plataforma 59 (los números van con ceros).
     await page.goto(`/trastienda/plataformas?q=${X}&orden=nombre&dir=desc`);
-    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr').first()).toContainText(id('plat-59'));
+    await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr').first()).toContainText(`Plataforma 59 ${X}`);
     await expect(page.locator('th[aria-sort="descending"]')).toHaveCount(1);
   });
 
@@ -129,7 +129,7 @@ test.describe('listas', () => {
     await page.goto(`/trastienda/replicas?q=${X}`);
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr')).toHaveCount(2);
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
-      'Solo preview',
+      'Visible en pruebas',
     );
     await expect(page.locator('[aria-labelledby="tabla-lista"] tbody tr', { hasText: `Modelo A ${X}` })).toContainText(
       'CC BY',
@@ -230,7 +230,7 @@ test.describe('fichas', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(HOSTIL);
     expect(await page.locator('img[src="x"]').count()).toBe(0);
     expect(await page.locator('a[href^="javascript:"]').count()).toBe(0);
-    await expect(page.getByText('Datos de ejemplo (is_demo)')).toBeVisible();
+    await expect(page.getByText('Dato de ejemplo').first()).toBeVisible();
     // Sin cambios en el registro de auditoría: estado vacío claro.
     await expect(page.getByText('Sin cambios registrados')).toBeVisible();
   });
@@ -273,9 +273,12 @@ test.describe('fichas', () => {
     await page.goto(`/trastienda/interfaces/${id('rail')}`);
     const cota = page.locator('[aria-labelledby="tabla-cotas"] tbody tr', { hasText: 'ancho' });
     await expect(cota).toContainText('21,2');
-    await expect(cota).toContainText('Verificado');
+    await expect(cota).toContainText('Verificada');
     await expect(cota).toContainText('Alta');
     await expect(cota.getByRole('link', { name: /ejemplo\.test/ })).toHaveAttribute('rel', /noopener/);
+    await page.locator('details').evaluateAll((d) => {
+      for (const e of d) (e as HTMLDetailsElement).open = true;
+    });
     await page.getByRole('link', { name: `Plataforma 01 ${X}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(`Plataforma 01 ${X}`);
     await page.getByRole('link', { name: `Marca A ${X} Modelo A ${X}` }).click();

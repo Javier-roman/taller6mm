@@ -2,20 +2,24 @@
 
 > Para quien administra el catálogo. Alcance de T3a: **interfaces** y **cotas** (de interfaces y plataformas). Plataformas, piezas y réplicas llegan en T3b y T4.
 
+## Crear
+- **Nueva interfaz**: escribe el nombre; el identificador (slug) lo genera el sistema (puedes fijarlo a mano en «Datos técnicos»). El tipo sale de una lista con los ya usados (no se duplican por mayúsculas).
+- **Nueva cota**: elige el sujeto (interfaz o plataforma) y la medida de las listas, con nombres en español. Si la medida no existe, escribe su nombre en «Medida nueva» y el sistema genera la clave. Por defecto nace en «Pendiente»; nunca «Verificada».
+- Cada sección dice si es de lectura o editable: réplicas, piezas y relaciones son de solo lectura hasta T3b/T4, y las cotas de réplica o pieza tampoco se editan (el servidor lo rechaza igual que la pantalla).
+
 ## Editar
-- Entra en `/trastienda/interfaces` (o `/trastienda/cotas`), abre la ficha y pulsa **Editar**. El identificador (slug) no se puede cambiar.
-- Una interfaz «verificada» necesita URL `https`, fecha de comprobación (no futura) y confianza. Sin fuente, déjala en «pendiente». La URL solo se guarda: nunca se abre ni se descarga.
-- Una cota con valor necesita al menos una fuente `https`, confianza y fecha de comprobación. Para dejarla sin dato usa **Marcar sin dato** (pide el motivo y vacía valor, fuente, confianza y fecha). El formulario de edición no admite el estado «pendiente».
-- Los valores van en mm (decimales con coma o punto, hasta 3 decimales).
-- Los registros `is_demo` se pueden editar y siguen marcados. **Cuidado:** `pnpm web:node:preparar` sustituye todas las filas `is_demo`, así que las ediciones de datos de ejemplo se pierden al volver a sembrar.
+- Abre la ficha y pulsa **Editar**. El identificador no se puede cambiar. Tras guardar, vuelves a la ficha (o a la lista de la que venías, con sus filtros: parámetro `desde`, que solo admite la consulta de una lista interna) y el aviso enseña qué cambió (antes → después, solo lo modificado).
+- Una interfaz «verificada» necesita URL `https`, fecha de comprobación y confianza. Una cota con valor necesita fuente `https`, confianza y fecha. Para dejarla sin dato usa **Marcar sin dato** (muestra lo que se vaciará y pide el motivo).
+- **Fecha de comprobación**: en cotas nuevas se rellena con hoy (editable, nunca futura). Regla de honestidad: la fecha es la de la última vez que se miró la fuente, así que no puede ser futura ni anterior a la ya guardada cuando cambias valor, rango o fuentes. Si cambias el dato y no tocas una fecha antigua, el sistema pone hoy; si la fecha guardada ya es hoy, se acepta, de modo que se puede corregir una cota varias veces el mismo día. El error cae sobre el campo de la fecha.
+- Los errores de validación responden 422 y señalan su campo; el 409 es solo para conflictos de versión.
+- Los valores van en mm (coma o punto, hasta 3 decimales). Los registros con «Dato de ejemplo» se pueden editar y siguen marcados; `pnpm web:node:preparar` los vuelve a sembrar y las ediciones se pierden.
 
 ## Conflictos de edición
-Si otra persona guardó antes, verás «Otra persona ha cambiado este registro»: tu texto sigue en pantalla, nada se pisa. Usa «Recargar con los datos actuales» y repite el cambio.
+Si otra persona guardó antes, verás «Otra persona ha cambiado este registro» con una tabla de diferencias. Lo que la otra persona cambió y tú no tocaste se conserva; lo tuyo sigue en el formulario, ya sobre la versión actual. Pulsa **Guardar mi cambio sobre la versión actual**; no se pierde nada.
 
 ## Dar de baja y restaurar
-- **Dar de baja** (pantalla de confirmación propia) marca `deleted_at`; no se borra nada. Se bloquea mientras la interfaz tenga usos (plataformas, piezas, familias o cargador de plataforma): quita antes el uso.
-- Una interfaz de baja desaparece de la web pública y del índice de búsqueda; en la Trastienda sale con la etiqueta «De baja» y el filtro `baja=si`.
-- **Restaurar** (desde su ficha) la devuelve a la web y al índice. Ambas acciones quedan auditadas.
+- **Dar de baja** marca `deleted_at` con un clic, sin pantalla de confirmación; el aviso ofrece **Deshacer** (restaurar). No se borra nada. Si la interfaz está en uso, el botón sale desactivado con el motivo y un enlace a sus relaciones.
+- Una interfaz dada de baja desaparece de la web pública y del índice; en la Trastienda sale como «Dada de baja» (filtro `baja=si`). **Restaurar** la devuelve. Ambas acciones quedan auditadas.
 
 ## Auditoría
 Cada cambio escribe una fila de `audit_log` (entidad `interfaz` o `cota`, acción `crear|editar|baja|restaurar|pendiente`, antes y después, actor, hash de IP y petición) en el mismo lote que el cambio. Se ve en el historial de la ficha. Si la auditoría falla, el cambio no se guarda.

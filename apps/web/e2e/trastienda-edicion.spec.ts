@@ -156,7 +156,8 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Interfaz creada.' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Editar' })).toBeVisible();
     await expect(page.getByText('<b>etiquetas</b>')).toBeVisible(); // escapado: se ve el texto, no negrita
-    await expect(page.locator('code', { hasText: 'interfaz.crear' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Creó la interfaz' })).toBeVisible(); // historial legible, no el código
+    await expect(page.locator('code', { hasText: 'interfaz.crear' })).toHaveCount(0);
     const a = consultar<{
       antes_json: string | null;
       despues_json: string;
@@ -235,7 +236,14 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
     await campo(page, 'name').fill('Nombre editado');
     await campo(page, 'notes').fill('Una nota\ncon dos líneas');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Cambios guardados.' })).toBeVisible();
+    const aviso = page.getByRole('status').filter({ hasText: 'Interfaz guardada.' });
+    await expect(aviso).toBeVisible();
+    // El aviso dice QUÉ cambió (antes → después), en lenguaje de usuario y solo los campos modificados.
+    await expect(aviso).toContainText(`Nombre: Interfaz ${id}`);
+    await expect(aviso).toContainText('Nombre editado');
+    await expect(aviso).toContainText('Notas: Sin texto');
+    await expect(aviso).not.toContainText('Tipo:');
+    await expect(page.getByRole('cell', { name: /Editó la interfaz/ })).toContainText('Nombre editado');
     const fila = consultar<{ accion: string; antes_json: string; despues_json: string }>(
       'SELECT accion, antes_json, despues_json FROM audit_log WHERE entidad_id = ? ORDER BY id DESC LIMIT 1',
       id,
@@ -261,12 +269,19 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
     await otra.goto(`/trastienda/interfaces/${id}/editar`);
     await campo(page, 'name').fill('Primera persona');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Cambios guardados.' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Interfaz guardada.' })).toBeVisible();
     await campo(otra, 'name').fill('Segunda persona');
+    await campo(otra, 'notes').fill('Mi nota');
     await otra.getByRole('button', { name: 'Guardar cambios' }).click();
-    await expect(otra.getByRole('alert').filter({ hasText: 'Otra persona ha cambiado este registro' })).toBeVisible();
+    const alerta = otra.getByRole('alert').filter({ hasText: 'Otra persona ha cambiado este registro' });
+    await expect(alerta).toBeVisible();
+    // Se enseña la diferencia (lo guardado por la otra persona frente a lo tuyo) y NO se pierde lo escrito.
+    const fila = alerta.locator('tbody tr', { hasText: 'Nombre' });
+    await expect(fila).toContainText('Primera persona');
+    await expect(fila).toContainText('Segunda persona');
     await expect(campo(otra, 'name')).toHaveValue('Segunda persona');
-    await expect(otra.getByRole('link', { name: 'Recargar con los datos actuales' })).toBeVisible();
+    await expect(campo(otra, 'notes')).toHaveValue('Mi nota');
+    await expect(otra.getByRole('link', { name: /Recargar/ })).toHaveCount(0);
     expect(
       consultar<{ name: string; version: number }>('SELECT name, version FROM interfaces WHERE id = ?', id),
     ).toEqual([{ name: 'Primera persona', version: 1 }]);
@@ -276,8 +291,32 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
         id,
       )[0]?.n,
     ).toBe(1);
-    await otra.getByRole('link', { name: 'Recargar con los datos actuales' }).click();
-    await expect(campo(otra, 'name')).toHaveValue('Primera persona');
+    // Reaplicar: el formulario ya trae la versión actual, así que guardar sobre ella funciona a la primera.
+    await otra.getByRole('button', { name: 'Guardar mi cambio sobre la versión actual' }).click();
+    await expect(otra.getByRole('status').filter({ hasText: 'Interfaz guardada.' })).toBeVisible();
+    expect(
+      consultar<{ name: string; notes: string; version: number }>(
+        'SELECT name, notes, version FROM interfaces WHERE id = ?',
+        id,
+      ),
+    ).toEqual([{ name: 'Segunda persona', notes: 'Mi nota', version: 2 }]);
+  });
+
+  test('conflicto: lo que la otra persona cambió y tú no tocaste se conserva (fusión)', async ({ page, context }) => {
+    await entrar(page, 'edita3');
+    const id = unico('fusion');
+    await crearInterfaz(page, id);
+    const otra = await context.newPage();
+    await page.goto(`/trastienda/interfaces/${id}/editar`);
+    await otra.goto(`/trastienda/interfaces/${id}/editar`);
+    await campo(page, 'notes').fill('Nota de la primera');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Interfaz guardada.' })).toBeVisible();
+    await campo(otra, 'name').fill('Nombre de la segunda');
+    await otra.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(otra.getByRole('alert').filter({ hasText: 'La otra persona cambió también' })).toContainText('Notas');
+    await expect(campo(otra, 'notes')).toHaveValue('Nota de la primera');
+    await expect(campo(otra, 'name')).toHaveValue('Nombre de la segunda');
   });
 
   test('auditoría atómica: si falla la fila de auditoría, el cambio no se guarda (error genérico, sin detalles)', async ({
@@ -315,20 +354,28 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
       dialogos++;
       await d.dismiss();
     });
-    await page.getByRole('link', { name: 'Dar de baja' }).click();
-    await expect(page.getByRole('heading', { name: '¿Dar de baja esta interfaz?' })).toBeVisible();
-    const r = await axe(page);
-    expect(r.violations).toEqual([]);
+    // Sin pantalla de confirmación: un clic hace la baja y el aviso ofrece «Deshacer».
+    await page.getByRole('button', { name: 'Dar de baja' }).click();
+    const aviso = page.getByRole('status').filter({ hasText: 'Interfaz dada de baja' });
+    await expect(aviso).toBeVisible();
+    await expect(aviso).toContainText('Situación: Vigente');
+    await expect(page.locator('.tt-estados').getByText('Dada de baja')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Editar' })).toHaveCount(0);
+    expect((await axe(page)).violations).toEqual([]);
+    // Deshacer (restaurar) también es un clic y queda auditado.
+    await aviso.getByRole('button', { name: 'Deshacer' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Interfaz restaurada.' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Editar' })).toBeVisible();
     await page.getByRole('button', { name: 'Dar de baja' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Interfaz dada de baja' })).toBeVisible();
-    await expect(page.locator('.tt-estados').getByText('De baja')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Editar' })).toHaveCount(0);
     await page.goto(`/trastienda/interfaces/${id}/editar`);
-    await expect(page.getByText('Esta interfaz está de baja')).toBeVisible();
+    await expect(page.getByText('Esta interfaz está dada de baja')).toBeVisible();
+    // Entrar por la dirección de baja/restaurar (GET) no hace nada: solo devuelve a la ficha.
+    await page.goto(`/trastienda/interfaces/${id}/restaurar`);
+    await expect(page).toHaveURL(new RegExp(`/trastienda/interfaces/${id}$`));
     await page.goto(`/trastienda/interfaces?baja=si&q=${id}`);
     await expect(page.getByRole('link', { name: `Interfaz ${id}` })).toBeVisible();
     await page.goto(`/trastienda/interfaces/${id}`);
-    await page.getByRole('link', { name: 'Restaurar' }).click();
     await page.getByRole('button', { name: 'Restaurar' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Interfaz restaurada.' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Editar' })).toBeVisible();
@@ -337,20 +384,42 @@ test.describe('interfaces: alta, edición, validación y auditoría', () => {
         "SELECT accion FROM audit_log WHERE entidad = 'interfaz' AND entidad_id = ? ORDER BY id",
         id,
       ).map((x) => x.accion),
-    ).toEqual(['interfaz.crear', 'interfaz.baja', 'interfaz.restaurar']);
+    ).toEqual(['interfaz.crear', 'interfaz.baja', 'interfaz.restaurar', 'interfaz.baja', 'interfaz.restaurar']);
     expect(consultar<{ deleted_at: string | null }>('SELECT deleted_at FROM interfaces WHERE id = ?', id)).toEqual([
       { deleted_at: null },
     ]);
     expect(dialogos).toBe(0);
   });
 
-  test('una interfaz en uso no se da de baja: el mensaje lo explica', async ({ page }) => {
+  test('una interfaz en uso no se da de baja: el botón está desactivado con su motivo y el servidor rechaza con 422', async ({
+    page,
+    baseURL,
+  }) => {
     await entrar(page, 'edita4');
     await page.goto('/trastienda/interfaces?demo=si&orden=usos&dir=desc');
     const ruta = await page.locator('tbody th a').first().getAttribute('href');
-    await page.goto(`${ruta}/baja`);
-    await expect(page.getByText('No se puede dar de baja: está en uso')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Dar de baja' })).toHaveCount(0);
+    await page.goto(`${ruta}`);
+    // «Dar de baja» está desactivado, con el motivo a la vista y un enlace a lo que lo bloquea.
+    await expect(page.getByRole('button', { name: 'Dar de baja' })).toBeDisabled();
+    await expect(page.getByText(/No se puede dar de baja: la usan/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /Ver sus \d+ relaciones/ })).toHaveAttribute(
+      'href',
+      /\/trastienda\/relaciones\?interfaz=/,
+    );
+    // Y aunque alguien fuerce el envío a mano, el servidor lo rechaza con 422 (no 409): no es un conflicto de versión.
+    const idUso = (ruta ?? '').split('?')[0]?.split('/').pop() ?? '';
+    const version =
+      consultar<{ version: number }>('SELECT version FROM interfaces WHERE id = ?', idUso)[0]?.version ?? 0;
+    const r = await page.request.post(`${(ruta ?? '').split('?')[0]}/baja`, {
+      form: { csrf: await csrfDe(page), version: String(version) },
+      headers: { origin: origenDe(baseURL) },
+      maxRedirects: 0,
+    });
+    expect(r.status()).toBe(422);
+    expect(await r.text()).toContain('No se puede dar de baja');
+    expect(consultar<{ deleted_at: string | null }>('SELECT deleted_at FROM interfaces WHERE id = ?', idUso)).toEqual([
+      { deleted_at: null },
+    ]);
   });
 
   test('las opciones de filtro se refrescan al instante tras crear una interfaz con un tipo nuevo (caché invalidada)', async ({
@@ -383,6 +452,8 @@ test.describe('cotas', () => {
     for (const [k, valor] of Object.entries(v)) {
       const c = campo(page, k);
       if (k === 'status' || k === 'confidence') await c.selectOption(valor);
+      else if (k === 'key')
+        await campo(page, 'key_nueva').fill(valor); // medida nueva: el sistema genera la clave
       else await c.fill(valor);
     }
   }
@@ -394,7 +465,13 @@ test.describe('cotas', () => {
     const id = await conInterfaz(page);
     const clave = `ancho-${randomBytes(2).toString('hex')}`;
     const envio = () => page.getByRole('button', { name: 'Crear cota' }).click();
-    await rellenar(page, { key: clave, value: '21,2', confidence: 'high', checked_on: '2026-12-01' });
+    await rellenar(page, {
+      key: clave,
+      status: 'verified',
+      value: '21,2',
+      confidence: 'high',
+      checked_on: '2026-12-01',
+    });
     await envio();
     await expect(page.locator('#resumen-errores')).toContainText('Ninguna cota sin fuente');
     await rellenar(page, { sources: 'http://ejemplo.test/norma' });
@@ -416,15 +493,15 @@ test.describe('cotas', () => {
     expect(consultar('SELECT id FROM dimensions WHERE subject_id = ?', id)).toHaveLength(0);
     await rellenar(page, { value: '21,2' });
     await envio();
-    await expect(page).toHaveURL(/\/trastienda\/cotas\/\d+\?aviso=cota-creada/);
+    await expect(page).toHaveURL(/\?aviso=cota-creada&v=0&cota=\d+/); // vuelve a la interfaz de origen
     await expect(page.getByText('21,2 mm').first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'https://ejemplo.test/norma' })).toBeVisible();
     const a = consultar<{ despues_json: string }>(
       "SELECT despues_json FROM audit_log WHERE entidad = 'cota' AND accion = 'cota.crear' AND entidad_id = ?",
-      page.url().match(/cotas\/(\d+)/)?.[1] ?? '',
+      new URL(page.url()).searchParams.get('cota') ?? '',
     );
     expect(JSON.parse(a[0]?.despues_json ?? '{}')).toMatchObject({
-      key: clave,
+      key: clave.replaceAll('-', '_'),
       value: 21.2,
       status: 'verified',
       sources: ['https://ejemplo.test/norma'],
@@ -438,7 +515,7 @@ test.describe('cotas', () => {
   }) => {
     await entrar(page, 'edita5');
     await conInterfaz(page);
-    await rellenar(page, { key: `peso-${randomBytes(2).toString('hex')}`, status: 'pending' });
+    await rellenar(page, { key: `peso-${randomBytes(2).toString('hex')}`, status: 'pending', checked_on: '' });
     await page.getByRole('button', { name: 'Crear cota' }).click();
     await expect(page.locator('#resumen-errores')).toContainText('por qué no hay dato');
     await rellenar(page, { note: 'La norma no publica esta medida' });
@@ -446,7 +523,8 @@ test.describe('cotas', () => {
     await expect(page).toHaveURL(/aviso=cota-creada/);
     await expect(page.getByText('Sin dato').first()).toBeVisible();
     // Editarla para completarla y luego volver a dejarla sin dato.
-    await page.getByRole('link', { name: 'Editar' }).click();
+    const cid = new URL(page.url()).searchParams.get('cota') ?? '';
+    await page.goto(`/trastienda/cotas/${cid}/editar`);
     await rellenar(page, {
       value: '5,23',
       sources: 'https://ejemplo.test/a\nhttps://ejemplo.test/b',
@@ -463,7 +541,7 @@ test.describe('cotas', () => {
     await page.getByRole('button', { name: 'Marcar sin dato' }).click();
     await expect(page).toHaveURL(/aviso=cota-pendiente/);
     await expect(page.getByText('Se retira: la fuente era dudosa').first()).toBeVisible();
-    const id = page.url().match(/cotas\/(\d+)/)?.[1] ?? '';
+    const id = cid;
     expect(consultar('SELECT value, sources, confidence, checked_on, status FROM dimensions WHERE id = ?', id)).toEqual(
       [{ value: null, sources: '[]', confidence: null, checked_on: null, status: 'pending' }],
     );
@@ -483,13 +561,15 @@ test.describe('cotas', () => {
     await conInterfaz(page);
     await rellenar(page, {
       key: `alto-${randomBytes(2).toString('hex')}`,
+      status: 'verified',
       value: '10',
       sources: 'https://ejemplo.test/x',
       confidence: 'low',
       checked_on: '2026-12-01',
     });
     await page.getByRole('button', { name: 'Crear cota' }).click();
-    const ficha = page.url().split('?')[0] ?? '';
+    await expect(page).toHaveURL(/cota=\d+/);
+    const ficha = `/trastienda/cotas/${new URL(page.url()).searchParams.get('cota')}`;
     const otra = await context.newPage();
     await page.goto(`${ficha}/editar`);
     await otra.goto(`${ficha}/editar`);
@@ -500,18 +580,27 @@ test.describe('cotas', () => {
     await campo(otra, 'value').fill('12');
     await campo(otra, 'checked_on').fill('2026-12-03');
     await otra.getByRole('button', { name: 'Guardar cambios' }).click();
-    await expect(otra.getByRole('alert').filter({ hasText: 'Otra persona ha cambiado este registro' })).toBeVisible();
+    const alerta = otra.getByRole('alert').filter({ hasText: 'Otra persona ha cambiado este registro' });
+    await expect(alerta).toBeVisible();
+    await expect(alerta.locator('tbody tr', { hasText: 'Valor' })).toContainText('11 mm');
+    await expect(alerta.locator('tbody tr', { hasText: 'Valor' })).toContainText('12 mm');
+    await expect(campo(otra, 'value')).toHaveValue('12');
     expect(
       consultar<{ value: number }>('SELECT value FROM dimensions WHERE id = ?', ficha.split('/').pop() ?? ''),
     ).toEqual([{ value: 11 }]);
+    await otra.getByRole('button', { name: 'Guardar mi cambio sobre la versión actual' }).click();
+    await expect(otra.getByRole('status').filter({ hasText: 'Cota guardada.' })).toContainText('12 mm');
+    expect(
+      consultar<{ value: number }>('SELECT value FROM dimensions WHERE id = ?', ficha.split('/').pop() ?? ''),
+    ).toEqual([{ value: 12 }]);
   });
 
   test('el sujeto solo puede ser una interfaz o plataforma vigente (nada se refleja de la URL)', async ({ page }) => {
     await entrar(page, 'edita6');
     await page.goto('/trastienda/cotas/nueva?sujeto=part:x');
-    await expect(page.locator('input[name="subject"]')).toBeVisible();
+    await expect(page.locator('select[name="subject"]')).toBeVisible();
     await page.goto('/trastienda/cotas/nueva?sujeto=interface:<script>alert(1)</script>');
-    await expect(page.locator('input[name="subject"]')).toHaveValue('');
+    await expect(page.locator('select[name="subject"]')).toHaveValue('');
     await expect(page.locator('body')).not.toContainText('<script>alert(1)');
   });
 });
@@ -540,13 +629,13 @@ test.describe('límite de ritmo, teclado y sin JavaScript', () => {
     await entrar(page, 'edita1');
     await page.goto('/trastienda/interfaces/nueva');
     const id = unico('teclado');
-    await campo(page, 'id').focus();
-    await page.keyboard.type(id);
+    await campo(page, 'name').focus();
+    await page.keyboard.type(`Interfaz por teclado ${id}`);
     await page.keyboard.press('Tab');
-    await page.keyboard.type('Interfaz por teclado');
+    await page.keyboard.type(id);
     for (const nombre of [
-      'id',
       'name',
+      'id',
       'kind',
       'description',
       'status',
@@ -594,12 +683,10 @@ test.describe('límite de ritmo, teclado y sin JavaScript', () => {
     await campo(page, 'status').selectOption('pending');
     await campo(page, 'name').fill('Editada sin JS');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Cambios guardados.' })).toBeVisible();
-    await page.getByRole('link', { name: 'Dar de baja' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Interfaz guardada.' })).toBeVisible();
     await page.getByRole('button', { name: 'Dar de baja' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'dada de baja' })).toBeVisible();
-    await page.getByRole('link', { name: 'Restaurar' }).click();
-    await page.getByRole('button', { name: 'Restaurar' }).click();
+    await page.getByRole('button', { name: 'Deshacer' }).click(); // también sin JavaScript
     await expect(page.getByRole('status').filter({ hasText: 'restaurada' })).toBeVisible();
     await ctx.close();
   });

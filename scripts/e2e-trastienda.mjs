@@ -21,6 +21,10 @@ const USOS = [
   'edita4',
   'edita5',
   'edita6',
+  'ux1',
+  'ux2',
+  'ux3',
+  'ux4',
 ];
 const PROYECTOS = ['movil-390', 'escritorio-1440'];
 
