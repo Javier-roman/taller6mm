@@ -34,11 +34,9 @@ export function ruleEvidence(fact: FactKind, subject: string, f: RuleFact): Evid
  */
 export function interfaceEvidence(iface: Iface): Evidence {
   const src = iface.source;
-  const confidence: FactConfidence = src
-    ? iface.status === 'verified'
-      ? src.confidence
-      : minConfidence(src.confidence, 'medium')
-    : 'medium';
+  // Solo una norma verificada y con fuente aporta su propia confianza. Cualquier otra se queda en `medium`, la tenga o no:
+  // así añadir una fuente nunca baja la confianza (monotonía) y una norma pendiente nunca da confianza alta.
+  const confidence: FactConfidence = iface.status === 'verified' && src ? src.confidence : 'medium';
   return {
     fact: 'interface',
     kind: 'interfaz',

@@ -15,10 +15,10 @@
         "target": "replica",
         "slug": "lct-pp-19-01-aeg",
         "verdict": "requiere_modificacion",
-        "reason": "Hay que desmontar las piezas metálicas para cargarlo directo, según la ficha.",
+        "reason": "Según la ficha, hay que desmontar las piezas metálicas del conjunto antes de montarlo.",
         "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=279&cid=70&cid2=92",
         "conf": "medium",
-        "slotKey": null
+        "slotKey": "handguard"
       }
     ],
     "platform": "ak",

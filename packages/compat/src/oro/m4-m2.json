@@ -18,7 +18,7 @@
         "reason": "Ficha oficial «para la M4A1 MWS».",
         "url": "https://www.tokyo-marui.co.jp/products/option/1/362",
         "conf": "high",
-        "slotKey": null
+        "slotKey": "magazine"
       }
     ],
     "platform": "ar15",

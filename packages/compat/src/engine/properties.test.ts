@@ -337,7 +337,10 @@ describe('propiedades del motor', () => {
         for (const r of rep.nodes) {
           expect(r.reason.length).toBeGreaterThan(0);
           expect(r.reason).not.toMatch(/[<>]/);
-          if (r.verdict !== 'desconocido') {
+          if (r.verdict === 'desconocido') {
+            expect(r.source).toBeNull();
+            expect(r.confidence).toBeNull();
+          } else {
             expect(r.source?.sources.length, `${r.verdict} sin fuente`).toBeGreaterThan(0);
             expect(r.confidence).not.toBeNull();
           }
@@ -349,7 +352,7 @@ describe('propiedades del motor', () => {
             }
           }
           // Confianza = mínimo de los hechos usados.
-          if (r.evidence.length > 0) {
+          if (r.evidence.length > 0 && r.verdict !== 'desconocido') {
             const order = { low: 0, medium: 1, high: 2 } as const;
             const min = Math.min(...r.evidence.map((e) => order[e.confidence]));
             expect(order[r.confidence ?? 'low']).toBe(min);

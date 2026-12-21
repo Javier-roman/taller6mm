@@ -44,6 +44,7 @@ export interface TSpec {
     reason: string;
   } & TFact)[];
   equivalences?: ({ slotInterface: string; partInterface: string } & TFact)[];
+  exclusions?: ({ slotInterface: string; partInterface: string } & TFact)[];
   dimensions?: {
     type: 'part' | 'replica' | 'platform' | 'interface';
     slug: string;
@@ -148,6 +149,15 @@ export function makeSnapshot(spec: TSpec): CatalogSnapshot {
       reason: o.reason,
       ...fact(o),
     })),
+    ...(spec.exclusions
+      ? {
+          interfaceExclusions: spec.exclusions.map((e) => ({
+            slotInterface: e.slotInterface,
+            partInterface: e.partInterface,
+            ...fact(e),
+          })),
+        }
+      : {}),
     ...(spec.equivalences
       ? {
           interfaceEquivalences: spec.equivalences.map((e) => ({

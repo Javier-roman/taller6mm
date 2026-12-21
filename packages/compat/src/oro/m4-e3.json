@@ -35,7 +35,7 @@
     "mounts": [
       {
         "part": "aps-dynamic-hand-stop-type-b-mlok",
-        "cls": "handguard",
+        "cls": "handguard.accessory",
         "requires": "mlok",
         "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1214",
         "conf": "medium"

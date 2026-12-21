@@ -18,7 +18,7 @@
         "reason": "LCK-74M figura en la lista oficial de la ficha.",
         "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=673&cid=70&cid2=95",
         "conf": "high",
-        "slotKey": null
+        "slotKey": "stock"
       }
     ],
     "platform": "ak",

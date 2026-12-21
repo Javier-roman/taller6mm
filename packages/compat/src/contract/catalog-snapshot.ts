@@ -188,6 +188,13 @@ export const SnapshotEquivalenceSchema = z
   .strictObject({ slotInterface: SlugSchema, partInterface: SlugSchema, ...factShape })
   .refine((e) => e.slotInterface !== e.partInterface, 'Una equivalencia relaciona dos interfaces distintas');
 
+/**
+ * Exclusión declarada con fuente: «una ranura que ofrece `slotInterface` NO admite una pieza que requiere `partInterface`»
+ * (la ficha lo dice expresamente). Es lo único que da `incompatible` por interfaz: que dos normas sean distintas no basta.
+ * Opcional y hoy sin tabla en la base.
+ */
+export const SnapshotExclusionSchema = SnapshotEquivalenceSchema;
+
 const unico = (items: readonly string[]) => new Set(items).size === items.length;
 
 export const CatalogSnapshotSchema = z
@@ -211,6 +218,7 @@ export const CatalogSnapshotSchema = z
     overrides: z.array(SnapshotOverrideSchema).max(2000),
     /** Opcional (B2): ausente = ninguna equivalencia declarada. Añadirlo no cambia `schemaVersion`. */
     interfaceEquivalences: z.array(SnapshotEquivalenceSchema).max(500).optional(),
+    interfaceExclusions: z.array(SnapshotExclusionSchema).max(500).optional(),
   })
   .superRefine((s, ctx) => {
     const fail = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
@@ -253,10 +261,13 @@ export const CatalogSnapshotSchema = z
       if (!parts.has(x.partSlug)) fail(['adapters', i, 'partSlug'], 'Pieza desconocida');
       if (!ifaces.has(x.fromInterface) || !ifaces.has(x.toInterface)) fail(['adapters', i], 'Interfaz desconocida');
     });
-    s.interfaceEquivalences?.forEach((x, i) => {
-      if (!ifaces.has(x.slotInterface) || !ifaces.has(x.partInterface))
-        fail(['interfaceEquivalences', i], 'Interfaz desconocida');
-    });
+    for (const [name, list] of [
+      ['interfaceEquivalences', s.interfaceEquivalences],
+      ['interfaceExclusions', s.interfaceExclusions],
+    ] as const)
+      list?.forEach((x, i) => {
+        if (!ifaces.has(x.slotInterface) || !ifaces.has(x.partInterface)) fail([name, i], 'Interfaz desconocida');
+      });
     s.overrides.forEach((x, i) => {
       if (!parts.has(x.partSlug)) fail(['overrides', i, 'partSlug'], 'Pieza desconocida');
       const t = x.target;

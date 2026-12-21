@@ -18,7 +18,7 @@
         "reason": "LCKS-74UN figura en la lista oficial de la ficha.",
         "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=892&cid=70&cid2=114",
         "conf": "high",
-        "slotKey": null
+        "slotKey": "rail.top"
       }
     ],
     "platform": "ak",

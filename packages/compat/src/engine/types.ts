@@ -7,7 +7,15 @@ import type { Verdict } from '../verdict.ts';
 export const ENGINE_VERSION = '1.0.0' as const;
 
 /** Qué tipo de hecho respalda un eslabón de la cadena. */
-export type FactKind = 'slot' | 'mount' | 'adapter' | 'override' | 'equivalence' | 'interface' | 'dimension';
+export type FactKind =
+  | 'slot'
+  | 'mount'
+  | 'adapter'
+  | 'override'
+  | 'equivalence'
+  | 'exclusion'
+  | 'interface'
+  | 'dimension';
 
 /**
  * Un hecho usado por un veredicto. `sources` está vacío solo en una interfaz sin fuente primaria (la norma «pendiente»):

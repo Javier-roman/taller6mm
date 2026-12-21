@@ -51,7 +51,10 @@ interface Check {
 }
 
 const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-const q = (name: string): string => `«${clean(name)}»`;
+const q = (name: string): string => {
+  const n = clean(name);
+  return n === '' ? 'esta pieza' : `«${n}»`;
+};
 const upperFirst = (s: string): string => (s === '' ? s : `${s.charAt(0).toUpperCase()}${s.slice(1)}`);
 
 // --- Interfaz y adaptadores (reglas 1 y 7) ------------------------------------------------------------------------
@@ -150,7 +153,7 @@ function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, 
           check: {
             rule: 'interfaz',
             verdict: 'compatible',
-            reason: `${q(part.name)} encaja en ${where} de ${q(host)}: una ranura ${q(si.name)} acepta piezas de ${q(pi.name)} (equivalencia con fuente).`,
+            reason: `${q(part.name)} encaja en ${where} de ${q(host)}: una ranura ${q(si.name)} acepta piezas de ${q(pi.name)} (equivalencia declarada).`,
             evidence: [slotEv, mountEv, ruleEvidence('equivalence', `${si.slug}>${pi.slug}`, eq), sEv, pEv],
           },
         });
@@ -175,16 +178,17 @@ function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, 
         continue;
       }
 
-      // Interfaces distintas, sin equivalencia ni adaptador. Solo es `incompatible` si ambas normas tienen fuente y son
-      // del mismo tipo (dos roscas, dos raíles…): entonces son alternativas que se excluyen. Si no, no sabemos si una es la otra.
-      if (si.source !== null && pi.source !== null && si.kind !== null && si.kind === pi.kind) {
+      // Interfaces distintas, sin equivalencia ni adaptador. Que sean normas distintas NO prueba que no encajen (una
+      // huella puede llamarse de dos maneras): solo una exclusión declarada con fuente da `incompatible`.
+      const ex = c.exclusions.get(`${si.slug}|${pi.slug}`);
+      if (ex) {
         cands.push({
           rank: 3,
           check: {
             rule: 'interfaz',
             verdict: 'incompatible',
-            reason: `${q(part.name)} no encaja en ${where} de ${q(host)}: necesita ${q(pi.name)} y la ranura es ${q(si.name)}, dos normas distintas del mismo tipo.`,
-            evidence: [slotEv, mountEv, sEv, pEv],
+            reason: `${q(part.name)} no encaja en ${where} de ${q(host)}: necesita ${q(pi.name)} y la ranura es ${q(si.name)}, y hay una fuente que lo descarta.`,
+            evidence: [slotEv, mountEv, ruleEvidence('exclusion', `${si.slug}>${pi.slug}`, ex), sEv, pEv],
           },
         });
       } else {
@@ -220,19 +224,25 @@ function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, 
 
 type HostRef = { kind: 'root' } | { kind: 'part'; part: Part };
 
-/** Prioridad de una excepción: con ranura concreta antes que sin ella; pieza anfitriona > réplica > plataforma. */
+/**
+ * Prioridad de una excepción: primero el destino (pieza anfitriona > réplica > plataforma: lo más cercano a la pieza concreta
+ * manda) y, a igual destino, la que fija la ranura. Una de plataforma nunca pisa a una de réplica.
+ */
 const specificity = (o: Override): number =>
-  (o.slotKey !== null ? 10 : 0) + (o.target.type === 'part' ? 3 : o.target.type === 'replica' ? 2 : 1);
+  (o.target.type === 'part' ? 30 : o.target.type === 'replica' ? 20 : 10) + (o.slotKey !== null ? 1 : 0);
+
+const POSITIVE = new Set<Verdict>(['compatible', 'requiere_modificacion']);
 
 function overrideCheck(c: Compiled, build: BuildTree, part: Part, slotKey: string, host: HostRef): Check | null {
   const matching = (c.overrides.get(part.slug) ?? []).filter((o) => {
     if (o.slotKey !== null && o.slotKey !== slotKey) return false;
-    if (host.kind === 'root')
-      return (
-        (o.target.type === 'platform' && o.target.slug === build.root.platformSlug) ||
-        (o.target.type === 'replica' && o.target.slug === build.root.replicaSlug)
-      );
-    return o.target.type === 'part' && o.target.slug === host.part.slug;
+    const ofRoot =
+      (o.target.type === 'platform' && o.target.slug === build.root.platformSlug) ||
+      (o.target.type === 'replica' && o.target.slug === build.root.replicaSlug);
+    if (host.kind === 'root') return ofRoot;
+    // Una pieza anidada: aplican las excepciones de su anfitriona y, para que montarla sobre un adaptador no sirva de
+    // atajo, las exclusiones (`incompatible`) de la réplica o la plataforma.
+    return (o.target.type === 'part' && o.target.slug === host.part.slug) || (ofRoot && o.verdict === 'incompatible');
   });
   if (matching.length === 0) return null;
 
@@ -244,7 +254,7 @@ function overrideCheck(c: Compiled, build: BuildTree, part: Part, slotKey: strin
     return {
       rule: 'excepcion',
       verdict: 'desconocido',
-      reason: `Hay datos que se contradicen sobre ${q(part.name)} en esta réplica: hasta aclararlo no podemos asegurar nada.`,
+      reason: `Hay datos que se contradicen sobre ${q(part.name)} aquí: hasta aclararlo no podemos asegurar nada.`,
       evidence,
     };
   // Una excepción «con adaptador» no nombra la pieza: sin adaptador con fuente no hay veredicto de adaptador.
@@ -255,12 +265,26 @@ function overrideCheck(c: Compiled, build: BuildTree, part: Part, slotKey: strin
       reason: `Se sabe que ${q(part.name)} necesita un adaptador, pero no cuál: no podemos proponerlo.`,
       evidence,
     };
+  // Una excepción positiva sin ranura no dice dónde vale: faltaría el eslabón «esta pieza va en esta ranura».
+  if (POSITIVE.has(first.verdict) && first.slotKey === null)
+    return {
+      rule: 'excepcion',
+      verdict: 'desconocido',
+      reason: `Hay un dato sobre ${q(part.name)}, pero no dice en qué posición vale: no podemos aplicarlo aquí.`,
+      evidence,
+    };
   return { rule: 'excepcion', verdict: first.verdict, reason: limit(first.reason), evidence };
 }
 
 // --- Geometría (regla 2) -----------------------------------------------------------------------------------------
 
 const FITS = 'fits.';
+/** Nombre de una medida para una frase; las que no conocemos salen como «una medida» (nunca la clave técnica). */
+const MEASURE_LABELS: Readonly<Record<string, string>> = {
+  barrel_outer_diameter: 'el diámetro exterior del cañón',
+  barrel_diameter: 'el diámetro del cañón',
+  barrel_length: 'la longitud del cañón',
+};
 
 function rangeOf(d: Dimension): [number, number] | null {
   const lo = d.min ?? d.value;
@@ -275,7 +299,7 @@ function geometryCheck(c: Compiled, part: Part, host: HostRef, hostName: string,
   const checks: Check[] = [];
   for (const req of [...reqs].sort((a, b) => cmp(a.key, b.key))) {
     const key = req.key.slice(FITS.length);
-    const label = clean(key.replace(/[._]/g, ' '));
+    const label = MEASURE_LABELS[key] ?? 'una medida';
     const reqRange = req.status === 'pending' ? null : rangeOf(req);
     const candidates = hostDims.filter((d) => d.key === key);
     const hostDim = candidates.length === 1 ? (candidates[0] as Dimension) : null;
@@ -285,7 +309,7 @@ function geometryCheck(c: Compiled, part: Part, host: HostRef, hostName: string,
       checks.push({
         rule: 'geometria',
         verdict: 'desconocido',
-        reason: `Falta la cota «${label}» de ${who}: sin ella no se puede comprobar que quepa.`,
+        reason: `Falta ${label} de ${who}: sin ese dato no se puede comprobar que quepa.`,
         evidence: [],
       });
       continue;
@@ -294,7 +318,7 @@ function geometryCheck(c: Compiled, part: Part, host: HostRef, hostName: string,
       checks.push({
         rule: 'geometria',
         verdict: 'desconocido',
-        reason: `La cota «${label}» está en unidades distintas en ${q(part.name)} y en ${q(hostName)}.`,
+        reason: `Las medidas de ${label} de ${q(part.name)} y de ${q(hostName)} están en unidades distintas.`,
         evidence: [],
       });
       continue;
@@ -306,21 +330,21 @@ function geometryCheck(c: Compiled, part: Part, host: HostRef, hostName: string,
       checks.push({
         rule: 'geometria',
         verdict: 'compatible',
-        reason: `La cota «${label}» de ${q(hostName)} está dentro del rango que admite ${q(part.name)}.`,
+        reason: `${upperFirst(label)} de ${q(hostName)} está dentro de lo que admite ${q(part.name)}.`,
         evidence,
       });
     else if (hh < lo || hl > hi)
       checks.push({
         rule: 'geometria',
         verdict: 'incompatible',
-        reason: `La cota «${label}» de ${q(hostName)} queda fuera del rango que admite ${q(part.name)}.`,
+        reason: `${upperFirst(label)} de ${q(hostName)} queda fuera de lo que admite ${q(part.name)}.`,
         evidence,
       });
     else
       checks.push({
         rule: 'geometria',
         verdict: 'desconocido',
-        reason: `La cota «${label}» de ${q(hostName)} solo cabe en parte del rango de ${q(part.name)}: no se puede asegurar.`,
+        reason: `${upperFirst(label)} de ${q(hostName)} solo entra en parte de lo que admite ${q(part.name)}: no se puede asegurar.`,
         evidence,
       });
   }
@@ -440,8 +464,8 @@ function finish(c: Compiled, node: BuildNode, checks: Check[], adapters: Adapter
     partSlug: node.partSlug,
     verdict,
     reason: limit(reason),
-    confidence: minOf(used),
-    source,
+    confidence: verdict === 'desconocido' ? null : minOf(used),
+    source: verdict === 'desconocido' ? null : source,
     evidence: used,
     adapters,
     newSlots: newSlotsOf(c, node.partSlug),
@@ -526,7 +550,21 @@ export function evaluate(snapshot: CatalogSnapshot, build: BuildTree): Evaluatio
 
     const override = overrideCheck(c, build, part, node.slotKey, host);
     if (override) {
-      checks.push(override);
+      // Una excepción positiva y vaga no puede tapar un descarte con fuente de la regla de interfaz.
+      const regla =
+        POSITIVE.has(override.verdict) && slots.length > 0 && mounts.length > 0
+          ? interfaceCheck(c, part, hostName, node.slotKey, slots, mounts)
+          : null;
+      checks.push(
+        regla?.verdict === 'incompatible'
+          ? {
+              rule: 'excepcion',
+              verdict: 'desconocido',
+              reason: `Hay datos que se contradicen sobre ${q(part.name)} aquí: hasta aclararlo no podemos asegurar nada.`,
+              evidence: [...override.evidence, ...regla.evidence],
+            }
+          : override,
+      );
     } else if (slots.length === 0) {
       checks.push({
         rule: 'interfaz',

@@ -1,7 +1,7 @@
 {
   "id": "m4-o7",
   "casos": "M4-O7",
-  "titulo": "Montura 509MNT con una óptica de huella RMR",
+  "titulo": "Montura 509MNT con una óptica de huella RMR: sin exclusión declarada",
   "spec": {
     "parts": [
       {
@@ -22,20 +22,12 @@
       {
         "slug": "huella-holosun-509",
         "name": "Huella Holosun serie 509 / AEMS-MACRO",
-        "kind": "huella",
-        "src": {
-          "url": "https://www.holosun.com/products/509mnt-0-82-pic",
-          "conf": "high"
-        }
+        "kind": "huella"
       },
       {
         "slug": "huella-rmr",
         "name": "Huella RMR",
-        "kind": "huella",
-        "src": {
-          "url": "https://www.holosun.com/products/hs407c-x3-rd",
-          "conf": "high"
-        }
+        "kind": "huella"
       }
     ],
     "slots": [
@@ -108,10 +100,10 @@
     },
     {
       "n": 2,
-      "verdict": "incompatible",
-      "confidence": "high",
-      "sourceIncludes": "https://www.holosun.com/products/hs407c-x3-rd"
+      "verdict": "desconocido",
+      "confidence": null
     }
   ],
-  "evidencia": "La montura es para ópticas de huella 509 y AEMS-MACRO; la 407C es de huella RMR (ambas fichas de Holosun). Ambas huellas tienen fuente y son del mismo tipo."
+  "evidencia": "La montura es para ópticas de huella 509 y AEMS-MACRO; la 407C es de huella RMR (ambas fichas de Holosun). Ambas huellas tienen fuente y son del mismo tipo.",
+  "nota": "El caso candidato proponía incompatible (alta): la ficha de la montura la limita a la serie 509 y AEMS-MACRO. Es una lista de lo que sí admite, no una exclusión de la huella RMR; sin exclusión declarada con fuente el motor da desconocido."
 }

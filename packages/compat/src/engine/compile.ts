@@ -24,6 +24,7 @@ export interface Compiled {
   /** Interfaz de origen → adaptadores, ordenados por (destino, pieza). */
   adaptersFrom: Map<string, Adapter[]>;
   equivalences: Map<string, Equivalence>;
+  exclusions: Map<string, Equivalence>;
   overrides: Map<string, Override[]>;
   /** `<tipo>|<slug>` → cotas del sujeto. */
   dimensions: Map<string, Dimension[]>;
@@ -72,6 +73,9 @@ export function compile(snapshot: CatalogSnapshot): Compiled {
     if (!prev || rankOf(e.confidence) < rankOf(prev.confidence)) equivalences.set(key, e);
   }
 
+  const exclusions = new Map<string, Equivalence>();
+  for (const e of snapshot.interfaceExclusions ?? []) exclusions.set(`${e.slotInterface}|${e.partInterface}`, e);
+
   const overrides = new Map<string, Override[]>();
   for (const o of snapshot.overrides) push(overrides, o.partSlug, o);
   for (const rows of overrides.values())
@@ -91,6 +95,7 @@ export function compile(snapshot: CatalogSnapshot): Compiled {
     mounts,
     adaptersFrom,
     equivalences,
+    exclusions,
     overrides,
     dimensions,
   };

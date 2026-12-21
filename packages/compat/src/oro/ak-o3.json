@@ -20,7 +20,7 @@
         "kind": "base"
       },
       {
-        "slug": "raiel-20mm",
+        "slug": "rail-20mm",
         "name": "Raíl de 20 mm de ancho (Tokyo Marui)",
         "kind": "base"
       }
@@ -40,7 +40,7 @@
       {
         "part": "tokyo-marui-illuminated-short-zoom-3-9x",
         "cls": "optic",
-        "requires": "raiel-20mm",
+        "requires": "rail-20mm",
         "url": "https://www.tokyo-marui.co.jp/products/option/3/283",
         "conf": "medium"
       }
@@ -49,7 +49,7 @@
       {
         "part": "tokyo-marui-ak74-side-rail",
         "from": "base-lateral-ak",
-        "to": "raiel-20mm",
+        "to": "rail-20mm",
         "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
         "conf": "medium"
       }

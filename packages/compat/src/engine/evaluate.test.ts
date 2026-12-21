@@ -68,8 +68,13 @@ describe('regla 1: interfaz', () => {
     };
     expect(one(spec, 'rail.top', 'optica').verdict).toBe('compatible');
     const inverse: TSpec = { ...spec, slots: [{ owner: 'm4', key: 'rail.top', accepts: 'weaver' }] };
-    // La dirección contraria no está declarada: dos raíles con fuente y del mismo tipo.
-    expect(one(inverse, 'rail.top', 'bocacha').verdict).toBe('incompatible');
+    // La dirección contraria no está declarada, y que sean normas distintas no prueba que no encajen.
+    expect(one(inverse, 'rail.top', 'bocacha').verdict).toBe('desconocido');
+    // Solo una exclusión declarada con fuente da incompatible.
+    const excl: TSpec = { ...inverse, exclusions: [{ slotInterface: 'weaver', partInterface: 'pic', ...SRC }] };
+    const r = one(excl, 'rail.top', 'bocacha');
+    expect(r.verdict).toBe('incompatible');
+    expect(r.evidence.some((e) => e.fact === 'exclusion')).toBe(true);
   });
 
   test('interfaces distintas sin fuente → desconocido, nunca incompatible', () => {
@@ -145,7 +150,7 @@ describe('regla 7: adaptadores', () => {
         { part: 'optica', from: 'm16cw', to: 'm24cw' },
       ],
     };
-    expect(one(three, 'muzzle', 'bocacha').verdict).toBe('incompatible');
+    expect(one(three, 'muzzle', 'bocacha').verdict).toBe('desconocido');
   });
 
   test('orden de propuestas determinista: por confianza, saltos y slug (sin precio)', () => {
@@ -186,7 +191,8 @@ describe('regla 2: geometría', () => {
   test('falta la cota del anfitrión → desconocido con la cota concreta', () => {
     const r = one(geo, 'rail.top', 'optica');
     expect(r.verdict).toBe('desconocido');
-    expect(r.reason).toContain('barrel diameter');
+    expect(r.reason).toContain('diámetro del cañón');
+    expect(r.confidence).toBeNull();
   });
   test('cota pendiente → desconocido', () => {
     const spec: TSpec = {
@@ -299,6 +305,8 @@ describe('regla 5: excepciones', () => {
     slug: 'r1',
     verdict,
     reason: 'La ficha lo dice.',
+    // Una excepción positiva debe decir en qué ranura vale.
+    slotKey: verdict === 'compatible' || verdict === 'requiere_modificacion' ? 'rail.top' : null,
     ...extra,
   });
   test('una excepción que aplica gana a la regla de interfaz, en los dos sentidos', () => {
@@ -323,9 +331,12 @@ describe('regla 5: excepciones', () => {
       ...base,
       overrides: [ov('incompatible'), ov('compatible', { target: 'platform', slug: 'm4' })],
     };
-    // replica (2) > plataforma (1): gana la réplica.
+    // El destino manda sobre la ranura: una excepción de plataforma nunca pisa a una de réplica.
     expect(one(clash, 'rail.top', 'optica').verdict).toBe('incompatible');
-    const same: TSpec = { ...base, overrides: [ov('incompatible'), ov('compatible', { reason: 'Otra ficha.' })] };
+    const same: TSpec = {
+      ...base,
+      overrides: [ov('incompatible', { slotKey: 'rail.top' }), ov('requiere_modificacion', { reason: 'Otra ficha.' })],
+    };
     expect(one(same, 'rail.top', 'optica').verdict).toBe('desconocido');
   });
   test('no aplica a otra réplica ni a otra ranura', () => {
@@ -336,7 +347,40 @@ describe('regla 5: excepciones', () => {
       'compatible',
     );
   });
-  test('una excepción «con adaptador» sin pieza no da veredicto de adaptador', () => {
+  test('una excepción positiva sin ranura no dice dónde vale: desconocido', () => {
+    expect(one({ ...base, overrides: [ov('compatible', { slotKey: null })] }, 'rail.top', 'optica').verdict).toBe(
+      'desconocido',
+    );
+  });
+  test('una excepción positiva no tapa un descarte declarado con fuente', () => {
+    const spec: TSpec = {
+      ...base,
+      interfaces: [...(base.interfaces ?? [])],
+      mounts: [{ part: 'optica', cls: 'rail', requires: 'weaver' }],
+      exclusions: [{ slotInterface: 'pic', partInterface: 'weaver', ...SRC }],
+      overrides: [ov('compatible')],
+    };
+    expect(one(spec, 'rail.top', 'optica').verdict).toBe('desconocido');
+  });
+  test('las exclusiones de la réplica también valen para piezas anidadas', () => {
+    const spec: TSpec = {
+      ...base,
+      slots: [...(base.slots ?? []), { owner: 'bocacha', key: 'rail.top', accepts: 'pic' }],
+      overrides: [ov('incompatible')],
+    };
+    const rep = evaluate(
+      makeSnapshot(spec),
+      makeBuild(
+        [
+          { n: 1, slot: 'muzzle', part: 'bocacha' },
+          { n: 2, parent: 1, slot: 'rail.top', part: 'optica' },
+        ],
+        { platform: 'm4', replica: 'r1' },
+      ),
+    );
+    expect(rep.nodes[1]?.verdict).toBe('incompatible');
+  });
+  test('una excepción «con adaptador sin pieza no da veredicto de adaptador', () => {
     expect(one({ ...base, overrides: [ov('compatible_con_adaptador')] }, 'rail.top', 'optica').verdict).toBe(
       'desconocido',
     );
@@ -346,7 +390,14 @@ describe('regla 5: excepciones', () => {
       ...base,
       slots: [...(base.slots ?? []), { owner: 'bocacha', key: 'rail.top', accepts: 'pic' }],
       overrides: [
-        { part: 'optica', target: 'part', slug: 'bocacha', verdict: 'requiere_modificacion', reason: 'Hay que limar.' },
+        {
+          part: 'optica',
+          target: 'part',
+          slug: 'bocacha',
+          verdict: 'requiere_modificacion',
+          reason: 'Hay que limar.',
+          slotKey: 'rail.top',
+        },
       ],
     };
     const rep = evaluate(
@@ -373,6 +424,7 @@ describe('ranuras de réplica y estructura del informe', () => {
         { owner: 'm4', key: 'muzzle', accepts: 'm14ccw' },
         { owner: 'm4', key: 'muzzle', accepts: 'm24cw', replica: 'r2' },
       ],
+      exclusions: [{ slotInterface: 'm14ccw', partInterface: 'm24cw', ...SRC }],
     };
     const snap = makeSnapshot(spec);
     const v = (replica: string) =>
