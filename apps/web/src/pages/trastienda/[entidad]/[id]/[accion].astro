@@ -146,7 +146,7 @@ const vista = cota ? cotaDesdeFila(cota) : null;
     accion === 'editar' && cota && editable && (
       <>
         <p class="tt-sub">
-          Una cota conocida lleva valor, fuente https, confianza y fecha. Para dejarla sin dato, usa
+          Una cota conocida lleva valor, fuente https, confianza y fecha. Para dejarla sin dato, usa{' '}
           <a href={conRetorno(rutaAccion('cotas', id, 'pendiente'), retorno)}>«Marcar sin dato»</a>.
         </p>
         <FormularioCota modo="editar" action={accionUrl} sujeto={{ valor: `${cota.subject_type}:${cota.subject_id}`, nombre: nombreSujeto, tipo: textoSujeto(cota.subject_type), href: hrefSujeto }} clave={{ texto: etiquetaMedida, tecnica: cota.key }} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} />
