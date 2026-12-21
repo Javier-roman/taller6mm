@@ -1,0 +1,202 @@
+// Instantánea del catálogo de UNA plataforma (ADR-0015 §3): todo lo que el motor y la interfaz necesitan, sin más
+// consultas. Honestidad (principios 1-3): una cota o una regla sin fuente no existe; lo desconocido es `null` + bandera;
+// el nivel de fidelidad y la disponibilidad de cada vista (2D/3D) van pieza a pieza y nunca se disfrazan (ADR-0016).
+import { z } from 'zod';
+import { VerdictSchema } from '../verdict.ts';
+import { CatalogEpochSchema } from './build-tree.ts';
+import {
+  FactConfidenceSchema,
+  factShape,
+  HttpsUrlSchema,
+  IsoDateSchema,
+  parseWith,
+  SlotKeySchema,
+  SlugSchema,
+} from './common.ts';
+export const SNAPSHOT_SCHEMA_VERSION = 1;
+const Text = (max) => z.string().trim().min(1).max(max);
+export const FidelityLevelSchema = z.enum(['T0', 'T1', 'T2', 'T3']);
+export const FidelityLabelSchema = z.enum(['ilustrativa', 'aproximada', 'verificada']);
+/** 2D: `esquematica` (siempre, la propia silueta T0) o `render` (hay render por pieza). */
+export const View2dSchema = z.enum(['esquematica', 'render']);
+/** 3D: solo si hay modelo `preview` (fuera de producción) o `publico`. `ninguna`: no se «aproxima» con uno ajeno. */
+export const View3dSchema = z.enum(['ninguna', 'preview', 'publica']);
+const RefSource = z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema, confidence: FactConfidenceSchema });
+const SubjectKindSchema = z.enum(['interface', 'platform', 'part_family', 'part', 'replica']);
+/** Cota con fuente. Mismas reglas que `dimensions_honest_ck` de la base y `DimensionSchema` de domain. */
+export const SnapshotDimensionSchema = z
+  .strictObject({
+    subjectType: SubjectKindSchema,
+    subjectSlug: SlugSchema,
+    key: Text(80),
+    value: z.number().finite().nonnegative().nullable(),
+    min: z.number().finite().nonnegative().nullable(),
+    max: z.number().finite().nonnegative().nullable(),
+    unit: z.enum(['mm', 'count']),
+    status: z.enum(['verified', 'cited', 'pending']),
+    sources: z.array(HttpsUrlSchema).max(8),
+    confidence: FactConfidenceSchema.nullable(),
+    checkedOn: IsoDateSchema.nullable(),
+  })
+  .superRefine((d, ctx) => {
+    const sinDato = d.value === null && d.min === null && d.max === null;
+    if (d.status === 'pending') {
+      if (!sinDato || d.confidence !== null || d.checkedOn !== null || d.sources.length > 0)
+        ctx.addIssue({ code: 'custom', message: 'Una cota pendiente no lleva valor, fuente, confianza ni fecha' });
+    } else if (sinDato || d.confidence === null || d.checkedOn === null || d.sources.length === 0) {
+      ctx.addIssue({ code: 'custom', message: 'Una cota conocida exige valor, fuente, confianza y fecha' });
+    }
+    if (d.min !== null && d.max !== null && d.min > d.max)
+      ctx.addIssue({ code: 'custom', message: 'El mínimo no puede superar al máximo' });
+  });
+export const SnapshotInterfaceSchema = z.strictObject({
+  slug: SlugSchema,
+  name: Text(120),
+  kind: Text(60).nullable(),
+  /** `proposed`/`pending`: sin ficha verificada; el motor lo trata como dato débil. */
+  status: z.enum(['verified', 'pending', 'proposed']),
+  source: RefSource.nullable(),
+});
+const ViewsShape = { view2d: View2dSchema, view3d: View3dSchema };
+export const SnapshotPartSchema = z.strictObject({
+  slug: SlugSchema,
+  name: Text(160),
+  kind: z.enum(['part', 'accessory', 'consumable']),
+  familySlug: SlugSchema.nullable(),
+  level: FidelityLevelSchema,
+  fidelity: FidelityLabelSchema,
+  ...ViewsShape,
+  isDemo: z.boolean(),
+  interfaces: z.array(z.strictObject({ interfaceSlug: SlugSchema, role: z.enum(['offers', 'requires']) })).max(32),
+});
+export const SnapshotReplicaSchema = z.strictObject({
+  slug: SlugSchema,
+  name: Text(160),
+  brand: Text(80).nullable(),
+  mechanism: Text(40).nullable(),
+  level: FidelityLevelSchema,
+  fidelity: FidelityLabelSchema,
+  ...ViewsShape,
+  isDemo: z.boolean(),
+  source: z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema }).nullable(),
+});
+const ownerShape = z.strictObject({ type: z.enum(['platform', 'part']), slug: SlugSchema });
+export const SnapshotSlotSchema = z
+  .strictObject({
+    owner: ownerShape,
+    slotKey: SlotKeySchema,
+    acceptsInterface: SlugSchema,
+    cardinality: z.enum(['one', 'many']),
+    required: z.boolean(),
+    /** Posición esquemática normalizada (0-1) para la vista 2D; `ilustrativa` salvo que la cite una fuente. */
+    position: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).nullable(),
+    positionStatus: z.enum(['ilustrativa', 'citada']),
+    ...factShape,
+  })
+  .strict();
+export const SnapshotMountSchema = z.strictObject({
+  partSlug: SlugSchema,
+  slotClass: SlotKeySchema,
+  requiresInterface: SlugSchema,
+  /** Ranuras de raíl que ocupa; `null` = desconocido (nunca se supone). */
+  railFootprintSlots: z.int().min(1).max(999).nullable(),
+  ...factShape,
+});
+export const SnapshotAdapterSchema = z
+  .strictObject({
+    fromInterface: SlugSchema,
+    toInterface: SlugSchema,
+    partSlug: SlugSchema,
+    ...factShape,
+  })
+  .refine((a) => a.fromInterface !== a.toInterface, 'Un adaptador cambia de interfaz');
+export const SnapshotOverrideSchema = z.strictObject({
+  partSlug: SlugSchema,
+  target: z.strictObject({ type: z.enum(['platform', 'replica', 'part']), slug: SlugSchema }),
+  slotKey: SlotKeySchema.nullable(),
+  verdict: VerdictSchema,
+  reason: Text(500),
+  ...factShape,
+});
+const unico = (items) => new Set(items).size === items.length;
+export const CatalogSnapshotSchema = z
+  .strictObject({
+    schemaVersion: z.literal(SNAPSHOT_SCHEMA_VERSION),
+    catalogEpoch: CatalogEpochSchema,
+    platform: z.strictObject({
+      slug: SlugSchema,
+      name: Text(160),
+      mechanisms: z.array(Text(40)).max(16),
+      isDemo: z.boolean(),
+      source: RefSource.nullable(),
+    }),
+    replicas: z.array(SnapshotReplicaSchema).max(500),
+    parts: z.array(SnapshotPartSchema).max(5000),
+    interfaces: z.array(SnapshotInterfaceSchema).max(500),
+    dimensions: z.array(SnapshotDimensionSchema).max(20000),
+    slots: z.array(SnapshotSlotSchema).max(5000),
+    mounts: z.array(SnapshotMountSchema).max(5000),
+    adapters: z.array(SnapshotAdapterSchema).max(2000),
+    overrides: z.array(SnapshotOverrideSchema).max(2000),
+  })
+  .superRefine((s, ctx) => {
+    const fail = (path, message) => ctx.addIssue({ code: 'custom', path, message });
+    if (!unico(s.replicas.map((r) => r.slug))) fail(['replicas'], 'Slug de réplica repetido');
+    if (!unico(s.parts.map((p) => p.slug))) fail(['parts'], 'Slug de pieza repetido');
+    if (!unico(s.interfaces.map((i) => i.slug))) fail(['interfaces'], 'Slug de interfaz repetido');
+    const ifaces = new Set(s.interfaces.map((i) => i.slug));
+    const parts = new Set(s.parts.map((p) => p.slug));
+    const replicas = new Set(s.replicas.map((r) => r.slug));
+    s.parts.forEach((p, i) => {
+      p.interfaces.forEach((x, j) => {
+        if (!ifaces.has(x.interfaceSlug)) fail(['parts', i, 'interfaces', j], 'Interfaz desconocida en el snapshot');
+      });
+    });
+    s.slots.forEach((x, i) => {
+      if (!ifaces.has(x.acceptsInterface)) fail(['slots', i, 'acceptsInterface'], 'Interfaz desconocida');
+      const ok = x.owner.type === 'platform' ? x.owner.slug === s.platform.slug : parts.has(x.owner.slug);
+      if (!ok) fail(['slots', i, 'owner'], 'El dueño de la ranura no está en el snapshot');
+    });
+    s.mounts.forEach((x, i) => {
+      if (!parts.has(x.partSlug)) fail(['mounts', i, 'partSlug'], 'Pieza desconocida');
+      if (!ifaces.has(x.requiresInterface)) fail(['mounts', i, 'requiresInterface'], 'Interfaz desconocida');
+    });
+    s.adapters.forEach((x, i) => {
+      if (!parts.has(x.partSlug)) fail(['adapters', i, 'partSlug'], 'Pieza desconocida');
+      if (!ifaces.has(x.fromInterface) || !ifaces.has(x.toInterface)) fail(['adapters', i], 'Interfaz desconocida');
+    });
+    s.overrides.forEach((x, i) => {
+      if (!parts.has(x.partSlug)) fail(['overrides', i, 'partSlug'], 'Pieza desconocida');
+      const t = x.target;
+      const ok =
+        t.type === 'platform'
+          ? t.slug === s.platform.slug
+          : t.type === 'replica'
+            ? replicas.has(t.slug)
+            : parts.has(t.slug);
+      if (!ok) fail(['overrides', i, 'target'], 'El sujeto de la excepción no está en el snapshot');
+    });
+  });
+/** Valida un snapshot recibido (por ejemplo, el que baja el cliente). No lanza. */
+export const parseCatalogSnapshot = (input) => parseWith(CatalogSnapshotSchema, input);
+/**
+ * JSON canónico: claves ordenadas, sin espacios. Mismo contenido ⇒ mismos bytes, en cualquier motor: es lo que hace
+ * estable el `catalogEpoch` (y con él el ETag y las URL compartidas). Solo admite JSON (nada de `undefined` ni funciones).
+ */
+export function canonicalJson(value) {
+  if (value === null || typeof value !== 'object') {
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new RangeError('Número no finito');
+    return JSON.stringify(value) ?? 'null';
+  }
+  if (Array.isArray(value)) return `[${value.map((v) => canonicalJson(v)).join(',')}]`;
+  const entries = Object.entries(value)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`;
+}
+/** `catalogEpoch`: los 16 primeros hex del SHA-256 del cuerpo canónico (sin el propio epoch ni fechas de generación). */
+export async function catalogEpochOf(body) {
+  const bytes = new TextEncoder().encode(canonicalJson(body));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
