@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   accionLegible,
   diferencias,
+  entidadDeCambio,
   resolverConflicto,
   resumenCambios,
   textoDeCampo,
@@ -124,5 +125,68 @@ describe('hora local', () => {
     const h = horaLocal('2026-12-17T09:56:00.000Z');
     expect(h.utc).toBe('2026-12-17T09:56:00.000Z');
     expect(h.texto).toContain('10:56');
+  });
+});
+
+describe('plataformas y piezas (T3b)', () => {
+  const nombres = {
+    family_id: { ar15: 'AR-15' },
+    magazine_well_interface_id: { pozo: 'Pozo STANAG' },
+    brand_id: { cyma: 'Cyma' },
+  };
+  test('las referencias se cuentan por nombre, nunca por identificador, y las listas por elementos', () => {
+    const antes = valoresDeInstantanea(
+      'plataforma',
+      JSON.stringify({
+        name: 'M4',
+        family_id: 'ar15',
+        mechanisms: ['AEG'],
+        variants: ['CQB'],
+        magazine_well_interface_id: null,
+        status: 'pending',
+        baja: false,
+      }),
+    );
+    const despues = valoresDeInstantanea(
+      'plataforma',
+      JSON.stringify({
+        name: 'M4',
+        family_id: 'ar15',
+        mechanisms: ['AEG', 'GBBR'],
+        variants: ['CQB'],
+        magazine_well_interface_id: 'pozo',
+        status: 'pending',
+        baja: false,
+      }),
+    );
+    const c = diferencias('plataforma', antes, despues, nombres);
+    expect(c.map((x) => [x.etiqueta, x.antes, x.despues])).toEqual([
+      ['Mecanismos', 'AEG', 'AEG · GBBR'],
+      ['Pozo de cargador', 'Sin dato', 'Pozo STANAG'],
+    ]);
+    expect(JSON.stringify(c)).not.toContain('pozo"');
+  });
+  test('una referencia que ya no está en las listas no enseña su identificador', () => {
+    const c = diferencias('pieza', { brand_id: 'cyma' }, { brand_id: 'borrada' }, nombres);
+    expect(c[0]).toMatchObject({ antes: 'Cyma', despues: 'Un registro que ya no está en la lista' });
+  });
+  test('el tipo de pieza se lee en español y la acción auditada en lenguaje natural', () => {
+    expect(diferencias('pieza', { kind: 'part' }, { kind: 'accessory' })[0]).toMatchObject({
+      antes: 'Pieza',
+      despues: 'Accesorio',
+    });
+    expect(accionLegible('plataforma.baja')).toBe('Dio de baja la plataforma');
+    expect(accionLegible('pieza.restaurar')).toBe('Restauró la pieza');
+    expect(entidadDeCambio('plataforma')).toBe('plataforma');
+    expect(entidadDeCambio('pieza')).toBe('pieza');
+    expect(entidadDeCambio('replica')).toBeNull();
+  });
+  test('conflicto: lo que cambió la otra persona y no tocaste se conserva (listas incluidas)', () => {
+    const base = { name: 'M4', mechanisms: 'AEG', family_id: 'ar15' };
+    const actual = { name: 'M4', mechanisms: 'AEG\nGBBR', family_id: 'ar15' };
+    const mio = { name: 'M4 CQB', mechanisms: 'AEG', family_id: 'ar15' };
+    const r = resolverConflicto('plataforma', base, actual, mio, nombres);
+    expect(r.valores).toMatchObject({ name: 'M4 CQB', mechanisms: 'AEG\nGBBR' });
+    expect(r.deLaOtraPersona).toEqual(['mechanisms']);
   });
 });

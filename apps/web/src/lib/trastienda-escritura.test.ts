@@ -11,6 +11,8 @@ import {
   urlConAviso,
   valoresDeCota,
   valoresDeInterfaz,
+  valoresDePieza,
+  valoresDePlataforma,
 } from './trastienda-escritura';
 
 const staff = { id: 'u', email: 'a@b.c', rol: 'staff' as const };
@@ -155,5 +157,43 @@ describe('valores iniciales de los formularios', () => {
         sources: '{roto',
       })['sources'],
     ).toBe('');
+  });
+});
+
+describe('plataformas y piezas (T3b)', () => {
+  test('las rutas de acción y los avisos existen y los códigos de la URL son una lista cerrada', () => {
+    expect(rutaAccion('plataformas', 'm4a1', 'baja')).toBe('/trastienda/plataformas/m4a1/baja');
+    expect(rutaNueva('piezas')).toBe('/trastienda/piezas/nueva');
+    expect(avisoDeUrl(new URLSearchParams('aviso=plataforma-baja&v=3'))).toMatchObject({
+      texto: AVISOS['plataforma-baja'],
+      version: 3,
+    });
+    expect(avisoDeUrl(new URLSearchParams('aviso=pieza-restaurada'))?.texto).toBe('Pieza restaurada.');
+    expect(avisoDeUrl(new URLSearchParams('aviso=<script>'))).toBeNull();
+  });
+  test('los valores del formulario de edición: listas por líneas y vacíos como texto vacío', () => {
+    const p = valoresDePlataforma({
+      name: 'M4',
+      family_id: 'ar15',
+      mechanisms: '["AEG","GBBR"]',
+      variants: 'no es json',
+      magazine_well_interface_id: null,
+      status: 'pending',
+      source_url: null,
+      source_checked_on: null,
+      confidence: null,
+      notes: null,
+    });
+    expect(p).toMatchObject({ mechanisms: 'AEG\nGBBR', variants: '', magazine_well_interface_id: '', notes: '' });
+    expect(
+      valoresDePieza({ name: 'x', display_name: null, kind: 'part', brand_id: null, part_family_id: 'f', notes: null }),
+    ).toEqual({
+      name: 'x',
+      display_name: '',
+      kind: 'part',
+      brand_id: '',
+      part_family_id: 'f',
+      notes: '',
+    });
   });
 });

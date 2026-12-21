@@ -28,6 +28,16 @@ export const AVISOS = {
   'interfaz-sin-cambios': 'No había nada que cambiar: no se ha guardado nada.',
   'interfaz-baja': 'Interfaz dada de baja. Sigue en el historial y se puede restaurar.',
   'interfaz-restaurada': 'Interfaz restaurada.',
+  'plataforma-creada': 'Plataforma creada.',
+  'plataforma-guardada': 'Plataforma guardada.',
+  'plataforma-sin-cambios': 'No había nada que cambiar: no se ha guardado nada.',
+  'plataforma-baja': 'Plataforma dada de baja. Sigue en el historial y se puede restaurar.',
+  'plataforma-restaurada': 'Plataforma restaurada.',
+  'pieza-creada': 'Pieza creada.',
+  'pieza-guardada': 'Pieza guardada.',
+  'pieza-sin-cambios': 'No había nada que cambiar: no se ha guardado nada.',
+  'pieza-baja': 'Pieza dada de baja. Sigue en el historial y se puede restaurar.',
+  'pieza-restaurada': 'Pieza restaurada.',
   'cota-creada': 'Cota creada.',
   'cota-guardada': 'Cota guardada.',
   'cota-pendiente': 'Cota marcada sin dato. La razón queda en su nota.',
@@ -73,12 +83,14 @@ export function urlConAviso(
 /** Día de hoy en UTC (AAAA-MM-DD), a partir del reloj inyectado. */
 export const hoyUtc = (ahoraMs: number): string => new Date(ahoraMs).toISOString().slice(0, 10);
 
-export const ENTIDADES_EDITABLES = ['interfaces', 'cotas'] as const;
+export const ENTIDADES_EDITABLES = ['interfaces', 'cotas', 'plataformas', 'piezas'] as const;
 export type EntidadEditable = (typeof ENTIDADES_EDITABLES)[number];
 export const esEditable = (e: string): e is EntidadEditable => (ENTIDADES_EDITABLES as readonly string[]).includes(e);
 export const ACCIONES: Readonly<Record<EntidadEditable, readonly string[]>> = {
   interfaces: ['editar', 'baja', 'restaurar'],
   cotas: ['editar', 'pendiente'],
+  plataformas: ['editar', 'baja', 'restaurar'],
+  piezas: ['editar', 'baja', 'restaurar'],
 };
 export const rutaAccion = (entidad: EntidadEditable, id: string | number, accion: string): string =>
   `/trastienda/${entidad}/${encodeURIComponent(String(id))}/${accion}`;
@@ -111,6 +123,57 @@ export function valoresDeInterfaz(f: {
     source_url: t(f.source_url),
     source_checked_on: t(f.source_checked_on),
     confidence: t(f.confidence),
+    notes: t(f.notes),
+  };
+}
+/** Lista guardada como JSON → un elemento por línea (lo que edita el formulario). */
+const lineasDe = (json: string | null): string => {
+  try {
+    const j: unknown = JSON.parse(json ?? '[]');
+    return Array.isArray(j) ? j.filter((x): x is string => typeof x === 'string').join('\n') : '';
+  } catch {
+    return '';
+  }
+};
+export function valoresDePlataforma(f: {
+  name: string;
+  family_id: string;
+  mechanisms: string;
+  variants: string;
+  magazine_well_interface_id: string | null;
+  status: string;
+  source_url: string | null;
+  source_checked_on: string | null;
+  confidence: string | null;
+  notes: string | null;
+}): Record<string, string> {
+  return {
+    name: f.name,
+    family_id: f.family_id,
+    mechanisms: lineasDe(f.mechanisms),
+    variants: lineasDe(f.variants),
+    magazine_well_interface_id: t(f.magazine_well_interface_id),
+    status: f.status,
+    source_url: t(f.source_url),
+    source_checked_on: t(f.source_checked_on),
+    confidence: t(f.confidence),
+    notes: t(f.notes),
+  };
+}
+export function valoresDePieza(f: {
+  name: string;
+  display_name: string | null;
+  kind: string;
+  brand_id: string | null;
+  part_family_id: string | null;
+  notes: string | null;
+}): Record<string, string> {
+  return {
+    name: f.name,
+    display_name: t(f.display_name),
+    kind: f.kind,
+    brand_id: t(f.brand_id),
+    part_family_id: t(f.part_family_id),
     notes: t(f.notes),
   };
 }

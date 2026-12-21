@@ -146,6 +146,18 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
                 </a>
               </li>
               <li>
+                <a class="tt-tarea" href={rutaNueva('plataformas')}>
+                  <strong>Crear una plataforma</strong>
+                  <span>Una base de réplica nueva (M4A1, AK-74, Glock 17…).</span>
+                </a>
+              </li>
+              <li>
+                <a class="tt-tarea" href={rutaNueva('piezas')}>
+                  <strong>Crear una pieza o accesorio</strong>
+                  <span>Una pieza del catálogo, con su tipo, marca y familia.</span>
+                </a>
+              </li>
+              <li>
                 <a class="tt-tarea" href={rutaNueva('cotas')}>
                   <strong>Añadir una medida nueva</strong>
                   <span>Eligiendo a qué pertenece y qué se mide, de las listas.</span>

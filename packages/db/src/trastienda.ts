@@ -473,6 +473,8 @@ export interface OpcionesFiltros {
   readonly familiasPieza: Opcion[];
   readonly familiasPlataforma: Opcion[];
   readonly interfaces: Opcion[];
+  /** Solo las vigentes: lo que se puede elegir como destino de una referencia (pozo de cargador…). */
+  readonly interfacesVivas: Opcion[];
   readonly tiposInterfaz: string[];
 }
 const OPCIONES_MAX = 500;
@@ -480,23 +482,29 @@ const OPCIONES_MAX = 500;
 export async function opcionesFiltros(db: Db): Promise<OpcionesFiltros> {
   const lista = (tabla: string) =>
     rows<Opcion>(db, `SELECT id, name AS nombre FROM ${tabla} ORDER BY name COLLATE NOCASE, id LIMIT ${OPCIONES_MAX}`);
-  const [marcas, plataformas, familiasPieza, familiasPlataforma, interfaces, tipos] = await Promise.all([
-    lista('brands'),
-    lista('platforms'),
-    lista('part_families'),
-    lista('platform_families'),
-    lista('interfaces'),
-    rows<{ kind: string }>(
-      db,
-      `SELECT MIN(kind) AS kind FROM interfaces WHERE kind IS NOT NULL GROUP BY kind COLLATE NOCASE ORDER BY kind COLLATE NOCASE LIMIT ${OPCIONES_MAX}`,
-    ),
-  ]);
+  const [marcas, plataformas, familiasPieza, familiasPlataforma, interfaces, interfacesVivas, tipos] =
+    await Promise.all([
+      lista('brands'),
+      lista('platforms'),
+      lista('part_families'),
+      lista('platform_families'),
+      lista('interfaces'),
+      rows<Opcion>(
+        db,
+        `SELECT id, name AS nombre FROM interfaces WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE, id LIMIT ${OPCIONES_MAX}`,
+      ),
+      rows<{ kind: string }>(
+        db,
+        `SELECT MIN(kind) AS kind FROM interfaces WHERE kind IS NOT NULL GROUP BY kind COLLATE NOCASE ORDER BY kind COLLATE NOCASE LIMIT ${OPCIONES_MAX}`,
+      ),
+    ]);
   return {
     marcas,
     plataformas,
     familiasPieza,
     familiasPlataforma,
     interfaces,
+    interfacesVivas,
     tiposInterfaz: tipos.map((t) => t.kind),
   };
 }

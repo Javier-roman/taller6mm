@@ -13,11 +13,15 @@ interface Props {
   filtros: DefinicionFiltro[];
 }
 const { entidad, consulta, filtros } = Astro.props;
+// Filtros que vienen en la URL pero no tienen desplegable (p. ej. «las relaciones de ESTA pieza»): se conservan al aplicar el resto.
+const nombresConSelector = new Set(filtros.map((f) => f.nombre));
+const filtrosOcultos = Object.entries(consulta.filtros).filter(([n]) => !nombresConSelector.has(n));
 const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
 ---
 
 <search>
 <form method="get" action={rutaLista(entidad)} aria-label="Buscar y filtrar">
+  {filtrosOcultos.map(([n, v]) => <input type="hidden" name={n} value={v} />)}
   <div class="tt-filtros">
     <Campo etiqueta="Buscar" name="q" type="search" defaultValue={consulta.q} maxLength={80} placeholder="Una o varias palabras del nombre" ayuda="Busca por todas las palabras, en cualquier orden." />
     {

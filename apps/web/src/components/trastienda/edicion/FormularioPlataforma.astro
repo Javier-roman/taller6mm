@@ -1,0 +1,100 @@
+---
+// Formulario de alta y edición de una plataforma (T3b). Mismo patrón que el de interfaces: HTML nativo, sin JavaScript, errores junto a
+// su campo y en el resumen, versión en un campo oculto (concurrencia optimista). El identificador solo se escribe al crear: un slug
+// publicado no se renombra. Mecanismos y variantes son listas «una por línea». La marca (fabricantes conocidos) y las interfaces
+// que expone son relaciones: se ven en la ficha y se editarán con las relaciones (T3c).
+import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { Boton, BotonEnlace, Campo, Selector } from '@taller6mm/ui/componentes';
+import type { AvisoFormulario as TipoAviso } from '../../../lib/trastienda-acciones';
+import AvisoFormulario from './AvisoFormulario.astro';
+import ResumenErrores from './ResumenErrores.astro';
+
+interface Props {
+  modo: 'crear' | 'editar';
+  action: string;
+  valores: Readonly<Record<string, string>>;
+  errores: Errores;
+  version: number | null;
+  csrf: string;
+  cancelar: string;
+  hoy: string;
+  id?: string;
+  /** Familias de plataformas y interfaces vigentes que se pueden elegir. */
+  familias: readonly { id: string; nombre: string }[];
+  interfaces: readonly { id: string; nombre: string }[];
+  aviso?: TipoAviso | undefined;
+  recargar?: string | undefined;
+}
+const { modo, action, valores, errores, version, csrf, cancelar, hoy, id, familias, interfaces, aviso, recargar } = Astro.props;
+const reaplicando = aviso?.conflicto === true;
+const v = (c: string) => valores[c] ?? '';
+const ORDEN = ['id', 'name', 'family_id', 'mechanisms', 'variants', 'magazine_well_interface_id', 'status', 'source_url', 'source_checked_on', 'confidence', 'notes'];
+const ESTADOS = [
+  { valor: 'pending', texto: 'Pendiente: sin fuente comprobada' },
+  { valor: 'verified', texto: 'Verificada: con fuente, fecha y confianza' },
+];
+const CONFIANZAS = [
+  { valor: 'high', texto: 'Alta' },
+  { valor: 'medium', texto: 'Media' },
+  { valor: 'low', texto: 'Baja' },
+];
+const opciones = (l: readonly { id: string; nombre: string }[]) => l.map((o) => ({ valor: o.id, texto: o.nombre }));
+---
+
+<ResumenErrores errores={errores} orden={ORDEN} />
+{aviso && <AvisoFormulario aviso={aviso} fichaHref={cancelar} recargarHref={recargar} />}
+<form method="post" action={action} novalidate class="tt-form" aria-label={modo === 'crear' ? 'Nueva plataforma' : 'Editar plataforma'}>
+  <input type="hidden" name="csrf" value={csrf} />
+  {version !== null && <input type="hidden" name="version" value={String(version)} />}
+  <fieldset class="tt-grupo">
+    <legend>Identidad</legend>
+    <Campo etiqueta="Nombre" name="name" idControl="campo-name" required maxLength={120} defaultValue={v('name')} error={errores['name']} ayuda="Como se conoce la base: «Colt M4A1 / M4 CQB», «Glock 17»." />
+    {
+      modo === 'crear' ? (
+        <Campo
+          etiqueta="Identificador (opcional)"
+          name="id"
+          idControl="campo-id"
+          maxLength={80}
+          defaultValue={v('id')}
+          error={errores['id']}
+          ayuda="Se genera solo a partir del nombre (colt-m4a1). Escríbelo solo si quieres otro. No se podrá cambiar después."
+          autoComplete="off"
+          spellCheck={false}
+        />
+      ) : (
+        <details class="tt-tecnico">
+          <summary>Datos técnicos</summary>
+          <p class="tt-solo-lectura">
+            <span class="t6-campo__etiqueta">Identificador</span>
+            <span class="tt-dato">{id}</span>
+            <span class="tt-motivo tt-motivo--s">No se puede cambiar: las réplicas y las fichas públicas lo usan.</span>
+          </p>
+        </details>
+      )
+    }
+    <Selector etiqueta="Familia" name="family_id" idControl="campo-family_id" required marcador="Elige una familia" opciones={opciones(familias)} defaultValue={v('family_id')} error={errores['family_id']} ayuda="El grupo al que pertenece (AR-15, AK, pistola…)." />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Mecanismos y variantes</legend>
+    <Campo etiqueta="Mecanismos" name="mechanisms" idControl="campo-mechanisms" multilinea rows={3} defaultValue={v('mechanisms')} error={errores['mechanisms']} ayuda="Uno por línea (AEG, GBBR, HPA…). Hasta 8." />
+    <Campo etiqueta="Variantes" name="variants" idControl="campo-variants" multilinea rows={5} defaultValue={v('variants')} error={errores['variants']} ayuda="Una por línea (M4A1 carbina, M4 CQB-R…). Hasta 40." />
+    <Selector etiqueta="Pozo de cargador" name="magazine_well_interface_id" idControl="campo-magazine_well_interface_id" marcador="Sin indicar" opciones={opciones(interfaces)} defaultValue={v('magazine_well_interface_id')} error={errores['magazine_well_interface_id']} ayuda="La interfaz del alojamiento del cargador. Solo se ofrecen las vigentes." />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Fuente de la plataforma</legend>
+    <p class="tt-motivo">Sin fuente no hay «verificada»: una plataforma verificada necesita URL, fecha de comprobación y confianza.</p>
+    <Selector etiqueta="Estado de la fuente" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || 'pending'} error={errores['status']} />
+    <Campo etiqueta="URL de la fuente" name="source_url" idControl="campo-source_url" type="url" inputMode="url" maxLength={1024} defaultValue={v('source_url')} error={errores['source_url']} ayuda="Solo https://. No se abre ni se descarga: solo se guarda." autoComplete="off" spellCheck={false} />
+    <Campo etiqueta="Comprobada el" name="source_checked_on" idControl="campo-source_checked_on" type="date" max={hoy} defaultValue={v('source_checked_on')} error={errores['source_checked_on']} ayuda="Fecha en que se miró la fuente. No puede ser futura." />
+    <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Sin indicar" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Notas</legend>
+    <Campo etiqueta="Notas internas" name="notes" idControl="campo-notes" multilinea rows={3} maxLength={1000} defaultValue={v('notes')} error={errores['notes']} ayuda="Hasta 1000 caracteres. Opcional." />
+  </fieldset>
+  <div class="tt-acciones">
+    <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear plataforma' : reaplicando ? 'Guardar mi cambio sobre la versión actual' : 'Guardar cambios'}</Boton>
+    <BotonEnlace variante="fantasma" href={cancelar}>Cancelar</BotonEnlace>
+  </div>
+</form>

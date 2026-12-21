@@ -2,9 +2,17 @@
 // lee quien administra el catálogo: campos con su nombre en español, valores con su formato y solo lo que cambió (antes → después).
 // Las usan el aviso tras guardar, el historial de cada ficha y la pantalla de conflicto de edición (T3a). Las prueba
 // trastienda-cambios.test.ts.
-import { etiquetaConfianza, etiquetaVerificacion, fechaCorta } from './trastienda-lectura';
+import { etiquetaConfianza, etiquetaVerificacion, fechaCorta, textoTipoPieza } from './trastienda-lectura';
 
-export type EntidadCambio = 'interfaz' | 'cota';
+export type EntidadCambio = 'interfaz' | 'cota' | 'plataforma' | 'pieza';
+
+/**
+ * Nombres para los campos que guardan un identificador (familia, marca, pozo de cargador): `campo → id → nombre`. La persona nunca
+ * ve el identificador: ve «AR-15», no `ar15`. Los construye la página con las opciones que ya tiene en memoria.
+ */
+export type Nombres = Readonly<Record<string, Readonly<Record<string, string>>>>;
+const CAMPOS_REFERENCIA = new Set(['family_id', 'magazine_well_interface_id', 'brand_id', 'part_family_id']);
+const CAMPOS_LISTA = new Set(['mechanisms', 'variants']);
 
 export interface Cambio {
   /** Clave del campo (`status`, `value`…). */
@@ -25,6 +33,28 @@ const ETIQUETAS: Readonly<Record<EntidadCambio, ReadonlyArray<readonly [string, 
     ['source_url', 'URL de la fuente'],
     ['source_checked_on', 'Comprobada el'],
     ['confidence', 'Confianza'],
+    ['notes', 'Notas'],
+    ['baja', 'Situación'],
+  ],
+  plataforma: [
+    ['name', 'Nombre'],
+    ['family_id', 'Familia'],
+    ['mechanisms', 'Mecanismos'],
+    ['variants', 'Variantes'],
+    ['magazine_well_interface_id', 'Pozo de cargador'],
+    ['status', 'Estado de la fuente'],
+    ['source_url', 'URL de la fuente'],
+    ['source_checked_on', 'Comprobada el'],
+    ['confidence', 'Confianza'],
+    ['notes', 'Notas'],
+    ['baja', 'Situación'],
+  ],
+  pieza: [
+    ['name', 'Nombre técnico'],
+    ['display_name', 'Nombre visible'],
+    ['kind', 'Tipo'],
+    ['brand_id', 'Marca'],
+    ['part_family_id', 'Familia'],
     ['notes', 'Notas'],
     ['baja', 'Situación'],
   ],
@@ -52,7 +82,7 @@ const NUMEROS = new Set(['value', 'value_min', 'value_max']);
 const normal = (campo: string, v: string): string =>
   NUMEROS.has(campo)
     ? v.trim().replace(',', '.')
-    : campo === 'sources'
+    : campo === 'sources' || CAMPOS_LISTA.has(campo)
       ? v
           .split('\n')
           .map((l) => l.trim())
@@ -83,7 +113,7 @@ export function valoresDeInstantanea(
   const salida: Record<string, string> = {};
   for (const [campo] of ETIQUETAS[entidad]) {
     if (campo === 'baja') salida[campo] = r['baja'] === true ? 'baja' : 'vigente';
-    else if (campo === 'sources')
+    else if (campo === 'sources' || CAMPOS_LISTA.has(campo))
       salida[campo] = Array.isArray(r[campo])
         ? (r[campo] as unknown[]).filter((x) => typeof x === 'string').join('\n')
         : '';
@@ -99,6 +129,7 @@ export function textoDeCampo(
   campo: string,
   valor: string,
   registro: Readonly<Record<string, string>> = {},
+  nombres: Nombres = {},
 ): string {
   if (valor === '') return campo === 'note' || campo === 'notes' || campo === 'description' ? 'Sin texto' : 'Sin dato';
   if (campo === 'status') return etiquetaVerificacion(valor).texto;
@@ -107,8 +138,10 @@ export function textoDeCampo(
   if (campo === 'baja') return valor === 'baja' ? 'Dada de baja' : 'Vigente';
   if (campo === 'unit') return valor === 'mm' ? 'Milímetros' : valor === 'count' ? 'Unidades' : valor;
   if (NUMEROS.has(campo)) return registro['unit'] === 'mm' ? `${valor} mm` : valor;
-  if (campo === 'sources') return valor.split('\n').join(' · ');
-  return entidad === 'cota' || valor.length <= 160 ? valor : `${valor.slice(0, 160)}…`;
+  if (campo === 'sources' || CAMPOS_LISTA.has(campo)) return valor.split('\n').join(' · ');
+  if (CAMPOS_REFERENCIA.has(campo)) return nombres[campo]?.[valor] ?? 'Un registro que ya no está en la lista';
+  if (campo === 'kind' && entidad === 'pieza') return textoTipoPieza(valor);
+  return entidad === 'cota' || CAMPOS_LISTA.has(campo) || valor.length <= 160 ? valor : `${valor.slice(0, 160)}…`;
 }
 
 /**
@@ -119,6 +152,7 @@ export function diferencias(
   entidad: EntidadCambio,
   antes: Readonly<Record<string, string>> | null,
   despues: Readonly<Record<string, string>> | null,
+  nombres: Nombres = {},
 ): Cambio[] {
   if (!antes || !despues) return [];
   const salida: Cambio[] = [];
@@ -129,8 +163,8 @@ export function diferencias(
     salida.push({
       campo,
       etiqueta,
-      antes: textoDeCampo(entidad, campo, a, antes),
-      despues: textoDeCampo(entidad, campo, d, despues),
+      antes: textoDeCampo(entidad, campo, a, antes, nombres),
+      despues: textoDeCampo(entidad, campo, d, despues, nombres),
     });
   }
   return salida;
@@ -145,6 +179,14 @@ const ACCIONES: Readonly<Record<string, string>> = {
   'interfaz.editar': 'Editó la interfaz',
   'interfaz.baja': 'Dio de baja la interfaz',
   'interfaz.restaurar': 'Restauró la interfaz',
+  'plataforma.crear': 'Creó la plataforma',
+  'plataforma.editar': 'Editó la plataforma',
+  'plataforma.baja': 'Dio de baja la plataforma',
+  'plataforma.restaurar': 'Restauró la plataforma',
+  'pieza.crear': 'Creó la pieza',
+  'pieza.editar': 'Editó la pieza',
+  'pieza.baja': 'Dio de baja la pieza',
+  'pieza.restaurar': 'Restauró la pieza',
   'cota.crear': 'Creó la cota',
   'cota.editar': 'Editó la cota',
   'cota.pendiente': 'Marcó la cota sin dato',
@@ -155,7 +197,7 @@ export const accionLegible = (accion: string): string =>
 
 /** Entidad auditada → tipo de cambio que sabemos pintar (las demás solo muestran su acción). */
 export const entidadDeCambio = (entidad: string): EntidadCambio | null =>
-  entidad === 'interfaz' || entidad === 'cota' ? entidad : null;
+  entidad === 'interfaz' || entidad === 'cota' || entidad === 'plataforma' || entidad === 'pieza' ? entidad : null;
 
 // --- Conflicto de edición ----------------------------------------------------------------------------------------------------
 
@@ -189,6 +231,7 @@ export function resolverConflicto(
   base: Readonly<Record<string, string>> | null,
   actual: Readonly<Record<string, string>>,
   mio: Readonly<Record<string, string>>,
+  nombres: Nombres = {},
 ): ResolucionConflicto {
   const valores: Record<string, string> = { ...mio };
   const deLaOtraPersona: string[] = [];
@@ -214,8 +257,8 @@ export function resolverConflicto(
     filas.push({
       campo,
       etiqueta,
-      ahora: textoDeCampo(entidad, campo, a, actual),
-      tuyo: textoDeCampo(entidad, campo, t, mio),
+      ahora: textoDeCampo(entidad, campo, a, actual, nombres),
+      tuyo: textoDeCampo(entidad, campo, t, mio, nombres),
     });
   }
   return { valores, filas, deLaOtraPersona };

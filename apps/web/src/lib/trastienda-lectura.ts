@@ -67,8 +67,7 @@ export const ENTIDADES_INFO: Readonly<Record<Entidad, InfoEntidad>> = {
     plural: 'Plataformas',
     singular: 'Plataforma',
     descripcion: 'Bases comunes de réplica (M4A1, AK-74…) con las interfaces que exponen.',
-    edicion: 'solo-cotas',
-    cuando: 'T3b',
+    edicion: 'completa',
   },
   replicas: {
     ruta: 'replicas',
@@ -83,8 +82,7 @@ export const ENTIDADES_INFO: Readonly<Record<Entidad, InfoEntidad>> = {
     plural: 'Piezas',
     singular: 'Pieza',
     descripcion: 'Piezas y accesorios, con su nivel de fidelidad y el estado de publicación de sus modelos.',
-    edicion: 'ninguna',
-    cuando: 'T3b',
+    edicion: 'completa',
   },
   interfaces: {
     ruta: 'interfaces',
@@ -99,7 +97,7 @@ export const ENTIDADES_INFO: Readonly<Record<Entidad, InfoEntidad>> = {
     singular: 'Relación',
     descripcion: 'Qué ofrece, requiere o admite cada plataforma, familia y pieza: la base de la compatibilidad.',
     edicion: 'ninguna',
-    cuando: 'T3b',
+    cuando: 'T3c',
   },
   cotas: {
     ruta: 'cotas',
@@ -396,6 +394,14 @@ export function definicionesFiltros(entidad: Entidad, o: OpcionesFiltros): Defin
       return [
         { nombre: 'familia', etiqueta: 'Familia', opciones: deLista(o.familiasPlataforma) },
         { nombre: 'verificacion', etiqueta: 'Estado de la fuente', opciones: FUENTE_OPC },
+        {
+          nombre: 'baja',
+          etiqueta: 'Dadas de baja',
+          opciones: [
+            { valor: 'si', texto: 'Solo las dadas de baja' },
+            { valor: 'no', texto: 'Sin las dadas de baja' },
+          ],
+        },
         { nombre: 'demo', etiqueta: 'Datos de ejemplo', opciones: SI_NO },
       ];
     case 'replicas':
@@ -413,6 +419,14 @@ export function definicionesFiltros(entidad: Entidad, o: OpcionesFiltros): Defin
         { nombre: 'marca', etiqueta: 'Marca', opciones: deLista(o.marcas) },
         { nombre: 'nivel', etiqueta: 'Nivel de fidelidad', opciones: NIVELES_OPC },
         { nombre: 'publicacion', etiqueta: 'Publicación', opciones: PUBLICACION_OPC },
+        {
+          nombre: 'baja',
+          etiqueta: 'Dadas de baja',
+          opciones: [
+            { valor: 'si', texto: 'Solo las dadas de baja' },
+            { valor: 'no', texto: 'Sin las dadas de baja' },
+          ],
+        },
         { nombre: 'demo', etiqueta: 'Datos de ejemplo', opciones: SI_NO },
       ];
     case 'interfaces':
@@ -433,6 +447,7 @@ export function definicionesFiltros(entidad: Entidad, o: OpcionesFiltros): Defin
       return [
         { nombre: 'tipo', etiqueta: 'Tipo de relación', opciones: deMapa(TIPOS_RELACION, textoTipoRelacion) },
         { nombre: 'interfaz', etiqueta: 'Interfaz', opciones: deLista(o.interfaces) },
+        { nombre: 'plataforma', etiqueta: 'Plataforma', opciones: deLista(o.plataformas) },
       ];
     case 'cotas':
       return [
