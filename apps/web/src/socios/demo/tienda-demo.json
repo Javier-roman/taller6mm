@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "tienda-demo",
+  "name": "Tienda de demostración (ejemplo)",
+  "allowedOrigins": ["http://localhost:4400", "http://127.0.0.1:4400"],
+  "theme": { "surface": "#ffffff", "text": "#111111", "accent": "#0b5cad", "accentText": "#ffffff" },
+  "skus": {},
+  "texts": { "title": "Monta tu réplica (demostración)", "shopLabel": "Ver en la tienda de demostración" }
+}
