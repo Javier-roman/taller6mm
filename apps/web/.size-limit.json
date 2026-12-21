@@ -1,7 +1,12 @@
 [
   {
     "name": "JS de cliente (todas las islas, sin el chunk 3D del nivel A: EscenaA*)",
-    "path": ["dist/client/_astro/*.js", "!dist/client/_astro/EscenaA*.js", "!dist/client/_astro/visor3d*.js"],
+    "path": [
+      "dist/client/_astro/*.js",
+      "!dist/client/_astro/EscenaA*.js",
+      "!dist/client/_astro/visor3d*.js",
+      "!dist/client/_astro/banco.astro_*.js"
+    ],
     "limit": "120 kB",
     "gzip": true
   },
@@ -35,5 +40,17 @@
     "limit": "400 kB",
     "gzip": false,
     "brotli": false
+  },
+  {
+    "name": "Cargador del socio (public/embed/loader.js, ADR-0015: ~2 KB; se sirve tal cual, sin build)",
+    "path": "public/embed/loader.js",
+    "limit": "2 kB",
+    "gzip": true
+  },
+  {
+    "name": "Isla de /embed/banco (solo esa ruta: Zod del contrato + estado; ~37 KB hoy, el grueso es Zod. Pendiente de aligerar con la interfaz final)",
+    "path": "dist/client/_astro/banco.astro_*.js",
+    "limit": "45 kB",
+    "gzip": true
   }
 ]

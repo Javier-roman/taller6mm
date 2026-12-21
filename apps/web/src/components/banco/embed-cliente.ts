@@ -12,10 +12,11 @@ import {
 } from '@taller6mm/compat';
 import type { ConfigEmbebido } from '../../lib/embed-banco';
 
-const $ = <T extends HTMLElement>(id: string): T => {
+// Sin `extends HTMLElement`: los tipos de Workers de la web redefinen `Element` y chocan con el DOM en el genérico.
+const $ = <T = HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
   if (!el) throw new Error(`falta #${id}`);
-  return el as T;
+  return el as unknown as T;
 };
 
 const VEREDICTO: Record<string, string> = {
@@ -119,14 +120,14 @@ async function main(): Promise<void> {
 
   // --- Pintado --------------------------------------------------------------------------------------------------
   const selReplica = $<HTMLSelectElement>('sel-replica');
-  for (const r of snapshot.replicas) selReplica.append(new Option(r.name, r.slug));
+  for (const r of snapshot.replicas) selReplica.appendChild(new Option(r.name, r.slug));
   $('btn-empezar').addEventListener('click', () => {
     if (!selReplica.value) return;
     store.start(snapshot.platform.slug, selReplica.value);
   });
 
   const selPieza = $<HTMLSelectElement>('sel-pieza');
-  for (const p of snapshot.parts) selPieza.append(new Option(p.name, p.slug));
+  for (const p of snapshot.parts) selPieza.appendChild(new Option(p.name, p.slug));
   const nombre = (slug: string) => snapshot.parts.find((p) => p.slug === slug)?.name ?? slug;
 
   const selRanura = $<HTMLSelectElement>('sel-ranura');
@@ -150,7 +151,8 @@ async function main(): Promise<void> {
 
   const li = (texto: string, ...botones: HTMLButtonElement[]) => {
     const el = document.createElement('li');
-    el.append(document.createTextNode(texto), ...botones);
+    el.appendChild(document.createTextNode(texto));
+    for (const b of botones) el.appendChild(b);
     return el;
   };
   const boton = (texto: string, onClick: () => void) => {
