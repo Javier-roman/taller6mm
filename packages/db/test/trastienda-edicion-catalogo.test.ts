@@ -440,7 +440,11 @@ describe('piezas', () => {
     expect(await bajaPieza(escritor(), id, 0)).toMatchObject({ ok: true, version: 1 });
     expect(await enIndice('part', id)).toEqual([]);
     expect(await cargarPieza(core, id, 'local')).toBeNull();
+    // Una pose de baja no se restaura mientras su pieza madre siga de baja (nada apunta a un registro muerto).
+    expect(await restaurarPieza(escritor(), pose, 0)).toMatchObject({ ok: false, motivo: 'estado' });
     expect(await restaurarPieza(escritor(), id, 1)).toMatchObject({ ok: true, version: 2 });
+    expect(await restaurarPieza(escritor(), pose, 0)).toMatchObject({ ok: true });
+    await run('UPDATE parts SET deleted_at = ? WHERE id = ?', '2026-12-02T00:00:00Z', pose);
     expect(await enIndice('part', id)).toHaveLength(1);
     expect((await auditoriaDe('pieza', id)).map((x) => x.accion)).toEqual([
       'pieza.crear',

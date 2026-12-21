@@ -78,7 +78,7 @@ const opciones = (l: readonly { id: string; nombre: string }[]) => l.map((o) => 
   <fieldset class="tt-grupo">
     <legend>Mecanismos y variantes</legend>
     <Campo etiqueta="Mecanismos" name="mechanisms" idControl="campo-mechanisms" multilinea rows={3} defaultValue={v('mechanisms')} error={errores['mechanisms']} ayuda="Uno por línea (AEG, GBBR, HPA…). Hasta 8." />
-    <Campo etiqueta="Variantes" name="variants" idControl="campo-variants" multilinea rows={5} defaultValue={v('variants')} error={errores['variants']} ayuda="Una por línea (M4A1 carbina, M4 CQB-R…). Hasta 40." />
+    <Campo etiqueta="Variantes" name="variants" idControl="campo-variants" multilinea rows={6} defaultValue={v("variants")} error={errores['variants']} ayuda="Una por línea (M4A1 carbina, M4 CQB-R…). Hasta 40." />
     <Selector etiqueta="Pozo de cargador" name="magazine_well_interface_id" idControl="campo-magazine_well_interface_id" marcador="Sin indicar" opciones={opciones(interfaces)} defaultValue={v('magazine_well_interface_id')} error={errores['magazine_well_interface_id']} ayuda="La interfaz del alojamiento del cargador. Solo se ofrecen las vigentes." />
   </fieldset>
   <fieldset class="tt-grupo">

@@ -472,14 +472,24 @@ const CFG_PIEZA: Configuracion<FilaPiezaEdicion> = {
       .join(', '),
 };
 
-const referenciasPieza = (d: { brand_id: string | null; part_family_id: string | null }) => ({
+const referenciasPieza = (d: { brand_id: string | null; part_family_id: string | null; pose_of?: string | null }) => ({
   sql: todosVivos([
     ...(d.brand_id ? [extremoVivo('brand', d.brand_id)] : []),
     ...(d.part_family_id ? [extremoVivo('part_family', d.part_family_id)] : []),
+    // Una pose no puede volver a la vida colgando de una pieza madre que se dio de baja mientras tanto.
+    ...(d.pose_of ? [extremoVivo('part', d.pose_of)] : []),
   ]),
-  comprobar: async (core: AlmacenDatos) =>
-    (await referenciaComoCampo(core, 'brand', d.brand_id, 'brand_id')) ??
-    (await referenciaComoCampo(core, 'part_family', d.part_family_id, 'part_family_id')),
+  comprobar: async (core: AlmacenDatos) => {
+    if (d.pose_of) {
+      const madre = await comprobarExtremos(core, [{ tipo: 'part', id: d.pose_of }]);
+      if (madre)
+        return fallo('estado', `No se puede restaurar: ${madre.mensaje} Restaura primero la pieza de la que es pose.`);
+    }
+    return (
+      (await referenciaComoCampo(core, 'brand', d.brand_id, 'brand_id')) ??
+      (await referenciaComoCampo(core, 'part_family', d.part_family_id, 'part_family_id'))
+    );
+  },
 });
 
 export async function crearPieza(e: Escritor, d: DatosPiezaAlta): Promise<Resultado> {

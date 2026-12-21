@@ -97,7 +97,7 @@ export const ENTIDADES_INFO: Readonly<Record<Entidad, InfoEntidad>> = {
     singular: 'Relación',
     descripcion: 'Qué ofrece, requiere o admite cada plataforma, familia y pieza: la base de la compatibilidad.',
     edicion: 'ninguna',
-    cuando: 'T3c',
+    cuando: 'una próxima versión',
   },
   cotas: {
     ruta: 'cotas',

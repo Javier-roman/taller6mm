@@ -46,7 +46,7 @@ export function slugDe(texto: string, separador: '-' | '_' = '-'): string {
 /** Texto del usuario: NFC, saltos de línea unificados y sin espacios en los extremos. */
 export const limpiarTexto = (v: string): string => v.normalize('NFC').replace(/\r\n?/g, '\n').trim();
 // \p{C} = control, formato, sustitutos, uso privado y sin asignar. En campos de varias líneas se admite el salto de línea.
-const PROHIBIDO_UNA_LINEA = /\p{C}/u;
+const PROHIBIDO_UNA_LINEA = /[\p{C}\p{Zl}\p{Zp}]/u;
 const PROHIBIDO_VARIAS = /[^\P{C}\n]/u;
 
 /** Fecha de calendario real (no «2026-02-31») y no posterior a `hoy` (AAAA-MM-DD, UTC). */

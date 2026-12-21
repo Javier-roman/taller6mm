@@ -327,6 +327,7 @@ describe('piezas (T3b)', () => {
     expect(validarPieza({ ...ok, name: '' }).ok).toBe(false);
     expect(validarPieza({ ...ok, name: 'x'.repeat(121) }).ok).toBe(false);
     expect(validarPieza({ ...ok, display_name: 'a\u202eb' }).ok).toBe(false);
+    expect(validarPieza({ ...ok, display_name: 'a\u2028b' }).ok).toBe(false);
     expect(validarPieza({ ...ok, brand_id: "x' OR 1=1" }).ok).toBe(false);
   });
   test('alta: identificador generado', () => {

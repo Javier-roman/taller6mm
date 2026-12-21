@@ -273,7 +273,7 @@ const edicionEntidad = entidad === 'cotas' ? (sujetoEditableCota ? 'completa' : 
                           {bloqueos.map((b, n) => (
                             <>{n > 0 && (n === bloqueos.length - 1 ? ' y ' : ', ')}{b.texto} (<a href={b.href}>{b.enlace}</a>)</>
                           ))}
-                          . Quita primero eso.
+                          . Las relaciones aún no se pueden editar desde aquí: de momento solo se consultan.
                         </>
                       )}
                     </p>
