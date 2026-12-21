@@ -18,7 +18,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     const limite = ent.limitadorRitmo?.(nombre) ?? limiteDeRuta(url.pathname);
     if (!limite) return next();
     const secreto = secretoDeRitmo(ent.RITMO_SECRET);
-    const frenada = await frenarSiProcede(request, limite, secreto, Date.now(), ent.cabeceraIpCliente);
+    const frenada = await frenarSiProcede(request, limite, secreto, Date.now(), ent.cabeceraIpCliente, nombre);
     if (frenada) return frenada;
   }
   return next();

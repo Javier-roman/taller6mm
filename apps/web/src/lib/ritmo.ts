@@ -113,6 +113,7 @@ export type NombreLimite =
   | 'busqueda'
   | 'fichas'
   | 'sitemap'
+  | 'activos'
   | 'trastienda-login'
   | 'trastienda-cuenta'
   | 'trastienda-denegaciones'
@@ -123,6 +124,9 @@ export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   busqueda: { limite: 60, duracionMs: 60_000 },
   fichas: { limite: 120, duracionMs: 60_000 },
   sitemap: { limite: 10, duracionMs: 60_000 },
+  // Assets públicos (vistas de La Armería y modelos de réplica), contra la descarga en bloque de la biblioteca. Una persona carga
+  // unas decenas por visita (y con caché inmutable, una sola vez); 240 por minuto deja holgura y un rastreador tarda horas.
+  activos: { limite: 240, duracionMs: 60_000 },
   // Trastienda: 10 intentos de inicio de sesión por IP (y por correo) cada 15 minutos; las denegaciones solo se auditan hasta 30 por IP
   // y 15 minutos, para que nadie llene `audit_log` desde fuera.
   'trastienda-login': { limite: 10, duracionMs: 15 * 60_000 },
@@ -142,6 +146,7 @@ const EN_MEMORIA: Readonly<Record<NombreLimite, LimiteDeRitmo>> = {
   busqueda: limiteBusqueda,
   fichas: limiteFichas,
   sitemap: limiteSitemap,
+  activos: new LimiteDeRitmo(VENTANAS.activos),
   'trastienda-login': new LimiteDeRitmo(VENTANAS['trastienda-login']),
   'trastienda-cuenta': new LimiteDeRitmo(VENTANAS['trastienda-cuenta']),
   'trastienda-denegaciones': new LimiteDeRitmo(VENTANAS['trastienda-denegaciones']),
@@ -168,6 +173,30 @@ export function limiteDeRuta(pathname: string): LimiteDeRitmo | null {
   return nombre && EN_MEMORIA[nombre];
 }
 
+/**
+ * Límites que FALLAN CERRADO (protección contra extracción, docs/08 §6.4): si el almacén del contador no responde, se
+ * rechaza con 503 en vez de dejar pasar. Quien raspa el catálogo no debe poder esquivar el freno rompiéndolo. El resto
+ * (sitemap, Trastienda) mantiene su política propia.
+ */
+export const FALLA_CERRADO: ReadonlySet<NombreLimite> = new Set<NombreLimite>(['busqueda', 'fichas', 'activos']);
+
+/**
+ * Contador de peticiones frenadas, sin datos personales: una línea JSON por cliente, límite y día (la clave ya es el HMAC con
+ * sal diaria, nunca la IP). Acotado para que un ataque no llene el log ni la memoria.
+ */
+const frenadasYaAvisadas = new Set<string>();
+const MAX_AVISOS = 1000;
+
+function avisarFrenada(nombre: NombreLimite | undefined, clave: string, usos: number): void {
+  const id = `${nombre ?? 'ritmo'}|${clave}`;
+  if (frenadasYaAvisadas.has(id)) return;
+  if (frenadasYaAvisadas.size >= MAX_AVISOS) frenadasYaAvisadas.clear();
+  frenadasYaAvisadas.add(id);
+  console.warn(
+    JSON.stringify({ evento: 'ritmo_excedido', limite: nombre ?? 'ritmo', cliente: clave, limiteVentana: usos }),
+  );
+}
+
 /** Respuesta 429 si el cliente se pasó del límite; `null` si puede seguir. Sin datos personales en el cuerpo. */
 export async function frenarSiProcede(
   request: Request,
@@ -175,16 +204,25 @@ export async function frenarSiProcede(
   secreto: string,
   ahora = Date.now(),
   cabeceraIp: string = CABECERA_IP_CLOUDFLARE,
+  /** Nombre del límite: lo usa el log de frenadas y decide si falla cerrado (`FALLA_CERRADO`). */
+  nombre?: NombreLimite,
 ): Promise<Response | null> {
   let v: Veredicto;
+  let clave = 'anon';
   try {
-    v = await limite.comprobar(await claveDeCliente(request, secreto, ahora, cabeceraIp), ahora);
+    clave = await claveDeCliente(request, secreto, ahora, cabeceraIp);
+    v = await limite.comprobar(clave, ahora);
   } catch (error) {
-    // Falla abierto: que el almacén del límite (p. ej. un disco lleno) no tire la web. Sin IP ni clave en el log.
     console.error('ritmo: no se pudo comprobar el límite', error instanceof Error ? error.name : typeof error);
-    return null;
+    // Falla abierto salvo en los límites contra extracción: ahí, 503 (sin IP ni clave en el log).
+    if (!nombre || !FALLA_CERRADO.has(nombre)) return null;
+    return new Response('Servicio no disponible un momento. Vuelve a intentarlo en unos segundos.', {
+      status: 503,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '30', 'cache-control': 'no-store' },
+    });
   }
   if (v.permitido) return null;
+  avisarFrenada(nombre, clave, nombre ? VENTANAS[nombre].limite : 0);
   return new Response('Demasiadas consultas seguidas. Espera un momento y vuelve a intentarlo.', {
     status: 429,
     headers: {

@@ -148,4 +148,45 @@ describe('límite de ritmo detrás de la interfaz (M3a)', () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain('203.0.113.9');
     log.mockRestore();
   });
+
+  test('los límites contra extracción FALLAN CERRADO: 503 con Retry-After, sin IP en el log', async () => {
+    const roto = {
+      comprobar() {
+        throw new Error('disco lleno 203.0.113.9');
+      },
+    };
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const nombre of ['busqueda', 'fichas', 'activos'] as const) {
+      const r = await frenarSiProcede(peticion, roto, 's', 0, undefined, nombre);
+      expect(r?.status, nombre).toBe(503);
+      expect(r?.headers.get('retry-after')).toBe('30');
+      expect(r?.headers.get('cache-control')).toBe('no-store');
+    }
+    expect(JSON.stringify(log.mock.calls)).not.toContain('203.0.113.9');
+    log.mockRestore();
+  });
+
+  test('límite `activos`: 240 por minuto y cliente; el 241 recibe 429', async () => {
+    expect(VENTANAS.activos).toEqual({ limite: 240, duracionMs: 60_000 });
+    const l = new LimiteDeRitmo(VENTANAS.activos);
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    for (let i = 0; i < 240; i++) expect(await frenarSiProcede(peticion, l, 's', i, undefined, 'activos')).toBeNull();
+    const r = await frenarSiProcede(peticion, l, 's', 300, undefined, 'activos');
+    expect(r?.status).toBe(429);
+    expect(r?.headers.get('cache-control')).toBe('no-store');
+    aviso.mockRestore();
+  });
+
+  test('cada cliente frenado deja UNA línea de log, sin IP, con el hash rotado', async () => {
+    const l = new LimiteDeRitmo({ limite: 1, duracionMs: 60_000 });
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const otra = new Request('https://x.test/', { headers: { 'cf-connecting-ip': '198.51.100.77' } });
+    for (let i = 0; i < 5; i++) await frenarSiProcede(otra, l, 'sal', 10_000 + i, undefined, 'fichas');
+    expect(aviso).toHaveBeenCalledTimes(1);
+    const linea = String(aviso.mock.calls[0]?.[0]);
+    expect(linea).not.toContain('198.51.100.77');
+    expect(JSON.parse(linea)).toMatchObject({ evento: 'ritmo_excedido', limite: 'fichas' });
+    expect(JSON.parse(linea).cliente).toMatch(/^[0-9a-f]{16}$/);
+    aviso.mockRestore();
+  });
 });

@@ -40,6 +40,26 @@ describe('cabeceras de seguridad (docs/08 §6.2)', () => {
     expect(baseHeaders('local')['x-robots-tag']).toBe('noindex, nofollow');
   });
 
+  test('reserva de derechos TDM en todas las respuestas; tdm-policy solo con origen público', () => {
+    expect(baseHeaders('production')['tdm-reservation']).toBe('1');
+    expect(baseHeaders('preview')['tdm-reservation']).toBe('1');
+    expect(baseHeaders('production')['tdm-policy']).toBeUndefined();
+    expect(baseHeaders('production', { origen: 'https://x.test' })['tdm-policy']).toBe(
+      'https://x.test/.well-known/tdm-policy.json',
+    );
+  });
+
+  test('noai, noimageai solo en los assets: las fichas indexables no cambian', () => {
+    expect(baseHeaders('production', { pathname: '/assets/replicas/a/b/c.webp' })['x-robots-tag']).toBe(
+      'noai, noimageai',
+    );
+    expect(baseHeaders('preview', { pathname: '/assets/armeria/a/b.webp' })['x-robots-tag']).toBe(
+      'noindex, nofollow, noai, noimageai',
+    );
+    expect(baseHeaders('production', { pathname: '/replicas/m4' })['x-robots-tag']).toBeUndefined();
+    expect(baseHeaders('production', { pathname: '/' })['x-robots-tag']).toBeUndefined();
+  });
+
   test('Permissions-Policy mínima: solo los sensores de movimiento para el propio sitio', () => {
     const policy = baseHeaders('production')['permissions-policy'] ?? '';
     const allowed = policy.split(', ').filter((p) => !p.endsWith('=()'));

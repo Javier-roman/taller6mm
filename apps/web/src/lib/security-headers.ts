@@ -30,8 +30,18 @@ export const NON_HTML_CSP = `default-src 'none'; ${HEADER_ONLY_CSP}`;
 
 export type Environment = 'local' | 'preview' | 'production' | (string & {});
 
+/** Lo que el Worker o el servidor Node saben de la petición y no está en el entorno: ruta y origen público configurado. */
+export interface ContextoRespuesta {
+  readonly pathname?: string;
+  /** Origen público (`https://…`) ya validado; sin él no se emite `tdm-policy` (necesita URL absoluta). */
+  readonly origen?: string;
+}
+
+/** Ruta de los assets servidos desde el almacén de objetos (vistas de La Armería y modelos de réplica). */
+export const esRutaDeActivo = (pathname: string | undefined): boolean => !!pathname?.startsWith('/assets/');
+
 /** Cabeceras comunes a todas las respuestas (sin la CSP de Astro). */
-export function baseHeaders(environment: Environment): Record<string, string> {
+export function baseHeaders(environment: Environment, contexto: ContextoRespuesta = {}): Record<string, string> {
   const headers: Record<string, string> = {
     // Dos años; `preload` cuando el dominio definitivo esté listo (docs/08 §6.2).
     'strict-transport-security': 'max-age=63072000; includeSubDomains',
@@ -43,15 +53,26 @@ export function baseHeaders(environment: Environment): Record<string, string> {
     'cross-origin-opener-policy': 'same-origin',
     'cross-origin-resource-policy': 'same-origin',
     'x-frame-options': 'DENY',
+    // Reserva de derechos de minería de textos y datos (TDMRep, W3C; art. 4 de la Directiva (UE) 2019/790): todo el sitio.
+    'tdm-reservation': '1',
   };
-  // Las previews y el entorno local nunca se indexan; producción sí.
-  if (environment !== 'production') headers['x-robots-tag'] = 'noindex, nofollow';
+  if (contexto.origen) headers['tdm-policy'] = `${contexto.origen}${RUTA_POLITICA_TDM}`;
+  // Las previews y el entorno local nunca se indexan; producción sí. `noai, noimageai` (convención de facto, no
+  // estándar; la respetan algunos rastreadores de imágenes y de IA) solo en los assets, no en las fichas: no toca el SEO.
+  const directivas = [
+    ...(environment !== 'production' ? ['noindex', 'nofollow'] : []),
+    ...(esRutaDeActivo(contexto.pathname) ? ['noai', 'noimageai'] : []),
+  ];
+  if (directivas.length > 0) headers['x-robots-tag'] = directivas.join(', ');
   return headers;
 }
 
+/** Documento de política TDM (JSON-LD ODRL del perfil TDMRep): `public/.well-known/tdm-policy.json`. */
+export const RUTA_POLITICA_TDM = '/.well-known/tdm-policy.json';
+
 /** Cabeceras de los estáticos (`_headers`): las comunes más `frame-ancestors`. */
-export function staticHeaders(environment: Environment): Record<string, string> {
-  return { ...baseHeaders(environment), 'content-security-policy': HEADER_ONLY_CSP };
+export function staticHeaders(environment: Environment, contexto: ContextoRespuesta = {}): Record<string, string> {
+  return { ...baseHeaders(environment, contexto), 'content-security-policy': HEADER_ONLY_CSP };
 }
 
 const isHtml = (contentType: string | null) => /^\s*text\/html\b/i.test(contentType ?? '');
@@ -70,7 +91,11 @@ export function mergeCsp(existing: string | null, contentType: string | null = n
 }
 
 /** Aplica todas las cabeceras a una respuesta del Worker (las cabeceras deben ser mutables). */
-export function applySecurityHeaders(headers: Headers, environment: Environment): void {
-  for (const [name, value] of Object.entries(baseHeaders(environment))) headers.set(name, value);
+export function applySecurityHeaders(
+  headers: Headers,
+  environment: Environment,
+  contexto: ContextoRespuesta = {},
+): void {
+  for (const [name, value] of Object.entries(baseHeaders(environment, contexto))) headers.set(name, value);
   headers.set('content-security-policy', mergeCsp(headers.get('content-security-policy'), headers.get('content-type')));
 }

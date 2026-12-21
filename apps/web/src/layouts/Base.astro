@@ -25,6 +25,8 @@ const { title, description, canonical, noindex = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{`${title} · ${BRAND.name}`}</title>
     <meta name="description" content={description} />
+    <!-- Reserva de derechos de minería de textos y datos (TDMRep, art. 4 Directiva (UE) 2019/790): ver /condiciones. -->
+    <meta name="tdm-reservation" content="1" />
     {canonical && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content={colors['negro-pavonado']} />

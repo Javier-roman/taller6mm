@@ -1,0 +1,44 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`robots.txt: protección contra extracción > instantánea de robots.txt en producción 1`] = `
+"# Reserva de derechos de minería de textos y datos (art. 4 Directiva (UE) 2019/790): ver /condiciones
+# y /.well-known/tdmrep.json. Los buscadores clásicos están permitidos; la IA generativa, no.
+User-agent: *
+Content-Signal: search=yes, ai-input=no, ai-train=no
+Allow: /
+Disallow: /api/
+Disallow: /buscar
+Disallow: /estado
+Disallow: /trastienda
+Disallow: /embed/
+
+# Agentes de IA (entrenamiento, índices y asistentes): lista y motivo en src/lib/agentes-ia.ts.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: Diffbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: Timpibot
+User-agent: img2dataset
+Disallow: /
+
+Sitemap: https://x.test/sitemap.xml
+"
+`;
