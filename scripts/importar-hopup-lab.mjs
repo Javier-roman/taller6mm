@@ -557,7 +557,6 @@ async function main() {
       throw new Error('robots.txt prohíbe el rastreo: el importador se detiene.');
     }
     await cliente.obtener('/sitemap.xml');
-    await cliente.obtener('/');
     const bruto = await cliente.obtener('/parts/catalog.json');
     if (!bruto) throw new Error('catalog.json no existe en el origen.');
     const catalogo = esquemas.catalogo.parse(JSON.parse(bruto.toString('utf8')));
@@ -607,6 +606,7 @@ async function main() {
         enlace_atribucion: CREDITO_URL,
         nivel_fidelidad: 'T0',
         estado: 'interno',
+        license_status: 'ceded',
       });
     }
 

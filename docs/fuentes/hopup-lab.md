@@ -3,7 +3,9 @@
 Fuente: <https://hopup-lab.app/> (Hopup-Lab, de Vojtěch Žáček). Es una web gratuita y no comercial de un particular (planificador de builds de airsoft). **No es una tienda**: no entra en el rastreo de `docs/04`. Importado el 21-12-2026.
 
 ## Permiso y condiciones
-El autor respondió por escrito (correo del 23-12-2026 según Javi, que lo confirmó desde el contacto público de la web; el mensaje queda guardado por Javi, no en el repo) y autoriza:
+El autor respondió por escrito (Javi confirmó que la respuesta llegó desde el contacto público de la web; el mensaje queda guardado por Javi, no en el repo) y autoriza:
+
+**Pendiente**: Javi debe archivar el correo original (con cabeceras y fecha) fuera del repo y anotar aquí solo su ubicación privada y su huella SHA-256; la fecha exacta del permiso debe ser anterior a toda publicación.
 
 1. las **ilustraciones de piezas**;
 2. los **datos de la biblioteca** (nombres, categorías, dimensiones y compatibilidades);
@@ -25,7 +27,7 @@ Lo que dice la propia web («About & privacy»): las ilustraciones son «nuestro
 ## Cómo sirve sus datos la app (solo lo que el navegador pide al abrirla)
 - `robots.txt`: `User-agent: *` / `Allow: /` y `Sitemap: https://hopup-lab.app/sitemap.xml`. Sin `Content-Signal`.
 - `sitemap.xml`: 27 URL (portada y una página por familia: `/ak/`, `/ar-15/`, `/glock/`, `/hi-capa/`...). Son páginas de la SPA; no contienen los datos.
-- Portada: HTML de una aplicación Vite + React, que carga `/assets/index-<hash>.js` (hoy `index-BjVnUqx_.js`, 467 KB) y pre-carga las miniaturas de las réplicas.
+- Portada (solo inspeccionada, no se guarda): HTML de una aplicación Vite + React, que carga `/assets/index-<hash>.js` (hoy `index-BjVnUqx_.js`, 467 KB) y pre-carga las miniaturas de las réplicas.
 - El paquete JS (solo se leyó, no se descompiló ni se modificó) llama a **`/parts/catalog.json`** (`fetch(...,{cache:'no-cache'})`, `Access-Control-Allow-Origin: *`, con `ETag`). Es el catálogo completo y público: 1,26 MB, `version: 1`.
 - Las ilustraciones son archivos estáticos **SVG** en `/parts/<ruta>--<acabado>.svg` y miniaturas WebP en `/parts/thumbs/...?v=<hash>` (el hash cambia cuando cambia la miniatura; sirve de versión).
 - No hay API, ni login, ni protección que saltarse. Nada que descompilar: el contrato del catálogo es lo que la app descarga abiertamente.
@@ -79,3 +81,11 @@ Cada modelo lleva `emparejado_plataforma` con la plataforma, una **puntuación**
 - Las fotos de referencia (`ref.jpg`) y las URL de tiendas de `source`: son de terceros.
 - Ninguna compatibilidad técnica, ni anclajes, ni medidas verificadas: la fuente no los tiene.
 - El código, el diseño y los textos de la web: el permiso cubre ilustraciones, datos de la biblioteca y lista de modelos.
+
+## Riesgos y condiciones de publicación
+- **Obra derivada**: el autor declara que sus dibujos están trazados sobre fotos de referencia de tiendas de terceros (comentario en cada SVG y campo `source`). Pueden ser obra derivada de esas fotos. Antes de pasar de `interno` a `preview` o `publico` hace falta la revisión de procedencia de Javi y la consulta de propiedad intelectual de docs/05 §5.
+- **Repositorio público**: el permiso cubre usar el material en la web y el configurador, no redistribuir la biblioteca. Por eso el staging (`catalogo/hopup-lab/`, salvo el informe de recuentos) y el manifiesto NO se versionan: se regeneran con `node scripts/importar-hopup-lab.mjs --offline` desde la caché local. Una primera versión de esos archivos llegó a subirse a la rama remota (commit bb8ae02): hay que borrar esa rama o aclararlo con el autor.
+- **license_status**: se anota `ceded` (cedido por un particular) en cada archivo del manifiesto; falta añadir `cedido_autor` a la tabla de docs/05 §5 y ampliar la definición de T0 («ilustración cedida») en docs/05 §2 y el ADR-0011.
+- `is_demo: true` se mantiene por encargo (datos de staging que no deben llegar a producción sin revisión); las dimensiones se mapearán en B1 a `status: cited` con esta fuente.
+- Marcas: revisar a ojo los SVG con `marca_origen` (Magpul, Aimpoint, EOTech, Trijicon, KAC, SureFire) antes de publicar.
+- Copias de la app (JS y HTML) usadas solo para la inspección: borradas; el permiso no las cubre.

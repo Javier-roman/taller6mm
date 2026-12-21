@@ -15,4 +15,6 @@ Material de terceros usado en Taller6mm con permiso. Cada entrada dice qué se u
 2. Si algún día se cargó en bases de datos: borrar las filas con `source = 'hopup-lab'` (los ids empiezan por `hopup-lab:`) en local, `preview` y `production`, y los objetos de R2 listados en el manifiesto (o con el prefijo `hopup-lab/`), con permiso expreso de Javi para lo remoto.
 3. Quitar de la interfaz el crédito y cualquier referencia a sus ilustraciones; invalidar cachés de la CDN.
 4. Quitar las referencias en `docs/` (esta entrada, `docs/fuentes/hopup-lab.md`) y anotar la retirada con su fecha en el `CHANGELOG`.
-5. Avisar por escrito al autor cuando esté hecho.
+5. Borrar la rama y el PR remotos que contuvieran el material (el historial de git conserva lo ya publicado: pedir a Javi borrar la rama) y las copias locales del índice de caché.
+6. Registrar la retirada con su fecha aquí o en el `CHANGELOG`, sin depender de borrar este archivo.
+7. Avisar por escrito al autor cuando esté hecho.
