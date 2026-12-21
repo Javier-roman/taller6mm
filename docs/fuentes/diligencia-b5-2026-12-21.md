@@ -5,9 +5,9 @@ Lecturas puntuales de fichas de fabricante para la semilla M4/AR (`catalogo/semi
 ## Leídas
 | Dominio | robots.txt y Content-Signal | Qué se leyó |
 |---|---|---|
-| tokyo-marui.co.jp | 404: sin restricciones; sin Content-Signal | 5 fichas de réplicas, 4 fichas de opciones y 3 listados de opciones |
-| aps-concept.com | Devuelve la portada (no hay robots.txt); sin Content-Signal | 6 listados de categoría y 60 fichas |
-| holosun.com | Sin Disallow ni Content-Signal | sitemap y 12 fichas |
+| tokyo-marui.co.jp | 404: sin restricciones; sin Content-Signal | 5 fichas de réplicas, 4 fichas de opciones, 3 listados de opciones y el PDF de compatibilidad |
+| aps-concept.com | Devuelve la portada (no hay robots.txt); sin Content-Signal | 6 listados de categoría y 67 fichas de producto (unas 55 se usan) |
+| holosun.com | Sin Disallow ni Content-Signal | sitemap y 13 fichas (12 usadas) |
 
 ## Descartadas
 | Fuente | Motivo |
@@ -22,7 +22,7 @@ Lecturas puntuales de fichas de fabricante para la semilla M4/AR (`catalogo/semi
 | tokyo-marui.co.jp/pdf/p_pdf2.pdf | Tabla de compatibilidad: sus símbolos no se extraen como texto. Pendiente de lectura humana. |
 | holosun.com/products/hs403b | 404 (ya constaba). |
 
-Una petición de más, sin consecuencia: `holosun.com/products/hs403b` (404 conocido) y una ficha de APS de prueba (`product_id=3`).
+Peticiones sobrantes, sin consecuencia: `holosun.com/products/hs403b` (404 ya conocido), una ficha de APS de prueba (`product_id=3`) y el `sitemap.xml` de angrygun.com (una sola petición, sin usar sus datos).
 
 ## Pendiente
 - Leer las condiciones de uso de Tokyo Marui, APS y Holosun antes de producción (siguen sin leerse).
