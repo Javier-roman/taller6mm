@@ -9,6 +9,7 @@ export default defineConfig({
   test: {
     include: [
       'test/consultas.test.ts',
+      'test/banco.test.ts',
       'test/trastienda.test.ts',
       'test/trastienda-lectura.test.ts',
       'test/trastienda-edicion.test.ts',

@@ -519,6 +519,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@taller6mm/compat':
+        specifier: workspace:*
+        version: link:../compat
       '@taller6mm/domain':
         specifier: workspace:*
         version: link:../domain
