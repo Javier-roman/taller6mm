@@ -146,7 +146,7 @@ Todo son datos de ejemplo (`is_demo`). Detalle y recuentos en el PR `fix/semilla
 | B1 | Quitada la rosca 14 mm CCW de 11 plataformas que no la llevan de serie (5 revólveres, 5 de cerrojo o palanca y `hpa-conversion`) |
 | I1 | Quitada de 31 plataformas donde depende del modelo; queda como «Propuesta» en `interfaces_notas` (no se siembra: la nota solo viaja con una relación existente). Vuelve por réplica, con ficha de fabricante |
 | I2 | Las 30 relaciones razonables se mantienen con el chip «Relación sin fuente»; las 24 con GBBR (sin contar `mws`) llevan «AEG; en GBBR, según modelo». `mws` cita la ficha oficial TM 409 en su nota |
-| I3 | Fuera la rosca del cuerpo superior AR; cinco familias de rosca dejan de aplicar a «todo» y listan 13 familias de plataforma (el granularidad es de familia, no de plataforma: sin migración no se puede afinar más) |
+| I3 | Fuera la rosca del cuerpo superior AR; cinco familias de rosca dejan de aplicar a «todo» y listan 13 familias de plataforma (la granularidad es de familia, no de plataforma: sin migración no se puede afinar más) |
 | I4 | Cada cota de la semilla M4 declara `estado` (`verified`/`cited`); `verified` exige el dominio oficial de la marca y confianza alta (Zod + test) |
 | I5 | Holosun: los ejes sin etiqueta en la ficha (cuerpo y ventana) quedan desconocidos con la cifra publicada en la nota; el resto, citada/media |
 | P1–P3 | Cotas MWS con ficha oficial; «marcaje» → «zona de calcomanía (sin marcajes de marca)»; fabricantes partidos de `m4a1` y `mws` arreglados |
