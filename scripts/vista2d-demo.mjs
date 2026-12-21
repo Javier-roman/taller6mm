@@ -58,7 +58,7 @@ try {
         '--force-device-scale-factor=0.75',
         '--no-first-run',
         `--user-data-dir=${join(perfil, 'perfil')}`,
-        `--window-size=900,${Math.ceil(alto * 0.75)}`,
+        `--window-size=1200,${Math.ceil(alto)}`,
         `--screenshot=${png}`,
         pathToFileURL(html).href,
       ],
