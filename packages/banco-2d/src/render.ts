@@ -344,7 +344,7 @@ function marcador(p: string, pz: Pieza, otros: readonly Caja[]): string {
 function ilustracion(pz: Pieza): string {
   const { x, y, w, h } = pz.caja;
   const vb = pz.viewBox ?? [0, 0, 100, 100];
-  return `<svg x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden">${pz.markup ?? ''}</svg>`;
+  return `<svg x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" overflow="hidden" role="presentation">${pz.markup ?? ''}</svg>`;
 }
 
 function solapan(a: Caja, b: Caja): boolean {
