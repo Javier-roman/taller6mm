@@ -24,5 +24,11 @@ export default defineConfig(async () => ({
       },
     }),
   ],
-  test: { include: ['test/**/*.test.ts'] },
+  test: {
+    include: ['test/**/*.test.ts'],
+    // Cada archivo aplica las migraciones y la semilla del catálogo en su propio D1 en memoria (miles de sentencias). En local tarda
+    // 1-3 s, pero en el CI de Windows con la máquina cargada superó los 10 s por defecto («Hook timed out»): no es un fallo de lógica.
+    hookTimeout: 60_000,
+    testTimeout: 60_000,
+  },
 }));
