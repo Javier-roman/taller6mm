@@ -1,0 +1,54 @@
+{
+  "id": "m4-c4",
+  "casos": "M4-C4",
+  "titulo": "Culata Tele Shark de APS sobre la Next Gen",
+  "spec": {
+    "parts": [
+      {
+        "slug": "aps-tele-shark-stock-cheek-support",
+        "name": "APS Tele Shark Stock con apoyo de mejilla"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "aps-tele-shark-stock-cheek-support",
+        "target": "replica",
+        "slug": "tokyo-marui-m4a1-carbine-next-gen",
+        "verdict": "requiere_modificacion",
+        "reason": "Trae su propio tubo metálico: sustituye al tubo de la réplica.",
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=168",
+        "conf": "low",
+        "slotKey": "stock"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-carbine-next-gen",
+        "name": "Tokyo Marui M4A1 Carbine Next Gen"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-carbine-next-gen"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "stock",
+      "part": "aps-tele-shark-stock-cheek-support"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "requiere_modificacion",
+      "confidence": "low",
+      "sourceIncludes": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=168"
+    }
+  ],
+  "evidencia": "Trae su propio tubo metálico (APS 168): sustituye al tubo de la réplica.",
+  "nota": "APS no cita Tokyo Marui: confianza baja."
+}
