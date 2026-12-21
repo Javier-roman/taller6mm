@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { crearConsumidor } from '../src/nucleo/consumidor.ts';
-import { colaDePrueba, dormirFalso, registroMudo } from './ayudas.ts';
+import { colaDePrueba, dormirFalso, esperarHasta, registroMudo } from './ayudas.ts';
 
 const opciones = async (maxIntentos = 3) => {
   const t = await colaDePrueba(maxIntentos);
@@ -116,7 +116,7 @@ describe('consumidor de la cola', () => {
     });
     await o.cola.enviar({ n: 1 });
     await c.procesarLote();
-    await new Promise((r) => setTimeout(r, 25));
+    await esperarHasta(() => abortado && o.registro.eventos.some((e) => e.msg === 'mensaje_fallido'));
     expect(abortado).toBe(true);
     expect(
       o.registro.eventos.some((e) => e.msg === 'mensaje_fallido' && String(e.extra?.['error']).includes('plazo')),
@@ -137,7 +137,8 @@ describe('consumidor de la cola', () => {
   test('cierre ordenado: detener espera a que acabe el lote en curso y no pide más', async () => {
     const o = await opciones();
     const hechos: number[] = [];
-    let soltar: () => void = () => {};
+    const noop = () => {};
+    let soltar: () => void = noop;
     const c = crearConsumidor({
       ...o,
       concurrencia: 1,
@@ -151,7 +152,7 @@ describe('consumidor de la cola', () => {
     });
     await o.cola.enviarLote([{ n: 1 }, { n: 2 }, { n: 3 }]);
     c.iniciar();
-    await new Promise((r) => setTimeout(r, 30)); // el mensaje 1 está en curso
+    await esperarHasta(() => soltar !== noop); // el mensaje 1 está en curso
     const cierre = c.detener();
     await new Promise((r) => setTimeout(r, 20));
     expect(hechos).toEqual([]); // sigue esperando al lote
