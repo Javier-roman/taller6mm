@@ -5,8 +5,8 @@ Lecturas puntuales de fichas de fabricante para `catalogo/semilla-tanda3-mp5-g36
 ## Leídas
 | Dominio | robots.txt y Content-Signal | Qué se leyó |
 |---|---|---|
-| `www.tokyo-marui.co.jp` | `/robots.txt` responde 404: sin reglas ni `Content-Signal` | 3 listados de serie (Next Generation, Standard, gas) y 2 de blowback, 17 fichas de réplica (8 Next Generation y 9 Standard), 13 selectores de opciones por modelo (`option/index.html?productid=…`) y 15 fichas de opción |
-| `www.lctairsoft.com` | `/robots.txt` responde 404: sin reglas ni `Content-Signal` | índice de productos, 2 listados (series TP5 AEG y EBB, y 4 de accesorios), 2 fichas de réplica TP5 y la ficha del cargador TP001 |
+| `www.tokyo-marui.co.jp` | `/robots.txt` responde 404: sin reglas ni `Content-Signal` | listados de serie (Next Generation, Standard, gas, opciones) y 2 de blowback, 17 fichas de réplica (8 Next Generation y 9 Standard), 13 selectores de opciones por modelo (`option/index.html?productid=…`) y 14 fichas de opción |
+| `www.lctairsoft.com` | `/robots.txt` responde 404: sin reglas ni `Content-Signal` | índice de productos, 6 listados (series TP5 AEG y EBB, y 4 de accesorios), 2 fichas de réplica TP5 y la ficha del cargador TP001 |
 
 ## Descartadas
 | Fuente | Motivo |

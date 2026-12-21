@@ -7,7 +7,7 @@ Contenido del Banco v1 para las plataformas MP5, G36 y SCAR según el umbral del
 |---|---|
 | `catalogo/semilla-tanda3-mp5-g36-scar.json` | 19 réplicas, 15 accesorios, 2 interfaces propuestas, 2 familias nuevas y las fuentes descartadas. Se carga junto a la semilla M4 (`packages/db/src/seed/tanda3.ts` y `build.ts`). |
 | `catalogo/compat-tanda3-candidatos.json` | Opciones que Tokyo Marui lista por modelo, 8 adaptadores o monturas con fuente y 5 hechos de réplica. Datos candidatos para B1: no se siembra. |
-| `catalogo/compat-tanda3-casos.md` | 40 casos de veredicto con su evidencia. |
+| `catalogo/compat-tanda3-casos.md` | 36 casos de veredicto con su evidencia. |
 | `docs/fuentes/diligencia-b5-tanda3-2026-12-21.md` | Dominios leídos, descartados y por qué. |
 
 ## Umbral del ADR-0016
@@ -16,7 +16,7 @@ Contenido del Banco v1 para las plataformas MP5, G36 y SCAR según el umbral del
 | Réplicas | ≥ 8 por plataforma | **MP5: 13** (11 Tokyo Marui y 2 LCT, repartidas en `mp5`, `mp5k`, `mp5sd` y `mp5-lcc`). **G36: 3** y **SCAR: 3** (solo Tokyo Marui): no se halló otro dominio oficial de fabricante que se pudiera leer. |
 | Tipos de pieza con ≥ 3 accesorios | ≥ 4 | **3**: ópticas y monturas (6), empuñaduras, bípodes y correas (4), cargadores y alimentación (4). Cubrerraíles: 1. |
 | Adaptadores y monturas con fuente | ≥ 6 | 8 |
-| Casos por veredicto | ≥ 4 cada uno | `compatible` 7, `compatible_con_adaptador` 8, `incompatible` 7, `desconocido` 17; `requiere_modificacion` 0 (ninguna ficha describe modificaciones). |
+| Casos por veredicto | ≥ 4 cada uno | `compatible` 7, `compatible_con_adaptador` 8, `incompatible` 6, `desconocido` 15; `requiere_modificacion` 0 (ninguna ficha describe modificaciones). |
 | Accesorios con ficha citada | ≥ 45 por plataforma | **No se llega**: 15 en toda la tanda. Las piezas de otros fabricantes con ficha oficial legible no existen para estas plataformas. |
 
 ## Cómo se guarda cada dato
