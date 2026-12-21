@@ -1,0 +1,29 @@
+# Diligencia de la tanda 2 de contenido (B5) · 21-12-2026
+
+Lecturas puntuales de fichas de fabricante para la semilla M4/AR (`catalogo/semilla-m4-tanda2.json`). Una petición cada 5 s por dominio, User-Agent identificado (`Taller6mmBot/0.1`, sin datos personales), sin login ni evasión de bloqueos. Ningún dominio de tienda. Se guardaron solo hechos (cifras, URL, fecha); las páginas descargadas quedan fuera del repo.
+
+## Leídas
+| Dominio | robots.txt y Content-Signal | Qué se leyó |
+|---|---|---|
+| tokyo-marui.co.jp | 404: sin restricciones; sin Content-Signal | 5 fichas de réplicas, 4 fichas de opciones y 3 listados de opciones |
+| aps-concept.com | Devuelve la portada (no hay robots.txt); sin Content-Signal | 6 listados de categoría y 60 fichas |
+| holosun.com | Sin Disallow ni Content-Signal | sitemap y 12 fichas |
+
+## Descartadas
+| Fuente | Motivo |
+|---|---|
+| dytac.com | Dominio en venta (llms.txt): no hay ficha de fabricante. |
+| madbull.com | robots.txt responde 403. |
+| angrygun.com | Tienda Shopify multimarca con precios; su robots.txt remite a interfaces para agentes. No es ficha de fabricante. |
+| surefire.com (fichas nuevas) | robots.txt veta de forma expresa a bots de IA; la tanda 1 ya había leído dos fichas y no se añaden más. |
+| streamlight.com y vortexoptics.com (fichas nuevas) | Permitido para `*`, pero no hacen falta más para el umbral. Vortex pide `Crawl-delay: 10` y bloquea URL con parámetros. |
+| armorerworks.com y matrixairsoft.com | Son tiendas con catálogo propio; no se leyó ninguna ficha. |
+| cyma.com.hk, king-arms.com.tw, gg-armament.com, element-airsoft.com, lancer-tactical.com, ptsairsoft.com | El dominio probado no resuelve. |
+| tokyo-marui.co.jp/pdf/p_pdf2.pdf | Tabla de compatibilidad: sus símbolos no se extraen como texto. Pendiente de lectura humana. |
+| holosun.com/products/hs403b | 404 (ya constaba). |
+
+Una petición de más, sin consecuencia: `holosun.com/products/hs403b` (404 conocido) y una ficha de APS de prueba (`product_id=3`).
+
+## Pendiente
+- Leer las condiciones de uso de Tokyo Marui, APS y Holosun antes de producción (siguen sin leerse).
+- Documentar el opt-out cuando exista la página `/bot`.

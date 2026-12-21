@@ -564,7 +564,7 @@
       "notas": "Guardamanos metálico de cuatro caras con raíl, partido en mitad superior e inferior, con espacio para batería Ni-MH de 9,6 V. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. La ficha dice «4 sides rail» sin nombrar el estándar: se asigna Picatinny con confianza baja.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud del guardamanos (publicada)",
           "valor": 7,
           "unidad": "in",
           "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=141",
@@ -591,7 +591,7 @@
       "notas": "Guardamanos flotante delgado de cuatro caras con raíl. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. Estándar del raíl sin nombrar en la ficha: Picatinny con confianza baja.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud del guardamanos (publicada)",
           "valor": 7,
           "unidad": "in",
           "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=156",
@@ -753,7 +753,7 @@
       "notas": "Tope para la mano de plástico reforzado; la ficha lo da por compatible con raíl MIL-STD-1913.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
@@ -780,7 +780,7 @@
       "notas": "Tope para la mano, versión mini, que la ficha da por compatible con el sistema M-LOK.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
@@ -1252,7 +1252,7 @@
       "notas": "Anilla QD metálica «para armas o accesorios con sistema Quick Detach».",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
@@ -1279,7 +1279,7 @@
       "notas": "Versión mini de la anilla QD metálica.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
@@ -1306,7 +1306,7 @@
       "notas": "Placa de polímero para M-LOK que trae una anilla QD; la ficha cita también «MIL-STD 1913 Rail» sin aclarar si es un raíl de la placa: sin interfaz de salida asignada.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
@@ -1414,7 +1414,7 @@
       "notas": "Adaptador metálico de culata plegable para AR-15/M4. La ficha dice «Fits APS / TM AEG Rifle» e «Include Buffer Tube End Plate»: sustituye el extremo del tubo. Sin interfaz de entrada ni de salida asignada.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
@@ -1441,7 +1441,7 @@
       "notas": "Adaptador metálico de culata plegable. La ficha dice «Fits APS PER Series / EMG Series / APS GBox GBB Series» y «compatible with aftermarket GBB M4 rifle», sin citar Tokyo Marui.",
       "cotas": [
         {
-          "clave": "longitud",
+          "clave": "longitud total",
           "valor": null,
           "unidad": "mm",
           "fuente": null,
