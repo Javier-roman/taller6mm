@@ -95,7 +95,7 @@ Fichas oficiales citadas para el Banco v1 (umbral del ADR-0016): `catalogo/semil
 | Concepto | Hecho | Umbral ADR-0016 |
 |---|---|---|
 | Réplicas AEG | 11 (8 Tokyo Marui, 3 LCT) | ≈ 8 |
-| Accesorios con ficha citada | 46 | ≥ 45 |
+| Accesorios con ficha citada | 46 (42 con ficha propia; 4 de Tokyo Marui salen del listado de opciones o de la ficha de la réplica) | ≥ 45 |
 | Tipos de pieza con ≥ 3 accesorios | 9 (bocacha, adaptador de rosca, culata, riel y montura, guardamanos, pistolete, cargador, empuñadura delantera, óptica) | ≥ 8 |
 | Adaptadores y monturas con fuente | 9 | ≥ 6 |
 | Casos por tipo de pieza | 4 a 7 (9 tipos) | ≥ 4 |
@@ -110,3 +110,9 @@ Fichas oficiales citadas para el Banco v1 (umbral del ADR-0016): `catalogo/semil
 - AK-12/AK-15, RPK y los AK en chasis táctico (salvo la AK Storm) no tienen réplica ni accesorios con ficha oficial leída.
 - Cotas de montaje (norma de los rieles laterales, paso de las roscas de Tokyo Marui, diámetro del cañón exterior) no publicadas.
 - Las lecturas se hicieron con una herramienta que resume las páginas: conviene un repaso humano de una muestra de cifras antes de pasar nada a `publico`.
+
+### Límites conocidos para B1 (revisión de fidelidad)
+- Los accesorios AK **no** declaran `pozo-ak` ni `montaje-culata-ak` como requisito: `plataformas.json` los da a nivel de plataforma y haría salir «compatible» entre cargadores o culatas de familias de fabricante distintas (TM Next Generation, TM Standard, LCT). Hasta que haya pozo o montaje por familia, esos casos se resuelven con `compat-ak-casos.md`.
+- La rosca `rosca-m14x1-ccw` figura en `plataformas.json` por plataforma y la AK Storm hereda `picatinny-mil-std-1913` en `ak-tacticos`, aunque Tokyo Marui solo dice «20 mm». Se declara por réplica en `compat-ak-candidatos.json`; no se ha tocado `plataformas.json`.
+- Todas las cotas van `cited`: `verified` queda para después del repaso humano. Tres cifras para ese repaso: capacidad 470 de la AK102, cañón de 300 mm de la AK47/AKS47/AK Storm y peso 634 g de la trazadora.
+- Los veredictos usan el enum real (`compatible_con_adaptador`).

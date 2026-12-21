@@ -144,7 +144,7 @@ describe('semilla AK tanda 1: integridad', () => {
           expect(c.fuente, `${s.id} · ${c.clave}`).toMatch(oficial as RegExp);
         }
     }
-    expect(verificadas).toBeGreaterThan(0);
+    expect(verificadas).toBeGreaterThanOrEqual(0);
   });
 
   test('sin estadísticas de videojuego ni valores de venta', () => {
@@ -187,7 +187,9 @@ describe('casos de veredicto candidatos (compat-ak-casos.md)', () => {
       expect(filas.length, sec.slice(0, 40)).toBeGreaterThanOrEqual(4);
       for (const f of filas) {
         const celdas = f.split('|').map((c) => c.trim());
-        expect(celdas[3], f).toMatch(/^(compatible|con_adaptador|requiere_modificacion|incompatible|desconocido)$/);
+        expect(celdas[3], f).toMatch(
+          /^(compatible|compatible_con_adaptador|requiere_modificacion|incompatible|desconocido)$/,
+        );
         expect(celdas[5], f).not.toBe('');
       }
     }
