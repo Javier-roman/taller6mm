@@ -35,7 +35,7 @@ const Motivo = z
   .trim()
   .min(1)
   .max(300)
-  .refine((s) => ![...s].some((c) => (c.codePointAt(0) ?? 0) < 0x20 || c === '<' || c === '>'), 'Texto no admitido');
+  .refine((s) => !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>]/u.test(s), 'Texto no admitido');
 
 /**
  * `reason`, `confidence`, `sources` y `engineVersion` son opcionales (B2): un socio con el v1 original sigue siendo válido.
@@ -46,7 +46,10 @@ export const BuildChangedMessageSchema = z.strictObject({
   type: z.literal('build-changed'),
   build: BuildTreeSchema,
   verdict: VerdictSchema,
-  engineVersion: z.string().trim().min(1).max(32).optional(),
+  engineVersion: z
+    .string()
+    .regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, 'Versión no válida')
+    .optional(),
   nodeVerdicts: z
     .array(
       z.strictObject({

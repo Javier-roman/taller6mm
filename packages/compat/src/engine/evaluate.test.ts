@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { evaluate } from './evaluate.ts';
 import { makeBuild, makeSnapshot, type TSpec } from './testkit.ts';
+import { clean, limit } from './text.ts';
 import type { NodeReport } from './types.ts';
 
 const SRC = { url: 'https://norma.example/x', conf: 'high' as const };
@@ -424,5 +425,13 @@ describe('ranuras de réplica y estructura del informe', () => {
   test('hechos de ejemplo marcan el informe como demo', () => {
     const spec: TSpec = { ...base, mounts: [{ part: 'optica', cls: 'rail', requires: 'pic', demo: true }] };
     expect(one(spec, 'rail.top', 'optica').demo).toBe(true);
+  });
+});
+
+describe('texto de los motivos', () => {
+  test('limpia marcas, controles de dirección y deja un texto genérico si no queda nada', () => {
+    expect(clean('a\u202Eb\nc<d>')).toBe('ab cd');
+    expect(limit('<<>>   ')).toBe('Sin explicación disponible.');
+    expect(limit('x'.repeat(400))).toHaveLength(300);
   });
 });

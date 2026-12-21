@@ -1,17 +1,18 @@
 // Texto de los motivos: lenguaje claro, sin ids ni jerga (docs/02 §7.5), y siempre texto plano. Los nombres salen del
 // catálogo; aquí se limpian para que el motivo cumpla el mismo contrato que `build-changed` (sin `<`, `>` ni controles).
 
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+
 /** Quita `<`, `>` y caracteres de control y colapsa espacios. No interpreta nada: solo filtra caracteres. */
 export function clean(text: string): string {
   let out = '';
   let lastSpace = false;
   for (const ch of text) {
-    const c = ch.codePointAt(0) ?? 0;
     if (ch === '<' || ch === '>') continue;
-    const blank = c <= 0x20 || c === 0x7f;
-    if (blank) {
+    if (/\s/u.test(ch)) {
       if (!lastSpace && out !== '') out += ' ';
       lastSpace = true;
+    } else if (INVISIBLE.test(ch)) {
     } else {
       out += ch;
       lastSpace = false;
@@ -23,9 +24,10 @@ export function clean(text: string): string {
 /** Tope del motivo (el mismo que admite `build-changed`). */
 export const MAX_REASON = 300;
 export function limit(text: string, max = MAX_REASON): string {
-  const t = clean(text);
-  if (t.length <= max) return t;
-  return `${[...t].slice(0, max - 1).join('')}…`;
+  const chars = [...clean(text)];
+  if (chars.length === 0) return 'Sin explicación disponible.';
+  if (chars.length <= max) return chars.join('');
+  return `${chars.slice(0, max - 1).join('')}…`;
 }
 
 /** Nombre de una ranura para una frase («el raíl superior»). Las claves de docs/03 §3.1; el resto, genérico. */
