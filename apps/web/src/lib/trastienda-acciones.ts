@@ -3,7 +3,7 @@
 // la ficha con un aviso de lista cerrada), una respuesta directa (404 uniforme, 429, 503) o el formulario otra vez con sus errores.
 // El middleware ya comprobó origen y CSRF y leyó el cuerpo con tope de tamaño; aquí nunca se vuelve a leer `request.body`.
 import { hmacHex, sentenciaAuditoriaSi } from '@taller6mm/auth';
-import { cambioDeVersion, medidasConocidas } from '@taller6mm/db/trastienda';
+import { cambioDeVersion, medidaExiste } from '@taller6mm/db/trastienda';
 import {
   bajaInterfaz,
   crearCota,
@@ -23,6 +23,7 @@ import {
   type Errores,
   leerCampos,
   leerVersion,
+  MEDIDA_NUEVA,
   rechazoDeCampos,
   type Validado,
   validarCotaAlta,
@@ -378,16 +379,19 @@ async function destinoCota(e: Escritor, id: number | string, ret: Retorno): Prom
   return conRetorno(rutaFicha('cotas', id), ret);
 }
 
-export const accionCrearCota = (ctx: APIContext) =>
-  procesar(ctx, {
+export const accionCrearCota = (ctx: APIContext) => {
+  // Lo que llegó en el desplegable «Medida» (no en «Medida nueva»): tiene que existir en el catálogo; una nueva se genera del nombre.
+  let elegida = '';
+  return procesar(ctx, {
     campos: CAMPOS_ALTA_COTA,
     conVersion: false,
     lista: 'cotas',
-    validar: validarCotaAlta,
+    validar: (valores, hoy) => {
+      elegida = (valores['key'] ?? '').trim();
+      return validarCotaAlta(valores, hoy);
+    },
     ejecutar: async (e, d) => {
-      // La medida elegida de la lista tiene que existir de verdad en el catálogo; una nueva llega ya como clave generada del nombre.
-      const conocidas = new Set((await medidasConocidas(e.core)).map((m) => m.key));
-      if (!conocidas.has(d.key) && !/^[a-z0-9_]+$/.test(d.key))
+      if (elegida !== '' && elegida !== MEDIDA_NUEVA && !(await medidaExiste(e.core, d.key)))
         return {
           ok: false,
           motivo: 'campo',
@@ -402,6 +406,7 @@ export const accionCrearCota = (ctx: APIContext) =>
       cota: r.id,
     }),
   });
+};
 
 export const accionEditarCota = (ctx: APIContext, id: number) =>
   procesar(ctx, {

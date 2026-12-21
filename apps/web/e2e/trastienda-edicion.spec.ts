@@ -452,9 +452,10 @@ test.describe('cotas', () => {
     for (const [k, valor] of Object.entries(v)) {
       const c = campo(page, k);
       if (k === 'status' || k === 'confidence') await c.selectOption(valor);
-      else if (k === 'key')
+      else if (k === 'key') {
+        await campo(page, 'key').selectOption('__nueva');
         await campo(page, 'key_nueva').fill(valor); // medida nueva: el sistema genera la clave
-      else await c.fill(valor);
+      } else await c.fill(valor);
     }
   }
 
@@ -515,7 +516,7 @@ test.describe('cotas', () => {
   }) => {
     await entrar(page, 'edita5');
     await conInterfaz(page);
-    await rellenar(page, { key: `peso-${randomBytes(2).toString('hex')}`, status: 'pending', checked_on: '' });
+    await rellenar(page, { key: `peso-${randomBytes(2).toString('hex')}`, status: 'pending' });
     await page.getByRole('button', { name: 'Crear cota' }).click();
     await expect(page.locator('#resumen-errores')).toContainText('por qué no hay dato');
     await rellenar(page, { note: 'La norma no publica esta medida' });

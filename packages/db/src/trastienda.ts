@@ -917,6 +917,16 @@ export async function opcionesSujetos(db: Db): Promise<OpcionSujeto[]> {
   ];
 }
 /** Medidas que ya existen en el catálogo para interfaces y plataformas (clave tal cual está guardada) y cuántas cotas la usan. */
+/** ¿Existe esta clave de medida en el catálogo? Consulta exacta (la lista de `medidasConocidas` está acotada). */
+export const medidaExiste = async (db: Db, key: string): Promise<boolean> =>
+  (
+    await rows<{ n: number }>(
+      db,
+      `SELECT 1 AS n FROM dimensions WHERE key = ? AND subject_type IN ('interface', 'platform') LIMIT 1`,
+      key,
+    )
+  ).length > 0;
+
 export const medidasConocidas = (db: Db): Promise<{ key: string; n: number }[]> =>
   rows<{ key: string; n: number }>(
     db,

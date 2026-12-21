@@ -52,6 +52,9 @@ const sujeto = rutaDeSujeto(c.subject_type, c.subject_id);
     </Dato>
     <Dato etiqueta="Nota" valor={c.note} motivo="Sin nota." />
     {c.is_demo === 1 && <Dato etiqueta="Dato de ejemplo" valor="Sí: solo existe en pruebas" />}
-    <Dato etiqueta="Datos técnicos"><span class="tt-dato">{c.key}</span> <span class="tt-motivo">Identificador interno de la medida.</span></Dato>
   </dl>
+  <details class="tt-tecnico">
+    <summary>Datos técnicos</summary>
+    <p><span class="tt-dato">{c.key}</span> <span class="tt-motivo">Identificador interno de la medida.</span></p>
+  </details>
 </section>

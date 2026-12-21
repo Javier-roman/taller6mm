@@ -16,7 +16,7 @@ const cuenta = (uso: Uso) => `${uso}-${test.info().project.name}.${BASE}`;
 const DATOS = path.resolve(process.env['DATA_DIR'] ?? '../../.datos/web');
 const hex = () => randomBytes(4).toString('hex');
 const HOY = () => new Date().toISOString().slice(0, 10);
-const aCorta = (d: string) => d.split('-').reverse().join('-');
+const aCorta = (d: string) => d.split('-').reverse().join('/');
 
 test.skip(process.env['E2E_TARGET'] !== 'node', 'la Trastienda solo existe en el servidor Node');
 test.skip(process.env['E2E_TRASTIENDA_EXTERNA'] === '1', 'servidor externo: sin cuentas de prueba conocidas');
@@ -63,6 +63,7 @@ async function nuevaInterfaz(page: Page, nombre: string, kind = 'raíl') {
 /** Crea una cota verificada en la interfaz con una medida nueva (por su nombre) y devuelve su id. */
 async function nuevaCota(page: Page, interfazId: string, medida: string, valor: string, fecha = '2026-12-01') {
   await page.goto(`/trastienda/cotas/nueva?sujeto=interface:${interfazId}`);
+  await campo(page, 'key').selectOption('__nueva');
   await campo(page, 'key_nueva').fill(medida);
   await campo(page, 'status').selectOption('verified');
   await campo(page, 'value').fill(valor);
@@ -104,6 +105,13 @@ test.describe('inicio con tareas y búsqueda', () => {
     expect(errores).toEqual([]);
   });
 
+  test('una búsqueda con caracteres de control no se ejecuta y lo avisa', async ({ page }) => {
+    await entrar(page, 'ux1');
+    await page.goto('/trastienda?q=rosca%0Aabc');
+    await expect(page.getByText('Esa búsqueda no es válida')).toBeVisible();
+    await expect(page.locator('[data-resultados]')).toHaveCount(0);
+  });
+
   test('una búsqueda sin resultados lo dice y ofrece salida; sin JavaScript también funciona', async ({ browser }) => {
     const ctx = await browser.newContext({
       javaScriptEnabled: false,
@@ -135,7 +143,7 @@ test.describe('fecha de comprobación y errores de campo', () => {
     const aviso = page.getByRole('status').filter({ hasText: 'Cota guardada.' });
     await expect(aviso).toContainText('Valor: 21,2 mm');
     await expect(aviso).toContainText('22,5 mm');
-    await expect(aviso).toContainText(`Comprobada el: 01-12-2026 → pasa a ${aCorta(HOY())}`);
+    await expect(aviso).toContainText(`Comprobada el: 01/12/2026 → pasa a ${aCorta(HOY())}`);
     // 2.ª corrección el MISMO día: antes era imposible. Ahora se guarda.
     await page.goto(`/trastienda/cotas/${cid}/editar`);
     await expect(campo(page, 'checked_on')).toHaveValue(HOY());
@@ -169,6 +177,7 @@ test.describe('fecha de comprobación y errores de campo', () => {
     const medida = `Paso ${hex()}`;
     const cid = await nuevaCota(page, iid, medida, '1');
     await page.goto(`/trastienda/cotas/nueva?sujeto=interface:${iid}`);
+    await campo(page, 'key').selectOption('__nueva');
     await campo(page, 'key_nueva').fill(medida);
     await campo(page, 'status').selectOption('cited');
     await campo(page, 'value').fill('2');
@@ -219,6 +228,7 @@ test.describe('«Nueva cota» por listas', () => {
     expect(consultar('SELECT id FROM dimensions WHERE subject_id = ? AND key = ?', otra, clave)).toHaveLength(1);
     // «Pendiente» sin tocar la fecha automática de hoy: se guarda sin dato (la fecha automática no cuenta como dato).
     await page.goto(`/trastienda/cotas/nueva?sujeto=interface:${otra}`);
+    await campo(page, 'key').selectOption('__nueva');
     await campo(page, 'key_nueva').fill(`Sin dato ${x}`);
     await campo(page, 'note').fill('Pendiente de la norma');
     await page.getByRole('button', { name: 'Crear cota' }).click();

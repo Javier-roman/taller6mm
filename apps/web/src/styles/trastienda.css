@@ -492,10 +492,17 @@
     block-size: 100%;
     padding: var(--espacio-4);
     border: var(--trazo-fino) solid var(--acero);
-    border-radius: var(--radio-m);
-    background-color: var(--negro-pavonado);
+    border-radius: var(--radio-s);
+    background-color: var(--carbon);
     color: var(--hueso);
     text-decoration: none;
+  }
+
+  .tt-tarea__cifra {
+    color: var(--cota);
+    font-family: var(--fuente-datos);
+    font-size: var(--texto-xl);
+    line-height: 1;
   }
 
   .tt-tarea span {
@@ -504,10 +511,6 @@
   }
 
   .tt-tarea:hover {
-    border-color: var(--laton);
-  }
-
-  .tt-tarea--principal {
     border-color: var(--laton);
   }
 
@@ -620,5 +623,20 @@
 
   .tt-baja-bloqueada .tt-motivo {
     margin: 0;
+  }
+}
+
+@layer components {
+  /* Revelación progresiva sin JavaScript: «Pendiente» no tiene valor ni fuente, y la medida nueva solo pide nombre si se elige. */
+  .tt-form:has(#campo-status option[value="pending"]:checked) .tt-si-dato {
+    display: none;
+  }
+
+  .tt-form:has(#campo-key) .tt-medida-nueva {
+    display: none;
+  }
+
+  .tt-form:has(#campo-key option[value="__nueva"]:checked) .tt-medida-nueva {
+    display: block;
   }
 }

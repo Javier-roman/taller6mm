@@ -2,7 +2,7 @@
 // Formulario de alta y edición de una cota (T3a). Reglas que el servidor impone y aquí se explican campo a campo: una cota conocida
 // lleva valor, fuente https, confianza y fecha de comprobación (no futura); una desconocida queda «sin dato», sin valor, y dice por
 // qué en la nota. Nada de valores inventados ni de números sin fuente (principio 2, ADR-0011).
-import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { type Errores, MEDIDA_NUEVA } from '@taller6mm/db/trastienda-validacion';
 import { etiquetaCota } from '@taller6mm/domain';
 import { Boton, BotonEnlace, Campo, Selector } from '@taller6mm/ui/componentes';
 import type { AvisoFormulario as TipoAviso } from '../../../lib/trastienda-acciones';
@@ -57,7 +57,7 @@ const CONFIANZAS = [
 const interfaces = sujetos.filter((s) => s.tipo === 'interface');
 const plataformas = sujetos.filter((s) => s.tipo === 'platform');
 const sujetoElegido = v('subject');
-const claveElegida = v('key');
+const claveElegida = v('key') === '' && v('key_nueva') !== '' ? MEDIDA_NUEVA : v('key');
 ---
 
 <ResumenErrores errores={errores} orden={ORDEN} />
@@ -95,15 +95,18 @@ const claveElegida = v('key');
       modo === 'crear' ? (
         <>
           <div class="t6-campo" data-estado={errores['key'] ? 'error' : undefined}>
-            <label class="t6-campo__etiqueta" for="campo-key">Medida</label>
+            <label class="t6-campo__etiqueta" for="campo-key">Qué se mide</label>
             <select class="t6-campo__control t6-campo__control--selector" id="campo-key" name="key" aria-describedby={`ayuda-key${errores['key'] ? ' error-key' : ''}`} aria-invalid={errores['key'] ? 'true' : undefined}>
-              <option value="">Otra medida (escribe su nombre abajo)</option>
+              <option value="" selected={claveElegida === ''}>Elige una medida…</option>
+              <option value={MEDIDA_NUEVA} selected={claveElegida === MEDIDA_NUEVA}>Otra medida nueva…</option>
               {medidas.map((m) => <option value={m.key} selected={claveElegida === m.key}>{etiquetaCota(m.key)} · {m.n} {m.n === 1 ? 'cota' : 'cotas'}</option>)}
             </select>
             <p id="ayuda-key" class="t6-mensaje">Las medidas que ya existen en el catálogo, para no crear duplicados («diámetro nominal» con y sin tilde).</p>
             {errores['key'] && <p id="error-key" class="t6-mensaje t6-mensaje--error">{errores['key']}</p>}
           </div>
-          <Campo etiqueta="Nombre de la medida nueva" name="key_nueva" idControl="campo-key_nueva" maxLength={60} defaultValue={v('key_nueva')} ayuda="Solo si no está en la lista: por ejemplo, «diámetro nominal». El sistema genera el identificador interno." autoComplete="off" />
+          <div class="tt-medida-nueva">
+            <Campo etiqueta="Nombre de la medida nueva" name="key_nueva" idControl="campo-key_nueva" maxLength={60} defaultValue={v('key_nueva')} ayuda="Por ejemplo, «diámetro nominal». El sistema genera el identificador interno." autoComplete="off" />
+          </div>
         </>
       ) : (
         <div class="tt-solo-lectura">
@@ -113,10 +116,10 @@ const claveElegida = v('key');
         </div>
       )
     }
-    <Selector etiqueta="Estado" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || (modo === 'crear' ? 'pending' : 'cited')} error={errores['status']} ayuda={modo === 'crear' ? 'Para guardar una medida con valor, elige «Citada» o «Verificada». «Pendiente» pide la nota con el motivo y deja el valor vacío.' : undefined} />
+    <Selector etiqueta="Estado" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || (modo === 'crear' ? 'pending' : 'cited')} error={errores['status']} ayuda={modo === 'crear' ? 'Con «Citada» o «Verificada» se piden valor y fuente. «Pendiente» solo pide la nota con el motivo.' : undefined} />
   </fieldset>
-  <fieldset class="tt-grupo">
-    <legend>Medida</legend>
+  <fieldset class="tt-grupo tt-si-dato">
+    <legend>Valor</legend>
     <p class="tt-motivo">Con coma o con punto, sin unidades (5,23). Hasta 3 decimales. Rellena el valor, o un mínimo y un máximo; si no se conoce, déjala «pendiente» y deja estos campos vacíos.</p>
     <div class="tt-fila">
       <Campo etiqueta="Valor" name="value" idControl="campo-value" inputMode="decimal" maxLength={12} defaultValue={v('value')} error={errores['value']} autoComplete="off" />
@@ -125,7 +128,7 @@ const claveElegida = v('key');
     </div>
     <Selector etiqueta="Unidad" name="unit" idControl="campo-unit" required opciones={UNIDADES} defaultValue={v('unit') || 'mm'} error={errores['unit']} />
   </fieldset>
-  <fieldset class="tt-grupo">
+  <fieldset class="tt-grupo tt-si-dato">
     <legend>Fuente</legend>
     <Campo etiqueta="Fuentes (una URL https:// por línea)" name="sources" idControl="campo-sources" multilinea rows={3} maxLength={3200} defaultValue={v('sources')} error={errores['sources']} ayuda="Hasta 3. No se abren ni se descargan: solo se guardan. Sin fuente no hay cota." spellCheck={false} />
     <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Elige…" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />

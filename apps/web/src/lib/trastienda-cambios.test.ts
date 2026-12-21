@@ -35,7 +35,7 @@ describe('cambios legibles', () => {
     const c = diferencias('cota', a, d);
     expect(c.map((x) => x.campo)).toEqual(['value', 'confidence', 'checked_on']);
     expect(resumenCambios(c)).toBe(
-      'Valor: 1 mm → 1,25 mm · Confianza: Media → Alta · Comprobada el: 11-11-2026 → 17-12-2026',
+      'Valor: 1 mm → 1,25 mm · Confianza: Media → Alta · Comprobada el: 11/11/2026 → 17/12/2026',
     );
   });
   test('sin antes (alta) no hay diferencias; un JSON roto no revienta', () => {

@@ -22,7 +22,10 @@ const ambiente = entorno().ENVIRONMENT;
 const hasta = sesionExpiraEn ? horaLocal(sesionExpiraEn) : null;
 const escribe = puedeEscribir(usuario);
 
-const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const qCrudo = (Astro.url.searchParams.get('q') ?? '').trim();
+// Texto con caracteres de control o demasiado largo: no se busca (antes se enseñaban resultados sin filtrar).
+const busquedaInvalida = qCrudo.length > 80 || !/^[^\p{C}]*$/u.test(qCrudo);
+const q = busquedaInvalida ? '' : qCrudo;
 const ENTIDADES_BUSCADAS = ['replicas', 'plataformas', 'piezas', 'interfaces', 'cotas'] as const;
 const POR_GRUPO = 5;
 interface Grupo {
@@ -89,6 +92,7 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
     </form>
   </search>
 
+  {busquedaInvalida && <Aviso tipo="aviso" titulo="Esa búsqueda no es válida" viva>Usa hasta 80 caracteres, sin saltos de línea ni caracteres especiales.</Aviso>}
   {fallo && <Aviso tipo="error" titulo="No se ha podido preparar el inicio" viva>Ha fallado la lectura de la base de datos. Inténtalo de nuevo en unos minutos.</Aviso>}
 
   {
@@ -114,7 +118,7 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
         <h2 id="tareas">¿Qué quieres hacer?</h2>
         <ul class="tt-tareas">
           <li>
-            <a class="tt-tarea tt-tarea--principal" href={rutaLista('cotas')}>
+            <a class="tt-tarea" href={rutaLista('cotas')}>
               <strong>Corregir una medida</strong>
               <span>Abre la lista de medidas con su fuente, y edita la que haga falta.</span>
             </a>
@@ -122,13 +126,15 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
           <li>
             <a class="tt-tarea" href={`${rutaLista('cotas')}?verificacion=pending`}>
               <strong>Completar medidas pendientes</strong>
-              <span>{pendientes.cotas === null ? 'Medidas sin dato.' : `${pendientes.cotas} ${pendientes.cotas === 1 ? 'medida sin dato' : 'medidas sin dato'} a la espera de una fuente.`}</span>
+              {pendientes.cotas !== null && <b class="tt-tarea__cifra">{pendientes.cotas}</b>}
+              <span>{pendientes.cotas === null ? 'Medidas sin dato.' : `${pendientes.cotas === 1 ? 'medida sin dato' : 'medidas sin dato'} a la espera de una fuente.`}</span>
             </a>
           </li>
           <li>
             <a class="tt-tarea" href={`${rutaLista('interfaces')}?verificacion=pending&baja=no`}>
               <strong>Revisar interfaces sin fuente</strong>
-              <span>{pendientes.interfaces === null ? 'Interfaces pendientes.' : `${pendientes.interfaces} ${pendientes.interfaces === 1 ? 'interfaz pendiente' : 'interfaces pendientes'} de fuente.`}</span>
+              {pendientes.interfaces !== null && <b class="tt-tarea__cifra">{pendientes.interfaces}</b>}
+              <span>{pendientes.interfaces === null ? 'Interfaces pendientes.' : `${pendientes.interfaces === 1 ? 'interfaz pendiente' : 'interfaces pendientes'} de fuente.`}</span>
             </a>
           </li>
           {escribe && (
@@ -148,7 +154,6 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
             </>
           )}
         </ul>
-        <p class="tt-sub">También puedes recorrer las listas: <a href={rutaLista('replicas')}>réplicas</a>, <a href={rutaLista('plataformas')}>plataformas</a>, <a href={rutaLista('piezas')}>piezas</a>, <a href={rutaLista('interfaces')}>interfaces</a> y <a href={rutaLista('relaciones')}>relaciones</a>.</p>
       </section>
     ) : null
   }

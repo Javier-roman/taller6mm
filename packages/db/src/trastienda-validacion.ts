@@ -453,10 +453,12 @@ export function validarCotaEdicion(valores: Readonly<Record<string, string>>, ho
 export function validarCotaAlta(entrada: Readonly<Record<string, string>>, hoy: string): Validado<DatosCotaAlta> {
   // El formulario rellena la fecha con «hoy» por defecto: en una cota pendiente (sin dato) esa fecha automática no es un dato y se
   // descarta. Una fecha escrita a propósito (distinta de hoy) sí se rechaza, como siempre.
-  const valores =
+  const sinFecha =
     entrada['status'] === 'pending' && (entrada['checked_on'] ?? '').trim() === hoy
       ? { ...entrada, checked_on: '' }
       : entrada;
+  // «Otra medida nueva…» del desplegable no es una clave: significa «uso el nombre que escribo abajo».
+  const valores = sinFecha['key'] === MEDIDA_NUEVA ? { ...sinFecha, key: '' } : sinFecha;
   const subject = z
     .string()
     .transform((v) => v.trim())
@@ -499,6 +501,8 @@ export function validarCotaAlta(entrada: Readonly<Record<string, string>>, hoy: 
     ...((crudo['key'] ?? '').trim() === '' && (crudo['key_nueva'] ?? '').trim() === '' ? { key: FALTA_MEDIDA } : {}),
   }));
 }
+/** Valor de la opción «Otra medida nueva…» del desplegable de medidas (no es una clave real). */
+export const MEDIDA_NUEVA = '__nueva';
 const FALTA_MEDIDA = 'Elige la medida de la lista o escribe el nombre de una nueva.';
 
 /** Motivo al marcar una cota como «sin dato»: obligatorio (el CHECK lo deja en NULL y la nota es lo único que explica por qué). */

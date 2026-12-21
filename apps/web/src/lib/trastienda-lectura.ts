@@ -294,18 +294,24 @@ export function horaLocal(iso: string): { texto: string; utc: string } {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return { texto: iso, utc: iso };
   return {
+    // Un solo formato de fecha en toda la Trastienda: dd/mm/aaaa (con hora, hh:mm).
     texto: new Intl.DateTimeFormat('es-ES', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
       timeZone: 'Europe/Madrid',
-    }).format(new Date(ms)),
+    })
+      .format(new Date(ms))
+      .replace(',', ''),
     utc: new Date(ms).toISOString(),
   };
 }
-/** Fecha de calendario `AAAA-MM-DD` como `DD-MM-AAAA` (sin zona: es un día, no un instante). */
+/** Fecha de calendario `AAAA-MM-DD` como `DD/MM/AAAA` (sin zona: es un día, no un instante). */
 export const fechaCorta = (dia: string | null | undefined): string => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia ?? '');
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : (dia ?? '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (dia ?? '');
 };
 
 /** URL https utilizable como enlace; cualquier otra cosa (javascript:, data:, http…) se enseña como texto, nunca como `href`. */
@@ -324,12 +330,17 @@ export function fechaLegible(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return iso;
-  const conHora = iso.length > 10;
+  if (iso.length <= 10) return fechaCorta(iso);
   return new Intl.DateTimeFormat('es-ES', {
-    dateStyle: 'long',
-    ...(conHora ? { timeStyle: 'short' } : {}),
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
     timeZone: 'UTC',
-  }).format(new Date(ms));
+  })
+    .format(new Date(ms))
+    .replace(',', '');
 }
 
 /** Contenido JSON de una columna (mecanismos, variantes, parámetros) como pares clave/valor legibles; si no es JSON, el texto tal cual. */
