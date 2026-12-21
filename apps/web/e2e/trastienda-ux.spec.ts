@@ -186,10 +186,8 @@ test.describe('fecha de comprobación y errores de campo', () => {
     const respuesta = page.waitForResponse((r) => r.request().method() === 'POST');
     await page.getByRole('button', { name: 'Crear cota' }).click();
     expect((await respuesta).status()).toBe(422);
-    await expect(page.getByRole('link', { name: 'Abrir la cota que ya existe' })).toHaveAttribute(
-      'href',
-      new RegExp(`/trastienda/cotas/${cid}$`),
-    );
+    const href = await page.getByRole('link', { name: 'Abrir la cota que ya existe' }).getAttribute('href');
+    expect(href?.endsWith(`/trastienda/cotas/${cid}`)).toBe(true);
   });
 });
 
@@ -301,7 +299,9 @@ test.describe('guardar sin trampas', () => {
       .click();
     await campo(page, 'value').fill('11');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await expect(page).toHaveURL(new RegExp(`/trastienda/interfaces/${iid}\\?aviso=cota-guardada`));
+    await expect(page).toHaveURL(
+      (u) => u.pathname.endsWith(`/trastienda/interfaces/${iid}`) && u.search.includes('aviso=cota-guardada'),
+    );
     await expect(page.getByRole('status').filter({ hasText: 'Cota guardada.' })).toContainText('11 mm');
   });
 
@@ -346,7 +346,7 @@ test.describe('volver al listado, búsqueda y coherencia', () => {
     const volver = page.getByRole('link', { name: /Volver a la lista/ });
     await expect(volver).toHaveAttribute('href', /q=volver\+\d|q=volver\+/);
     await volver.click();
-    await expect(page).toHaveURL(new RegExp(`q=volver\\+${x}`));
+    await expect(page).toHaveURL((u) => u.search.includes(`q=volver+${x}`));
     await expect(page).toHaveURL(/verificacion=pending/);
     await expect(page).toHaveURL(/orden=id/);
     await expect(page).toHaveURL(/dir=desc/);

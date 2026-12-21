@@ -27,15 +27,20 @@ export type Validado<T> = { ok: true; valor: T } | { ok: false; errores: Errores
 
 /** «Rosca de boca 14 mm» → `rosca-de-boca-14-mm`: sin tildes, en minúsculas y con el separador pedido. Vacío si no queda nada. */
 export function slugDe(texto: string, separador: '-' | '_' = '-'): string {
-  const limpio = texto
+  // Se recorta con índices y no con `new RegExp(separador…)`: una expresión armada con texto es justo lo que Semgrep bloquea.
+  const recortar = (s: string, solo_final = false): string => {
+    let a = 0;
+    let b = s.length;
+    if (!solo_final) while (a < b && s[a] === separador) a++;
+    while (b > a && s[b - 1] === separador) b--;
+    return s.slice(a, b);
+  };
+  const base = texto
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, separador)
-    .replace(new RegExp(`^${separador}+|${separador}+$`, 'g'), '')
-    .slice(0, 80)
-    .replace(new RegExp(`${separador}+$`), '');
-  return limpio;
+    .replace(/[^a-z0-9]+/g, separador);
+  return recortar(recortar(base).slice(0, 80), true);
 }
 
 /** Texto del usuario: NFC, saltos de línea unificados y sin espacios en los extremos. */
