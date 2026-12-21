@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "6",
-      "when": 1797883928873,
-      "tag": "0008_catalogo_plataformas_piezas",
+      "when": 1797886383554,
+      "tag": "0008_banco_compatibilidad",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797886760737,
+      "tag": "0009_catalogo_plataformas_piezas",
       "breakpoints": true
     }
   ]

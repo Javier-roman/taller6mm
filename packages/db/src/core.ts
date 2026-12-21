@@ -100,10 +100,10 @@ export const platforms = sqliteTable(
     confidence: text('confidence', { enum: CONFIDENCE }),
     notes: text('notes'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
-    /** Edición (0008): ver `interfaces.version`. */
+    /** Edición (0009): ver `interfaces.version`. */
     version: integer('version').notNull().default(0),
     updatedAt: text('updated_at'),
-    /** Baja lógica (0008): NULL = vigente. Nunca se borra la fila; lo público la oculta. */
+    /** Baja lógica (0009): NULL = vigente. Nunca se borra la fila; lo público la oculta. */
     deletedAt: text('deleted_at'),
   },
   (t) => [
@@ -281,10 +281,10 @@ export const parts = sqliteTable(
     parameters: text('parameters'),
     notes: text('notes'),
     isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
-    /** Edición (0008): ver `interfaces.version`. */
+    /** Edición (0009): ver `interfaces.version`. */
     version: integer('version').notNull().default(0),
     updatedAt: text('updated_at'),
-    /** Baja lógica (0008): NULL = vigente. Nunca se borra la fila; lo público la oculta. */
+    /** Baja lógica (0009): NULL = vigente. Nunca se borra la fila; lo público la oculta. */
     deletedAt: text('deleted_at'),
   },
   (t) => [
@@ -408,6 +408,200 @@ export const assets = sqliteTable(
       'assets_publishable_ck',
       sql`${t.publishable} = 0 OR (${t.licenseStatus} <> 'third-party-reference' AND ${t.isDemo} = 0)`,
     ),
+  ],
+);
+
+// --- Compatibilidad del Banco (0008, ADR-0015/0016) --------------------------------------------------------------
+// Ranuras, monturas, adaptadores y excepciones: las reglas que el motor (B2) combina con las interfaces y las cotas.
+// Principios 2 y 3: una regla SIN fuente no existe. Las cuatro tablas llevan tipo de fuente, URLs https (JSON), confianza y
+// fecha de comprobación, todo obligatorio y comprobado por CHECK; lo desconocido (huella en el raíl, posición) es NULL + bandera,
+// nunca un valor supuesto. La relación con el catálogo es por id (slug, ADR-0012). Sin disparadores ni acciones de clave foránea:
+// la baja es lógica (`deleted_at`) y lo vigente se filtra al leer.
+export const RULE_SOURCE_KINDS = ['estandar', 'fabricante', 'manual'] as const;
+export const SLOT_CARDINALITY = ['one', 'many'] as const;
+export const POSITION_STATUS = ['ilustrativa', 'citada'] as const;
+export const FOOTPRINT_STATUS = ['cited', 'pending'] as const;
+/** Mismos valores que `VERDICTS` de `@taller6mm/compat` (un test lo comprueba). */
+export const OVERRIDE_VERDICTS = [
+  'compatible',
+  'compatible_con_adaptador',
+  'requiere_modificacion',
+  'incompatible',
+  'desconocido',
+] as const;
+
+/** Columnas de procedencia y de edición comunes a toda regla de compatibilidad. */
+const reglaColumnas = () => ({
+  sourceKind: text('source_kind', { enum: RULE_SOURCE_KINDS }).notNull(),
+  /** JSON: lista de URLs https (al menos una). */
+  sourceUrls: text('source_urls').notNull(),
+  /** ISO 8601 (día, UTC) de la última comprobación. */
+  sourceCheckedOn: text('source_checked_on').notNull(),
+  confidence: text('confidence', { enum: CONFIDENCE }).notNull(),
+  isDemo: integer('is_demo', { mode: 'boolean' }).notNull(),
+  version: integer('version').notNull().default(0),
+  updatedAt: text('updated_at'),
+  /** Baja lógica: NULL = vigente. */
+  deletedAt: text('deleted_at'),
+});
+
+/** CHECK de procedencia compartidos (el nombre lleva el prefijo de la tabla). */
+const reglaChecks = (
+  p: string,
+  t: {
+    sourceKind: AnySQLiteColumn;
+    sourceUrls: AnySQLiteColumn;
+    sourceCheckedOn: AnySQLiteColumn;
+    confidence: AnySQLiteColumn;
+  },
+) => [
+  check(`${p}_source_kind_ck`, sql`${t.sourceKind} IN (${list(RULE_SOURCE_KINDS)})`),
+  check(`${p}_confidence_ck`, sql`${t.confidence} IN (${list(CONFIDENCE)})`),
+  // Sin fuente no hay regla: lista JSON válida, de 1 a 8 URLs y con la primera URL en https; fecha con forma AAAA-MM-DD.
+  check(
+    `${p}_sourced_ck`,
+    sql`json_valid(${t.sourceUrls}) AND json_array_length(${t.sourceUrls}) BETWEEN 1 AND 8 AND json_extract(${t.sourceUrls}, '$[0]') LIKE 'https://%' AND ${t.sourceCheckedOn} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`,
+  ),
+];
+
+/** Ranura de una plataforma o de una pieza (la pieza añade ranuras: el build es un árbol, docs/03 §3.2). */
+export const slots = sqliteTable(
+  'slots',
+  {
+    id: text('id').primaryKey(),
+    platformId: text('platform_id').references(() => platforms.id),
+    partId: text('part_id').references(() => parts.id),
+    /** `rail.top`, `muzzle`…: minúsculas, dígitos, puntos y guiones bajos. */
+    slotKey: text('slot_key').notNull(),
+    acceptsInterfaceId: text('accepts_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    cardinality: text('cardinality', { enum: SLOT_CARDINALITY }).notNull(),
+    required: integer('required', { mode: 'boolean' }).notNull(),
+    /** Posición esquemática normalizada (0-1) para la vista 2D; ambas o ninguna. NULL = sin posición. */
+    positionX: real('position_x'),
+    positionY: real('position_y'),
+    /** `ilustrativa` salvo que una fuente cite la posición real. */
+    positionStatus: text('position_status', { enum: POSITION_STATUS }).notNull().default('ilustrativa'),
+    ...reglaColumnas(),
+  },
+  (t) => [
+    uniqueIndex('slots_platform_key_uq')
+      .on(t.platformId, t.slotKey)
+      .where(sql`${t.platformId} IS NOT NULL AND ${t.deletedAt} IS NULL`),
+    uniqueIndex('slots_part_key_uq')
+      .on(t.partId, t.slotKey)
+      .where(sql`${t.partId} IS NOT NULL AND ${t.deletedAt} IS NULL`),
+    index('slots_accepts_idx').on(t.acceptsInterfaceId),
+    check('slots_one_owner_ck', sql`(${t.platformId} IS NULL) <> (${t.partId} IS NULL)`),
+    check('slots_key_ck', sql`length(${t.slotKey}) BETWEEN 1 AND 64 AND ${t.slotKey} NOT GLOB '*[^a-z0-9._]*'`),
+    check('slots_cardinality_ck', sql`${t.cardinality} IN (${list(SLOT_CARDINALITY)})`),
+    check('slots_position_status_ck', sql`${t.positionStatus} IN (${list(POSITION_STATUS)})`),
+    check(
+      'slots_position_ck',
+      sql`(${t.positionX} IS NULL AND ${t.positionY} IS NULL) OR (${t.positionX} IS NOT NULL AND ${t.positionY} IS NOT NULL AND ${t.positionX} BETWEEN 0 AND 1 AND ${t.positionY} BETWEEN 0 AND 1)`,
+    ),
+    ...reglaChecks('slots', t),
+  ],
+);
+
+/** Cómo se monta una pieza: clase de ranura, interfaz que requiere y huella en el raíl (NULL = desconocida). */
+export const mounts = sqliteTable(
+  'mounts',
+  {
+    id: text('id').primaryKey(),
+    partId: text('part_id')
+      .notNull()
+      .references(() => parts.id),
+    /** Clase de la ranura donde se monta (`rail`, `handguard`…), con el mismo formato que `slot_key`. */
+    slotClass: text('slot_class').notNull(),
+    requiredInterfaceId: text('required_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    /** Ranuras de raíl que ocupa; NULL + `pending` = desconocido (nunca se supone). */
+    railFootprintSlots: integer('rail_footprint_slots'),
+    footprintStatus: text('footprint_status', { enum: FOOTPRINT_STATUS }).notNull().default('pending'),
+    ...reglaColumnas(),
+  },
+  (t) => [
+    uniqueIndex('mounts_part_class_iface_uq')
+      .on(t.partId, t.slotClass, t.requiredInterfaceId)
+      .where(sql`${t.deletedAt} IS NULL`),
+    index('mounts_interface_idx').on(t.requiredInterfaceId),
+    check('mounts_class_ck', sql`length(${t.slotClass}) BETWEEN 1 AND 64 AND ${t.slotClass} NOT GLOB '*[^a-z0-9._]*'`),
+    check('mounts_footprint_status_ck', sql`${t.footprintStatus} IN (${list(FOOTPRINT_STATUS)})`),
+    // Desconocida: nada relleno. Conocida: al menos una ranura.
+    check(
+      'mounts_footprint_honest_ck',
+      sql`(${t.footprintStatus} = 'pending' AND ${t.railFootprintSlots} IS NULL) OR (${t.footprintStatus} = 'cited' AND ${t.railFootprintSlots} IS NOT NULL AND ${t.railFootprintSlots} >= 1)`,
+    ),
+    ...reglaChecks('mounts', t),
+  ],
+);
+
+/** Adaptador: la pieza que convierte la interfaz A en la B (el motor busca en este grafo, máximo 2 saltos). */
+export const adapters = sqliteTable(
+  'adapters',
+  {
+    id: text('id').primaryKey(),
+    fromInterfaceId: text('from_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    toInterfaceId: text('to_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    partId: text('part_id')
+      .notNull()
+      .references(() => parts.id),
+    ...reglaColumnas(),
+  },
+  (t) => [
+    uniqueIndex('adapters_from_to_part_uq')
+      .on(t.fromInterfaceId, t.toInterfaceId, t.partId)
+      .where(sql`${t.deletedAt} IS NULL`),
+    index('adapters_from_idx').on(t.fromInterfaceId),
+    index('adapters_to_idx').on(t.toInterfaceId),
+    index('adapters_part_idx').on(t.partId),
+    check('adapters_distinct_ck', sql`${t.fromInterfaceId} <> ${t.toInterfaceId}`),
+    ...reglaChecks('adapters', t),
+  ],
+);
+
+/** Excepción conocida y verificada que contradice al estándar (docs/03 §5.2 regla 5). Siempre con motivo y fuente. */
+export const compatOverrides = sqliteTable(
+  'compat_overrides',
+  {
+    id: text('id').primaryKey(),
+    /** La pieza a la que se refiere la excepción. */
+    partId: text('part_id')
+      .notNull()
+      .references(() => parts.id),
+    /** Sujeto contra el que se evalúa: exactamente uno de los tres. */
+    targetPlatformId: text('target_platform_id').references(() => platforms.id),
+    targetReplicaId: text('target_replica_id').references(() => replicas.id),
+    targetPartId: text('target_part_id').references(() => parts.id),
+    /** Ranura concreta afectada; NULL = cualquiera. */
+    slotKey: text('slot_key'),
+    verdict: text('verdict', { enum: OVERRIDE_VERDICTS }).notNull(),
+    reason: text('reason').notNull(),
+    ...reglaColumnas(),
+  },
+  (t) => [
+    index('compat_overrides_part_idx').on(t.partId),
+    index('compat_overrides_platform_idx').on(t.targetPlatformId),
+    index('compat_overrides_replica_idx').on(t.targetReplicaId),
+    index('compat_overrides_target_part_idx').on(t.targetPartId),
+    check(
+      'compat_overrides_one_target_ck',
+      sql`(${t.targetPlatformId} IS NOT NULL) + (${t.targetReplicaId} IS NOT NULL) + (${t.targetPartId} IS NOT NULL) = 1`,
+    ),
+    check('compat_overrides_verdict_ck', sql`${t.verdict} IN (${list(OVERRIDE_VERDICTS)})`),
+    check('compat_overrides_reason_ck', sql`length(trim(${t.reason})) BETWEEN 1 AND 500`),
+    check(
+      'compat_overrides_slot_key_ck',
+      sql`${t.slotKey} IS NULL OR (length(${t.slotKey}) BETWEEN 1 AND 64 AND ${t.slotKey} NOT GLOB '*[^a-z0-9._]*')`,
+    ),
+    ...reglaChecks('compat_overrides', t),
   ],
 );
 

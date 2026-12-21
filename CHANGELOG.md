@@ -6,7 +6,7 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 ## [Sin publicar]
 
 ### Fase 2 · T3b de la Trastienda: edición de plataformas y piezas (2026-12-21)
-- Alta, edición, baja lógica con «Deshacer» y restauración de plataformas y piezas, con la misma escritura segura, auditoría atómica antes/después y reindexado reintentable de T3a. Migración `core` 0008 (aditiva).
+- Alta, edición, baja lógica con «Deshacer» y restauración de plataformas y piezas, con la misma escritura segura, auditoría atómica antes/después y reindexado reintentable de T3a. Migración `core` 0009 (aditiva).
 - Integridad: no se da de baja lo que tiene réplicas, relaciones, poses o modelos vivos (motivo y enlace a la lista filtrada); comprobación reutilizable de extremos vivos para T3c. Las consultas públicas ignoran plataformas y piezas dadas de baja.
 - Corrección: el filtro `baja` de las listas de la Trastienda se ignoraba. El inicio ofrece «Crear una plataforma» y «Crear una pieza».
 

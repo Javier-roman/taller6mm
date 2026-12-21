@@ -141,7 +141,7 @@ beforeAll(async () => {
   );
 });
 
-describe('migración 0008', () => {
+describe('migración 0009', () => {
   test('plataformas y piezas ganan versión y baja lógica con valores honestos', async () => {
     const cols = async (t: string) =>
       (await core.prepare(`PRAGMA table_info(${t})`).all<{ name: string }>()).results.map((c) => c.name);
