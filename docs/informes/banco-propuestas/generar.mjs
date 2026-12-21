@@ -118,7 +118,7 @@ function sabemos(id) {
   const filas = [];
   if (p.largo) filas.push(['Largo del cuerpo', `${p.largo.orig} (${coma(p.largo.mm)} mm)`]);
   if (p.alto) filas.push(['Alto del cuerpo', `${p.alto.orig}`]);
-  filas.push(['Fuente', `Ficha de ${esc(p.marca)}, ${FECHA_ES}`]);
+  filas.push(['Fuente', `Ficha de ${esc(p.marca)}, <time style="white-space:nowrap">${FECHA_ES}</time>`]);
   const normal = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   return `${normal}<div class="falta"><dt>Cómo se monta (interfaz)</dt><dd>La ficha no lo dice</dd></div>`;
 }

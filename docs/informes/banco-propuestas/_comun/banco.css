@@ -780,3 +780,73 @@ button {
 .hoja-svg .nodo--ocupada .nodo__num {
   fill: var(--papel);
 }
+
+/* ── 2.ª vuelta (revisión de diseño) ───────────────────────────────────── */
+.hoja {
+  box-shadow:
+    -0.375rem 0.625rem 1.5rem color-mix(in oklab, var(--negro-pavonado) 75%, transparent),
+    -1px 2px 0 color-mix(in oklab, var(--negro-pavonado) 60%, transparent);
+  background-image: radial-gradient(70% 90% at 100% 0%, color-mix(in oklab, var(--laton-claro) 16%, transparent), transparent 70%), var(--luz-cenital);
+}
+.hoja-svg .sombra-suelo {
+  display: none;
+}
+.hoja-svg .ln {
+  stroke-width: 0.9;
+}
+.hoja-svg .ln-f {
+  stroke-width: 1.5;
+}
+.hoja-svg .vol .capa-alta {
+  transition: transform var(--duracion-componente) var(--curva-mecanica);
+}
+.hoja-svg .vista .capa-alta {
+  transform: translate(2px, -3px);
+  filter: drop-shadow(-6px 9px 7px color-mix(in oklab, var(--negro-pavonado) 45%, transparent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja-svg .vista .capa-alta {
+    transform: none;
+  }
+}
+.hoja-svg .etq__s {
+  font-size: 12px;
+}
+.hoja-svg .vol__txt {
+  font-size: 11px;
+}
+.vistas button[aria-disabled='true'] {
+  border-inline-start: var(--trazo-fino) dashed var(--acero);
+  text-decoration: line-through;
+  text-decoration-color: var(--trazo-fuerte);
+}
+.motivo-3d {
+  font-size: var(--texto-s);
+}
+.t6-compat__meta dd[data-confianza] .t6-compat__nivel i {
+  background-color: var(--acero);
+}
+dd[data-confianza='alta'] .t6-compat__nivel i,
+dd[data-confianza='media'] .t6-compat__nivel i:nth-child(-n + 2),
+dd[data-confianza='baja'] .t6-compat__nivel i:first-child {
+  background-color: var(--cota) !important;
+}
+.t6-compat__meta dd {
+  white-space: normal;
+}
+.barra .t6-boton,
+.herr .t6-boton {
+  min-block-size: var(--objetivo-tactil);
+  font-size: var(--texto-xs);
+  border-color: var(--acero);
+}
+.flota {
+  box-shadow:
+    -0.25rem 0.5rem 1.25rem color-mix(in oklab, var(--negro-pavonado) 70%, transparent),
+    var(--sombra-elevada);
+}
+.t6-compat--compacta {
+  border: 0;
+  background-color: var(--grafito);
+  padding-block: var(--espacio-1);
+}
