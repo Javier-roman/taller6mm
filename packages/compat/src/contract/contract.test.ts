@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { BuildTreeSchema, MAX_BUILD_NODES, parseBuildTree } from './build-tree.ts';
 import { canonicalJson, catalogEpochOf, parseCatalogSnapshot } from './catalog-snapshot.ts';
-import { OriginSchema } from './common.ts';
+import { IsoDateSchema, OriginSchema } from './common.ts';
 import {
   MAX_EMBED_HEIGHT,
   parseEmbedMessage,
@@ -153,12 +153,64 @@ describe('CatalogSnapshotSchema v1', () => {
       fromInterface: 'picatinny-ejemplo',
       toInterface: 'picatinny-ejemplo',
       partSlug: 'optica-ejemplo',
+      isDemo: true,
       sourceKind: 'manual',
       sources: ['https://fabricante.example/a'],
       checkedOn: '2026-12-20',
       confidence: 'low',
     });
     expect(parseCatalogSnapshot(s).ok).toBe(false);
+  });
+});
+
+describe('CatalogSnapshotSchema: nivel por vista, atribución y fuentes', () => {
+  const conEpoch = async () => ({ ...clone(validSnapshotBody), catalogEpoch: await catalogEpochOf(validSnapshotBody) });
+
+  test('la etiqueta de fidelidad debe corresponder al nivel', async () => {
+    const s = await conEpoch();
+    (s.parts[0] as { fidelity: string }).fidelity = 'verificada'; // T0 no puede ser «verificada»
+    expect(parseCatalogSnapshot(s).ok).toBe(false);
+    const r = await conEpoch();
+    (r.replicas[0] as { fidelity: string }).fidelity = 'aproximada';
+    expect(parseCatalogSnapshot(r).ok).toBe(false);
+  });
+
+  test('la vista 2D esquemática es siempre T0; un 3D con licencia CC exige atribución', async () => {
+    const a = await conEpoch();
+    (a.parts[0] as { view2d: unknown }).view2d = { kind: 'esquematica', level: 'T2' };
+    expect(parseCatalogSnapshot(a).ok).toBe(false);
+    const b = await conEpoch();
+    const v = b.parts[0]?.view3d as { attribution: string | null };
+    v.attribution = null;
+    expect(issuesOf(parseCatalogSnapshot(b))).toContain('atribución');
+    const c = await conEpoch();
+    (c.parts[0] as { view3d: unknown }).view3d = 'preview'; // el formato antiguo ya no vale
+    expect(parseCatalogSnapshot(c).ok).toBe(false);
+  });
+
+  test('las reglas llevan isDemo; una interfaz verificada exige fuente y una sin verificar no tiene confianza alta', async () => {
+    const a = await conEpoch();
+    delete (a.slots[0] as { isDemo?: boolean }).isDemo;
+    expect(parseCatalogSnapshot(a).ok).toBe(false);
+    const b = await conEpoch();
+    (b.interfaces[0] as { source: null }).source = null; // verified sin fuente
+    expect(parseCatalogSnapshot(b).ok).toBe(false);
+    const c = await conEpoch();
+    Object.assign(c.interfaces[0] ?? {}, { status: 'pending' }); // pending con confianza alta
+    expect(parseCatalogSnapshot(c).ok).toBe(false);
+  });
+
+  test('una cota debe colgar de un sujeto presente en el snapshot', async () => {
+    const s = await conEpoch();
+    (s.dimensions[0] as { subjectSlug: string }).subjectSlug = 'fantasma';
+    expect(parseCatalogSnapshot(s).ok).toBe(false);
+  });
+
+  test('fechas inexistentes y orígenes con ; o , en el host se rechazan', () => {
+    expect(IsoDateSchema.safeParse('2026-02-30').success).toBe(false);
+    expect(IsoDateSchema.safeParse('2026-02-28').success).toBe(true);
+    for (const o of ['https://evil.com;sandbox', 'https://a.com,frame-ancestors', "https://a'b.com", 'https://a_b.com'])
+      expect(OriginSchema.safeParse(o).success, o).toBe(false);
   });
 });
 

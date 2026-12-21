@@ -7,9 +7,20 @@
 //   - una regla que apunta a una interfaz dada de baja se omite (el snapshot no tiene referencias rotas);
 //   - las piezas sin familia, o de una familia que no sirve a la plataforma, no entran: aplicabilidad desconocida no es aplicable.
 // Límite de D1: 100 parámetros por sentencia, de ahí las subconsultas y `json_each` en vez de listas largas de `?`.
-import { type CatalogSnapshot, type CatalogSnapshotBody, catalogEpochOf, type FactConfidence } from '@taller6mm/compat';
+import {
+  type CatalogSnapshot,
+  type CatalogSnapshotBody,
+  catalogEpochOf,
+  type FactConfidence,
+  HttpsUrlSchema,
+  SnapshotAdapterSchema,
+  SnapshotMountSchema,
+  SnapshotOverrideSchema,
+  SnapshotSlotSchema,
+} from '@taller6mm/compat';
 import { DimensionSchema, fidelityLabel, MARCA_DESCONOCIDA, nombrePieza } from '@taller6mm/domain';
 import type { LectorDatos } from '@taller6mm/platform';
+import type { z } from 'zod';
 import { type Entorno, soloPublico } from './consultas.ts';
 
 type Db = LectorDatos;
@@ -21,23 +32,64 @@ const rows = async <T>(db: Db, sql: string, ...values: unknown[]): Promise<T[]> 
       .all<T>()
   ).results;
 
-/** Vista con activo visible según el entorno (misma regla que las fichas): nunca una referencia de terceros. */
-const base = (vista: '2d' | '3d') => `a.view = '${vista}' AND a.license_status <> 'third-party-reference'`;
-const PUBLICO = "a.publication_state = 'publico' AND a.publishable = 1";
-const PREVIEW = "a.publication_state = 'preview'";
-const existe = (columna: 'part_id' | 'replica_id', id: string, vista: '2d' | '3d', estado: string) =>
-  `EXISTS (SELECT 1 FROM assets a WHERE a.${columna} = ${id} AND ${base(vista)} AND (${estado}))`;
+/**
+ * Activos que respaldan una vista. Visibles solo si NO son de terceros, el binario existe (`r2_key` y `sha256`) y, si la
+ * licencia es CC, tienen su atribución. En producción cuenta solo lo `publico` y `publishable`; fuera, también `preview`.
+ */
+const activosVisibles = (entorno: Entorno | undefined) => `
+  license_status <> 'third-party-reference' AND r2_key IS NOT NULL AND sha256 IS NOT NULL
+  AND (license_status NOT IN ('cc-by','cc0') OR attribution IS NOT NULL)
+  AND (${
+    soloPublico(entorno)
+      ? "publication_state = 'publico' AND publishable = 1"
+      : "(publication_state = 'publico' AND publishable = 1) OR publication_state = 'preview'"
+  })`;
 
-/** Columnas de disponibilidad de vista para una fila de `parts` o `replicas`. En producción solo cuenta lo publicable. */
-const columnasDeVista = (columna: 'part_id' | 'replica_id', id: string, entorno: Entorno | undefined): string => {
-  const visible = soloPublico(entorno) ? PUBLICO : `${PUBLICO} OR ${PREVIEW}`;
-  const preview = soloPublico(entorno) ? '0' : PREVIEW;
-  return `${existe(columna, id, '2d', visible)} AS has_2d, ${existe(columna, id, '3d', PUBLICO)} AS has_3d_publico, ${existe(columna, id, '3d', preview)} AS has_3d_preview`;
-};
+/** Réplica con modelo publicado: en producción solo estas se listan (misma regla que las fichas, `consultas.ts`). */
+const REPLICA_PUBLICA = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.publication_state = 'publico' AND a.publishable = 1 AND a.license_status <> 'third-party-reference')`;
 
-const view2d = (has: number) => (has ? ('render' as const) : ('esquematica' as const));
-const view3d = (publico: number, preview: number) =>
-  publico ? ('publica' as const) : preview ? ('preview' as const) : ('ninguna' as const);
+interface FilaActivo {
+  id: string;
+  part_id: string | null;
+  replica_id: string | null;
+  view: '2d' | '3d';
+  level: 'T0' | 'T1' | 'T2' | 'T3';
+  license_status: 'own' | 'ceded' | 'cc0' | 'cc-by';
+  attribution: string | null;
+  derivation: string | null;
+  publication_state: 'interno' | 'preview' | 'publico';
+}
+type Views = Pick<CatalogSnapshotBody['parts'][number], 'view2d' | 'view3d'>;
+
+/** Elige el activo de cada vista de un dueño: el `publico` antes que el `preview`, y a igualdad, el de menor id. Sin activo: 2D esquemática T0 y sin 3D. */
+function vistasDe(activos: FilaActivo[] | undefined): Views {
+  const mejor = (vista: '2d' | '3d') =>
+    (activos ?? [])
+      .filter((a) => a.view === vista)
+      .sort((a, b) =>
+        a.publication_state === b.publication_state
+          ? a.id < b.id
+            ? -1
+            : 1
+          : a.publication_state === 'publico'
+            ? -1
+            : 1,
+      )[0];
+  const base = (a: FilaActivo) => ({
+    level: a.level,
+    license: a.license_status,
+    attribution: a.attribution,
+    derivation: a.derivation,
+  });
+  const d2 = mejor('2d');
+  const d3 = mejor('3d');
+  return {
+    view2d: d2 ? { kind: 'render', ...base(d2) } : { kind: 'esquematica', level: 'T0' },
+    view3d: d3
+      ? { kind: d3.publication_state === 'publico' ? 'publica' : 'preview', ...base(d3) }
+      : { kind: 'ninguna' },
+  };
+}
 
 const parseList = (raw: string): string[] => {
   try {
@@ -49,15 +101,32 @@ const parseList = (raw: string): string[] => {
 };
 
 type Conf = FactConfidence;
+/** URL de fuente solo si cumple el contrato (https, sin credenciales): un dato sucio de la base no tumba el snapshot. */
+const urlSana = (u: string | null): string | null => (u && HttpsUrlSchema.safeParse(u).success ? u : null);
+/**
+ * Las reglas se validan una a una: la que no cumple el contrato se OMITE (el motor tratará esa relación como desconocida)
+ * y se avisa sin datos. Así una fila sucia, editada desde la Trastienda, no deja sin Banco a toda la plataforma.
+ */
+function sanas<T>(schema: z.ZodType<T>, items: unknown[], tabla: string): T[] {
+  const ok = items.flatMap((x) => {
+    const r = schema.safeParse(x);
+    return r.success ? [r.data] : [];
+  });
+  if (ok.length !== items.length)
+    console.warn(`banco: ${items.length - ok.length} regla(s) de ${tabla} omitidas por no cumplir el contrato`);
+  return ok;
+}
 const dia = (s: string | null): string | null => (s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
 interface FilaRegla {
+  is_demo: number;
   source_kind: 'estandar' | 'fabricante' | 'manual';
   source_urls: string;
   source_checked_on: string;
   confidence: Conf;
 }
 const hecho = (r: FilaRegla) => ({
+  isDemo: r.is_demo === 1,
   sourceKind: r.source_kind,
   sources: parseList(r.source_urls),
   checkedOn: r.source_checked_on,
@@ -93,6 +162,8 @@ export async function construirSnapshot(
     }>();
   if (!p) return null;
   const fam = p.family_id;
+  // Defensa en profundidad: en producción no sale ninguna regla de ejemplo aunque llegara a la base.
+  const demo = soloPublico(entorno) ? ' AND is_demo = 0' : '';
 
   const [
     filasReplicas,
@@ -113,14 +184,12 @@ export async function construirSnapshot(
       is_demo: number;
       brand_id: string;
       brand: string;
-      has_2d: number;
-      has_3d_publico: number;
-      has_3d_preview: number;
     }>(
       core,
-      `SELECT r.id, r.model, r.mechanism, r.level, r.source_url, r.source_checked_on, r.is_demo, b.id AS brand_id, b.name AS brand,
-           ${columnasDeVista('replica_id', 'r.id', entorno)}
-         FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ? ORDER BY r.id`,
+      // Producción: solo réplicas publicadas (como el resto de la web). Fuera de producción, todas: el Banco monta sobre la
+      // silueta 2D esquemática aunque la réplica aún no tenga modelo (ADR-0016 §1).
+      `SELECT r.id, r.model, r.mechanism, r.level, r.source_url, r.source_checked_on, r.is_demo, b.id AS brand_id, b.name AS brand
+         FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ?${soloPublico(entorno) ? ` AND ${REPLICA_PUBLICA}` : ''} ORDER BY r.id`,
       plataforma,
     ),
     rows<{
@@ -131,13 +200,9 @@ export async function construirSnapshot(
       level: 'T0' | 'T1' | 'T2' | 'T3';
       part_family_id: string;
       is_demo: number;
-      has_2d: number;
-      has_3d_publico: number;
-      has_3d_preview: number;
     }>(
       core,
-      `SELECT p.id, p.name, p.display_name, p.kind, p.level, p.part_family_id, p.is_demo,
-           ${columnasDeVista('part_id', 'p.id', entorno)}
+      `SELECT p.id, p.name, p.display_name, p.kind, p.level, p.part_family_id, p.is_demo
          ${PIEZAS_EN_ALCANCE} ORDER BY p.id`,
       fam,
     ),
@@ -163,7 +228,7 @@ export async function construirSnapshot(
       }
     >(
       core,
-      `SELECT * FROM slots WHERE deleted_at IS NULL AND (platform_id = ? OR part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE})) ORDER BY id`,
+      `SELECT * FROM slots WHERE deleted_at IS NULL${demo} AND (platform_id = ? OR part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE})) ORDER BY id`,
       plataforma,
       fam,
     ),
@@ -178,12 +243,12 @@ export async function construirSnapshot(
       }
     >(
       core,
-      `SELECT * FROM mounts WHERE deleted_at IS NULL AND part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE}) ORDER BY id`,
+      `SELECT * FROM mounts WHERE deleted_at IS NULL${demo} AND part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE}) ORDER BY id`,
       fam,
     ),
     rows<FilaRegla & { id: string; from_interface_id: string; to_interface_id: string; part_id: string }>(
       core,
-      `SELECT * FROM adapters WHERE deleted_at IS NULL AND part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE}) ORDER BY id`,
+      `SELECT * FROM adapters WHERE deleted_at IS NULL${demo} AND part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE}) ORDER BY id`,
       fam,
     ),
     rows<
@@ -199,7 +264,7 @@ export async function construirSnapshot(
       }
     >(
       core,
-      `SELECT * FROM compat_overrides WHERE deleted_at IS NULL
+      `SELECT * FROM compat_overrides WHERE deleted_at IS NULL${demo}
            AND part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE})
            AND (target_platform_id = ?
              OR target_replica_id IN (SELECT id FROM replicas WHERE platform_id = ?)
@@ -213,6 +278,21 @@ export async function construirSnapshot(
   ]);
   const pieza = new Set(filasPiezas.map((x) => x.id));
   const replicaIds = new Set(filasReplicas.map((x) => x.id));
+
+  const filasActivos = await rows<FilaActivo>(
+    core,
+    `SELECT id, part_id, replica_id, view, level, license_status, attribution, derivation, publication_state FROM assets
+     WHERE ${activosVisibles(entorno)}
+       AND (replica_id IN (SELECT id FROM replicas WHERE platform_id = ?) OR part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE}))
+     ORDER BY id`,
+    plataforma,
+    fam,
+  );
+  const activosDe = new Map<string, FilaActivo[]>();
+  for (const a of filasActivos) {
+    const k = a.part_id ?? a.replica_id ?? '';
+    activosDe.set(k, [...(activosDe.get(k) ?? []), a]);
+  }
 
   // Interfaces: las que citan piezas y reglas vigentes. Una dada de baja desaparece y con ella las reglas que la usan.
   const citadas = new Set<string>();
@@ -314,8 +394,8 @@ export async function construirSnapshot(
       mechanisms: parseList(p.mechanisms),
       isDemo: p.is_demo === 1,
       source:
-        p.status === 'verified' && p.source_url && dia(p.source_checked_on) && p.confidence
-          ? { url: p.source_url, checkedOn: dia(p.source_checked_on) as string, confidence: p.confidence }
+        p.status === 'verified' && urlSana(p.source_url) && dia(p.source_checked_on) && p.confidence
+          ? { url: p.source_url as string, checkedOn: dia(p.source_checked_on) as string, confidence: p.confidence }
           : null,
     },
     replicas: filasReplicas.map((r) => {
@@ -327,12 +407,11 @@ export async function construirSnapshot(
         mechanism: r.mechanism,
         level: r.level,
         fidelity: fidelityLabel(r.level),
-        view2d: view2d(r.has_2d),
-        view3d: view3d(r.has_3d_publico, r.has_3d_preview),
+        ...vistasDe(activosDe.get(r.id)),
         isDemo: r.is_demo === 1,
         source:
-          r.source_url && dia(r.source_checked_on)
-            ? { url: r.source_url, checkedOn: dia(r.source_checked_on) as string }
+          urlSana(r.source_url) && dia(r.source_checked_on)
+            ? { url: r.source_url as string, checkedOn: dia(r.source_checked_on) as string }
             : null,
       };
     }),
@@ -343,8 +422,7 @@ export async function construirSnapshot(
       familySlug: x.part_family_id,
       level: x.level,
       fidelity: fidelityLabel(x.level),
-      view2d: view2d(x.has_2d),
-      view3d: view3d(x.has_3d_publico, x.has_3d_preview),
+      ...vistasDe(activosDe.get(x.id)),
       isDemo: x.is_demo === 1,
       interfaces: porPieza.get(x.id) ?? [],
     })),
@@ -354,54 +432,70 @@ export async function construirSnapshot(
       kind: i.kind,
       status: i.status,
       source:
-        i.source_url && dia(i.source_checked_on) && i.confidence
-          ? { url: i.source_url, checkedOn: dia(i.source_checked_on) as string, confidence: i.confidence }
+        i.status === 'verified' && urlSana(i.source_url) && dia(i.source_checked_on) && i.confidence
+          ? { url: i.source_url as string, checkedOn: dia(i.source_checked_on) as string, confidence: i.confidence }
           : null,
     })),
     dimensions,
-    slots: filasSlots
-      .filter((s) => interfaces.has(s.accepts_interface_id))
-      .map((s) => ({
-        owner: s.platform_id
-          ? { type: 'platform' as const, slug: s.platform_id }
-          : { type: 'part' as const, slug: s.part_id ?? '' },
-        slotKey: s.slot_key,
-        acceptsInterface: s.accepts_interface_id,
-        cardinality: s.cardinality,
-        required: s.required === 1,
-        position: s.position_x !== null && s.position_y !== null ? { x: s.position_x, y: s.position_y } : null,
-        positionStatus: s.position_status,
-        ...hecho(s),
-      })),
-    mounts: filasMonturas
-      .filter((m) => interfaces.has(m.required_interface_id))
-      .map((m) => ({
-        partSlug: m.part_id,
-        slotClass: m.slot_class,
-        requiresInterface: m.required_interface_id,
-        railFootprintSlots: m.footprint_status === 'cited' ? m.rail_footprint_slots : null,
-        ...hecho(m),
-      })),
-    adapters: filasAdaptadores
-      .filter((a) => interfaces.has(a.from_interface_id) && interfaces.has(a.to_interface_id))
-      .map((a) => ({
-        fromInterface: a.from_interface_id,
-        toInterface: a.to_interface_id,
-        partSlug: a.part_id,
-        ...hecho(a),
-      })),
-    overrides: filasExcepciones.flatMap((o) => {
-      const target = o.target_platform_id
-        ? { type: 'platform' as const, slug: o.target_platform_id }
-        : o.target_replica_id && replicaIds.has(o.target_replica_id)
-          ? { type: 'replica' as const, slug: o.target_replica_id }
-          : o.target_part_id && pieza.has(o.target_part_id)
-            ? { type: 'part' as const, slug: o.target_part_id }
-            : null;
-      return target
-        ? [{ partSlug: o.part_id, target, slotKey: o.slot_key, verdict: o.verdict, reason: o.reason, ...hecho(o) }]
-        : [];
-    }),
+    slots: sanas(
+      SnapshotSlotSchema,
+      filasSlots
+        .filter((s) => interfaces.has(s.accepts_interface_id))
+        .map((s) => ({
+          owner: s.platform_id
+            ? { type: 'platform' as const, slug: s.platform_id }
+            : { type: 'part' as const, slug: s.part_id ?? '' },
+          slotKey: s.slot_key,
+          acceptsInterface: s.accepts_interface_id,
+          cardinality: s.cardinality,
+          required: s.required === 1,
+          position: s.position_x !== null && s.position_y !== null ? { x: s.position_x, y: s.position_y } : null,
+          positionStatus: s.position_status,
+          ...hecho(s),
+        })),
+      'slots',
+    ),
+    mounts: sanas(
+      SnapshotMountSchema,
+      filasMonturas
+        .filter((m) => interfaces.has(m.required_interface_id))
+        .map((m) => ({
+          partSlug: m.part_id,
+          slotClass: m.slot_class,
+          requiresInterface: m.required_interface_id,
+          railFootprintSlots: m.footprint_status === 'cited' ? m.rail_footprint_slots : null,
+          ...hecho(m),
+        })),
+      'mounts',
+    ),
+    adapters: sanas(
+      SnapshotAdapterSchema,
+      filasAdaptadores
+        .filter((a) => interfaces.has(a.from_interface_id) && interfaces.has(a.to_interface_id))
+        .map((a) => ({
+          fromInterface: a.from_interface_id,
+          toInterface: a.to_interface_id,
+          partSlug: a.part_id,
+          ...hecho(a),
+        })),
+      'adapters',
+    ),
+    overrides: sanas(
+      SnapshotOverrideSchema,
+      filasExcepciones.flatMap((o) => {
+        const target = o.target_platform_id
+          ? { type: 'platform' as const, slug: o.target_platform_id }
+          : o.target_replica_id && replicaIds.has(o.target_replica_id)
+            ? { type: 'replica' as const, slug: o.target_replica_id }
+            : o.target_part_id && pieza.has(o.target_part_id)
+              ? { type: 'part' as const, slug: o.target_part_id }
+              : null;
+        return target
+          ? [{ partSlug: o.part_id, target, slotKey: o.slot_key, verdict: o.verdict, reason: o.reason, ...hecho(o) }]
+          : [];
+      }),
+      'compat_overrides',
+    ),
   };
   return { ...body, catalogEpoch: await catalogEpochOf(body) };
 }

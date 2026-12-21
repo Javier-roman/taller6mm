@@ -24,5 +24,10 @@ export const HEAD: APIRoute = (contexto) => GET(contexto);
 export const ALL: APIRoute = () =>
   new Response(JSON.stringify({ error: 'Método no permitido' }), {
     status: 405,
-    headers: { 'content-type': 'application/json; charset=utf-8', allow: 'GET, HEAD', 'cache-control': 'no-store' },
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'x-content-type-options': 'nosniff',
+      allow: 'GET, HEAD',
+      'cache-control': 'no-store',
+    },
   });

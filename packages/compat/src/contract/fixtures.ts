@@ -4,7 +4,11 @@ import type { BuildTree } from './build-tree.ts';
 import type { CatalogSnapshotBody } from './catalog-snapshot.ts';
 import type { PartnerConfig } from './partner-config.ts';
 
-const hecho: Pick<CatalogSnapshotBody['mounts'][number], 'sourceKind' | 'sources' | 'checkedOn' | 'confidence'> = {
+const hecho: Pick<
+  CatalogSnapshotBody['mounts'][number],
+  'isDemo' | 'sourceKind' | 'sources' | 'checkedOn' | 'confidence'
+> = {
+  isDemo: true,
   sourceKind: 'fabricante',
   sources: ['https://fabricante.example/ficha/ejemplo'],
   checkedOn: '2026-12-20',
@@ -50,8 +54,8 @@ export const validSnapshotBody: CatalogSnapshotBody = {
       mechanism: 'AEG',
       level: 'T0',
       fidelity: 'ilustrativa',
-      view2d: 'esquematica',
-      view3d: 'ninguna',
+      view2d: { kind: 'esquematica', level: 'T0' },
+      view3d: { kind: 'ninguna' },
       isDemo: true,
       source: null,
     },
@@ -64,8 +68,14 @@ export const validSnapshotBody: CatalogSnapshotBody = {
       familySlug: null,
       level: 'T0',
       fidelity: 'ilustrativa',
-      view2d: 'esquematica',
-      view3d: 'preview',
+      view2d: { kind: 'esquematica', level: 'T0' },
+      view3d: {
+        kind: 'preview',
+        level: 'T2',
+        license: 'cc-by',
+        attribution: 'Autor Ficticio, CC BY 4.0',
+        derivation: 'Escalado y ejes',
+      },
       isDemo: true,
       interfaces: [{ interfaceSlug: 'picatinny-ejemplo', role: 'offers' }],
     },
@@ -76,8 +86,8 @@ export const validSnapshotBody: CatalogSnapshotBody = {
       familySlug: null,
       level: 'T0',
       fidelity: 'ilustrativa',
-      view2d: 'esquematica',
-      view3d: 'ninguna',
+      view2d: { kind: 'esquematica', level: 'T0' },
+      view3d: { kind: 'ninguna' },
       isDemo: true,
       interfaces: [{ interfaceSlug: 'picatinny-ejemplo', role: 'requires' }],
     },

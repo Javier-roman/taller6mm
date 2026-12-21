@@ -95,6 +95,33 @@ describe('GET /api/v1/banco/catalogo', () => {
     log.mockRestore();
   });
 
+  test('un fallo no se reintenta durante 30 s y las peticiones simultáneas comparten la reconstrucción', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const falla = vi.fn(async () => {
+      throw new Error('x');
+    });
+    await llamar('?plataforma=m4a1', falla, {}, 0);
+    await llamar('?plataforma=m4a1', falla, {}, 29_000);
+    expect(falla).toHaveBeenCalledTimes(1);
+    await llamar('?plataforma=m4a1', falla, {}, 31_000);
+    expect(falla).toHaveBeenCalledTimes(2);
+    log.mockRestore();
+    vaciarMemoriaCatalogo();
+    const s = await snap();
+    const lenta = vi.fn(async () => s);
+    await Promise.all([
+      llamar('?plataforma=m4a1', lenta),
+      llamar('?plataforma=m4a1', lenta),
+      llamar('?plataforma=m4a1', lenta),
+    ]);
+    expect(lenta).toHaveBeenCalledTimes(1);
+  });
+
+  test('fuera de producción la caché es privada', async () => {
+    const r = await llamar('?plataforma=m4a1', async () => snap());
+    expect(r.headers.get('cache-control')).toContain('private');
+  });
+
   test('reutiliza la instantánea 60 s y luego vuelve a construirla', async () => {
     const s = await snap();
     const construir = vi.fn(async () => s);

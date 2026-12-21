@@ -14,9 +14,20 @@ export const CACHE_CATALOGO = 'public, max-age=60, stale-while-revalidate=300';
 export const TTL_MEMORIA_MS = 60_000;
 const MAX_ENTRADAS = 16;
 
-const memoria = new Map<string, { hasta: number; snap: CatalogSnapshot }>();
-export const vaciarMemoriaCatalogo = () => memoria.clear();
+/** Tras un fallo no se reconstruye durante este tiempo: una fila rota no debe multiplicar las lecturas de D1 (cupo diario). */
+export const TTL_FALLO_MS = 30_000;
 
+const memoria = new Map<string, { hasta: number; snap: CatalogSnapshot }>();
+const fallos = new Map<string, number>();
+/** Reconstrucciones en curso: peticiones simultáneas comparten una sola (sin estampida). */
+const enCurso = new Map<string, Promise<CatalogSnapshot | null>>();
+export const vaciarMemoriaCatalogo = () => {
+  memoria.clear();
+  fallos.clear();
+  enCurso.clear();
+};
+
+const MSG_500 = 'No se ha podido cargar el catálogo. Inténtalo de nuevo en unos minutos.';
 const json = (cuerpo: unknown, status: number, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(cuerpo), {
     status,
@@ -49,19 +60,27 @@ export async function responderCatalogo(
   let snap: CatalogSnapshot | null | undefined;
   const hit = memoria.get(k);
   if (hit && hit.hasta > ahora) snap = hit.snap;
+  else if ((fallos.get(k) ?? 0) > ahora) return error(MSG_500, 500);
   else {
     try {
-      snap = await construir(slug.data);
+      let p = enCurso.get(k);
+      if (!p) {
+        p = construir(slug.data).finally(() => enCurso.delete(k));
+        enCurso.set(k, p);
+      }
+      snap = await p;
     } catch (e) {
+      fallos.set(k, ahora + TTL_FALLO_MS);
       // Sin detalles en la respuesta ni datos personales en el log (docs/08 §6.3).
       console.error('api/v1/banco/catalogo: fallo de consulta', e instanceof Error ? e.name : typeof e);
-      return error('No se ha podido cargar el catálogo. Inténtalo de nuevo en unos minutos.', 500);
+      return error(MSG_500, 500);
     }
     if (snap) {
       // El contrato manda: si lo construido no lo cumple es un fallo nuestro, nunca se entrega.
       if (!CatalogSnapshotSchema.safeParse(snap).success) {
+        fallos.set(k, ahora + TTL_FALLO_MS);
         console.error('api/v1/banco/catalogo: la instantánea no cumple el contrato');
-        return error('No se ha podido cargar el catálogo. Inténtalo de nuevo en unos minutos.', 500);
+        return error(MSG_500, 500);
       }
       if (memoria.size >= MAX_ENTRADAS) memoria.clear();
       memoria.set(k, { hasta: ahora + TTL_MEMORIA_MS, snap });
@@ -70,7 +89,11 @@ export async function responderCatalogo(
   if (!snap) return error('Plataforma no encontrada', 404);
 
   const etag = `"${snap.catalogEpoch}"`;
-  const comunes = { etag, 'cache-control': CACHE_CATALOGO };
+  // Fuera de producción (preview tras Cloudflare Access) la respuesta no se comparte en cachés intermedias.
+  const comunes = {
+    etag,
+    'cache-control': clave === 'publico' ? CACHE_CATALOGO : CACHE_CATALOGO.replace('public', 'private'),
+  };
   if (coincideEtag(request.headers.get('if-none-match'), etag))
     return new Response(null, { status: 304, headers: comunes });
   return json(snap, 200, comunes);

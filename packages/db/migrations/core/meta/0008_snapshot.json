@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "661f8a27-f35b-4a76-bb8a-8bf24f4f56d6",
+  "id": "cfa31e03-09f0-4f1e-8e97-9102e3d60e2c",
   "prevId": "4cd97441-d44b-4660-b6b7-55d6d18f1052",
   "tables": {
     "adapters": {
@@ -184,7 +184,7 @@
         },
         "adapters_sourced_ck": {
           "name": "adapters_sourced_ck",
-          "value": "json_valid(\"adapters\".\"source_urls\") AND json_array_length(\"adapters\".\"source_urls\") > 0 AND json_extract(\"adapters\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"adapters\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+          "value": "json_valid(\"adapters\".\"source_urls\") AND json_array_length(\"adapters\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"adapters\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"adapters\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
         }
       }
     },
@@ -814,7 +814,7 @@
         },
         "compat_overrides_sourced_ck": {
           "name": "compat_overrides_sourced_ck",
-          "value": "json_valid(\"compat_overrides\".\"source_urls\") AND json_array_length(\"compat_overrides\".\"source_urls\") > 0 AND json_extract(\"compat_overrides\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"compat_overrides\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+          "value": "json_valid(\"compat_overrides\".\"source_urls\") AND json_array_length(\"compat_overrides\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"compat_overrides\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"compat_overrides\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
         }
       }
     },
@@ -1295,7 +1295,7 @@
         },
         "mounts_sourced_ck": {
           "name": "mounts_sourced_ck",
-          "value": "json_valid(\"mounts\".\"source_urls\") AND json_array_length(\"mounts\".\"source_urls\") > 0 AND json_extract(\"mounts\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"mounts\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+          "value": "json_valid(\"mounts\".\"source_urls\") AND json_array_length(\"mounts\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"mounts\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"mounts\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
         }
       }
     },
@@ -2524,7 +2524,7 @@
         },
         "slots_sourced_ck": {
           "name": "slots_sourced_ck",
-          "value": "json_valid(\"slots\".\"source_urls\") AND json_array_length(\"slots\".\"source_urls\") > 0 AND json_extract(\"slots\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"slots\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+          "value": "json_valid(\"slots\".\"source_urls\") AND json_array_length(\"slots\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"slots\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"slots\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
         }
       }
     },

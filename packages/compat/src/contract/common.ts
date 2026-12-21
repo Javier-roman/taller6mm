@@ -19,7 +19,11 @@ export const UlidSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/, 'ULID no 
 export const IsoDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha ISO 8601 AAAA-MM-DD')
-  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), 'Fecha inexistente');
+  // Ida y vuelta: rechaza 2026-02-30, que `Date.parse` aceptaría desplazándola a marzo.
+  .refine((s) => {
+    const d = new Date(`${s}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  }, 'Fecha inexistente');
 
 const HOSTS_LOCALES = new Set(['localhost', '127.0.0.1']);
 
@@ -31,6 +35,10 @@ function tieneEspaciosOControl(s: string): boolean {
   return false;
 }
 
+/**
+ * URL https sin credenciales ni espacios. Solo valida la forma: NO impide hosts internos (`https://127.0.0.1`). Hoy nada
+ * descarga estas URLs; si algún día se comprueban enlaces o se bajan fuentes, hará falta lista de dominios y bloqueo de IP privadas.
+ */
 /** URL https sin credenciales ni espacios. Se parsea con `URL`: el texto no se interpreta a mano. */
 export const HttpsUrlSchema = z
   .string()
@@ -57,6 +65,9 @@ export const OriginSchema = z
     try {
       const u = new URL(s);
       if (u.origin !== s || u.username !== '' || u.password !== '') return false;
+      // Host solo con letras, dígitos, puntos y guiones (punycode incluido): el origen acaba en `frame-ancestors`, y un `;` o una `,`
+      // en el host inyectaría directivas de CSP.
+      if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(u.hostname)) return false;
       return u.protocol === 'https:' || (u.protocol === 'http:' && HOSTS_LOCALES.has(u.hostname));
     } catch {
       return false;
@@ -76,6 +87,8 @@ export const RuleSourceKindSchema = z.enum(RULE_SOURCE_KINDS);
 
 /** Fuente, confianza y fecha de un hecho: sin ellos no hay regla (principios 2 y 3). */
 export const factShape = {
+  /** Regla de ejemplo (`is_demo`): nunca se presenta como dato real. */
+  isDemo: z.boolean(),
   sourceKind: RuleSourceKindSchema,
   sources: z.array(HttpsUrlSchema).min(1).max(8),
   checkedOn: IsoDateSchema,

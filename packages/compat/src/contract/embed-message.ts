@@ -14,7 +14,12 @@ export const EMBED_PROTOCOL_VERSION = 1 as const;
 export const MAX_EMBED_HEIGHT = 20000;
 
 const envelope = { origen: z.literal(EMBED_ORIGIN_TAG), v: z.literal(EMBED_PROTOCOL_VERSION) } as const;
-const Sku = z.string().trim().min(1).max(64);
+const Sku = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .refine((s) => ![...s].some((c) => (c.codePointAt(0) ?? 0) < 0x20 || c === '<' || c === '>'), 'SKU no admitido');
 
 // --- Salientes (Banco → página del socio) ----------------------------------------------------------
 

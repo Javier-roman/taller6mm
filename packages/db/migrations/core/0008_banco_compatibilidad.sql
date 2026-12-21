@@ -19,7 +19,7 @@ CREATE TABLE `adapters` (
 	CONSTRAINT "adapters_distinct_ck" CHECK("adapters"."from_interface_id" <> "adapters"."to_interface_id"),
 	CONSTRAINT "adapters_source_kind_ck" CHECK("adapters"."source_kind" IN ('estandar','fabricante','manual')),
 	CONSTRAINT "adapters_confidence_ck" CHECK("adapters"."confidence" IN ('high','medium','low')),
-	CONSTRAINT "adapters_sourced_ck" CHECK(json_valid("adapters"."source_urls") AND json_array_length("adapters"."source_urls") > 0 AND json_extract("adapters"."source_urls", '$[0]') LIKE 'https://%' AND "adapters"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+	CONSTRAINT "adapters_sourced_ck" CHECK(json_valid("adapters"."source_urls") AND json_array_length("adapters"."source_urls") BETWEEN 1 AND 8 AND json_extract("adapters"."source_urls", '$[0]') LIKE 'https://%' AND "adapters"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `adapters_from_to_part_uq` ON `adapters` (`from_interface_id`,`to_interface_id`,`part_id`) WHERE "adapters"."deleted_at" IS NULL;--> statement-breakpoint
@@ -53,7 +53,7 @@ CREATE TABLE `compat_overrides` (
 	CONSTRAINT "compat_overrides_slot_key_ck" CHECK("compat_overrides"."slot_key" IS NULL OR (length("compat_overrides"."slot_key") BETWEEN 1 AND 64 AND "compat_overrides"."slot_key" NOT GLOB '*[^a-z0-9._]*')),
 	CONSTRAINT "compat_overrides_source_kind_ck" CHECK("compat_overrides"."source_kind" IN ('estandar','fabricante','manual')),
 	CONSTRAINT "compat_overrides_confidence_ck" CHECK("compat_overrides"."confidence" IN ('high','medium','low')),
-	CONSTRAINT "compat_overrides_sourced_ck" CHECK(json_valid("compat_overrides"."source_urls") AND json_array_length("compat_overrides"."source_urls") > 0 AND json_extract("compat_overrides"."source_urls", '$[0]') LIKE 'https://%' AND "compat_overrides"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+	CONSTRAINT "compat_overrides_sourced_ck" CHECK(json_valid("compat_overrides"."source_urls") AND json_array_length("compat_overrides"."source_urls") BETWEEN 1 AND 8 AND json_extract("compat_overrides"."source_urls", '$[0]') LIKE 'https://%' AND "compat_overrides"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
 );
 --> statement-breakpoint
 CREATE INDEX `compat_overrides_part_idx` ON `compat_overrides` (`part_id`);--> statement-breakpoint
@@ -82,7 +82,7 @@ CREATE TABLE `mounts` (
 	CONSTRAINT "mounts_footprint_honest_ck" CHECK(("mounts"."footprint_status" = 'pending' AND "mounts"."rail_footprint_slots" IS NULL) OR ("mounts"."footprint_status" = 'cited' AND "mounts"."rail_footprint_slots" IS NOT NULL AND "mounts"."rail_footprint_slots" >= 1)),
 	CONSTRAINT "mounts_source_kind_ck" CHECK("mounts"."source_kind" IN ('estandar','fabricante','manual')),
 	CONSTRAINT "mounts_confidence_ck" CHECK("mounts"."confidence" IN ('high','medium','low')),
-	CONSTRAINT "mounts_sourced_ck" CHECK(json_valid("mounts"."source_urls") AND json_array_length("mounts"."source_urls") > 0 AND json_extract("mounts"."source_urls", '$[0]') LIKE 'https://%' AND "mounts"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+	CONSTRAINT "mounts_sourced_ck" CHECK(json_valid("mounts"."source_urls") AND json_array_length("mounts"."source_urls") BETWEEN 1 AND 8 AND json_extract("mounts"."source_urls", '$[0]') LIKE 'https://%' AND "mounts"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `mounts_part_class_iface_uq` ON `mounts` (`part_id`,`slot_class`,`required_interface_id`) WHERE "mounts"."deleted_at" IS NULL;--> statement-breakpoint
@@ -116,7 +116,7 @@ CREATE TABLE `slots` (
 	CONSTRAINT "slots_position_ck" CHECK(("slots"."position_x" IS NULL AND "slots"."position_y" IS NULL) OR ("slots"."position_x" IS NOT NULL AND "slots"."position_y" IS NOT NULL AND "slots"."position_x" BETWEEN 0 AND 1 AND "slots"."position_y" BETWEEN 0 AND 1)),
 	CONSTRAINT "slots_source_kind_ck" CHECK("slots"."source_kind" IN ('estandar','fabricante','manual')),
 	CONSTRAINT "slots_confidence_ck" CHECK("slots"."confidence" IN ('high','medium','low')),
-	CONSTRAINT "slots_sourced_ck" CHECK(json_valid("slots"."source_urls") AND json_array_length("slots"."source_urls") > 0 AND json_extract("slots"."source_urls", '$[0]') LIKE 'https://%' AND "slots"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+	CONSTRAINT "slots_sourced_ck" CHECK(json_valid("slots"."source_urls") AND json_array_length("slots"."source_urls") BETWEEN 1 AND 8 AND json_extract("slots"."source_urls", '$[0]') LIKE 'https://%' AND "slots"."source_checked_on" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `slots_platform_key_uq` ON `slots` (`platform_id`,`slot_key`) WHERE "slots"."platform_id" IS NOT NULL AND "slots"."deleted_at" IS NULL;--> statement-breakpoint

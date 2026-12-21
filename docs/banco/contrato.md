@@ -24,8 +24,14 @@ Un build es un árbol: la réplica, y piezas que cuelgan de una ranura de su pad
 `GET /api/v1/banco/catalogo?plataforma=<slug>` → JSON validado, con `ETag: "<catalogEpoch>"` (304 con `If-None-Match`) y `Cache-Control: public, max-age=60, stale-while-revalidate=300`. Solo acepta el parámetro `plataforma`; 400/404/405/429/500 sin detalles internos. Límite: 30 peticiones por minuto y cliente. Sin CORS: el Banco se sirve desde nuestro origen.
 
 Contenido: `platform`, `replicas`, `parts`, `interfaces`, `dimensions` (cotas), `slots`, `mounts`, `adapters`, `overrides`. Cada pieza y réplica lleva `level` (T0–T3), `fidelity` (ilustrativa / aproximada / verificada) y la disponibilidad de vista:
-- `view2d`: `esquematica` (la silueta T0 propia, siempre) o `render` (hay render 2D visible).
-- `view3d`: `ninguna`, `preview` (solo fuera de producción) o `publica`. Nunca cuenta una referencia de terceros.
+- `level` / `fidelity` son los de la **ficha**. Lo que se enseña en pantalla es siempre la etiqueta de la **vista activa**, que lleva su propio nivel:
+  - `view2d`: `{kind:'esquematica', level:'T0'}` (la silueta propia, siempre disponible) o `{kind:'render', level, license, attribution, derivation}`.
+  - `view3d`: `{kind:'ninguna'}`, o `{kind:'preview'|'publica', level, license, attribution, derivation}` (`preview` solo fuera de producción). Un activo cuenta solo si no es de terceros, tiene binario (`r2_key` y `sha256`) y, si su licencia es CC, atribución. El cargador 3D muestra siempre esa atribución.
+  - `fidelity` debe corresponder a `level` (contrato).
+
+Visibilidad: en producción solo salen réplicas con modelo `publico` y ninguna regla `is_demo`; fuera de producción salen todas las réplicas (el Banco monta sobre la silueta 2D aunque no haya modelo; difiere a propósito de las fichas) y las reglas de ejemplo, marcadas con `isDemo`. `parts[].interfaces` es **orientativo** (no tiene fuente): el motor decide solo con `mounts`, `slots`, `adapters` y `overrides`. `mounts.slotClass` (`rail`) designa la clase de las ranuras `rail.*`.
+
+Una regla (o una URL) que no cumple el contrato se **omite** al construir (el motor tratará esa relación como `desconocido`) en lugar de tumbar toda la plataforma. Una interfaz solo lleva `source` si está `verified`; una fuente sin verificar nunca da confianza alta (ADR-0016 §6).
 
 Honestidad: una cota `pending` no lleva valor, fuente, confianza ni fecha; una conocida exige los cuatro. Cada regla (`slots`, `mounts`, `adapters`, `overrides`) lleva `sourceKind`, `sources` (https), `checkedOn` y `confidence` (`high|medium|low`, la etiqueta de la base: no se convierte en número). `railFootprintSlots: null` = desconocida. Referencias cruzadas rotas (una interfaz o pieza que no está en el snapshot) invalidan el contrato.
 
@@ -39,6 +45,12 @@ Honestidad: una cota `pending` no lleva valor, fuente, confianza ni fecha; una c
 ```
 Estado actual: `slots`, `mounts`, `adapters` y `overrides` salen vacíos hasta que haya contenido con fuente (B5).
 
+**Límites conocidos (v1).**
+- `railSlotIndex` y las posiciones esquemáticas `position` (0-1) **nunca se convierten a mm**: los mm solo se obtienen con una cota de paso con fuente (`verified`/`cited`). Hoy `slots` no guarda cuántas ranuras tiene un raíl ni dónde está el índice 0; hasta que exista (B2/B5), la ocupación de raíl da `desconocido`. `positionStatus: citada` aún no tiene fuente propia (usa la de la ranura).
+- La confianza del motor (`VerdictReport.confidence`, número 0-1 de main) todavía no se alinea con las etiquetas `high|medium|low` de los hechos; es trabajo de B2. `build-changed` lleva solo el veredicto, sin motivo: B2/B4 decidirán si el socio recibe motivo y fuente (principio 3).
+- Coste: cada reconstrucción lee varias veces `parts` en D1. Se mitiga con 60 s de memoria por isolate, un solo vuelo simultáneo, 30 s de caché negativa y 30 peticiones/min por cliente; la solución definitiva (snapshot materializado en R2/KV o Cache API con invalidación) queda para B4.
+- Las URLs solo se validan por forma: no hay lista de dominios ni bloqueo de IP privadas (nada las descarga todavía).
+
 ## 3. `PartnerConfig` v1
 Archivo por socio (`socios/<id>.json`, validado al arrancar).
 ```json
@@ -49,7 +61,7 @@ Archivo por socio (`socios/<id>.json`, validado al arrancar).
   "texts": { "title": "Monta tu M4" } }
 ```
 - `allowedOrigins` alimenta `frame-ancestors`: lista cerrada, 1-10 orígenes exactos, **sin comodines**, rutas ni credenciales; `http` solo para `localhost`/`127.0.0.1`.
-- `theme`: solo seis claves enumeradas con `#rrggbb` (nada de CSS libre) y contraste AA 4,5:1 en los pares que se fijan (`text`/`surface`, `textMuted`/`surface`, `accentText`/`accent`).
+- `theme` (los orígenes `http://localhost` son solo para desarrollo: el cargador de socios deberá rechazarlos en producción; el contraste se mide por pares fijados, B4 lo comprobará tras combinar con los tokens por defecto): solo seis claves enumeradas con `#rrggbb` (nada de CSS libre) y contraste AA 4,5:1 en los pares que se fijan (`text`/`surface`, `textMuted`/`surface`, `accentText`/`accent`).
 - `skus`: clave = slug de pieza; URL https sin credenciales. Una pieza sin entrada no muestra botón de compra.
 - Textos de 1 línea, acotados, sin `<`, `>` ni caracteres de control. Sin claves de API, analítica ni precios (ADR-0015 §7).
 

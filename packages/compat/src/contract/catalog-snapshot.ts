@@ -21,12 +21,40 @@ const Text = (max: number) => z.string().trim().min(1).max(max);
 export const FidelityLevelSchema = z.enum(['T0', 'T1', 'T2', 'T3']);
 export const FidelityLabelSchema = z.enum(['ilustrativa', 'aproximada', 'verificada']);
 
-/** 2D: `esquematica` (siempre, la propia silueta T0) o `render` (hay render por pieza). */
-export const View2dSchema = z.enum(['esquematica', 'render']);
-/** 3D: solo si hay modelo `preview` (fuera de producción) o `publico`. `ninguna`: no se «aproxima» con uno ajeno. */
-export const View3dSchema = z.enum(['ninguna', 'preview', 'publica']);
+/** Etiqueta visible de un nivel (ADR-0011 §4). Copia mínima de `fidelityLabel` de domain: compat no depende de domain. */
+const etiquetaDe = (l: z.infer<typeof FidelityLevelSchema>) =>
+  l === 'T0' ? 'ilustrativa' : l === 'T3' ? 'verificada' : 'aproximada';
+
+/**
+ * Activo que respalda una vista. El nivel y la licencia son LOS DE ESE ACTIVO: la etiqueta que se enseña es siempre la de la
+ * vista activa, no la de la ficha. CC-BY/CC0 llevan su atribución exacta (ADR-0016 §3); `derivation` dice qué se modificó.
+ */
+const activoShape = {
+  level: FidelityLevelSchema,
+  license: z.enum(['own', 'ceded', 'cc0', 'cc-by']),
+  attribution: Text(300).nullable(),
+  derivation: Text(300).nullable(),
+} as const;
+const atribuida = (a: { license: string; attribution: string | null }) =>
+  !(a.license === 'cc-by' || a.license === 'cc0') || a.attribution !== null;
+const MSG_ATRIBUCION = 'Una licencia CC exige su atribución';
+
+/** 2D: `esquematica` (la silueta T0 propia, siempre disponible) o `render` (hay un render 2D publicable). */
+export const View2dSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('esquematica'), level: z.literal('T0') }),
+  z.strictObject({ kind: z.literal('render'), ...activoShape }).refine(atribuida, MSG_ATRIBUCION),
+]);
+/** 3D: `preview` (solo fuera de producción) o `publica`; `ninguna` si no hay: no se «aproxima» con un modelo ajeno. */
+export const View3dSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('ninguna') }),
+  z.strictObject({ kind: z.enum(['preview', 'publica']), ...activoShape }).refine(atribuida, MSG_ATRIBUCION),
+]);
 
 const RefSource = z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema, confidence: FactConfidenceSchema });
+/** Una fuente que no es primaria verificada nunca da confianza alta (ADR-0016 §6). */
+const sinConfianzaAltaSinVerificar = (x: { status: string; source: { confidence: string } | null }) =>
+  x.status === 'verified' ? x.source !== null : x.source?.confidence !== 'high';
+const MSG_FUENTE = 'Verificada exige fuente; sin verificar no puede tener confianza alta';
 
 const SubjectKindSchema = z.enum(['interface', 'platform', 'part_family', 'part', 'replica']);
 
@@ -57,16 +85,22 @@ export const SnapshotDimensionSchema = z
       ctx.addIssue({ code: 'custom', message: 'El mínimo no puede superar al máximo' });
   });
 
-export const SnapshotInterfaceSchema = z.strictObject({
-  slug: SlugSchema,
-  name: Text(120),
-  kind: Text(60).nullable(),
-  /** `proposed`/`pending`: sin ficha verificada; el motor lo trata como dato débil. */
-  status: z.enum(['verified', 'pending', 'proposed']),
-  source: RefSource.nullable(),
-});
+export const SnapshotInterfaceSchema = z
+  .strictObject({
+    slug: SlugSchema,
+    name: Text(120),
+    kind: Text(60).nullable(),
+    /** `proposed`/`pending`: sin ficha verificada; el motor lo trata como dato débil. */
+    status: z.enum(['verified', 'pending', 'proposed']),
+    source: RefSource.nullable(),
+  })
+  .refine(sinConfianzaAltaSinVerificar, MSG_FUENTE);
 
 const ViewsShape = { view2d: View2dSchema, view3d: View3dSchema } as const;
+
+const fidelidadCoherente = (x: { level: z.infer<typeof FidelityLevelSchema>; fidelity: string }) =>
+  x.fidelity === etiquetaDe(x.level);
+const MSG_FIDELIDAD = 'La etiqueta de fidelidad no corresponde al nivel';
 
 export const SnapshotPartSchema = z.strictObject({
   slug: SlugSchema,
@@ -77,10 +111,12 @@ export const SnapshotPartSchema = z.strictObject({
   fidelity: FidelityLabelSchema,
   ...ViewsShape,
   isDemo: z.boolean(),
+  /** Orientativo: no tiene fuente propia. El motor decide con `mounts`, `slots`, `adapters` y `overrides`, nunca con esto. */
   interfaces: z.array(z.strictObject({ interfaceSlug: SlugSchema, role: z.enum(['offers', 'requires']) })).max(32),
 });
+export const SnapshotPartChecked = SnapshotPartSchema.refine(fidelidadCoherente, MSG_FIDELIDAD);
 
-export const SnapshotReplicaSchema = z.strictObject({
+export const SnapshotReplicaBase = z.strictObject({
   slug: SlugSchema,
   name: Text(160),
   brand: Text(80).nullable(),
@@ -91,6 +127,7 @@ export const SnapshotReplicaSchema = z.strictObject({
   isDemo: z.boolean(),
   source: z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema }).nullable(),
 });
+export const SnapshotReplicaSchema = SnapshotReplicaBase.refine(fidelidadCoherente, MSG_FIDELIDAD);
 
 const ownerShape = z.strictObject({ type: z.enum(['platform', 'part']), slug: SlugSchema });
 
@@ -149,7 +186,7 @@ export const CatalogSnapshotSchema = z
       source: RefSource.nullable(),
     }),
     replicas: z.array(SnapshotReplicaSchema).max(500),
-    parts: z.array(SnapshotPartSchema).max(5000),
+    parts: z.array(SnapshotPartChecked).max(5000),
     interfaces: z.array(SnapshotInterfaceSchema).max(500),
     dimensions: z.array(SnapshotDimensionSchema).max(20000),
     slots: z.array(SnapshotSlotSchema).max(5000),
@@ -165,6 +202,19 @@ export const CatalogSnapshotSchema = z
     const ifaces = new Set(s.interfaces.map((i) => i.slug));
     const parts = new Set(s.parts.map((p) => p.slug));
     const replicas = new Set(s.replicas.map((r) => r.slug));
+    s.dimensions.forEach((d, i) => {
+      const ok =
+        d.subjectType === 'platform'
+          ? d.subjectSlug === s.platform.slug
+          : d.subjectType === 'replica'
+            ? replicas.has(d.subjectSlug)
+            : d.subjectType === 'part'
+              ? parts.has(d.subjectSlug)
+              : d.subjectType === 'interface'
+                ? ifaces.has(d.subjectSlug)
+                : true;
+      if (!ok) fail(['dimensions', i, 'subjectSlug'], 'El sujeto de la cota no está en el snapshot');
+    });
     s.parts.forEach((p, i) => {
       p.interfaces.forEach((x, j) => {
         if (!ifaces.has(x.interfaceSlug)) fail(['parts', i, 'interfaces', j], 'Interfaz desconocida en el snapshot');

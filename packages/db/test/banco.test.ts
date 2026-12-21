@@ -195,13 +195,58 @@ describe('construirSnapshot', () => {
     expect(despues?.slots.some((x) => x.owner.slug === 'm4a1')).toBe(false);
   });
 
+  test('un activo sin binario o con licencia CC sin atribución no cuenta como vista', async () => {
+    const ins = (id: string, view: string, attr: string, r2: string) =>
+      run(
+        `INSERT INTO assets (id, part_id, view, level, license_status, publication_state, attribution, r2_key, sha256, is_demo) VALUES ('${id}', 'p-b1', '${view}', 'T2', 'cc-by', 'preview', ${attr}, ${r2}, 'abc', 1)`,
+      );
+    await ins('as-sin-bin', '2d', "'Autor'", 'NULL'); // sin binario
+    await ins('as-sin-attr', '3d', 'NULL', "'k/x.glb'"); // CC sin atribución
+    const s = await construirSnapshot(db, 'm4a1', 'local');
+    const p = s?.parts.find((x) => x.slug === 'p-b1');
+    expect(p?.view2d).toEqual({ kind: 'esquematica', level: 'T0' });
+    expect(p?.view3d).toEqual({ kind: 'ninguna' });
+  });
+
   test('en producción un 3D de preview no cuenta; fuera de producción sí', async () => {
     await run(
-      "INSERT INTO assets (id, part_id, view, level, license_status, publication_state, attribution, provenance_reviewed_by, provenance_reviewed_on, is_demo) VALUES ('as-b1', 'p-b1', '3d', 'T0', 'cc-by', 'preview', 'Autor, CC BY', NULL, NULL, 1)",
+      "INSERT INTO assets (id, part_id, view, level, license_status, publication_state, attribution, derivation, r2_key, sha256, is_demo) VALUES ('as-b1', 'p-b1', '3d', 'T2', 'cc-by', 'preview', 'Autor, CC BY 4.0', 'Escalado', 'k/as-b1.glb', 'abc123', 1)",
     );
     const local = await construirSnapshot(db, 'm4a1', 'local');
     const prod = await construirSnapshot(db, 'm4a1', 'production');
-    expect(local?.parts.find((p) => p.slug === 'p-b1')?.view3d).toBe('preview');
-    expect(prod?.parts.find((p) => p.slug === 'p-b1')?.view3d).toBe('ninguna');
+    expect(local?.parts.find((p) => p.slug === 'p-b1')?.view3d).toEqual({
+      kind: 'preview',
+      level: 'T2',
+      license: 'cc-by',
+      attribution: 'Autor, CC BY 4.0',
+      derivation: 'Escalado',
+    });
+    expect(prod?.parts.find((p) => p.slug === 'p-b1')?.view3d).toEqual({ kind: 'ninguna' });
+    expect(CatalogSnapshotSchema.safeParse(local).success).toBe(true);
+  });
+
+  test('en producción no salen reglas de ejemplo ni réplicas sin modelo publicado', async () => {
+    const local = await construirSnapshot(db, 'm4a1', 'local');
+    const prod = await construirSnapshot(db, 'm4a1', 'production');
+    expect(local?.replicas.length).toBeGreaterThan(0);
+    expect(prod?.replicas).toEqual([]); // la semilla no trae modelos publicados
+    expect(prod?.mounts).toEqual([]);
+    expect(prod?.overrides).toEqual([]);
+  });
+
+  test('una regla que no cumple el contrato se omite sin tumbar el snapshot', async () => {
+    await run(
+      `INSERT INTO adapters (id, from_interface_id, to_interface_id, part_id, ${COLS}) VALUES ('a-mal', 'i-b2', 'i-b1', 'p-b1', 'fabricante', '["https://ok.example/a","http://sucia.example"]', '2026-12-20', 'low', 1)`,
+    );
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      const s = await construirSnapshot(db, 'm4a1', 'local');
+      expect(CatalogSnapshotSchema.safeParse(s).success).toBe(true);
+      expect(s?.adapters.some((a) => a.fromInterface === 'i-b2' && a.toInterface === 'i-b1')).toBe(false);
+      expect(s?.adapters.some((a) => a.fromInterface === 'i-b1')).toBe(true);
+    } finally {
+      console.warn = warn;
+    }
   });
 });

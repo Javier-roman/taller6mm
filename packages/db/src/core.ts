@@ -447,10 +447,10 @@ const reglaChecks = (
 ) => [
   check(`${p}_source_kind_ck`, sql`${t.sourceKind} IN (${list(RULE_SOURCE_KINDS)})`),
   check(`${p}_confidence_ck`, sql`${t.confidence} IN (${list(CONFIDENCE)})`),
-  // Sin fuente no hay regla: lista JSON válida, no vacía y con la primera URL en https; fecha con forma AAAA-MM-DD.
+  // Sin fuente no hay regla: lista JSON válida, de 1 a 8 URLs y con la primera URL en https; fecha con forma AAAA-MM-DD.
   check(
     `${p}_sourced_ck`,
-    sql`json_valid(${t.sourceUrls}) AND json_array_length(${t.sourceUrls}) > 0 AND json_extract(${t.sourceUrls}, '$[0]') LIKE 'https://%' AND ${t.sourceCheckedOn} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`,
+    sql`json_valid(${t.sourceUrls}) AND json_array_length(${t.sourceUrls}) BETWEEN 1 AND 8 AND json_extract(${t.sourceUrls}, '$[0]') LIKE 'https://%' AND ${t.sourceCheckedOn} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`,
   ),
 ];
 
