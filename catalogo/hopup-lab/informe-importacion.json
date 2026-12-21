@@ -1,0 +1,40 @@
+{
+  "modelos": 76,
+  "piezas": 811,
+  "piezas_por_tipo": {
+    "component": 617,
+    "part": 194
+  },
+  "categorias": 15,
+  "familias": 26,
+  "compatibilidades": 937,
+  "componentes_en_modelos": 841,
+  "imagenes_manifiesto": 887,
+  "imagenes_pendientes": 0,
+  "bytes_imagenes": 30764975,
+  "descartes_zod": [],
+  "referencias_huerfanas": [],
+  "slugs_duplicados": [],
+  "colisiones_con_catalogo": [
+    "hk416",
+    "m14",
+    "mp7",
+    "mp9",
+    "mpx",
+    "p226",
+    "pkm",
+    "rpk",
+    "scar-h",
+    "scar-l",
+    "svd",
+    "vector"
+  ],
+  "imagenes_identicas_por_hash": 0,
+  "emparejado": {
+    "propuesta": 59,
+    "candidata_a_revisar": 12,
+    "sin_candidato": 5,
+    "plataformas_distintas": 40
+  },
+  "tanda_agotada": false
+}

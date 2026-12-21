@@ -88,3 +88,8 @@ packages/db/seeds/
 vr-resultados/
 .datos/
 infra/servidor-web/*.env
+
+# Hopup-Lab: la biblioteca no se redistribuye en el repo público (docs/fuentes/hopup-lab.md); se regenera con el script
+assets-src/manifiestos/hopup-lab.json
+catalogo/hopup-lab/*
+!catalogo/hopup-lab/informe-importacion.json
