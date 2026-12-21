@@ -48,7 +48,7 @@ test('al menos 3 tipos de pieza (grupo de familia) con ≥ 3 accesorios cada uno
     porGrupo.set(g, (porGrupo.get(g) ?? 0) + 1);
   }
   const conTres = [...porGrupo].filter(([, n]) => n >= 3);
-  // El umbral pedido era 4 tipos: solo hay 3 con fuente oficial (ver docs/catalogo/semilla-tanda3.md).
+  // Se pidieron 4 tipos (el ADR-0016 pide 8): solo hay 3 con fuente oficial (ver docs/catalogo/semilla-tanda3.md).
   assert.ok(conTres.length >= 3, JSON.stringify([...porGrupo]));
 });
 

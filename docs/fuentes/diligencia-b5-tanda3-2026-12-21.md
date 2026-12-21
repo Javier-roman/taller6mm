@@ -25,6 +25,9 @@ Lecturas puntuales de fichas de fabricante para `catalogo/semilla-tanda3-mp5-g36
 ## Peticiones sobrantes
 Sin consecuencia, sin datos usados: el índice del sitemap de `cybergun.com`, los `robots.txt` de los dominios que no se sembraron, `lctairsoft.com/en/` (403), un listado de LCT con ruta equivocada (404) y las portadas de listado de Marui `blowbackr/` y `electric/blowback/` (comprobar que no hubiera SCAR o G36 de gas o blowback; no los hay).
 
+## Sobre el 403 de LCT
+La portada `/en/` respondió 403 a una petición con el User-Agent identificado. No se reintentó con otro User-Agent ni se evadió nada; las páginas de producto y los listados del mismo dominio respondieron 200 con el mismo User-Agent y el mismo ritmo, por lo que no se interpretó como un bloqueo al bot. Si LCT confirmara que sí lo es, se retiran sus fichas (2 réplicas y 1 accesorio).
+
 ## Limitaciones
 - El texto de cada ficha se leyó con un extractor propio de HTML y se repasaron a mano las cifras que acaban en el JSON.
 - Las fichas de réplica de Marui para SCAR (`256`, `264`, `270`) dicen «Flat Dark Earth» en el título y listan también el color negro en la misma página: una sola ficha por modelo.

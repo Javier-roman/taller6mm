@@ -58,7 +58,7 @@
     {
       "id": "montaje-superior-mp5-next-gen",
       "nombre": "Montaje superior de la serie MP5 Next Generation (Tokyo Marui)",
-      "tipo": "raíl",
+      "tipo": "anclaje",
       "descripcion": "Punto de fijación propio de la serie MP5 Next Generation sobre el que van la base de 20 mm y la montura del Micro ProSight de Marui. La ficha no publica cómo se fija.",
       "fuente": {
         "url": "https://www.tokyo-marui.co.jp/products/option/4/453",
@@ -66,6 +66,18 @@
       },
       "confianza": "baja",
       "notas": "Propuesta de esta tanda: solo se sabe que son piezas «次世代MP5用» dedicadas."
+    },
+    {
+      "id": "montura-micro-prosight-marui",
+      "nombre": "Montura dedicada del Micro ProSight (Tokyo Marui)",
+      "tipo": "óptica",
+      "descripcion": "Interfaz que ofrecen las monturas «専用» del Micro ProSight de Marui (media/alta y la de MP5 Next Generation) y que el Micro ProSight usa para montarse en ellas.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "baja",
+      "notas": "Propuesta de esta tanda: la ficha solo dice que son monturas dedicadas; no publica la forma de la unión."
     }
   ],
   "familias_nuevas": [
@@ -92,7 +104,7 @@
       "grupo": "cargadores",
       "parametros": [],
       "interfaces": [],
-      "aplica_a": ["mp5", "g36", "ar15", "ak", "g3"],
+      "aplica_a": ["mp5", "g36", "ar15", "ak", "g3", "fn-scar"],
       "marcas_ejemplo": ["Tokyo Marui"],
       "nivel_esperado": "T0",
       "estado": "pendiente",
@@ -162,14 +174,14 @@
       "notas": "Ficha oficial del fabricante. Culata telescópica. Peso publicado: 3.180 g con cargador vacío y sin batería. Cargador de 72 bolas no compatible con los de la serie Standard.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 600,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -179,7 +191,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/497",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -216,14 +228,14 @@
       "notas": "Ficha oficial del fabricante. Culata telescópica. Peso publicado: 3.100 g con cargador vacío y batería. Cargador de 72 bolas no compatible con los de la serie Standard.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 500,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -233,7 +245,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/487",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -270,14 +282,14 @@
       "notas": "Ficha oficial del fabricante, serie Standard (electric_standard). Peso publicado: 1.900 g con cargador vacío y batería.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 490,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -287,7 +299,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/9",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -368,14 +380,14 @@
       "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 2.600 g con cargador vacío y batería. El nombre «R.A.S.» es el de la ficha; la ficha no detalla el guardamanos en el texto leído.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 502,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -385,7 +397,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/8",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -422,14 +434,14 @@
       "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 2.000 g con cargador vacío y batería.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 609,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -439,7 +451,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/13",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -520,14 +532,14 @@
       "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 2.150 g con cargador vacío y batería.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 582,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -537,7 +549,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/14",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -571,7 +583,7 @@
         "url": "https://www.tokyo-marui.co.jp/products/electric/standard/7",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 1.500 g con cargador vacío y batería (batería tipo AK). Sin culata.",
+      "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 1.500 g con cargador vacío y batería (batería tipo AK). Sin culata (longitud única).",
       "cotas": [
         {
           "clave": "longitud total (publicada)",
@@ -618,14 +630,14 @@
       "notas": "Ficha oficial del fabricante, serie Standard. Peso publicado: 1.980 g con cargador vacío y batería (batería tipo AK).",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 393,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -635,7 +647,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/11",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -672,14 +684,14 @@
       "notas": "Ficha oficial del fabricante, serie Standard. Las dos longitudes son las de la ficha (la segunda con «ストック伸長時», culata extendida). Peso publicado: 2.850 g con cargador vacío y batería.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 500,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -689,7 +701,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/22",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -726,14 +738,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.930 g con cargador vacío (sin indicar batería). El paquete incluye una empuñadura delantera corta, una empuñadura de goma y piezas para regular la carrillera. La longitud con la culata «展開時» (desplegada) es la segunda.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 530,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -743,7 +755,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/263",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -780,14 +792,14 @@
       "notas": "Ficha oficial del fabricante. Peso publicado: 2.900 g con cargador vacío y batería. La ficha publica «615mm / 860 mm (ストック展開時)».",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata sin extender)",
           "valor": 615,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha: primera cifra, sin etiqueta de estado de la culata; la segunda lleva «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -797,7 +809,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/231",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 publicada con el estado de la culata que indica la ficha."
+          "nota": "全長 de la ficha, cifra con la etiqueta «ストック伸長時/展開時» (culata extendida)."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -834,14 +846,14 @@
       "notas": "Ficha oficial del fabricante, variante Flat Dark Earth (la página lista también negro). Peso publicado: 3.300 g con cargador vacío. Cargador de acero prensado de 82 bolas; la ficha dice que no es compatible con los cargadores de la serie Standard.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata plegada)",
           "valor": 635,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 de la ficha: 635 mm con la culata plegada, 826 mm (posición intermedia) y 899 mm con la culata extendida. Se guardan los dos extremos."
+          "nota": "全長 de la ficha: 635 mm con la culata plegada, 826 mm (cifra sin etiqueta de estado) y 899 mm con la culata extendida. Se guardan la cifra «ストック折りたたみ時» (plegada) y la «ストック伸長時» (extendida); la intermedia no se guarda como cota."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -851,7 +863,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 de la ficha: 635 mm con la culata plegada, 826 mm (posición intermedia) y 899 mm con la culata extendida. Se guardan los dos extremos."
+          "nota": "全長 de la ficha: 635 mm con la culata plegada, 826 mm (cifra sin etiqueta de estado) y 899 mm con la culata extendida. Se guardan la cifra «ストック折りたたみ時» (plegada) y la «ストック伸長時» (extendida); la intermedia no se guarda como cota."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -888,14 +900,14 @@
       "notas": "Ficha oficial del fabricante, variante Flat Dark Earth (la página lista también negro). Peso publicado: 3.250 g con cargador vacío. Cargador de 82 bolas no compatible con los de la serie Standard.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata plegada)",
           "valor": 541,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 de la ficha: 541 mm con la culata plegada, 732 mm (posición intermedia) y 795 mm con la culata extendida. Se guardan los dos extremos."
+          "nota": "全長 de la ficha: 541 mm con la culata plegada, 732 mm (cifra sin etiqueta de estado) y 795 mm con la culata extendida. Se guardan la cifra «ストック折りたたみ時» (plegada) y la «ストック伸長時» (extendida); la intermedia no se guarda como cota."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -905,7 +917,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 de la ficha: 541 mm con la culata plegada, 732 mm (posición intermedia) y 795 mm con la culata extendida. Se guardan los dos extremos."
+          "nota": "全長 de la ficha: 541 mm con la culata plegada, 732 mm (cifra sin etiqueta de estado) y 795 mm con la culata extendida. Se guardan la cifra «ストック折りたたみ時» (plegada) y la «ストック伸長時» (extendida); la intermedia no se guarda como cota."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -942,14 +954,14 @@
       "notas": "Ficha oficial del fabricante, variante Flat Dark Earth (la página lista también negro). Peso publicado: 3.630 g (configuración STD, con cargador vacío). Cargador de acero prensado de 90 bolas; la ficha dice que no es compatible con los cargadores de la serie Standard. La ficha publica un único «銃身長 300 mm» para las dos longitudes de cañón.",
       "cotas": [
         {
-          "clave": "longitud total (culata retraída)",
+          "clave": "longitud total (culata plegada)",
           "valor": 711,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 de la ficha para la versión de 16 pulgadas: 711 mm con la culata plegada, 902 mm (intermedia) y 965 mm extendida. Para la versión de 13 pulgadas la ficha da 635, 826 y 889 mm. Se guardan los extremos de la de 16 pulgadas."
+          "nota": "全長 de la ficha para la versión de 16 pulgadas: 711 mm con la culata plegada, 902 mm (cifra sin etiqueta de estado) y 965 mm extendida. Para la versión de 13 pulgadas la ficha da 635, 826 y 889 mm. Se guardan plegada y extendida de la de 16 pulgadas; la intermedia y la de 13 pulgadas solo en esta nota."
         },
         {
           "clave": "longitud total (culata extendida)",
@@ -959,7 +971,7 @@
           "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "全長 de la ficha para la versión de 16 pulgadas: 711 mm con la culata plegada, 902 mm (intermedia) y 965 mm extendida. Para la versión de 13 pulgadas la ficha da 635, 826 y 889 mm. Se guardan los extremos de la de 16 pulgadas."
+          "nota": "全長 de la ficha para la versión de 16 pulgadas: 711 mm con la culata plegada, 902 mm (cifra sin etiqueta de estado) y 965 mm extendida. Para la versión de 13 pulgadas la ficha da 635, 826 y 889 mm. Se guardan plegada y extendida de la de 16 pulgadas; la intermedia y la de 13 pulgadas solo en esta nota."
         },
         {
           "clave": "longitud del cañón (publicada)",
@@ -993,7 +1005,7 @@
         "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
         "fecha_consulta": "2026-12-21"
       },
-      "notas": "Ficha oficial del fabricante (serie TP5). Receptor de acero según la ficha; cargador de 90 bolas; muelle de cambio rápido sí; sin retroceso. Peso publicado: «2.94kgs». Mosfet GATE ASTER II con Bluetooth según la ficha.",
+      "notas": "Ficha oficial del fabricante (serie TP5). Receptor de acero según la ficha; cargador de 90 bolas; muelle de cambio rápido sí; sin retroceso. Peso publicado: «2.94kgs». MOSFET según la ficha.",
       "cotas": [
         {
           "clave": "longitud total (publicada)",
@@ -1222,7 +1234,7 @@
       "modelo": "マイクロプロサイト用 ミドル/ハイマウント",
       "tipo": "accessory",
       "requiere": ["rail-20mm-segun-marui"],
-      "ofrece": [],
+      "ofrece": ["montura-micro-prosight-marui"],
       "fuente": {
         "url": "https://www.tokyo-marui.co.jp/products/option/4/405",
         "fecha_consulta": "2026-12-21"
@@ -1316,7 +1328,7 @@
       "modelo": "次世代MP5用マイクロプロサイトマウント",
       "tipo": "accessory",
       "requiere": ["montaje-superior-mp5-next-gen"],
-      "ofrece": [],
+      "ofrece": ["montura-micro-prosight-marui"],
       "fuente": {
         "url": "https://www.tokyo-marui.co.jp/products/option/4/454",
         "fecha_consulta": "2026-12-21"
@@ -1462,14 +1474,14 @@
       "notas": "Correa de dos puntos QD con almohadilla; negro, verde ranger y marrón coyote. Marui la lista para MP5 Next Generation y Standard (Kurz, SD5, SD6).",
       "cotas": [
         {
-          "clave": "rango de ajuste rápido (publicado)",
+          "clave": "rango de ajuste rápido (publicado, aproximado)",
           "valor": 300,
           "unidad": "mm",
           "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/option/5/391",
           "fecha_consulta": "2026-12-21",
-          "confianza": "media",
-          "nota": "«約30cm» de la ficha: cifra aproximada de la propia marca."
+          "confianza": "baja",
+          "nota": "«約30cm» de la ficha: cifra aproximada («約») de la propia marca, no una medida exacta."
         }
       ]
     },
@@ -1624,7 +1636,7 @@
           "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2226&cid=70&cid2=90&cid3=28",
           "fecha_consulta": "2026-12-21",
           "confianza": "alta",
-          "nota": "«90rds» del nombre de la ficha y «Magazine 90 Rounds» de la réplica TP5 A2 PRO."
+          "nota": "«90rds» del nombre del producto en el listado y la ficha."
         },
         {
           "clave": "longitud total",

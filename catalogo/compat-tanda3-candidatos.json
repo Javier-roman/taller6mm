@@ -145,7 +145,7 @@
         "interfaz": "montaje-superior-mp5-next-gen"
       },
       "salida": {
-        "ancho_raiel_mm": 20,
+        "ancho_rail_mm": 20,
         "norma": null
       },
       "fuente": "https://www.tokyo-marui.co.jp/products/option/4/453",
@@ -176,7 +176,7 @@
       "tipo": "montura-optica",
       "pieza": "tokyo-marui-micro-prosight-mid-high-mount",
       "entrada": {
-        "ancho_raiel_mm": 20
+        "ancho_rail_mm": 20
       },
       "salida": {
         "optica": "Micro ProSight",
@@ -193,7 +193,7 @@
       "tipo": "anillas",
       "pieza": "tokyo-marui-mount-ring-high-25-4",
       "entrada": {
-        "ancho_raiel_mm": 20
+        "ancho_rail_mm": 20
       },
       "salida": {
         "diametro_tubo_mm": 25.4,
@@ -227,7 +227,7 @@
       "tipo": "adaptador-de-raiel",
       "pieza": "tokyo-marui-tactical-bipod",
       "entrada": {
-        "ancho_raiel_mm": 20
+        "ancho_rail_mm": 20
       },
       "salida": {
         "adaptadores_incluidos": ["tornillo para AEG", "montura de raíl para AEG"]
@@ -236,38 +236,6 @@
       "fecha_consulta": "2026-12-21",
       "declarado_por_fabricante": "El bípode incluye un adaptador de tornillo y uno de raíl para réplicas AEG.",
       "limitaciones": "Sin medidas de los adaptadores.",
-      "confianza": "media"
-    },
-    {
-      "id": "tm-micro-prosight-base",
-      "tipo": "montura-base",
-      "pieza": "tokyo-marui-micro-prosight",
-      "entrada": {
-        "ancho_raiel_mm": 20
-      },
-      "salida": {
-        "optica": "Micro ProSight"
-      },
-      "fuente": "https://www.tokyo-marui.co.jp/products/option/3/396",
-      "fecha_consulta": "2026-12-21",
-      "declarado_por_fabricante": "El Micro ProSight incluye una base para raíl de 20 mm.",
-      "limitaciones": "Está presentado como pensado para pistolas de gas.",
-      "confianza": "media"
-    },
-    {
-      "id": "tm-peq16-battery-spacer",
-      "tipo": "espaciador",
-      "pieza": "tokyo-marui-an-peq16-battery-case",
-      "entrada": {
-        "bateria": "Mini-S"
-      },
-      "salida": {
-        "ancho_raiel_mm": 20
-      },
-      "fuente": "https://www.tokyo-marui.co.jp/products/option/5/199",
-      "fecha_consulta": "2026-12-21",
-      "declarado_por_fabricante": "Con el espaciador incluido sirve de caja externa de una batería Mini-S; hay que comprobar el modelo.",
-      "limitaciones": "Sin medidas.",
       "confianza": "media"
     }
   ],
@@ -284,7 +252,11 @@
       "hecho": "Los cargadores de SCAR-L y SCAR-H Next Generation (82 y 90 bolas) no son compatibles con los de la serie Standard.",
       "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
       "fecha_consulta": "2026-12-21",
-      "confianza": "alta"
+      "confianza": "alta",
+      "tambien_en": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264"
+      ]
     },
     {
       "id": "H3",
