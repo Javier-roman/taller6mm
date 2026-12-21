@@ -91,6 +91,7 @@
         if (lang === 'es' || lang === 'en') f.src = url(lang);
       },
       setBuild: (build) => send({ type: 'set-build', build }),
+      setTheme: (theme) => send({ type: 'set-theme', theme }),
       destroy() {
         removeEventListener('message', onMessage);
         f.remove();

@@ -8,13 +8,16 @@
 //   - la configuración viaja en un bloque JSON inerte (con `<` escapado); la isla pinta con `textContent`, nunca con HTML.
 import { entorno } from '#entorno';
 import Base from '../../layouts/Base.astro';
+import { conOrigenPropio } from '../../lib/demo-socio';
 import { configEmbebido, idiomaPedido, jsonSeguro, plataformaPedida, resolverSocio, sociosDe } from '../../lib/embed-banco';
 import { EMBED_ANCESTORS_HEADER } from '../../lib/security-headers';
 
 export const prerender = false;
 
-const socio = resolverSocio(Astro.url.searchParams.get('socio'), sociosDe(entorno().ENVIRONMENT));
-if (!socio) return Astro.rewrite('/404');
+const encontrado = resolverSocio(Astro.url.searchParams.get('socio'), sociosDe(entorno().ENVIRONMENT));
+if (!encontrado) return Astro.rewrite('/404');
+// Socio de demostración (solo fuera de producción): se enmarca desde su propio origen (la tienda ficticia es esta misma web).
+const socio = conOrigenPropio(encontrado, Astro.url.origin);
 
 const idioma = idiomaPedido(Astro.url.searchParams.get('lang'));
 const config = configEmbebido(socio, plataformaPedida(Astro.url.searchParams.get('plataforma'), socio) ?? socio.config.platforms?.[0] ?? null, idioma);
