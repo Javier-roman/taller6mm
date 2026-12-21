@@ -5,6 +5,11 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Seguridad · protección contra la extracción automática (2026-12-22)
+- `robots.txt` con `Content-Signal: search=yes, ai-input=no, ai-train=no`, rutas internas cerradas y un grupo para agentes de IA mantenido en `src/lib/agentes-ia.ts`. Reserva de derechos de TDM legible por máquinas (`/.well-known/tdmrep.json`, política ODRL, cabeceras `tdm-reservation` y `tdm-policy`, `<meta>`), y `X-Robots-Tag: noai, noimageai` solo en los assets.
+- Límite de ritmo `activos` (240/min por cliente) en las rutas de assets; búsqueda, fichas y assets fallan cerrado (503). Línea de log anónima (`ritmo_excedido`) por cliente frenado.
+- `/condiciones` (BORRADOR pendiente de abogado) enlazada desde el pie; canal de avisos configurable con `CONTACTO_LEGAL`. Diseño documentado (no implementado) de URLs firmadas, Turnstile, resolución mínima y marca invisible en docs/08 §6.4.
+
 ### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
 - Alta, edición, baja lógica y restauración de interfaces; alta, edición y «marcar sin dato» de cotas (de interfaces y plataformas). Una cota se guarda con fuente `https`, confianza y fecha de comprobación no futura, o queda sin dato con su motivo. Formularios que funcionan sin JavaScript (POST + redirección con aviso), errores atados a su campo con resumen enlazado, pantalla propia de confirmación para la baja, 0 KB de JS de cliente.
 - Escritura segura reutilizable: `exigirEscritura`, CSRF y origen, freno de 30 escrituras por minuto y cuenta (falla cerrado), Zod estricto (NFC, límites, campos desconocidos rechazados), concurrencia optimista por `version` y errores sin detalles internos. `CUERPO_MAX` de la Trastienda sube de 8 a 32 KB.
