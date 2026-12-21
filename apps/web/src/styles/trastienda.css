@@ -499,6 +499,7 @@
   }
 
   .tt-tarea__cifra {
+    order: -1;
     color: var(--cota);
     font-family: var(--fuente-datos);
     font-size: var(--texto-xl);
@@ -616,13 +617,15 @@
   .tt-baja-bloqueada {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: var(--espacio-1);
     max-inline-size: var(--ancho-entradilla);
+    text-align: end;
   }
 
   .tt-baja-bloqueada .tt-motivo {
     margin: 0;
+    font-size: var(--texto-s);
   }
 }
 

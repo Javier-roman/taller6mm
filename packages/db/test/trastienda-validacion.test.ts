@@ -139,6 +139,12 @@ describe('alta por listas', () => {
   });
   test('la clave de una medida existente se respeta tal cual (con espacios y tildes); la nueva se genera del nombre', () => {
     const base = { subject: 'platform:m4a1', key: '', key_nueva: '', ...cotaOk };
+    // «Otra medida nueva…» (aunque llegue con espacios) no es una clave: se usa el nombre escrito.
+    expect(validarCotaAlta({ ...base, key: ' __nueva ', key_nueva: 'Largo total' }, HOY)).toMatchObject({
+      ok: true,
+      valor: { key: 'largo_total' },
+    });
+    expect(validarCotaAlta({ ...base, key: ' __nueva ', key_nueva: '' }, HOY)).toMatchObject({ ok: false });
     expect(validarCotaAlta({ ...base, key: 'diámetro nominal' }, HOY)).toMatchObject({
       ok: true,
       valor: { key: 'diámetro nominal', subject_type: 'platform' },

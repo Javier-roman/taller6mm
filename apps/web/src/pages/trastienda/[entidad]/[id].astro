@@ -130,7 +130,9 @@ if (aviso && aviso.version !== null && !fallo) {
     aviso.cota !== null && (entidad !== 'cotas' || String(aviso.cota) === idHistorial) ? { kind: 'cota', id: String(aviso.cota) } : entidad === 'interfaces' || entidad === 'cotas' ? { kind: entidad === 'cotas' ? 'cota' : 'interfaz', id: idHistorial } : null;
   try {
     const fila = objetivo ? await cambioDeVersion(entorno().CORE, objetivo.kind, objetivo.id, aviso.version) : null;
-    if (objetivo && fila && entidadDeCambio(objetivo.kind)) {
+    // Una cota del aviso solo se pinta en la ficha de SU sujeto (un enlace manipulado no enseña el cambio de otra).
+    const ajena = objetivo?.kind === 'cota' && entidad !== 'cotas' && !(fila?.despues_json ?? fila?.antes_json ?? '').includes(`"subject_id":${JSON.stringify(idHistorial)}`);
+    if (objetivo && fila && !ajena && entidadDeCambio(objetivo.kind)) {
       creado = fila.antes_json === null;
       cambios = diferencias(objetivo.kind, valoresDeInstantanea(objetivo.kind, fila.antes_json), valoresDeInstantanea(objetivo.kind, fila.despues_json));
     }

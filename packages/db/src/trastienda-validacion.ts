@@ -458,7 +458,7 @@ export function validarCotaAlta(entrada: Readonly<Record<string, string>>, hoy: 
       ? { ...entrada, checked_on: '' }
       : entrada;
   // «Otra medida nueva…» del desplegable no es una clave: significa «uso el nombre que escribo abajo».
-  const valores = sinFecha['key'] === MEDIDA_NUEVA ? { ...sinFecha, key: '' } : sinFecha;
+  const valores = sinFecha['key']?.trim() === MEDIDA_NUEVA ? { ...sinFecha, key: '' } : sinFecha;
   const subject = z
     .string()
     .transform((v) => v.trim())

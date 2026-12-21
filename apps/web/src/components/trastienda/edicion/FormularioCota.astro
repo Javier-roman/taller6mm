@@ -95,7 +95,7 @@ const claveElegida = v('key') === '' && v('key_nueva') !== '' ? MEDIDA_NUEVA : v
       modo === 'crear' ? (
         <>
           <div class="t6-campo" data-estado={errores['key'] ? 'error' : undefined}>
-            <label class="t6-campo__etiqueta" for="campo-key">Qué se mide</label>
+            <label class="t6-campo__etiqueta" for="campo-key">Qué se mide<span class="t6-campo__obligatorio"> (obligatorio)</span></label>
             <select class="t6-campo__control t6-campo__control--selector" id="campo-key" name="key" aria-describedby={`ayuda-key${errores['key'] ? ' error-key' : ''}`} aria-invalid={errores['key'] ? 'true' : undefined}>
               <option value="" selected={claveElegida === ''}>Elige una medida…</option>
               <option value={MEDIDA_NUEVA} selected={claveElegida === MEDIDA_NUEVA}>Otra medida nueva…</option>
@@ -145,7 +145,7 @@ const claveElegida = v('key') === '' && v('key_nueva') !== '' ? MEDIDA_NUEVA : v
   </fieldset>
   <fieldset class="tt-grupo">
     <legend>Nota</legend>
-    <Campo etiqueta="Nota" name="note" idControl="campo-note" multilinea rows={3} maxLength={500} defaultValue={v('note')} error={errores['note']} ayuda="Hasta 500 caracteres. Obligatoria si la cota queda pendiente: explica por qué falta." />
+    <Campo etiqueta="Nota (obligatoria si está pendiente)" name="note" idControl="campo-note" multilinea rows={3} maxLength={500} defaultValue={v('note')} error={errores['note']} ayuda="Hasta 500 caracteres. Obligatoria si la cota queda pendiente: explica por qué falta." />
   </fieldset>
   <div class="tt-acciones">
     <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear cota' : reaplicando ? 'Guardar mi cambio sobre la versión actual' : 'Guardar cambios'}</Boton>
