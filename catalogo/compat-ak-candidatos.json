@@ -1,0 +1,221 @@
+{
+  "esquema": "compat-ak-candidatos/v1",
+  "generado": "2026-12-21",
+  "nota": "Candidatos para el esquema de ranuras, monturas y adaptadores que define B1. No es un esquema final ni se siembra: son hechos con fuente que B1 puede usar. Solo fichas oficiales (Tokyo Marui, LCT). Lo no publicado es null.",
+  "adaptadores_y_monturas": [
+    {
+      "id": "lct-pk437",
+      "tipo": "adaptador-de-rosca",
+      "pieza": "lct-pk437-24cw-to-14ccw-adapter",
+      "entrada": { "rosca": "24 mm CW", "paso_mm": null },
+      "salida": { "rosca": "14 mm CCW", "paso_mm": null },
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Para LCK-104 / LCK-105 / MRK-105 / ZK-104 / TK-102 / TK-104 / TK-105 / G-04 / G-04M / MG-MS, LCKS-74UN / LCKMSU / LCK-106 / TX-74UN / TX-S74UN / VZK-MSU / ZK-S74UN y AK MOE. LCK-12 / ZK-12 / ZK-12U / LCK-15 / LCK-19 usan el PK404.",
+      "limitaciones": "Fuera de LCT, el fabricante no asegura compatibilidad.",
+      "confianza": "alta"
+    },
+    {
+      "id": "lct-pk311",
+      "tipo": "adaptador-de-rosca",
+      "pieza": "lct-pk311-14ccw-to-24cw-adapter",
+      "entrada": { "rosca": "M14x1.0 LH", "paso_mm": 1.0 },
+      "salida": { "rosca": "M24x1.5 RH", "paso_mm": 1.5 },
+      "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Bocachas y silenciadores LCT de 24 mm (PK242, ZDTK-2, PK020, PK021, PK022, PK067, PK139, ZDTK, ZDTK-T, ZDTK-4P, ZDTK-4PT, PK259/T, ZDTK-19/T) sobre bocas LCT LCK de 14 mm inversa.",
+      "limitaciones": "Fuera de LCT, el fabricante no asegura compatibilidad.",
+      "confianza": "alta"
+    },
+    {
+      "id": "lct-pk404",
+      "tipo": "adaptador-de-rosca",
+      "pieza": "lct-pk404-lck12-m24-adapter",
+      "entrada": { "rosca": null, "paso_mm": null },
+      "salida": { "rosca": "24 mm CW", "paso_mm": null },
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=320&cid=70&cid2=96",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Para LCK-12 / LCK-15 / ZK-12 / ZK-12U / LCK-19; utilizable con PK020, PK021, PK022, PK067, PK139, PK242, PK247, ZDTK-2, PK259/T, ZDTK-19/T, ZDTK, ZDTK-T, ZDTK-4P y ZDTK-4PT.",
+      "limitaciones": "La ficha no publica la rosca de entrada: no se puede encadenar sin dato.",
+      "confianza": "alta"
+    },
+    {
+      "id": "tm-ak74-side-rail",
+      "tipo": "montura-lateral",
+      "pieza": "tokyo-marui-ak74-side-rail",
+      "entrada": { "interfaz": "base-lateral-ak (サイドマウントベース de la réplica)" },
+      "salida": { "ancho_railes_mm": 20, "norma": null },
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "AKS74N y AK74MN Next Generation: la óptica se monta con el riel lateral de 20 mm, vendido aparte. La AK102 trae la base lateral y un guardamanos con raíl de 20 mm.",
+      "limitaciones": "No afirma Picatinny; no publica medidas del riel.",
+      "confianza": "media"
+    },
+    {
+      "id": "lct-pk357",
+      "tipo": "montura-raíl-delantero",
+      "pieza": "lct-pk357-forward-optical-rail-118",
+      "entrada": {
+        "modelos": ["VZK-MSU", "LCKMSU", "LCKS-74UN", "ZKS-74UN", "TX-74UN", "TX-S74UN", "LCK-106", "TK-BABY"]
+      },
+      "salida": { "norma": null, "longitud_mm": 118.5 },
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=892&cid=70&cid2=114",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "No es compatible con PK209 / PK212.",
+      "limitaciones": "La ficha escribe «118.5L» sin unidad; la norma del raíl no se publica.",
+      "confianza": "baja"
+    },
+    {
+      "id": "lct-pk229",
+      "tipo": "montura-raíl-delantero",
+      "pieza": "lct-pk229-forward-optical-rail-146",
+      "entrada": { "modelos": ["AMD65", "TX-5", "TX-65", "MPi-AKS-74NK"] },
+      "salida": { "norma": null, "longitud_mm": null },
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=1285&cid=70&cid2=114",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "No es compatible con PK202 / PK208.",
+      "limitaciones": "Longitud y norma no publicadas.",
+      "confianza": "media"
+    },
+    {
+      "id": "lct-pk294",
+      "tipo": "adaptador-de-raíl-sobre-cañón",
+      "pieza": "lct-pk294-barrel-mounted-rail-adapter",
+      "entrada": { "diametro_canon_min_mm": 13, "diametro_canon_max_mm": 16.8 },
+      "salida": { "norma": null },
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=888&cid=70&cid2=114",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "«For LCT various designs LCK».",
+      "limitaciones": "Norma del raíl no publicada.",
+      "confianza": "alta"
+    },
+    {
+      "id": "lct-pk340",
+      "tipo": "adaptador-de-culata",
+      "pieza": "lct-pk340-tk-folding-stock-tube",
+      "entrada": {
+        "modelos": [
+          "LCKS-74",
+          "LCKS-74M",
+          "LCK-74MN",
+          "STK-74",
+          "ZKS-74M",
+          "LCK-104",
+          "LCK-105",
+          "ZK-104",
+          "TK-102",
+          "TK-105",
+          "LCKS-74UN",
+          "ZKS-74UN",
+          "TX-S74UN",
+          "VZKMSU",
+          "LCK-106",
+          "PP-19-01",
+          "ZP-19-01",
+          "LPPK-20"
+        ]
+      },
+      "salida": { "culatas_admitidas": ["PK308", "PK344", "PK353", "M025", "M027", "M114"] },
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=312&cid=70&cid2=95",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Resuelve el poco espacio para batería de las culatas plegables.",
+      "limitaciones": "No describe el anclaje al receptor.",
+      "confianza": "alta"
+    },
+    {
+      "id": "tm-magazine-adapter-ak-standard",
+      "tipo": "adaptador-de-cargador",
+      "pieza": null,
+      "entrada": { "cargador": "cargador AK estándar (no Next Generation)" },
+      "salida": { "pozo": "AK Next Generation (AKS47, AK Storm, AK47)" },
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "La AKS47 incluye 2 adaptadores de cargador; con ellos se usan cargadores AK estándar, pero se desactivan el autostop y la liberación del cerrojo y no sirven los cargadores del AK47 Next Generation. Los del AK74 no son compatibles. Mismo texto en AK47 (440) y AK Storm (476).",
+      "limitaciones": "No es una pieza de venta: viene con la réplica.",
+      "confianza": "alta"
+    }
+  ],
+  "roscas_por_replica": [
+    {
+      "replica": "tokyo-marui-ak47-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/440",
+      "nota": "Opciones de boca «14mm逆ネジ» tras quitar el protector."
+    },
+    {
+      "replica": "tokyo-marui-ak-storm-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+      "nota": "Igual, al retirar el apagallamas."
+    },
+    {
+      "replica": "tokyo-marui-aks47-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+      "nota": "Igual."
+    },
+    {
+      "replica": "tokyo-marui-ak102-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+      "nota": "Igual."
+    },
+    {
+      "replica": "tokyo-marui-ak74mn-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+      "nota": "Igual."
+    },
+    {
+      "replica": "tokyo-marui-aks74u-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+      "nota": "Igual."
+    },
+    {
+      "replica": "tokyo-marui-aks74n-next-gen",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+      "nota": "Igual."
+    },
+    {
+      "replica": "tokyo-marui-ak47s-standard",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+      "nota": "Igual."
+    },
+    {
+      "replica": "lct-lckm-aeg",
+      "rosca_mm": 14,
+      "sentido": "CCW",
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+      "nota": "«Muzzle thread: 14mm CCW»."
+    },
+    {
+      "replica": "lct-lck-104-aeg",
+      "rosca_mm": 24,
+      "sentido": "CW",
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+      "nota": "«Muzzle Thread: 24mm CW»."
+    },
+    {
+      "replica": "lct-lck-74m-aeg",
+      "rosca_mm": null,
+      "sentido": null,
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+      "nota": "La ficha dice «14mm CCW / 24mm CW» sin aclarar cuál es de serie: desconocido hasta aclararlo con la marca."
+    }
+  ],
+  "familias_cubiertas_sin_dato": {
+    "ak12": "Sin réplica ni accesorio en esta tanda: no se leyó ficha oficial de AK-12/AK-15 (LCK-12 y LCK-15 solo aparecen en listas de compatibilidad). La plataforma sigue en el catálogo sin réplica.",
+    "ak-tacticos": "Solo la AK Storm de Tokyo Marui."
+  }
+}

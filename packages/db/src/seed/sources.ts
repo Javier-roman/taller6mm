@@ -151,6 +151,8 @@ const CotaSemilla = z
     clave: z.string().min(1),
     valor: z.number().nonnegative().nullable(),
     unidad: z.enum(['mm', 'in', 'count']),
+    /** `verified` solo si la fuente es del dominio oficial de la marca (lo comprueba el test de la semilla); por defecto `cited`. */
+    estado: z.enum(['verified', 'cited']).optional(),
     fuente: z.string().url().startsWith('https://').nullable(),
     fecha_consulta: Fecha.nullable(),
     confianza: SpanishConfidence.nullable(),
@@ -203,6 +205,17 @@ export const SemillaM4Tanda1Schema = z.object({
 });
 export type SemillaM4Tanda1 = z.infer<typeof SemillaM4Tanda1Schema>;
 
+/**
+ * `catalogo/semilla-ak-tanda1.json` (B5): misma forma que la semilla M4, con otro `esquema` y, opcionalmente,
+ * las interfaces y familias de pieza propias de la tanda (así no se toca el catálogo compartido). Se fusiona con la M4.
+ */
+export const SemillaAkTanda1Schema = SemillaM4Tanda1Schema.omit({ esquema: true }).extend({
+  esquema: z.literal('semilla-ak-tanda1/v1'),
+  interfaces_nuevas: InterfacesFileSchema.shape.interfaces.default([]),
+  familias_nuevas: FamiliasFileSchema.shape.familias.default([]),
+});
+export type SemillaAkTanda1 = z.infer<typeof SemillaAkTanda1Schema>;
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -222,4 +235,6 @@ export interface RawCatalog {
   piezas: Record<string, unknown>;
   /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
   semillaM4Tanda1: unknown;
+  /** `catalogo/semilla-ak-tanda1.json`: réplicas y accesorios AK con ficha oficial citada (B5). Opcional. */
+  semillaAkTanda1?: unknown;
 }

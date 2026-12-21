@@ -28,6 +28,7 @@ import {
   PiezasFileSchema,
   PlataformasFileSchema,
   type RawCatalog,
+  SemillaAkTanda1Schema,
   SemillaM4Tanda1Schema,
 } from './sources.ts';
 
@@ -173,7 +174,7 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
     min: null,
     max: null,
     unit,
-    status: 'cited',
+    status: c.estado ?? 'cited',
     sources: [c.fuente ?? ''],
     confidence: confidence(c.confianza),
     checkedOn: c.fecha_consulta as IsoDate,
@@ -202,15 +203,32 @@ const DEMO_CLEANUP = [
   'DELETE FROM `brands` WHERE `is_demo` = 1',
 ];
 
-function parseAll(raw: RawCatalog) {
+/** Semilla M4 + semilla AK (si existe) como una sola: réplicas y accesorios concatenados y marcas sin repetir. */
+function parseSemilla(raw: RawCatalog) {
+  const m4 = SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1);
+  const ak = raw.semillaAkTanda1 === undefined ? null : SemillaAkTanda1Schema.parse(raw.semillaAkTanda1);
   return {
-    interfaces: InterfacesFileSchema.parse(raw.interfaces).interfaces,
+    semilla: {
+      ...m4,
+      marcas: [...new Set([...m4.marcas, ...(ak?.marcas ?? [])])],
+      replicas: [...m4.replicas, ...(ak?.replicas ?? [])],
+      accesorios: [...m4.accesorios, ...(ak?.accesorios ?? [])],
+    },
+    interfacesNuevas: ak?.interfaces_nuevas ?? [],
+    familiasNuevas: ak?.familias_nuevas ?? [],
+  };
+}
+
+function parseAll(raw: RawCatalog) {
+  const { semilla, interfacesNuevas, familiasNuevas } = parseSemilla(raw);
+  return {
+    interfaces: [...InterfacesFileSchema.parse(raw.interfaces).interfaces, ...interfacesNuevas],
     plataformas: PlataformasFileSchema.parse(raw.plataformas),
-    familias: FamiliasFileSchema.parse(raw.familias).familias,
+    familias: [...FamiliasFileSchema.parse(raw.familias).familias, ...familiasNuevas],
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
     nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
     replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
-    semilla: SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1),
+    semilla,
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
