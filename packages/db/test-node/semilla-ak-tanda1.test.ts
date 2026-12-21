@@ -176,3 +176,20 @@ describe('semilla AK tanda 1: integridad', () => {
     for (const s of sujetos) expect(busqueda, s.id).toContain(`'${s.id}'`);
   });
 });
+
+describe('casos de veredicto candidatos (compat-ak-casos.md)', () => {
+  test('cada uno de los 9 tipos de pieza trae ≥ 4 casos con evidencia', () => {
+    const md = readFileSync(path.join(dir, 'compat-ak-casos.md'), 'utf8');
+    const secciones = md.split(/^## \d+\. /m).slice(1, 10);
+    expect(secciones).toHaveLength(9);
+    for (const sec of secciones) {
+      const filas = sec.split('\n').filter((l) => /^\| [A-Z]\d+ \|/.test(l));
+      expect(filas.length, sec.slice(0, 40)).toBeGreaterThanOrEqual(4);
+      for (const f of filas) {
+        const celdas = f.split('|').map((c) => c.trim());
+        expect(celdas[3], f).toMatch(/^(compatible|con_adaptador|requiere_modificacion|incompatible|desconocido)$/);
+        expect(celdas[5], f).not.toBe('');
+      }
+    }
+  });
+});
