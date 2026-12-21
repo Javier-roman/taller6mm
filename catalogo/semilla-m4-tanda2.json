@@ -1,0 +1,2275 @@
+{
+  "esquema": "semilla-m4-tanda2/v1",
+  "titulo": "Semilla del Banco v1, tanda 2: accesorios M4/AR AEG y GBBR con ficha oficial citada",
+  "generado": "2026-12-21",
+  "nota": "Datos de ejemplo (is_demo) hasta verificación humana. Solo fichas públicas de fabricante (APS, Holosun, Tokyo Marui), leídas de una en una a ritmo bajo y con robots.txt respetado. Lo que no está en la fuente es null con bandera. Sin textos ni imágenes ajenas ni precios: solo hechos (cotas, URL, fecha). Cada cota lleva `estado`: verified solo si la fuente es el dominio oficial de la marca; pending si no hay valor.",
+  "fuentes_descartadas": [
+    {
+      "fuente": "dytac.com (Dytac)",
+      "motivo": "El dominio está en venta en un mercado de dominios (llms.txt): no hay ficha de fabricante."
+    },
+    {
+      "fuente": "madbull.com (Madbull)",
+      "motivo": "robots.txt responde 403: se descarta."
+    },
+    {
+      "fuente": "angrygun.com (Angry Gun)",
+      "motivo": "Tienda Shopify multimarca con precios; aunque fabrica parte de lo que vende, no es una ficha de fabricante y su robots.txt remite a interfaces para agentes (UCP/MCP): no se rastrea."
+    },
+    {
+      "fuente": "surefire.com (fichas nuevas)",
+      "motivo": "robots.txt veta de forma expresa a bots de IA (ClaudeBot, GPTBot, anthropic-ai…). La tanda 1 ya leyó dos fichas; no se añaden más."
+    },
+    {
+      "fuente": "streamlight.com (fichas nuevas)",
+      "motivo": "Sin restricción para `*`, pero la tanda ya cubre cinco linternas y no hacen falta más para el umbral."
+    },
+    {
+      "fuente": "vortexoptics.com (fichas nuevas)",
+      "motivo": "robots.txt con Crawl-delay de 10 s y bloqueo de URL con parámetros; la tanda 1 ya cubre dos ópticas y no hacen falta más."
+    },
+    {
+      "fuente": "armorerworks.com, matrixairsoft.com",
+      "motivo": "Respondieron a robots.txt, pero son tiendas con catálogo propio y no se leyó ninguna ficha."
+    },
+    {
+      "fuente": "cyma.com.hk, king-arms.com.tw, gg-armament.com, element-airsoft.com, lancer-tactical.com, ptsairsoft.com",
+      "motivo": "El dominio probado no resuelve: no se localizó la web oficial."
+    },
+    {
+      "fuente": "tokyo-marui.co.jp/pdf/p_pdf2.pdf (tabla de compatibilidad de opciones)",
+      "motivo": "Se descargó, pero los símbolos de compatibilidad no se extraen como texto: no se usa. Pendiente de lectura humana."
+    },
+    {
+      "fuente": "holosun.com/products/hs403b",
+      "motivo": "Devuelve 404 (ya constaba en la tanda 1)."
+    }
+  ],
+  "marcas": ["APS", "Holosun", "Tokyo Marui"],
+  "interfaces_propuestas": [
+    {
+      "id": "montaje-guardamanos-m4-aeg",
+      "nombre": "Fijación de guardamanos a AEG tipo M4 (aro delta)",
+      "tipo": "montaje",
+      "descripcion": "Forma en que un guardamanos de AEG de estilo M4 se fija al cuerpo (aro delta y tuerca de cañón). No hay norma publicada: las fichas de APS solo dicen «compatible con ASR / M4».",
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=141",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "baja",
+      "notas": "Propuesta: las fichas APS (141, 156, 1979) dan compatibilidad por familia, no por medidas. Sin cotas."
+    },
+    {
+      "id": "montaje-pistolete-m4-aeg",
+      "nombre": "Fijación de pistolete a AEG tipo M4",
+      "tipo": "montaje",
+      "descripcion": "Forma en que el pistolete de una AEG de estilo M4 se fija al cuerpo inferior y aloja el motor. Sin norma publicada.",
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=263",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "baja",
+      "notas": "Propuesta: APS dice «fully compatible with aftermarket airsoft guns (M4 Style)»; sin cotas."
+    },
+    {
+      "id": "rosca-m16-cw",
+      "nombre": "Rosca de boca 16 mm horaria (CW)",
+      "tipo": "rosca",
+      "descripcion": "Rosca de boca de 16 mm a derechas, citada en el silenciador táctico de Tokyo Marui. La ficha no da el paso.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/2/422",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Propuesta: «16mm正ネジ». La ficha avisa de que no encaja en bocas de 14 mm inversas. Paso y tolerancias pendientes."
+    },
+    {
+      "id": "huella-holosun-509",
+      "nombre": "Huella Holosun 509 (óptica cerrada)",
+      "tipo": "óptica",
+      "descripcion": "Huella de montaje de las ópticas cerradas Holosun de la serie 509 y AEMS-MACRO.",
+      "fuente": {
+        "url": "https://www.holosun.com/products/509mnt-0-82-pic",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Propuesta: la ficha habla de «509 Footprint Accessories»; sin cotas."
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "aps-steel-flash-hider",
+      "nombre": "APS Steel Flash Hider",
+      "familia": "apagallamas",
+      "marca": "APS",
+      "modelo": "Steel Flash Hider (BB010A)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=196",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Apagallamas de acero. La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica.",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=196",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-n1-flash-hider",
+      "nombre": "APS N1 Flash Hider",
+      "familia": "apagallamas",
+      "marca": "APS",
+      "modelo": "N1 Flash Hider",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1492",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Apagallamas de metal. La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica.",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1492",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-three-prong-flash-hider",
+      "nombre": "APS Three Prong Flash Hider",
+      "familia": "apagallamas",
+      "marca": "APS",
+      "modelo": "Three prong flash hider (KU-QT2)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1742",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Apagallamas de tres puntas. La ficha publica diámetro y longitud y «14mm -ve» (rosca inversa).",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1742",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha escribe «14mm -ve»: se interpreta como rosca inversa; el paso no se publica."
+        },
+        {
+          "clave": "diámetro exterior",
+          "valor": 22,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1742",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Diameter: 22mm»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": 48,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1742",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Length: 48mm»."
+        }
+      ]
+    },
+    {
+      "id": "aps-evolution-tech-flash-hider-1-1",
+      "nombre": "APS Evolution Tech Flash Hider 1.1",
+      "familia": "apagallamas",
+      "marca": "APS",
+      "modelo": "Evolution Tech Flash Hider 1.1 (BB022A)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=452",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Apagallamas. La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica.",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=452",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-bird-cage-muzzle",
+      "nombre": "APS Bird Cage Muzzle",
+      "familia": "apagallamas",
+      "marca": "APS",
+      "modelo": "Bird Cage Muzzle (BB007A)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=194",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Apagallamas tipo jaula. La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica.",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=194",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-mini-y-comp-muzzle",
+      "nombre": "APS Mini Y Comp Muzzle",
+      "familia": "freno-boca",
+      "marca": "APS",
+      "modelo": "Mini Y Comp Muzzle (BB006A)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=193",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Freno de boca. La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica.",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=193",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha escribe «14mm - thread»: se interpreta el signo menos como rosca inversa (antihoraria), igual que las fichas de Tokyo Marui («14mm逆ネジ»); el paso de rosca no se publica."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-110mm-mock-silencer",
+      "nombre": "APS 110mm Mock Silencer",
+      "familia": "silenciador",
+      "marca": "APS",
+      "modelo": "110mm Mock Silencer Black (BB016B)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=169",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Silenciador de adorno de airsoft. La ficha declara que no se puede modificar para funcionar como silenciador real ni admite material insonorizante. Trae rosca de 14 mm «+/-» (ambos sentidos): solo se asigna la inversa porque `requiere` no distingue «una u otra» de «las dos»; la otra consta en esta nota.",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=169",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "La ficha dice «both 14mm +/- thread»: el paso no se publica."
+        },
+        {
+          "clave": "longitud total (en el nombre)",
+          "valor": 110,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=169",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («110mm»), no de una tabla de medidas."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-tactical-silencer-black",
+      "nombre": "Tokyo Marui Tactical Silencer (negro)",
+      "familia": "silenciador",
+      "marca": "Tokyo Marui",
+      "modelo": "タクティカルサイレンサー ブラック",
+      "tipo": "accessory",
+      "requiere": ["rosca-m16-cw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/2/422",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Silenciador de airsoft para boca de 16 mm a derechas. La ficha avisa expresamente: no se puede montar en bocas de 14 mm inversa. Peso publicado: 594 g (valor de la ficha, a revisar: parece alto para un silenciador de aluminio).",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 123,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/2/422",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 16,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/2/422",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "«16mm正ネジ» (16 mm a derechas): la ficha no da el paso de rosca."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-full-auto-tracer",
+      "nombre": "Tokyo Marui NEW Full Auto Tracer",
+      "familia": "trazadora",
+      "marca": "Tokyo Marui",
+      "modelo": "NEWフルオートトレーサー",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/2/086",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Trazadora para boca de 14 mm inversa; necesita BB luminosas aparte. Peso publicado: 634 g (valor de la ficha, a revisar) sin pilas (4 pilas AAA).",
+      "cotas": [
+        {
+          "clave": "diámetro de rosca (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/2/086",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "«14mm逆ネジ» (14 mm inversa): la ficha no da el paso de rosca."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-boar-1-0-mlok-13-handguard",
+      "nombre": "APS Boar 1.0 M-LOK 13\" Hand Guard",
+      "familia": "guardamanos-mlok",
+      "marca": "APS",
+      "modelo": "Boar 1.0 M-LOK 13\" (EE081)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": ["mlok"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1181",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Guardamanos CNC con sistema M-LOK. La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada. Dice que incluye «sides rail» sin precisar el estándar: no se asigna Picatinny.",
+      "cotas": [
+        {
+          "clave": "longitud nominal (en el nombre)",
+          "valor": 13,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1181",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («13\"»); la ficha dice que existe en 13\" y 15\"."
+        }
+      ]
+    },
+    {
+      "id": "aps-phantom-6-0-mlok-13-5-handguard",
+      "nombre": "APS Phantom 6.0 M-LOK 13.5\" Hand Guard",
+      "familia": "guardamanos-ar-freefloat",
+      "marca": "APS",
+      "modelo": "Phantom 6.0 M-LOK 13.5\" (EE114)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": ["mlok", "picatinny-mil-std-1913"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1904",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Guardamanos flotante con ranuras M-LOK en tres lados y raíl MIL-STD-1913 en la cara superior, según la ficha. La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada. Los pesos de la ficha (200 g y 250 g) no se asignan a cada longitud.",
+      "cotas": [
+        {
+          "clave": "longitud nominal (en el nombre)",
+          "valor": 13.5,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1904",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («13.5\"»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-phantom-5-0-mlok-10-handguard",
+      "nombre": "APS Phantom 5.0 M-LOK 10\" Hand Guard",
+      "familia": "guardamanos-ar-freefloat",
+      "marca": "APS",
+      "modelo": "Phantom 5.0 M-LOK 10\" (EE113)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": ["mlok", "picatinny-mil-std-1913"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1903",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Misma descripción de la serie Phantom (flotante, M-LOK en tres lados, raíl superior). La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada.",
+      "cotas": [
+        {
+          "clave": "longitud nominal (en el nombre)",
+          "valor": 10,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1903",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («10\"»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-mil-spec-mlok-10-5-handguard",
+      "nombre": "APS Mil Spec M-LOK 10.5\" Tactical Hand Guard",
+      "familia": "guardamanos-mlok",
+      "marca": "APS",
+      "modelo": "Mil Spec M-Lok 10.5\" Tactical Hand Guard (EE119)",
+      "tipo": "accessory",
+      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "ofrece": ["mlok"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1979",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Diseño propio de APS. La ficha dice «Fits APS / TM / EMG AEG Guns»: nombra a Tokyo Marui (TM) entre las AEG compatibles, sin citar modelos.",
+      "cotas": [
+        {
+          "clave": "longitud nominal (en el nombre)",
+          "valor": 10.5,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1979",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («10.5\"»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-ris-handguard-7in",
+      "nombre": "APS RIS Hand Guard (7\")",
+      "familia": "guardamanos-ar-quad",
+      "marca": "APS",
+      "modelo": "RIS Hand Guard (EE016)",
+      "tipo": "accessory",
+      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=141",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Guardamanos metálico de cuatro caras con raíl, partido en mitad superior e inferior, con espacio para batería Ni-MH de 9,6 V. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. La ficha dice «4 sides rail» sin nombrar el estándar: no se asigna Picatinny. La fijación montaje-guardamanos-m4-aeg es una asignación de confianza baja (la ficha solo dice «ASR / M4»).",
+      "cotas": [
+        {
+          "clave": "longitud del guardamanos (publicada)",
+          "valor": 7,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=141",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «The length of this hand guard is 7 inch»."
+        }
+      ]
+    },
+    {
+      "id": "aps-7in-od-free-float-unit",
+      "nombre": "APS 7\" OD Free Float Unit",
+      "familia": "guardamanos-ar-freefloat",
+      "marca": "APS",
+      "modelo": "7\" OD Free Float Unit (EE039)",
+      "tipo": "accessory",
+      "requiere": ["montaje-guardamanos-m4-aeg"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=156",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Guardamanos flotante delgado de cuatro caras con raíl. La ficha dice «fully compatible with aftermarket airsoft guns (ASR / M4 series)»; no cita una norma de fijación ni el diámetro del aro delta. Estándar del raíl sin nombrar en la ficha: no se asigna Picatinny. Fijación de confianza baja.",
+      "cotas": [
+        {
+          "clave": "longitud del guardamanos (publicada)",
+          "valor": 7,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=156",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «The length of this hand guard is 7 inch»."
+        }
+      ]
+    },
+    {
+      "id": "aps-evolution-tech-4-0-mlok-13-5-handguard",
+      "nombre": "APS Evolution Tech 4.0 M-LOK 13.5\" Hand Guard",
+      "familia": "guardamanos-mlok",
+      "marca": "APS",
+      "modelo": "Evolution Tech 4.0 M-LOK 13.5\" (EE084)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": ["mlok"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1184",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Guardamanos M-LOK con adaptadores de raíl y anclaje QD incluidos, según la ficha. La ficha no dice con qué réplicas encaja ni cómo se fija: sin interfaz de fijación asignada.",
+      "cotas": [
+        {
+          "clave": "longitud nominal (en el nombre)",
+          "valor": 13.5,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1184",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («13.5\"»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-m4-pistol-grip-with-qd-sling",
+      "nombre": "APS M4 Pistol Grip con anclaje QD",
+      "familia": "pistolete-ar",
+      "marca": "APS",
+      "modelo": "M4 Pistol Grip with QD Sling (AER021B)",
+      "tipo": "accessory",
+      "requiere": ["montaje-pistolete-m4-aeg"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=263",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Pistolete para AEG de estilo M4. La ficha dice «fully compatible with aftermarket airsoft guns (M4 style)»: sin norma ni modelos citados. Trae montura QD para correa (sin precisar el tipo de zócalo).",
+      "cotas": [
+        {
+          "clave": "altura del pistolete",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-416-pistol-grip-with-heat-sink",
+      "nombre": "APS 416 Pistol Grip con disipador",
+      "familia": "pistolete-ar",
+      "marca": "APS",
+      "modelo": "416 Pistol Grip with Heat Sink (AER015)",
+      "tipo": "accessory",
+      "requiere": ["montaje-pistolete-m4-aeg"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=255",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Pistolete para AEG de estilo M4. La ficha dice «fully compatible with aftermarket airsoft guns (M4 style)»: sin norma ni modelos citados. Incluye disipador de calor «Motor Height Adjustable» (altura del motor ajustable) y tornillos: el ajuste del motor es parte del montaje.",
+      "cotas": [
+        {
+          "clave": "altura del pistolete",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-loading-perfect-angle-grip",
+      "nombre": "APS Loading Perfect Angle Grip (M4 / AR-15)",
+      "familia": "pistolete-ar",
+      "marca": "APS",
+      "modelo": "Loading Perfect Angle Grip for M4 / AR-15 (AER135)",
+      "tipo": "accessory",
+      "requiere": ["montaje-pistolete-m4-aeg"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1528",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Pistolete para AEG de estilo M4. La ficha dice «fully compatible with aftermarket airsoft guns (M4 style)»: sin norma ni modelos citados. Incluye disipador (altura de motor ajustable) y tornillos; la ficha dice que el eje del motor queda alineado con la caja de cambios.",
+      "cotas": [
+        {
+          "clave": "altura del pistolete",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-flip-up-tactical-grip",
+      "nombre": "APS Flip Up Tactical Grip",
+      "familia": "empunadura-vertical",
+      "marca": "APS",
+      "modelo": "Flip Up Tactical Grip (GG029)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=116",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Empuñadura vertical abatible de polifibra con un lateral de raíl. La ficha dice «fully compatible with … Mil-STD 1913 Picatinny Rail System».",
+      "cotas": [
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-dynamic-hand-stop",
+      "nombre": "APS Dynamic Hand Stop",
+      "familia": "apoyo-mano",
+      "marca": "APS",
+      "modelo": "Dynamic Hand Stop (EE047)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=165",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tope para la mano de plástico reforzado; la ficha lo da por compatible con raíl MIL-STD-1913.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-dynamic-hand-stop-type-b-mlok",
+      "nombre": "APS Dynamic Hand Stop Type B (M-LOK)",
+      "familia": "apoyo-mano",
+      "marca": "APS",
+      "modelo": "Dynamic Hand Stop Black Type B (EE088)",
+      "tipo": "accessory",
+      "requiere": ["mlok"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1214",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tope para la mano, versión mini, que la ficha da por compatible con el sistema M-LOK.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-tactical-bipod-1913",
+      "nombre": "APS Tactical Bipod for 1913 Rail",
+      "familia": "bipode",
+      "marca": "APS",
+      "modelo": "Tactical Bipod for 1913 Rail (EE110)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1607",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bípode metálico con palanca incluida (ADM 170-S) para raíl MIL-STD-1913; cinco alturas con bloqueo QD.",
+      "cotas": [
+        {
+          "clave": "altura mínima",
+          "valor": 4.75,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1607",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Height Range approximately 4.75\"-9.0\"»."
+        },
+        {
+          "clave": "altura máxima",
+          "valor": 9,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1607",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Height Range approximately 4.75\"-9.0\"»."
+        }
+      ]
+    },
+    {
+      "id": "aps-full-metal-bipod",
+      "nombre": "APS Full Metal Bipod",
+      "familia": "bipode",
+      "marca": "APS",
+      "modelo": "Full Metal Bipod (EE053)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=316",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bípode plegable. La ficha lo monta en réplicas de francotirador de APS y lo da por compatible con «el mismo sistema de montaje», sin nombrarlo: interfaz desconocida (sin asignar).",
+      "cotas": [
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-rs-1-butt-stock",
+      "nombre": "APS RS-1 Butt Stock",
+      "familia": "culata-telescopica",
+      "marca": "APS",
+      "modelo": "RS-1 Butt stock (EE070)",
+      "tipo": "accessory",
+      "requiere": ["tubo-culata-airsoft-m4-ligero"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=810",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Culata telescópica para fusil «con tubo de culata de AEG». La ficha no da el diámetro del tubo (mil-spec o comercial): la asignación al tubo AEG es la más cercana a su texto y queda con confianza baja. Hueco de batería publicado.",
+      "cotas": [
+        {
+          "clave": "largo del hueco de batería",
+          "valor": 110,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=810",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Ficha: «11 x 2 x 2cm space for LiPo / NiMH battery»; orden asumido largo × ancho × alto (cifra interpretada)."
+        },
+        {
+          "clave": "ancho del hueco de batería",
+          "valor": 20,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=810",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Ficha: «11 x 2 x 2cm space»; orden asumido largo × ancho × alto (cifra interpretada)."
+        },
+        {
+          "clave": "alto del hueco de batería",
+          "valor": 20,
+          "unidad": "mm",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=810",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Ficha: «11 x 2 x 2cm space»; orden asumido largo × ancho × alto (cifra interpretada)."
+        }
+      ]
+    },
+    {
+      "id": "aps-rs-2-butt-stock",
+      "nombre": "APS RS-2 Butt Stock",
+      "familia": "culata-telescopica",
+      "marca": "APS",
+      "modelo": "RS-2 Butt stock (EE086)",
+      "tipo": "accessory",
+      "requiere": ["tubo-culata-airsoft-m4-ligero"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1205",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Culata telescópica con palanca. Peso publicado: 280 g. Misma salvedad de tubo que la RS-1 (la ficha dice «AEG buffer tube» sin diámetro). La ficha de la RS-2 repite la frase del hueco de batería de la RS-1: no se usa esa cifra.",
+      "cotas": [
+        {
+          "clave": "longitud en posición retraída",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-rs-3-butt-stock",
+      "nombre": "APS RS-3 Butt Stock",
+      "familia": "culata-telescopica",
+      "marca": "APS",
+      "modelo": "RS-3 Butt stock (EE104)",
+      "tipo": "accessory",
+      "requiere": ["tubo-culata-airsoft-m4-ligero"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1450",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Culata telescópica de seis posiciones; la batería va dentro del tubo (recomienda LiPo delgada). Peso publicado: 280 g.",
+      "cotas": [
+        {
+          "clave": "longitud en posición retraída",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-crs-collapsible-rifle-stock",
+      "nombre": "APS CRS Collapsible Rifle Stock",
+      "familia": "culata-telescopica",
+      "marca": "APS",
+      "modelo": "Collapsible Rifle Stock CRS (EE100)",
+      "tipo": "accessory",
+      "requiere": ["tubo-culata-airsoft-m4-ligero"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1280",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Culata telescópica para AEG de plataforma AR-15. La ficha dice «fully compatible with TM M4 AEG»: nombra la AEG M4 de Tokyo Marui. Cuatro posiciones y apoyo inferior desmontable.",
+      "cotas": [
+        {
+          "clave": "longitud en posición retraída",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-tele-shark-stock-cheek-support",
+      "nombre": "APS Tele Shark Stock con apoyo de mejilla",
+      "familia": "culata-telescopica",
+      "marca": "APS",
+      "modelo": "Tele Shark Stock with Cheek Support (EE051B)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": ["picatinny-mil-std-1913"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=168",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Culata de polifibra con raíl MIL-STD-1913 a ambos lados y tubo metálico incluido, «compatible con réplicas que usen el sistema de tubo M4». La ficha no dice qué tubo: sin interfaz de entrada asignada.",
+      "cotas": [
+        {
+          "clave": "longitud en posición retraída",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-m4-buffer-tube-gbb-thread",
+      "nombre": "APS M4 Buffer Tube (GBB Thread)",
+      "familia": "tubo-culata",
+      "marca": "APS",
+      "modelo": "M4 Buffer Tube (GBB Thread) (AER131)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1425",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tubo metálico «GBB thread» para las GBBR de APS (Phantom Extremis) y EMG (Falkor, F1 BDR): la ficha no lo da para otras marcas. Sin norma de rosca ni diámetro.",
+      "cotas": [
+        {
+          "clave": "diámetro exterior",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no lo publica."
+        }
+      ]
+    },
+    {
+      "id": "aps-slim-buffer-tube-gbb-thread",
+      "nombre": "APS Slim Buffer Tube (GBB Thread)",
+      "familia": "tubo-culata",
+      "marca": "APS",
+      "modelo": "Slim Buffer tube (GBB Thread) (EE112)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1734",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tubo delgado «GBB thread» para PER, F1, Falkor y Noveske AEG. La ficha da «Compartment diameter: 26.5cm, long: 12.5cm»: 26,5 cm de diámetro es imposible, así que ninguna cifra se usa.",
+      "cotas": [
+        {
+          "clave": "longitud del compartimento",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "Cifra en la misma frase que el diámetro imposible: no se usa."
+        },
+        {
+          "clave": "diámetro del compartimento",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "«26.5cm» es imposible para un tubo de culata."
+        }
+      ]
+    },
+    {
+      "id": "aps-gbox-buffer-tube-recoil-set",
+      "nombre": "APS GBox Buffer Tube con juego de retroceso",
+      "familia": "tubo-culata",
+      "marca": "APS",
+      "modelo": "GBox Buffer Tube w/Recoil Set (X006)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1875",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tubo tipo AR con muelle y amortiguador para la serie APS X1/GBox. La ficha dice «Fit with M4 stock»; no se aclara qué diámetro de tubo es.",
+      "cotas": [
+        {
+          "clave": "diámetro exterior",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no lo publica."
+        }
+      ]
+    },
+    {
+      "id": "aps-gbox-slim-tube-recoil-set",
+      "nombre": "APS GBox Slim Tube con juego de retroceso",
+      "familia": "tubo-culata",
+      "marca": "APS",
+      "modelo": "GBox Silm Tube w/Recoil Set (X005)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1876",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tubo delgado con espuma, muelle y amortiguador para APS X1/GBox.",
+      "cotas": [
+        {
+          "clave": "diámetro exterior",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no lo publica."
+        }
+      ]
+    },
+    {
+      "id": "aps-phantom-back-up-sight-set",
+      "nombre": "APS Phantom Back Up Sight Set",
+      "familia": "mira-mecanica-delantera",
+      "marca": "APS",
+      "modelo": "Phantom Back Up Sight Set / LP BUS (GG069)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1516",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Juego de miras abatibles delantera y trasera; la ficha dice «MIL-STD 1913 Rail Mountable».",
+      "cotas": [
+        {
+          "clave": "altura plegada",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-hawk-back-up-sight-set",
+      "nombre": "APS Hawk Back Up Sight Set",
+      "familia": "mira-mecanica-delantera",
+      "marca": "APS",
+      "modelo": "Hawk Back Up Sight Set (GG071)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1518",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Juego de miras abatibles delantera y trasera para raíl MIL-STD-1913.",
+      "cotas": [
+        {
+          "clave": "altura plegada",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-athena-back-up-sight",
+      "nombre": "APS Athena Back Up Sight",
+      "familia": "mira-mecanica-delantera",
+      "marca": "APS",
+      "modelo": "Athena Back Up Sight (GG044)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=518",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Par de miras abatibles con fibra óptica en la delantera; la ficha dice que se montan en MIL-STD-1913 y que no estorban a una óptica en el mismo raíl.",
+      "cotas": [
+        {
+          "clave": "altura plegada",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-lets-tactical-rear-sight",
+      "nombre": "APS LETS Tactical Rear Sight",
+      "familia": "mira-mecanica-trasera",
+      "marca": "APS",
+      "modelo": "LETS Tactical Rear Sight (GG015)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=112",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Mira trasera metálica regulable en altura y deriva; la ficha la da por compatible con raíl Picatinny.",
+      "cotas": [
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-quick-detach-sling-swivel",
+      "nombre": "APS Quick Detach Sling Swivel",
+      "familia": "anclaje-correa",
+      "marca": "APS",
+      "modelo": "Quick Detach Sling Swivel (GG037)",
+      "tipo": "accessory",
+      "requiere": ["anclaje-correa-qd-socket"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=125",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Anilla QD metálica «para armas o accesorios con sistema Quick Detach».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-mini-qd-sling-swivel",
+      "nombre": "APS Mini QD Sling Swivel",
+      "familia": "anclaje-correa",
+      "marca": "APS",
+      "modelo": "Mini QD Sling Swivel (GG068)",
+      "tipo": "accessory",
+      "requiere": ["anclaje-correa-qd-socket"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1256",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Versión mini de la anilla QD metálica.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-mlok-plate-with-qd-sling-swivel",
+      "nombre": "APS M-LOK Plate con QD Sling Swivel",
+      "familia": "anclaje-correa",
+      "marca": "APS",
+      "modelo": "M-LOK Plate with QD Sling Swivel Black (EE098)",
+      "tipo": "accessory",
+      "requiere": ["mlok"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1236",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Placa de polímero para M-LOK que trae una anilla QD; la ficha cita también «MIL-STD 1913 Rail» sin aclarar si es un raíl de la placa: sin interfaz de salida asignada.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-mlok-7-slots-rail-adapter",
+      "nombre": "APS M-LOK 7 Slots Rail Adapter",
+      "familia": "segmento-rail",
+      "marca": "APS",
+      "modelo": "M-LOK 7 Slots Rail Adapter (EE077)",
+      "tipo": "accessory",
+      "requiere": ["mlok"],
+      "ofrece": ["picatinny-mil-std-1913"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1177",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Adaptador de raíl para M-LOK (2 piezas), de polímero; la ficha cita «MIL-STD 1913 Rail» como salida.",
+      "cotas": [
+        {
+          "clave": "ranuras de raíl",
+          "valor": 7,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1177",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («7 Slots»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-keymod-rail-4-5-with-qd-plate",
+      "nombre": "APS 4.5\" KeyMod Rail con placa QD",
+      "familia": "segmento-rail",
+      "marca": "APS",
+      "modelo": "4.5\" KeyMod Rail with QD Plate (EE064)",
+      "tipo": "accessory",
+      "requiere": ["kmod"],
+      "ofrece": ["picatinny-mil-std-1913", "anclaje-correa-qd-socket"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1146",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Tramo de raíl metálico para guardamanos KeyMod de otras marcas o de APS, con orificio QD «para correa». Es la única salida que cita la ficha («MIL-STD 1913 Rail»).",
+      "cotas": [
+        {
+          "clave": "longitud nominal (en el nombre)",
+          "valor": 4.5,
+          "unidad": "in",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1146",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («4.5\"»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-offset-2-slot-mount",
+      "nombre": "APS Offset 2 Slot Mount",
+      "familia": "soporte-offset",
+      "marca": "APS",
+      "modelo": "Offset 2 Slot Mount (EE074)",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": ["picatinny-mil-std-1913"],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1153",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Soporte desplazado de metal de dos ranuras para raíl MIL-STD-1913.",
+      "cotas": [
+        {
+          "clave": "ranuras de raíl",
+          "valor": 2,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1153",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Cifra del nombre del producto («2 Slot»)."
+        }
+      ]
+    },
+    {
+      "id": "aps-folding-stock-adapter-ar-m4-aeg",
+      "nombre": "APS Folding Stock Adapter (AR / M4 AEG)",
+      "familia": "adaptador-culata",
+      "marca": "APS",
+      "modelo": "Folding Stock Adapter for AR / M4 AEG (EE117)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1954",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Adaptador metálico de culata plegable para AR-15/M4. La ficha dice «Fits APS / TM AEG Rifle» e «Include Buffer Tube End Plate»: sustituye el extremo del tubo. Sin interfaz de entrada ni de salida asignada.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-folding-stock-adapter-per-m4-gbb",
+      "nombre": "APS Folding Stock Adapter (PER / M4 GBB)",
+      "familia": "adaptador-culata",
+      "marca": "APS",
+      "modelo": "Folding Stock Adapter for PER / M4 GBB (EE116)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1956",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Adaptador metálico de culata plegable. La ficha dice «Fits APS PER Series / EMG Series / APS GBox GBB Series» y «compatible with aftermarket GBB M4 rifle», sin citar Tokyo Marui.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-delta-ring-set",
+      "nombre": "APS Delta Ring Set",
+      "familia": "kit-externo",
+      "marca": "APS",
+      "modelo": "Delta Ring Set (EE022)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=147",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Juego de aro delta (tres juegos de componentes) «compatible con AEG aftermarket de la serie ASR / M4». No se sabe qué guardamanos la usan (los flotantes suelen llevar su propia tuerca): sin cotas publicadas.",
+      "cotas": [
+        {
+          "clave": "diámetro interior",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no lo publica."
+        }
+      ]
+    },
+    {
+      "id": "aps-gbox-30-rds-co2-magazine",
+      "nombre": "APS Cargador CO2 de 30 BB (serie GBox M4)",
+      "familia": "cargador-gbbr",
+      "marca": "APS",
+      "modelo": "30 rds CO2 magazine for GBox series M4 (X001)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1866",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de CO2 (cartucho estándar de 12 g) «compatible con APS GBox series M4». No cita Tokyo Marui: la compatibilidad con la MWS es desconocida.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 30,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1866",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Capacity: 30 rds»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-gbox-36-rds-green-gas-magazine",
+      "nombre": "APS Cargador de green gas de 36 BB (serie GBox M4)",
+      "familia": "cargador-gbbr",
+      "marca": "APS",
+      "modelo": "36 rds Green gas magazine for GBox series M4 (X018)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1941",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de green gas de polímero «compatible con APS GBox series M4». No cita Tokyo Marui: la compatibilidad con la MWS es desconocida.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 36,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1941",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Capacity: 36 rds»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-high-cap-m4-magazine-black",
+      "nombre": "APS Cargador High Cap M4 (negro)",
+      "familia": "cargador-ar-hicap",
+      "marca": "APS",
+      "modelo": "High Cap M4 Magazine Black (AER001-B)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=243",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador metálico de cuerda «compatible con AEG aftermarket que usen cargador M4». No cita Tokyo Marui.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 300,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=243",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «The capacity of this magazine is 300rds»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "aps-mid-cap-m4-u-mag-black",
+      "nombre": "APS Cargador Mid Cap M4 U Mag (negro)",
+      "familia": "cargador-ar-midcap",
+      "marca": "APS",
+      "modelo": "Mid Cap M4 U Mag Black (AER150)",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1891",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de POM sin cuerda; la ficha dice que encaja en APS M4 y UAR y en «AEG aftermarket que usen cargador estilo M4».",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 120,
+          "unidad": "count",
+          "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1891",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «The capacity of this magazine is 120rds»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-twin-drum-magazine",
+      "nombre": "Tokyo Marui Twin Drum Magazine (1.200 BB)",
+      "familia": "cargador-ar-hicap",
+      "marca": "Tokyo Marui",
+      "modelo": "ツインドラムマガジン",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/370",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de tambor doble de cuerda para AEG Standard y High Cycle Custom de la serie M4. La ficha avisa de que algunos modelos necesitan un adaptador aparte y remite a la tabla «Opciones y suministros».",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 1200,
+          "unidad": "count",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/1/370",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "装弾数 1.200 (600 por tambor)."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs507c-x2",
+      "nombre": "Holosun HS507C X2",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS507C-X2-RD",
+      "tipo": "accessory",
+      "requiere": ["huella-rmr"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs507c-x2",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Red dot de pistola, montaje directo en huella RMR; reticle múltiple (punto de 2 MOA y círculo de 32 MOA). Peso publicado: 1,5 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 1.78,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507c-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.15,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507c-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.15,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507c-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 0.91,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507c-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.91\" × 0.63\"."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 0.63,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507c-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.91\" × 0.63\"."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs407c-x3",
+      "nombre": "Holosun HS407C X3",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS407C-X3-RD",
+      "tipo": "accessory",
+      "requiere": ["huella-rmr"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs407c-x3-rd",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Red dot de pistola, montaje directo en huella RMR; punto de 2 MOA. Peso publicado: 1,55 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 1.78,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x3-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.32,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x3-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.1,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x3-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 0.91,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x3-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.91\" × 0.67\"."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 0.67,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs407c-x3-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.91\" × 0.67\"."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs507k-x2",
+      "nombre": "Holosun HS507K X2",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS507K-X2-RD",
+      "tipo": "accessory",
+      "requiere": ["huella-holosun-k"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs507k-x2",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Red dot de pistola con huella «K». Peso publicado: 1 oz. Tornillería publicada: 2 × M3x12 y 2 × M4x12.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 1.6,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507k-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 0.98,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507k-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 0.95,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507k-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 0.58,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507k-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.58\" × 0.77\": orden ancho × alto asumido."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 0.77,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507k-x2",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.58\" × 0.77\": orden ancho × alto asumido."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs507comp",
+      "nombre": "Holosun HS507COMP",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS507COMP-RD",
+      "tipo": "accessory",
+      "requiere": ["huella-rmr"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs507comp-rd",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Red dot de pistola con huella RMR y ventana grande. Peso publicado: 1,7 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 1.8,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507comp-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.3,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507comp-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.3,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507comp-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ventana · ancho",
+          "valor": 1.1,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507comp-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 1.1\" × 0.87\"."
+        },
+        {
+          "clave": "ventana · alto",
+          "valor": 0.87,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs507comp-rd",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 1.1\" × 0.87\"."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hs515cm",
+      "nombre": "Holosun HS515CM",
+      "familia": "red-dot",
+      "marca": "Holosun",
+      "modelo": "HS515CM-RD",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hs515cm",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Red dot de montaje directo a raíl Picatinny. Peso publicado: 9,17 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 2.75,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515cm",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.43,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515cm",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Body Dimensions»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": null,
+          "unidad": "in",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "Pendiente de revisión: la ficha publica 1.63 in solo dentro del nombre «QD 1.63 Mount» (altura de la montura) y sin etiquetar los ejes de «Body Dimensions»; no se sostiene como alto del cuerpo."
+        },
+        {
+          "clave": "ventana · diámetro",
+          "valor": 0.78,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hs515cm",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Window Size 0.78\" de diámetro."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hm3x-micro",
+      "nombre": "Holosun HM3X-MICRO",
+      "familia": "magnificador",
+      "marca": "Holosun",
+      "modelo": "HM3X-MICRO",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hm3x-micro",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Magnificador 3x de montaje directo a raíl Picatinny, con montura abatible QD. Peso publicado: 8,47 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 2.76,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x-micro",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 2.44,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x-micro",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 1.81,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x-micro",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "distancia de ojo",
+          "valor": 67,
+          "unidad": "mm",
+          "fuente": "https://www.holosun.com/products/hm3x-micro",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Eye Relief 67 mm."
+        },
+        {
+          "clave": "altura de montura · primera cifra",
+          "valor": 1.41,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x-micro",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "«Central Height Mount 1.41 / 1.63»: la ficha publica dos alturas sin etiquetarlas (habla de co-testigo absoluto y de 1/3 inferior)."
+        },
+        {
+          "clave": "altura de montura · segunda cifra",
+          "valor": 1.63,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm3x-micro",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Segunda cifra de «Central Height Mount»; la ficha no dice a qué configuración corresponde cada una."
+        }
+      ]
+    },
+    {
+      "id": "holosun-hm6x",
+      "nombre": "Holosun HM6X",
+      "familia": "magnificador",
+      "marca": "Holosun",
+      "modelo": "HM6X",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.holosun.com/products/hm6x",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Magnificador 6x de montaje directo a raíl Picatinny, con montura abatible QD. Peso publicado: 11,6 oz.",
+      "cotas": [
+        {
+          "clave": "largo del cuerpo",
+          "valor": 4.33,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm6x",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "ancho del cuerpo",
+          "valor": 1.8,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm6x",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "alto del cuerpo",
+          "valor": 2.5,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm6x",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Holosun no etiqueta los ejes de «Dimension (in) Body»: se asume el orden largo × ancho × alto."
+        },
+        {
+          "clave": "distancia de ojo",
+          "valor": 65,
+          "unidad": "mm",
+          "fuente": "https://www.holosun.com/products/hm6x",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Eye Relief 65 mm."
+        },
+        {
+          "clave": "altura de montura · primera cifra",
+          "valor": 1.41,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm6x",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "«Central Height Mount 1.41 / 1.63»: la ficha publica dos alturas sin etiquetarlas (habla de co-testigo absoluto y de 1/3 inferior)."
+        },
+        {
+          "clave": "altura de montura · segunda cifra",
+          "valor": 1.63,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/hm6x",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "estado": "verified",
+          "nota": "Segunda cifra de «Central Height Mount»; la ficha no dice a qué configuración corresponde cada una."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mtd-dot-sight",
+      "nombre": "Tokyo Marui MTD (Marui Tactical Dot Sight)",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "MTD（マルイタクティカルドットサイト）",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/456",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Dot sight de airsoft de Tokyo Marui con dos monturas (baja y alta, QD). La ficha dice «20mm幅マウントレイル対応» (base de montaje de 20 mm de ancho) y remite a la tabla de opciones: no se asigna Picatinny porque no lo nombra. Peso publicado: 104 g (cuerpo con pila).",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 67,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "全長 67 mm (71 mm con el protector de lente)."
+        },
+        {
+          "clave": "diámetro del objetivo",
+          "valor": 22,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "対物レンズ径."
+        },
+        {
+          "clave": "altura de montura · baja",
+          "valor": 3.9,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "De la cara superior de la base a la parte inferior del MTD con el montaje bajo (Low)."
+        },
+        {
+          "clave": "altura de montura · alta",
+          "valor": 20.3,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ídem con el montaje alto (Hi, palanca QD)."
+        }
+      ]
+    },
+    {
+      "id": "holosun-507c-pic-mount",
+      "nombre": "Holosun 507C Picatinny Mount",
+      "familia": "montura-optica",
+      "marca": "Holosun",
+      "modelo": "507C-PIC-MOUNT",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": ["huella-rmr"],
+      "fuente": {
+        "url": "https://www.holosun.com/products/507c-pic-mount",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Adaptador de aluminio que monta ópticas Holosun 407C, 507C, 407COMP, 507COMP y 508T (huella RMR) en cualquier raíl MIL-STD-1913.",
+      "cotas": [
+        {
+          "clave": "altura de montura",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "estado": "pending",
+          "nota": "La ficha no publica la altura."
+        }
+      ]
+    },
+    {
+      "id": "holosun-509mnt-0-82-pic",
+      "nombre": "Holosun 509MNT-0.82-PIC Low Picatinny Mount",
+      "familia": "montura-optica",
+      "marca": "Holosun",
+      "modelo": "509MNT-0.82-PIC",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": ["huella-holosun-509"],
+      "fuente": {
+        "url": "https://www.holosun.com/products/509mnt-0-82-pic",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Montura baja de aluminio para ópticas cerradas Holosun de la serie 509 y AEMS-MACRO sobre raíl MIL-STD-1913.",
+      "cotas": [
+        {
+          "clave": "altura de montura",
+          "valor": 0.82,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/509mnt-0-82-pic",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «Low Mount Height (0.82\")»."
+        }
+      ]
+    },
+    {
+      "id": "holosun-509mnt-1-63-pic",
+      "nombre": "Holosun 509MNT-1.63-PIC 509T Picatinny Mount",
+      "familia": "montura-optica",
+      "marca": "Holosun",
+      "modelo": "509MNT-1.63-PIC",
+      "tipo": "accessory",
+      "requiere": ["picatinny-mil-std-1913"],
+      "ofrece": ["huella-holosun-509"],
+      "fuente": {
+        "url": "https://www.holosun.com/products/509mnt-1-63-pic",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Montura de 1,63 in (altura de co-testigo inferior 1/3) para ópticas cerradas Holosun 509 y AEMS-MACRO sobre raíl MIL-STD-1913.",
+      "cotas": [
+        {
+          "clave": "altura de montura",
+          "valor": 1.63,
+          "unidad": "in",
+          "fuente": "https://www.holosun.com/products/509mnt-1-63-pic",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "estado": "verified",
+          "nota": "Ficha: «1.63\" Mount Height»."
+        }
+      ]
+    }
+  ]
+}

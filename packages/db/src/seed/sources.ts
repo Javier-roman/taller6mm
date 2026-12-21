@@ -146,26 +146,33 @@ export const NombresPiezasFileSchema = z.object({
  * `catalogo/semilla-m4-tanda1.json` (Fase 2): réplicas y accesorios con ficha citada de fabricante.
  * Una cota con valor trae fuente https, confianza y fecha; sin esas tres cosas el archivo no valida.
  */
-const CotaSemilla = z
-  .object({
-    clave: z.string().min(1),
-    valor: z.number().nonnegative().nullable(),
-    unidad: z.enum(['mm', 'in', 'count']),
-    fuente: z.string().url().startsWith('https://').nullable(),
-    fecha_consulta: Fecha.nullable(),
-    confianza: SpanishConfidence.nullable(),
-    nota: z.string().nullable(),
-  })
-  .superRefine((c, ctx) => {
-    const conocida = c.valor !== null;
-    if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
-      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
-    if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
-      ctx.addIssue({
-        code: 'custom',
-        message: `«${c.clave}»: una cota desconocida no lleva fuente, fecha ni confianza`,
-      });
-  });
+const CotaSemillaBase = z.object({
+  clave: z.string().min(1),
+  valor: z.number().nonnegative().nullable(),
+  unidad: z.enum(['mm', 'in', 'count']),
+  fuente: z.string().url().startsWith('https://').nullable(),
+  fecha_consulta: Fecha.nullable(),
+  confianza: SpanishConfidence.nullable(),
+  nota: z.string().nullable(),
+});
+type CotaSemillaBaseT = z.infer<typeof CotaSemillaBase>;
+function validarCota(c: CotaSemillaBaseT, ctx: z.RefinementCtx) {
+  const conocida = c.valor !== null;
+  if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
+  if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
+    ctx.addIssue({
+      code: 'custom',
+      message: `«${c.clave}»: una cota desconocida no lleva fuente, fecha ni confianza`,
+    });
+}
+const CotaSemilla = CotaSemillaBase.superRefine(validarCota);
+/** Tanda 2: cada cota dice si su fuente es el dominio oficial de la marca (`verified`) o está sin valor (`pending`). */
+const CotaSemillaT2 = CotaSemillaBase.extend({ estado: z.enum(['verified', 'pending']) }).superRefine((c, ctx) => {
+  validarCota(c, ctx);
+  if (c.valor === null && c.estado !== 'pending')
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota sin valor es pending` });
+});
 const FuenteSemilla = z.object({ url: z.string().url().startsWith('https://'), fecha_consulta: Fecha });
 
 export const SemillaM4Tanda1Schema = z.object({
@@ -203,6 +210,47 @@ export const SemillaM4Tanda1Schema = z.object({
 });
 export type SemillaM4Tanda1 = z.infer<typeof SemillaM4Tanda1Schema>;
 
+/**
+ * `catalogo/semilla-m4-tanda2.json` (B5 del plan del MVP): solo accesorios (las réplicas son las de la tanda 1), cada
+ * cota con su `estado`, y las interfaces que la tanda propone porque no existían en el catálogo (se siembran como
+ * `proposed`, con su fuente y confianza, nunca como verificadas).
+ */
+export const SemillaM4Tanda2Schema = z.object({
+  esquema: z.literal('semilla-m4-tanda2/v1'),
+  titulo: z.string(),
+  nota: z.string(),
+  generado: Fecha,
+  fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
+  marcas: z.array(z.string()),
+  interfaces_propuestas: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      tipo: z.string(),
+      descripcion: z.string(),
+      fuente: FuenteSemilla,
+      confianza: SpanishConfidence,
+      notas: z.string(),
+    }),
+  ),
+  accesorios: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      familia: z.string(),
+      marca: z.string(),
+      modelo: z.string(),
+      tipo: z.enum(['accessory', 'consumable', 'part']),
+      requiere: z.array(z.string()),
+      ofrece: z.array(z.string()),
+      fuente: FuenteSemilla,
+      notas: z.string(),
+      cotas: z.array(CotaSemillaT2),
+    }),
+  ),
+});
+export type SemillaM4Tanda2 = z.infer<typeof SemillaM4Tanda2Schema>;
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -222,4 +270,6 @@ export interface RawCatalog {
   piezas: Record<string, unknown>;
   /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
   semillaM4Tanda1: unknown;
+  /** `catalogo/semilla-m4-tanda2.json`: accesorios de la tanda 2 (B5). Opcional: los tests antiguos no la traen. */
+  semillaM4Tanda2?: unknown;
 }
