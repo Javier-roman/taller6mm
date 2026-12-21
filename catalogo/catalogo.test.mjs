@@ -154,3 +154,22 @@ test('los fabricantes no llevan paréntesis partidos', () => {
     for (const f of p.fabricantes)
       assert.equal(f.includes('(') === f.includes(')'), true, `${p.id}: fabricante partido «${f}»`);
 });
+
+// Informe de fidelidad de la semilla (I3, P2): la rosca es del cañón, las familias de rosca no se aplican a «todo»
+// y los parámetros no piden marcajes de marca.
+test('familias de rosca: sin comodín y sin rosca en el cuerpo superior', () => {
+  const porId = new Map(familias.map((f) => [f.id, f]));
+  assert.ok(!porId.get('cuerpo-superior-ar').interfaces.includes('rosca-m14x1-ccw'));
+  const conRosca = new Set(plataformas.filter((p) => p.interfaces.includes('rosca-m14x1-ccw')).map((p) => p.familia));
+  for (const id of ['adaptador-rosca', 'apagallamas', 'freno-boca', 'silenciador', 'trazadora']) {
+    const f = porId.get(id);
+    assert.ok(!f.aplica_a.includes('*'), `${id}: aplica_a no puede ser «*»`);
+    for (const a of f.aplica_a) assert.ok(conRosca.has(a), `${id}: «${a}» no tiene ninguna plataforma con rosca`);
+  }
+});
+
+test('ningún parámetro pide «marcaje» (principio 5: sin marcajes de marca)', () => {
+  for (const f of familias)
+    for (const p of f.parametros)
+      assert.ok(!/^marcaje\b/i.test(p), `${f.id}: parámetro «${p}» debe ser una zona de calcomanía sin marcajes`);
+});
