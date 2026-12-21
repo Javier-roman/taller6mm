@@ -70,6 +70,7 @@ type BuildNode = {
 
 ## 5. Motor de compatibilidad (`packages/compat`)
 TypeScript puro, sin entrada/salida y determinista.
+> **Enmienda B2 (21-12-2026).** El motor v1 está implementado y documentado en [docs/banco/motor.md](banco/motor.md): evalúa solo las reglas con datos, aplica la política de «no sé» (`compatible` exige evidencia con fuente en cada eslabón; todo dato ausente da `desconocido`), la confianza es el mínimo de las de los hechos usados (`high|medium|low`) y la regla 6 (comunidad) **no existe todavía**. Los adaptadores se ordenan por confianza, saltos y id, sin precio (no hay precios en v1). La fuente `comunidad(n)` de §5.1 queda para cuando exista la regla 6.
 - **Entrada**: árbol del build + instantánea del catálogo (productos, ranuras, interfaces, adaptadores, excepciones e informes comunitarios agregados).
 - **Salida**: informe por nodo y global.
 
@@ -98,7 +99,7 @@ Cada veredicto lleva:
    - tubo buffer mil-spec frente a comercial.
 5. **Excepciones conocidas** (`compat_overrides`): casos concretos verificados que contradicen el estándar.
 6. **Comunidad**: informes de "lo he montado", agregados y ponderados por reputación. Nunca anulan una incompatibilidad física de estándar sin revisión.
-7. **Adaptadores**: si fallan la regla 1 o la 4, se busca en el grafo de adaptadores (máximo 2 saltos) y se proponen ordenados por precio y disponibilidad.
+7. **Adaptadores**: si fallan la regla 1 o la 4, se busca en el grafo de adaptadores (máximo 2 saltos) y se proponen ordenados por confianza, número de saltos e id (por precio y disponibilidad cuando existan, Fase 4).
 
 ### 5.3 Pruebas
 - Unitarias por regla.
