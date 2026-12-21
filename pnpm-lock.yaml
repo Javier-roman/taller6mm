@@ -520,6 +520,9 @@ importers:
       '@taller6mm/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.5
       fast-check:
         specifier: 'catalog:'
         version: 4.10.2
