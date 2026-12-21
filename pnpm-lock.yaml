@@ -385,6 +385,9 @@ importers:
       '@taller6mm/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@taller6mm/compat':
+        specifier: workspace:*
+        version: link:../../packages/compat
       '@taller6mm/db':
         specifier: workspace:*
         version: link:../../packages/db
