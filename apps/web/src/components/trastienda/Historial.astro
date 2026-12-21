@@ -1,17 +1,41 @@
 ---
-// Historial de un registro leído de `audit_log`: quién, cuándo y qué acción. Sin IP ni datos de la petición. El actor se muestra
-// por su correo; si la cuenta ya no existe o no hubo actor, se dice. Hasta que T3 escriba en el catálogo, casi siempre estará vacío.
+// Historial de un registro leído de `audit_log`: qué se hizo (en lenguaje natural), cuándo (hora de España; el UTC exacto en el
+// `title`), quién y, para cada cambio, el antes → después de los campos modificados. Sin IP ni datos de la petición. El de una
+// interfaz o plataforma incluye también los cambios de sus cotas. El actor se muestra por su correo; si la cuenta ya no existe o
+// no hubo actor, se dice. Los cambios de otros módulos (acciones desconocidas) se enseñan por su código, sin inventar nada.
 
 import type { EntradaHistorial, Relacionado } from '@taller6mm/db/trastienda';
 import { HISTORIAL_MAX } from '@taller6mm/db/trastienda';
-import { fechaLegible } from '../../lib/trastienda-lectura';
+import { etiquetaCota } from '@taller6mm/domain';
+import { accionLegible, diferencias, entidadDeCambio, valoresDeInstantanea } from '../../lib/trastienda-cambios';
+import { horaLocal } from '../../lib/trastienda-lectura';
 
 interface Props {
   historial: Relacionado<EntradaHistorial>;
   usuarioId: string;
   esAdmin: boolean;
+  /** Tipo de ficha: si es la de una cota, no hace falta decir de qué cota habla cada fila. */
+  entidad?: string;
 }
-const { historial, usuarioId, esAdmin } = Astro.props;
+const { historial, usuarioId, esAdmin, entidad } = Astro.props;
+
+const filas = historial.filas.map((h) => {
+  const tipo = entidadDeCambio(h.entidad);
+  const antes = tipo ? valoresDeInstantanea(tipo, h.antes_json) : null;
+  const despues = tipo ? valoresDeInstantanea(tipo, h.despues_json) : null;
+  const cambios = tipo ? diferencias(tipo, antes, despues) : [];
+  let cota: string | null = null;
+  if (h.entidad === 'cota' && entidad !== 'cotas') {
+    try {
+      const j: unknown = JSON.parse(h.despues_json ?? h.antes_json ?? '{}');
+      const k = (j as { key?: unknown }).key;
+      cota = typeof k === 'string' ? etiquetaCota(k) : 'una cota';
+    } catch {
+      cota = 'una cota';
+    }
+  }
+  return { h, cambios, cota, creada: tipo !== null && h.antes_json === null && despues !== null, hora: horaLocal(h.cuando) };
+});
 ---
 
 <section class="tt-seccion" aria-labelledby="historial">
@@ -23,19 +47,29 @@ const { historial, usuarioId, esAdmin } = Astro.props;
       <>
         <section class="t6-tabla" aria-labelledby="tabla-historial" tabindex="0">
           <table>
-            <caption id="tabla-historial">Cambios registrados, del más reciente al más antiguo</caption>
+            <caption id="tabla-historial">Cambios registrados, del más reciente al más antiguo (hora de España)</caption>
             <thead>
               <tr>
-                <th scope="col">Cuándo (UTC)</th>
-                <th scope="col">Acción</th>
+                <th scope="col">Cuándo</th>
+                <th scope="col">Qué se hizo</th>
                 <th scope="col">Quién</th>
               </tr>
             </thead>
             <tbody>
-              {historial.filas.map((h) => (
+              {filas.map(({ h, cambios, cota, creada, hora }) => (
                 <tr>
-                  <th scope="row"><time datetime={h.cuando}>{fechaLegible(h.cuando)}</time></th>
-                  <td><code>{h.accion}</code></td>
+                  <th scope="row"><time datetime={h.cuando} title={`UTC: ${hora.utc}`}>{hora.texto}</time></th>
+                  <td>
+                    <span>{accionLegible(h.accion)}{cota ? ` · ${cota}` : ''}</span>
+                    {cambios.length > 0 && (
+                      <ul class="tt-cambios">
+                        {cambios.map((c) => (
+                          <li><strong>{c.etiqueta}:</strong> <span class="tt-antes">{c.antes}</span> <span aria-hidden="true">→</span><span class="t6-sr"> pasa a </span> <span class="tt-despues">{c.despues}</span></li>
+                        ))}
+                      </ul>
+                    )}
+                    {creada && cambios.length === 0 && <span class="tt-motivo">Registro nuevo.</span>}
+                  </td>
                   <td>
                     {h.actor_email ? (
                       esAdmin || h.actor_id === usuarioId ? h.actor_email : <span class="tt-sin-dato">Otra persona del personal</span>

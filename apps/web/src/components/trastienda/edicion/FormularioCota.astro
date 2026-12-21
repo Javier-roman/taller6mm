@@ -3,6 +3,7 @@
 // lleva valor, fuente https, confianza y fecha de comprobación (no futura); una desconocida queda «sin dato», sin valor, y dice por
 // qué en la nota. Nada de valores inventados ni de números sin fuente (principio 2, ADR-0011).
 import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { etiquetaCota } from '@taller6mm/domain';
 import { Boton, BotonEnlace, Campo, Selector } from '@taller6mm/ui/componentes';
 import type { AvisoFormulario as TipoAviso } from '../../../lib/trastienda-acciones';
 import AvisoFormulario from './AvisoFormulario.astro';
@@ -17,25 +18,32 @@ interface Props {
   csrf: string;
   cancelar: string;
   hoy: string;
-  /** Sujeto y clave fijos (solo lectura): al editar, o al crear desde la ficha de una interfaz o plataforma. */
-  sujeto?: { valor: string; nombre: string } | undefined;
-  clave?: string | undefined;
+  /** Sujeto fijo (solo lectura): al editar, o al crear desde la ficha de una interfaz o plataforma. */
+  sujeto?: { valor: string; nombre: string; tipo: string; href: string | null } | undefined;
+  /** Clave de la cota que se edita (solo lectura, en lenguaje de usuario). */
+  clave?: { texto: string; tecnica: string } | undefined;
+  /** Alta desde la lista: a qué se puede añadir una cota y qué medidas existen ya. */
+  sujetos?: readonly { tipo: 'interface' | 'platform'; id: string; nombre: string }[];
+  medidas?: readonly { key: string; n: number }[];
   aviso?: TipoAviso | undefined;
   recargar?: string | undefined;
 }
-const { modo, action, valores, errores, version, csrf, cancelar, hoy, sujeto, clave, aviso, recargar } = Astro.props;
+const { modo, action, valores, errores, version, csrf, cancelar, hoy, sujeto, clave, sujetos = [], medidas = [], aviso, recargar } = Astro.props;
 const v = (c: string) => valores[c] ?? '';
+const reaplicando = aviso?.conflicto === true;
 const ORDEN = ['subject', 'key', 'status', 'value', 'value_min', 'value_max', 'unit', 'sources', 'confidence', 'checked_on', 'note'];
+// Una sola escala de estados, con los mismos nombres que las interfaces. En el alta, «Pendiente» es lo prudente: nadie afirma una
+// medida «verificada» sin haberlo decidido.
 const ESTADOS =
   modo === 'crear'
     ? [
-        { valor: 'verified', texto: 'Verificada: medida de la norma o del fabricante' },
+        { valor: 'pending', texto: 'Pendiente: aún no hay medida con fuente' },
         { valor: 'cited', texto: 'Citada: fuente pública no oficial' },
-        { valor: 'pending', texto: 'Sin dato: aún no se conoce' },
+        { valor: 'verified', texto: 'Verificada: medida de la norma o del fabricante' },
       ]
     : [
-        { valor: 'verified', texto: 'Verificada: medida de la norma o del fabricante' },
         { valor: 'cited', texto: 'Citada: fuente pública no oficial' },
+        { valor: 'verified', texto: 'Verificada: medida de la norma o del fabricante' },
       ];
 const UNIDADES = [
   { valor: 'mm', texto: 'Milímetros (mm)' },
@@ -46,6 +54,10 @@ const CONFIANZAS = [
   { valor: 'medium', texto: 'Media' },
   { valor: 'low', texto: 'Baja' },
 ];
+const interfaces = sujetos.filter((s) => s.tipo === 'interface');
+const plataformas = sujetos.filter((s) => s.tipo === 'platform');
+const sujetoElegido = v('subject');
+const claveElegida = v('key');
 ---
 
 <ResumenErrores errores={errores} orden={ORDEN} />
@@ -54,35 +66,58 @@ const CONFIANZAS = [
   <input type="hidden" name="csrf" value={csrf} />
   {version !== null && <input type="hidden" name="version" value={String(version)} />}
   <fieldset class="tt-grupo">
-    <legend>¿De qué es la cota?</legend>
+    <legend>¿De qué es la medida?</legend>
     {
       sujeto ? (
         <div class="tt-solo-lectura" id="campo-subject">
-          <span class="t6-campo__etiqueta">Sujeto</span>
-          <span>{sujeto.nombre}</span>
-          <span class="tt-motivo tt-dato">{sujeto.valor}</span>
+          <span class="t6-campo__etiqueta">Medida de</span>
+          <span>{sujeto.href ? <a href={sujeto.href}>{sujeto.nombre}</a> : sujeto.nombre} · {sujeto.tipo}</span>
           {modo === 'crear' && <input type="hidden" name="subject" value={sujeto.valor} />}
         </div>
       ) : (
-        <Campo etiqueta="Sujeto" name="subject" idControl="campo-subject" required maxLength={100} defaultValue={v('subject')} error={errores['subject']} ayuda="Tipo y identificador: interface:picatinny o platform:m4a1. Mejor, crea la cota desde la ficha del sujeto." autoComplete="off" spellCheck={false} />
+        <div class="t6-campo" data-estado={errores['subject'] ? 'error' : undefined}>
+          <label class="t6-campo__etiqueta" for="campo-subject">Medida de<span class="t6-campo__obligatorio"> (obligatorio)</span></label>
+          <select class="t6-campo__control t6-campo__control--selector" id="campo-subject" name="subject" required aria-describedby={`ayuda-subject${errores['subject'] ? ' error-subject' : ''}`} aria-invalid={errores['subject'] ? 'true' : undefined}>
+            <option value="">Elige una interfaz o una plataforma…</option>
+            <optgroup label="Interfaces">
+              {interfaces.map((o) => <option value={`interface:${o.id}`} selected={sujetoElegido === `interface:${o.id}`}>{o.nombre}</option>)}
+            </optgroup>
+            <optgroup label="Plataformas">
+              {plataformas.map((o) => <option value={`platform:${o.id}`} selected={sujetoElegido === `platform:${o.id}`}>{o.nombre}</option>)}
+            </optgroup>
+          </select>
+          <p id="ayuda-subject" class="t6-mensaje">Escribe las primeras letras del nombre para saltar a él. Para añadir una medida a un registro concreto, también puedes usar «Añadir cota» en su ficha.</p>
+          {errores['subject'] && <p id="error-subject" class="t6-mensaje t6-mensaje--error">{errores['subject']}</p>}
+        </div>
       )
     }
     {
       modo === 'crear' ? (
-        <Campo etiqueta="Clave de la medida" name="key" idControl="campo-key" required maxLength={80} defaultValue={v('key')} error={errores['key']} ayuda="Nombre técnico, en minúsculas (por ejemplo, picatinny.slot_width). No se podrá cambiar después." autoComplete="off" spellCheck={false} />
+        <>
+          <div class="t6-campo" data-estado={errores['key'] ? 'error' : undefined}>
+            <label class="t6-campo__etiqueta" for="campo-key">Medida</label>
+            <select class="t6-campo__control t6-campo__control--selector" id="campo-key" name="key" aria-describedby={`ayuda-key${errores['key'] ? ' error-key' : ''}`} aria-invalid={errores['key'] ? 'true' : undefined}>
+              <option value="">Otra medida (escribe su nombre abajo)</option>
+              {medidas.map((m) => <option value={m.key} selected={claveElegida === m.key}>{etiquetaCota(m.key)} · {m.n} {m.n === 1 ? 'cota' : 'cotas'}</option>)}
+            </select>
+            <p id="ayuda-key" class="t6-mensaje">Las medidas que ya existen en el catálogo, para no crear duplicados («diámetro nominal» con y sin tilde).</p>
+            {errores['key'] && <p id="error-key" class="t6-mensaje t6-mensaje--error">{errores['key']}</p>}
+          </div>
+          <Campo etiqueta="Nombre de la medida nueva" name="key_nueva" idControl="campo-key_nueva" maxLength={60} defaultValue={v('key_nueva')} ayuda="Solo si no está en la lista: por ejemplo, «diámetro nominal». El sistema genera el identificador interno." autoComplete="off" />
+        </>
       ) : (
         <div class="tt-solo-lectura">
-          <span class="t6-campo__etiqueta">Clave de la medida</span>
-          <span class="tt-dato">{clave}</span>
-          <span class="tt-motivo">La clave no se puede cambiar: es la identidad de la cota.</span>
+          <span class="t6-campo__etiqueta">Medida</span>
+          <span>{clave?.texto}</span>
+          <span class="tt-motivo">La medida no se puede cambiar: es lo que identifica a esta cota.</span>
         </div>
       )
     }
-    <Selector etiqueta="Estado" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || 'verified'} error={errores['status']} />
+    <Selector etiqueta="Estado" name="status" idControl="campo-status" required opciones={ESTADOS} defaultValue={v('status') || (modo === 'crear' ? 'pending' : 'cited')} error={errores['status']} ayuda={modo === 'crear' ? 'Para guardar una medida con valor, elige «Citada» o «Verificada». «Pendiente» pide la nota con el motivo y deja el valor vacío.' : undefined} />
   </fieldset>
   <fieldset class="tt-grupo">
     <legend>Medida</legend>
-    <p class="tt-motivo">Con coma o con punto, sin unidades (5,23). Hasta 3 decimales. Rellena el valor, o un mínimo y un máximo; si no se conoce, déjala «sin dato» y deja estos campos vacíos.</p>
+    <p class="tt-motivo">Con coma o con punto, sin unidades (5,23). Hasta 3 decimales. Rellena el valor, o un mínimo y un máximo; si no se conoce, déjala «pendiente» y deja estos campos vacíos.</p>
     <div class="tt-fila">
       <Campo etiqueta="Valor" name="value" idControl="campo-value" inputMode="decimal" maxLength={12} defaultValue={v('value')} error={errores['value']} autoComplete="off" />
       <Campo etiqueta="Mínimo" name="value_min" idControl="campo-value_min" inputMode="decimal" maxLength={12} defaultValue={v('value_min')} error={errores['value_min']} autoComplete="off" />
@@ -93,15 +128,24 @@ const CONFIANZAS = [
   <fieldset class="tt-grupo">
     <legend>Fuente</legend>
     <Campo etiqueta="Fuentes (una URL https:// por línea)" name="sources" idControl="campo-sources" multilinea rows={3} maxLength={3200} defaultValue={v('sources')} error={errores['sources']} ayuda="Hasta 3. No se abren ni se descargan: solo se guardan. Sin fuente no hay cota." spellCheck={false} />
-    <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Sin dato" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />
-    <Campo etiqueta="Comprobada el" name="checked_on" idControl="campo-checked_on" type="date" max={hoy} defaultValue={v('checked_on')} error={errores['checked_on']} ayuda="Fecha en que se comprobó la medida en la fuente. No puede ser futura." />
+    <Selector etiqueta="Confianza" name="confidence" idControl="campo-confidence" marcador="Elige…" opciones={CONFIANZAS} defaultValue={v('confidence')} error={errores['confidence']} />
+    <Campo
+      etiqueta="Comprobada el"
+      name="checked_on"
+      idControl="campo-checked_on"
+      type="date"
+      max={hoy}
+      defaultValue={v('checked_on') || (modo === 'crear' ? hoy : '')}
+      error={errores['checked_on']}
+      ayuda={modo === 'crear' ? 'Hoy, por defecto: cámbiala si la comprobaste otro día. No puede ser futura.' : 'Si cambias la medida o la fuente y dejas la fecha como estaba, se pondrá la de hoy. No puede ser futura ni anterior a la última comprobación.'}
+    />
   </fieldset>
   <fieldset class="tt-grupo">
     <legend>Nota</legend>
-    <Campo etiqueta="Nota" name="note" idControl="campo-note" multilinea rows={3} maxLength={500} defaultValue={v('note')} error={errores['note']} ayuda="Hasta 500 caracteres. Obligatoria si la cota queda «sin dato»: explica por qué falta." />
+    <Campo etiqueta="Nota" name="note" idControl="campo-note" multilinea rows={3} maxLength={500} defaultValue={v('note')} error={errores['note']} ayuda="Hasta 500 caracteres. Obligatoria si la cota queda pendiente: explica por qué falta." />
   </fieldset>
   <div class="tt-acciones">
-    <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear cota' : 'Guardar cambios'}</Boton>
+    <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear cota' : reaplicando ? 'Guardar mi cambio sobre la versión actual' : 'Guardar cambios'}</Boton>
     <BotonEnlace variante="fantasma" href={cancelar}>Cancelar</BotonEnlace>
   </div>
 </form>

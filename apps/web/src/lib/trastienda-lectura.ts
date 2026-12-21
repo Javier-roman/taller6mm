@@ -3,6 +3,7 @@
 import type { UsuarioSesion } from '@taller6mm/auth';
 import type { ConsultaLista, Db, Entidad, OpcionesFiltros } from '@taller6mm/db/trastienda';
 import { ORDENES, opcionesFiltros, TAM_DEFECTO, TIPOS_RELACION } from '@taller6mm/db/trastienda';
+import { leerListado } from '@taller6mm/db/trastienda-parametros';
 
 /**
  * Autorización explícita de las rutas de lectura: staff y admin. El middleware ya exige sesión, pero cada página y cada API lo
@@ -41,11 +42,24 @@ export function exigirLectura(locals: { usuario?: UsuarioSesion | undefined }): 
   return noEncontrada();
 }
 
+/** Qué se puede hacer en cada sección: un único rótulo, el mismo patrón en todas (informe de UX, I12). */
+export type Edicion = 'completa' | 'solo-cotas' | 'ninguna';
 export interface InfoEntidad {
   readonly ruta: string;
   readonly plural: string;
   readonly singular: string;
   readonly descripcion: string;
+  readonly edicion: Edicion;
+  /** Qué falta para poder editarla (solo si no es completa). */
+  readonly cuando?: string;
+}
+/** El rótulo que va bajo el título de cada lista y ficha. */
+export function rotuloEdicion(info: InfoEntidad, singular = false): string {
+  if (info.edicion === 'completa')
+    return singular ? 'Puedes editar este registro.' : 'Puedes editar y añadir registros.';
+  if (info.edicion === 'solo-cotas')
+    return `Solo lectura: puedes añadir y corregir sus cotas; el resto se edita en ${info.cuando}.`;
+  return `Solo lectura: se podrá editar en ${info.cuando}.`;
 }
 export const ENTIDADES_INFO: Readonly<Record<Entidad, InfoEntidad>> = {
   plataformas: {
@@ -53,36 +67,46 @@ export const ENTIDADES_INFO: Readonly<Record<Entidad, InfoEntidad>> = {
     plural: 'Plataformas',
     singular: 'Plataforma',
     descripcion: 'Bases comunes de réplica (M4A1, AK-74…) con las interfaces que exponen.',
+    edicion: 'solo-cotas',
+    cuando: 'T3b',
   },
   replicas: {
     ruta: 'replicas',
     plural: 'Réplicas',
     singular: 'Réplica',
     descripcion: 'Modelos concretos de un fabricante, con su nivel de fidelidad y la procedencia de sus modelos.',
+    edicion: 'ninguna',
+    cuando: 'T4',
   },
   piezas: {
     ruta: 'piezas',
     plural: 'Piezas',
     singular: 'Pieza',
     descripcion: 'Piezas y accesorios, con su nivel de fidelidad y el estado de publicación de sus modelos.',
+    edicion: 'ninguna',
+    cuando: 'T3b',
   },
   interfaces: {
     ruta: 'interfaces',
     plural: 'Interfaces',
     singular: 'Interfaz',
     descripcion: 'Estándares de montaje (raíles, roscas, cargadores) y de dónde sale cada medida.',
+    edicion: 'completa',
   },
   relaciones: {
     ruta: 'relaciones',
     plural: 'Relaciones',
     singular: 'Relación',
     descripcion: 'Qué ofrece, requiere o admite cada plataforma, familia y pieza: la base de la compatibilidad.',
+    edicion: 'ninguna',
+    cuando: 'T3b',
   },
   cotas: {
     ruta: 'cotas',
     plural: 'Cotas',
     singular: 'Cota',
     descripcion: 'Medidas con su fuente, confianza y fecha de comprobación. Lo desconocido consta como «sin dato».',
+    edicion: 'completa',
   },
 };
 export const rutaLista = (e: Entidad): string => `/trastienda/${ENTIDADES_INFO[e].ruta}`;
@@ -118,18 +142,19 @@ const tabla =
 /** Estado de la FUENTE de un registro (no confundir con la publicación, que es de sus modelos). */
 export const etiquetaVerificacion = tabla(
   {
-    verified: { texto: 'Verificado', tono: 'ok' },
-    cited: { texto: 'Citado', tono: 'neutro' },
+    // Una sola escala, con los mismos nombres en interfaces, plataformas y cotas.
+    verified: { texto: 'Verificada', tono: 'ok' },
+    cited: { texto: 'Citada', tono: 'neutro' },
     pending: { texto: 'Pendiente', tono: 'desconocido' },
-    proposed: { texto: 'Propuesto', tono: 'aviso' },
+    proposed: { texto: 'Propuesta', tono: 'aviso' },
   },
   { texto: 'Sin dato', tono: 'desconocido' },
 );
 export const etiquetaPublicacion = tabla(
   {
     publico: { texto: 'Pública', tono: 'ok' },
-    preview: { texto: 'Solo preview', tono: 'neutro' },
-    interno: { texto: 'Interna', tono: 'neutro' },
+    preview: { texto: 'Visible en pruebas', tono: 'neutro' },
+    interno: { texto: 'Sin publicar', tono: 'neutro' },
   },
   { texto: 'Sin modelo', tono: 'desconocido' },
 );
@@ -171,6 +196,13 @@ export const textoTipoRelacion = textos({
   'familia-interfaz': 'Familia de piezas → interfaz',
   'familia-plataformas': 'Familia de piezas → familia de plataformas',
 });
+/** Nombre de cada nivel de fidelidad (docs/05 §2): el código nunca va solo. */
+export const NOMBRE_NIVEL: Readonly<Record<string, string>> = {
+  T0: 'T0 · Ilustrativa',
+  T1: 'T1 · Foto licenciada',
+  T2: 'T2 · Modelo fiel',
+  T3: 'T3 · Escaneado y verificado',
+};
 export const textoUnidad = (u: string): string => (u === 'mm' ? 'mm' : u === 'count' ? 'unidades' : u);
 
 /** Nombres de las claves de orden, para los encabezados y el desplegable. */
@@ -188,8 +220,8 @@ export const TEXTO_ORDEN: Readonly<Record<string, string>> = {
   usos: 'Usos',
   origen: 'Origen',
   destino: 'Destino',
-  clave: 'Cota',
-  sujeto: 'Sujeto',
+  clave: 'Medida',
+  sujeto: 'De',
   estado: 'Estado',
   fecha: 'Comprobada',
 };
@@ -216,6 +248,65 @@ export function urlLista(
   const qs = p.toString();
   return qs ? `${rutaLista(entidad)}?${qs}` : rutaLista(entidad);
 }
+
+// --- Volver a donde estabas (filtros, orden y página de la lista; o el sujeto de una cota) ------------------------------------
+
+/**
+ * Contexto de retorno de una ficha o un formulario. `desde` es SOLO la query de una lista (`pagina=2&verificacion=pending`), nunca
+ * una ruta ni una URL: se vuelve a leer con las mismas reglas que la lista (`leerListado`) y se reconstruye con `urlLista`, así que
+ * lo único que puede producir es una lista interna de la Trastienda (sin redirección abierta). `deSujeto` pide volver a la ficha
+ * del sujeto de una cota (que se deduce de la base, nunca de la URL).
+ */
+export interface Retorno {
+  readonly desde: string;
+  readonly deSujeto: boolean;
+}
+export const SIN_RETORNO: Retorno = { desde: '', deSujeto: false };
+export function leerRetorno(entidad: Entidad, params: URLSearchParams): Retorno {
+  const crudo = params.get('desde') ?? '';
+  const deSujeto = params.get('de') === 'sujeto';
+  if (crudo === '' || crudo.length > 300) return { desde: '', deSujeto };
+  const { consulta } = leerListado(entidad, new URLSearchParams(crudo));
+  return { desde: urlLista(entidad, consulta).split('?')[1] ?? '', deSujeto };
+}
+/** `?desde=…&de=sujeto` (o vacío) para añadir a un enlace o a la acción de un formulario. */
+export function queryRetorno(r: Retorno): string {
+  const p = new URLSearchParams();
+  if (r.desde) p.set('desde', r.desde);
+  if (r.deSujeto) p.set('de', 'sujeto');
+  const q = p.toString();
+  return q ? `?${q}` : '';
+}
+/** Añade el retorno a una ruta (con o sin query propia). */
+export function conRetorno(ruta: string, r: Retorno): string {
+  const q = queryRetorno(r);
+  if (!q) return ruta;
+  return ruta.includes('?') ? `${ruta}&${q.slice(1)}` : `${ruta}${q}`;
+}
+/** La lista a la que volver, con sus filtros, orden y página. */
+export const hrefLista = (entidad: Entidad, r: Retorno): string =>
+  r.desde ? `${rutaLista(entidad)}?${r.desde}` : rutaLista(entidad);
+
+// --- Fechas para quien administra ------------------------------------------------------------------------------------------------
+
+/** Un instante en la hora de España (la de quien lo lee) y su UTC exacto, para el atributo `title`. */
+export function horaLocal(iso: string): { texto: string; utc: string } {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return { texto: iso, utc: iso };
+  return {
+    texto: new Intl.DateTimeFormat('es-ES', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Europe/Madrid',
+    }).format(new Date(ms)),
+    utc: new Date(ms).toISOString(),
+  };
+}
+/** Fecha de calendario `AAAA-MM-DD` como `DD-MM-AAAA` (sin zona: es un día, no un instante). */
+export const fechaCorta = (dia: string | null | undefined): string => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia ?? '');
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : (dia ?? '');
+};
 
 /** URL https utilizable como enlace; cualquier otra cosa (javascript:, data:, http…) se enseña como texto, nunca como `href`. */
 export function enlaceSeguro(url: string | null | undefined): string | null {
@@ -274,17 +365,17 @@ const SI_NO = [
   { valor: 'si', texto: 'Solo datos de ejemplo' },
   { valor: 'no', texto: 'Sin datos de ejemplo' },
 ];
-const NIVELES_OPC = (['T0', 'T1', 'T2', 'T3'] as const).map((n) => ({ valor: n, texto: n }));
+const NIVELES_OPC = (['T0', 'T1', 'T2', 'T3'] as const).map((n) => ({ valor: n, texto: NOMBRE_NIVEL[n] ?? n }));
 const PUBLICACION_OPC = [
   { valor: 'publico', texto: 'Pública' },
-  { valor: 'preview', texto: 'Solo preview' },
-  { valor: 'interno', texto: 'Interna' },
+  { valor: 'preview', texto: 'Visible en pruebas' },
+  { valor: 'interno', texto: 'Sin publicar' },
   { valor: 'sin-modelo', texto: 'Sin modelo' },
 ];
 const FUENTE_OPC = [
-  { valor: 'verified', texto: 'Verificado' },
+  { valor: 'verified', texto: 'Verificada' },
   { valor: 'pending', texto: 'Pendiente' },
-  { valor: 'proposed', texto: 'Propuesto' },
+  { valor: 'proposed', texto: 'Propuesta' },
 ];
 
 /** Desplegables de filtro de cada lista, con las opciones que ofrece la base. */
@@ -319,10 +410,10 @@ export function definicionesFiltros(entidad: Entidad, o: OpcionesFiltros): Defin
         { nombre: 'verificacion', etiqueta: 'Estado de la fuente', opciones: FUENTE_OPC },
         {
           nombre: 'baja',
-          etiqueta: 'Baja lógica',
+          etiqueta: 'Dadas de baja',
           opciones: [
-            { valor: 'si', texto: 'Solo las de baja' },
-            { valor: 'no', texto: 'Sin las de baja' },
+            { valor: 'si', texto: 'Solo las dadas de baja' },
+            { valor: 'no', texto: 'Sin las dadas de baja' },
           ],
         },
         { nombre: 'demo', etiqueta: 'Datos de ejemplo', opciones: SI_NO },
@@ -336,7 +427,7 @@ export function definicionesFiltros(entidad: Entidad, o: OpcionesFiltros): Defin
       return [
         {
           nombre: 'sujeto',
-          etiqueta: 'Sujeto',
+          etiqueta: 'Medida de',
           opciones: deMapa(['interface', 'platform', 'part_family', 'part', 'replica'], textoSujeto),
         },
         {

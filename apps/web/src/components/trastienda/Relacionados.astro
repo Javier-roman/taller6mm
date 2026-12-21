@@ -11,25 +11,44 @@ interface Props {
   items: Item[];
   total?: number;
   vacio: string;
+  /** Plegada en un `<details>` (listas largas): el título con su total sigue a la vista. */
+  plegable?: boolean;
 }
-const { id, titulo, items, total = items.length, vacio } = Astro.props;
+const { id, titulo, items, total = items.length, vacio, plegable = false } = Astro.props;
 ---
 
 <section class="tt-seccion" aria-labelledby={id}>
-  <h2 id={id}>{titulo} ({total})</h2>
   {
-    items.length === 0 ? (
-      <p class="t6-mensaje t6-mensaje--desconocido">{vacio}</p>
+    plegable && items.length > 0 ? (
+      <details class="tt-plegable">
+        <summary><h2 id={id}>{titulo} ({total})</h2></summary>
+        <ul class="tt-lista">
+          {items.map((i) => (
+            <li>
+              {i.href ? <a href={i.href}>{i.texto}</a> : i.texto}
+              {i.detalle && <span class="tt-motivo">{i.detalle}</span>}
+            </li>
+          ))}
+        </ul>
+        {total > items.length && <p class="tt-resumen">Se muestran {items.length} de {total}.</p>}
+      </details>
     ) : (
-      <ul class="tt-lista">
-        {items.map((i) => (
-          <li>
-            {i.href ? <a href={i.href}>{i.texto}</a> : i.texto}
-            {i.detalle && <span class="tt-motivo">{i.detalle}</span>}
-          </li>
-        ))}
-      </ul>
+      <>
+        <h2 id={id}>{titulo} ({total})</h2>
+        {items.length === 0 ? (
+          <p class="t6-mensaje t6-mensaje--desconocido">{vacio}</p>
+        ) : (
+          <ul class="tt-lista">
+            {items.map((i) => (
+              <li>
+                {i.href ? <a href={i.href}>{i.texto}</a> : i.texto}
+                {i.detalle && <span class="tt-motivo">{i.detalle}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {total > items.length && <p class="tt-resumen">Se muestran {items.length} de {total}.</p>}
+      </>
     )
   }
-  {total > items.length && <p class="tt-resumen">Se muestran {items.length} de {total}.</p>}
 </section>

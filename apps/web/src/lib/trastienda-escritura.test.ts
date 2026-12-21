@@ -43,8 +43,11 @@ describe('exigirEscritura / exigirAdmin', () => {
 describe('avisos (lista cerrada)', () => {
   test('solo salen los códigos conocidos; nada de texto libre', () => {
     expect(avisoDeUrl(new URLSearchParams('aviso=interfaz-creada'))).toEqual({
+      codigo: 'interfaz-creada',
       texto: AVISOS['interfaz-creada'],
       indicePendiente: false,
+      version: null,
+      cota: null,
     });
     expect(avisoDeUrl(new URLSearchParams('aviso=interfaz-guardada&indice=pendiente'))?.indicePendiente).toBe(true);
     for (const malo of ['', 'x', '<script>alert(1)</script>', '__proto__', 'constructor', 'toString'])
@@ -55,8 +58,24 @@ describe('avisos (lista cerrada)', () => {
     expect(urlConAviso('/trastienda/interfaces/x', 'interfaz-baja')).toBe(
       '/trastienda/interfaces/x?aviso=interfaz-baja',
     );
-    expect(urlConAviso('/trastienda/interfaces/x', 'interfaz-baja', true)).toBe(
+    expect(urlConAviso('/trastienda/interfaces/x', 'interfaz-baja', { indicePendiente: true })).toBe(
       '/trastienda/interfaces/x?aviso=interfaz-baja&indice=pendiente',
+    );
+  });
+  test('la versión y la cota del aviso son enteros validados; lo demás se ignora', () => {
+    expect(urlConAviso('/trastienda/cotas/3', 'cota-guardada', { version: 4, cota: 3 })).toBe(
+      '/trastienda/cotas/3?aviso=cota-guardada&v=4&cota=3',
+    );
+    expect(avisoDeUrl(new URLSearchParams('aviso=cota-guardada&v=4&cota=3'))).toMatchObject({ version: 4, cota: 3 });
+    expect(avisoDeUrl(new URLSearchParams('aviso=cota-guardada&v=-1&cota=x1'))).toMatchObject({
+      version: null,
+      cota: null,
+    });
+    expect(avisoDeUrl(new URLSearchParams('aviso=cota-guardada&v=99999999999'))).toMatchObject({ version: null });
+  });
+  test('un destino con filtros conserva su query al añadir el aviso', () => {
+    expect(urlConAviso('/trastienda/interfaces/x?desde=pagina%3D2', 'interfaz-guardada', { version: 1 })).toBe(
+      '/trastienda/interfaces/x?desde=pagina%3D2&aviso=interfaz-guardada&v=1',
     );
   });
 });
@@ -90,7 +109,7 @@ describe('valores iniciales de los formularios', () => {
     expect(Object.values(v)).not.toContain('null');
     expect(v['kind']).toBe('');
   });
-  test('una cota enseña decimales con coma, sus fuentes una por línea y una cota sin dato arranca en «verificada»', () => {
+  test('una cota enseña decimales con coma, sus fuentes una por línea y una cota sin dato arranca en «citada» (nunca se propone la más fuerte)', () => {
     const v = valoresDeCota({
       value: 5.23,
       value_min: null,
@@ -119,7 +138,7 @@ describe('valores iniciales de los formularios', () => {
       checked_on: null,
       note: 'No publicada',
     });
-    expect(p['status']).toBe('verified');
+    expect(p['status']).toBe('cited');
     expect(p['value']).toBe('');
     expect(
       valoresDeCota({

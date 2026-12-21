@@ -5,7 +5,8 @@
 import type { CotaConId } from '@taller6mm/db/trastienda';
 import { cotaDesdeFila } from '@taller6mm/domain';
 import { Chip } from '@taller6mm/ui/componentes';
-import { etiquetaConfianza, etiquetaVerificacion, fechaLegible, rutaFicha } from '../../lib/trastienda-lectura';
+import { rutaAccion } from '../../lib/trastienda-escritura';
+import { etiquetaConfianza, etiquetaVerificacion, fechaCorta, rutaFicha } from '../../lib/trastienda-lectura';
 import Enlace from './Enlace.astro';
 
 interface Props {
@@ -13,8 +14,11 @@ interface Props {
   titulo?: string;
   /** ¿El registro dueño es de ejemplo? El chip «Ejemplo» solo sale en la cota que NO coincide con su registro (la excepción). */
   demoRegistro?: boolean;
+  /** Enseñar «Editar» en cada fila (con permiso de escritura): vuelve aquí al guardar. */
+  editar?: boolean;
 }
-const { cotas, titulo = 'Cotas', demoRegistro = false } = Astro.props;
+const { cotas, titulo = 'Cotas', demoRegistro = false, editar = false } = Astro.props;
+const columnas = editar ? 7 : 6;
 const filas = cotas.map((c) => ({
   id: c.id,
   demo: c.is_demo === 1,
@@ -47,13 +51,14 @@ const filas = cotas.map((c) => ({
         <th scope="col">Confianza</th>
         <th scope="col">Comprobada</th>
         <th scope="col">Fuentes</th>
+        {editar && <th scope="col"><span class="t6-sr">Acciones</span></th>}
       </tr>
     </thead>
     <tbody>
       {
         filas.length === 0 ? (
           <tr>
-            <td colspan="6"><p class="t6-mensaje t6-mensaje--desconocido">Este registro no tiene cotas en el catálogo.</p></td>
+            <td colspan={columnas}><p class="t6-mensaje t6-mensaje--desconocido">Este registro no tiene cotas en el catálogo.</p></td>
           </tr>
         ) : (
           filas.map(({ id, v, demo }) => {
@@ -63,7 +68,7 @@ const filas = cotas.map((c) => ({
               <tr>
                 <th scope="row">
                   <a href={rutaFicha('cotas', id)}>{v.etiqueta}</a>
-                  {demo !== demoRegistro && <> <Chip tono="aviso">{demo ? 'Ejemplo' : 'Dato real'}</Chip></>}
+                  {demo !== demoRegistro && <> <Chip tono="aviso">{demo ? 'Dato de ejemplo' : 'Dato real'}</Chip></>}
                 </th>
                 <td>
                   {v.conocida ? (
@@ -77,7 +82,7 @@ const filas = cotas.map((c) => ({
                 </td>
                 <td><Chip tono={est.tono}>{est.texto}</Chip></td>
                 <td>{v.conocida ? <Chip tono={conf.tono}>{conf.texto}</Chip> : <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
-                <td>{fechaLegible(v.consultadaEl) ?? <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
+                <td>{v.consultadaEl ? fechaCorta(v.consultadaEl) : <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin dato</span></>}</td>
                 <td>
                   {v.fuentes.length === 0 ? (
                     <><span class="tt-vacio" aria-hidden="true">—</span><span class="t6-sr">Sin fuente</span></>
@@ -85,6 +90,9 @@ const filas = cotas.map((c) => ({
                     <ul class="tt-lista">{v.fuentes.map((f) => <li><Enlace url={f} /></li>)}</ul>
                   )}
                 </td>
+                {editar && (
+                  <td><a href={`${rutaAccion('cotas', id, 'editar')}?de=sujeto`}>Editar<span class="t6-sr"> {v.etiqueta}</span></a></td>
+                )}
               </tr>
             );
           })

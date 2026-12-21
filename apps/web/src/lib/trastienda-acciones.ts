@@ -3,6 +3,7 @@
 // la ficha con un aviso de lista cerrada), una respuesta directa (404 uniforme, 429, 503) o el formulario otra vez con sus errores.
 // El middleware ya comprobó origen y CSRF y leyó el cuerpo con tope de tamaño; aquí nunca se vuelve a leer `request.body`.
 import { hmacHex, sentenciaAuditoriaSi } from '@taller6mm/auth';
+import { cambioDeVersion, medidasConocidas } from '@taller6mm/db/trastienda';
 import {
   bajaInterfaz,
   crearCota,
@@ -10,6 +11,8 @@ import {
   type Escritor,
   editarCota,
   editarInterfaz,
+  leerCotaEdicion,
+  leerInterfazEdicion,
   marcarCotaPendiente,
   type Resultado,
   restaurarInterfaz,
@@ -32,16 +35,41 @@ import type { APIContext } from 'astro';
 import { entorno } from '#entorno';
 import { limiteEnMemoria } from './ritmo';
 import { secretoValido } from './trastienda';
-import { type CodigoAviso, exigirEscritura, hoyUtc, urlConAviso } from './trastienda-escritura';
+import { etiquetaDeCampo, type FilaConflicto, resolverConflicto, valoresDeInstantanea } from './trastienda-cambios';
+import {
+  type CodigoAviso,
+  exigirEscritura,
+  hoyUtc,
+  urlConAviso,
+  valoresDeCota,
+  valoresDeInterfaz,
+} from './trastienda-escritura';
 import { contextoDe } from './trastienda-glue';
-import { invalidarOpciones, rutaFicha } from './trastienda-lectura';
+import {
+  conRetorno,
+  invalidarOpciones,
+  leerRetorno,
+  type Retorno,
+  rutaDeSujeto,
+  rutaFicha,
+} from './trastienda-lectura';
 
 export interface AvisoFormulario {
   readonly tipo: 'error' | 'aviso';
   readonly titulo: string;
   readonly texto?: string;
-  /** Es un choque de versiones: la pantalla ofrece recargar con los datos actuales. */
+  /** Es un choque de versiones: la pantalla enseña la diferencia y deja guardar tu cambio sobre la versión actual. */
   readonly conflicto?: boolean;
+  readonly diferencias?: DiferenciasConflicto;
+  /** Enlace al registro que ya existe (duplicado). */
+  readonly enlace?: { readonly href: string; readonly texto: string };
+}
+export interface DiferenciasConflicto {
+  readonly filas: FilaConflicto[];
+  /** Campos (en español) que cambió la otra persona y tú no tocaste: se han puesto con su valor. */
+  readonly deLaOtraPersona: string[];
+  /** No se pudo reconstruir lo que tenías delante (dato sin historial): se respeta lo tuyo y se enseña cada diferencia. */
+  readonly sinBase: boolean;
 }
 export type ResultadoAccion =
   | { tipo: 'redirigir'; destino: string }
@@ -65,59 +93,72 @@ interface OpcionesAccion<T> {
   readonly conVersion: boolean;
   readonly validar: (valores: Readonly<Record<string, string>>, hoy: string) => Validado<T>;
   readonly ejecutar: (e: Escritor, datos: T, version: number) => Promise<Resultado>;
+  /** Lista a la que se vuelve con los filtros que había (`?desde=`). */
+  readonly lista: 'interfaces' | 'cotas';
   /** Dónde se vuelve (y con qué aviso) si todo fue bien. */
-  readonly destino: (r: Extract<Resultado, { ok: true }>) => { ruta: string; aviso: CodigoAviso };
+  readonly destino: (
+    r: Extract<Resultado, { ok: true }>,
+    retorno: Retorno,
+    e: Escritor,
+  ) => Promise<{ ruta: string; aviso: CodigoAviso; cota?: number | string }>;
+  /** Ante un choque de versiones: lo guardado ahora, para enseñar la diferencia y reaplicar. Sin él, solo el aviso. */
+  readonly conflicto?: (
+    e: Escritor,
+    valores: Readonly<Record<string, string>>,
+    versionMia: number,
+  ) => Promise<{ valores: Record<string, string>; version: number; info: DiferenciasConflicto } | null>;
 }
 
 const FALLO_GENERICO = 'No se ha podido procesar el formulario. Recarga la página e inténtalo de nuevo.';
 
-/** Traduce un fallo del servicio a lo que ve la persona: campo, aviso o 404. Sin detalles internos (solo textos del servicio, que son nuestros). */
+/**
+ * Traduce un fallo del servicio a lo que ve la persona: campo, aviso o 404. Sin detalles internos (solo textos del servicio, que son
+ * nuestros). 409 SOLO para el choque de versiones; cualquier error de validación o de estado es 422, ligado a su campo si lo tiene.
+ */
 function deFallo(
   f: Extract<Resultado, { ok: false }>,
   valores: Readonly<Record<string, string>>,
   version: number | null,
+  lista: 'interfaces' | 'cotas',
 ): ResultadoAccion {
+  const base = { tipo: 'formulario' as const, valores, version, errores: {} as Errores, resumen: [] as string[] };
   switch (f.motivo) {
     case 'no-existe':
       return { tipo: 'respuesta', respuesta: texto('No encontrado', 404) };
-    case 'duplicada': {
-      const campo = 'key' in valores ? 'key' : 'id';
+    case 'duplicada':
       return {
-        tipo: 'formulario',
-        estado: 409,
-        errores: { [campo]: f.mensaje },
-        resumen: [f.mensaje],
-        valores,
-        version,
-      };
-    }
-    case 'sujeto':
-      return {
-        tipo: 'formulario',
+        ...base,
         estado: 422,
-        errores: { subject: f.mensaje },
+        errores: { [f.campo ?? (lista === 'cotas' ? 'key' : 'id')]: f.mensaje },
         resumen: [f.mensaje],
-        valores,
-        version,
+        ...(f.existente
+          ? {
+              aviso: {
+                tipo: 'error' as const,
+                titulo: 'Ya existe',
+                texto: f.mensaje,
+                enlace: {
+                  href: rutaFicha(lista, f.existente),
+                  texto: lista === 'cotas' ? 'Abrir la cota que ya existe' : 'Abrir la interfaz que ya existe',
+                },
+              },
+            }
+          : {}),
       };
+    case 'sujeto':
+      return { ...base, estado: 422, errores: { subject: f.mensaje }, resumen: [f.mensaje] };
+    case 'campo':
+      return { ...base, estado: 422, errores: { [f.campo ?? '_']: f.mensaje }, resumen: [f.mensaje] };
     case 'conflicto':
       return {
-        tipo: 'formulario',
+        ...base,
         estado: 409,
-        errores: {},
-        resumen: [],
-        valores,
-        version,
         aviso: { tipo: 'error', titulo: 'Otra persona ha cambiado este registro', texto: f.mensaje, conflicto: true },
       };
     default:
       return {
-        tipo: 'formulario',
-        estado: 409,
-        errores: {},
-        resumen: [],
-        valores,
-        version,
+        ...base,
+        estado: 422,
         aviso: { tipo: 'error', titulo: 'No se ha guardado', texto: f.mensaje },
       };
   }
@@ -199,35 +240,107 @@ async function procesar<T>(ctx: APIContext, o: OpcionesAccion<T>): Promise<Resul
       respuesta: texto('No se ha podido guardar. No se ha cambiado nada; inténtalo de nuevo.', 500),
     };
   }
-  if (!r.ok) return deFallo(r, mostrar, o.conVersion ? version : null);
+  if (!r.ok) {
+    if (r.motivo === 'conflicto' && o.conflicto && version !== null) {
+      // Se enseña la diferencia y se repinta el formulario con tu cambio sobre la versión ACTUAL; guardar sigue siendo cosa de la persona.
+      try {
+        const c = await o.conflicto(escritor, mostrar, version);
+        if (c)
+          return {
+            tipo: 'formulario',
+            estado: 409,
+            errores: {},
+            resumen: [],
+            valores: c.valores,
+            version: c.version,
+            aviso: {
+              tipo: 'error',
+              titulo: 'Otra persona ha cambiado este registro',
+              texto: 'No se ha guardado nada.',
+              conflicto: true,
+              diferencias: c.info,
+            },
+          };
+      } catch (error) {
+        console.error(
+          'trastienda: no se pudo preparar el conflicto',
+          error instanceof Error ? error.name : typeof error,
+        );
+      }
+    }
+    return deFallo(r, mostrar, o.conVersion ? version : null, o.lista);
+  }
   invalidarOpciones();
-  const d = o.destino(r);
-  return { tipo: 'redirigir', destino: urlConAviso(d.ruta, d.aviso, r.indicePendiente) };
+  const d = await o.destino(r, leerRetorno(o.lista, ctx.url.searchParams), escritor);
+  return {
+    tipo: 'redirigir',
+    destino: urlConAviso(d.ruta, d.aviso, {
+      indicePendiente: r.indicePendiente,
+      version: r.version,
+      ...(d.cota !== undefined ? { cota: d.cota } : {}),
+    }),
+  };
 }
+
+/** Lo que se tenía delante al empezar a editar: la instantánea auditada de esa versión (`null` si el dato nunca se editó). */
+async function baseDe(e: Escritor, entidad: 'interfaz' | 'cota', id: string, version: number) {
+  const c = await cambioDeVersion(e.core, entidad, id, version);
+  return valoresDeInstantanea(entidad, c?.despues_json);
+}
+
+const conflictoDe =
+  (
+    entidad: 'interfaz' | 'cota',
+    id: string,
+    leer: (e: Escritor) => Promise<{ version: number; valores: Record<string, string> } | null>,
+  ) =>
+  async (e: Escritor, valores: Readonly<Record<string, string>>, versionMia: number) => {
+    const actual = await leer(e);
+    if (!actual) return null;
+    const base = await baseDe(e, entidad, id, versionMia);
+    const r = resolverConflicto(entidad, base, actual.valores, valores);
+    return {
+      valores: r.valores,
+      version: actual.version,
+      info: {
+        filas: r.filas,
+        deLaOtraPersona: r.deLaOtraPersona.map((c) => etiquetaDeCampo(entidad, c)),
+        sinBase: base === null,
+      },
+    };
+  };
 
 const sinCampos = (): Validado<Record<string, never>> => ({ ok: true, valor: {} });
 const CAMPOS_ALTA_INTERFAZ = ['id', ...CAMPOS_INTERFAZ] as const;
-const CAMPOS_ALTA_COTA = ['subject', 'key', ...CAMPOS_COTA] as const;
+const CAMPOS_ALTA_COTA = ['subject', 'key', 'key_nueva', ...CAMPOS_COTA] as const;
 const CAMPOS_EDICION_COTA = CAMPOS_COTA;
+
+const fichaInterfaz = (id: string, ret: Retorno) => conRetorno(rutaFicha('interfaces', id), ret);
 
 export const accionCrearInterfaz = (ctx: APIContext) =>
   procesar(ctx, {
     campos: CAMPOS_ALTA_INTERFAZ,
     conVersion: false,
+    lista: 'interfaces',
     validar: validarInterfazAlta,
     ejecutar: (e, d) => crearInterfaz(e, d),
-    destino: (r) => ({ ruta: rutaFicha('interfaces', r.id), aviso: 'interfaz-creada' }),
+    destino: async (r, ret) => ({ ruta: fichaInterfaz(r.id, ret), aviso: 'interfaz-creada' }),
   });
 
 export const accionEditarInterfaz = (ctx: APIContext, id: string) =>
   procesar(ctx, {
     campos: CAMPOS_INTERFAZ,
     conVersion: true,
+    lista: 'interfaces',
     validar: validarInterfaz,
     ejecutar: (e, d, v) => editarInterfaz(e, id, v, d),
-    destino: (r) => ({
-      ruta: rutaFicha('interfaces', id),
+    destino: async (r, ret) => ({
+      ruta: fichaInterfaz(id, ret),
       aviso: r.sinCambios ? 'interfaz-sin-cambios' : 'interfaz-guardada',
+    }),
+    conflicto: conflictoDe('interfaz', id, async (e) => {
+      const f = await leerInterfazEdicion(e.core, id);
+      return f ? { version: f.version, valores: valoresDeInterfaz(f) } : null;
     }),
   });
 
@@ -235,43 +348,81 @@ export const accionBajaInterfaz = (ctx: APIContext, id: string) =>
   procesar(ctx, {
     campos: [],
     conVersion: true,
+    lista: 'interfaces',
     validar: sinCampos,
     ejecutar: (e, _d, v) => bajaInterfaz(e, id, v),
-    destino: () => ({ ruta: rutaFicha('interfaces', id), aviso: 'interfaz-baja' }),
+    destino: async (_r, ret) => ({ ruta: fichaInterfaz(id, ret), aviso: 'interfaz-baja' }),
   });
 
 export const accionRestaurarInterfaz = (ctx: APIContext, id: string) =>
   procesar(ctx, {
     campos: [],
     conVersion: true,
+    lista: 'interfaces',
     validar: sinCampos,
     ejecutar: (e, _d, v) => restaurarInterfaz(e, id, v),
-    destino: () => ({ ruta: rutaFicha('interfaces', id), aviso: 'interfaz-restaurada' }),
+    destino: async (_r, ret) => ({ ruta: fichaInterfaz(id, ret), aviso: 'interfaz-restaurada' }),
   });
+
+/** Ficha del sujeto de una cota, deducida de la BASE (nunca de la URL). */
+async function rutaSujetoDeCota(e: Escritor, id: number): Promise<string | null> {
+  const c = await leerCotaEdicion(e.core, id);
+  return c ? rutaDeSujeto(c.subject_type, c.subject_id) : null;
+}
+/** «Volver a donde estabas»: la ficha del sujeto si se vino de ahí; si no, la ficha de la cota (con los filtros de la lista que había). */
+async function destinoCota(e: Escritor, id: number | string, ret: Retorno): Promise<string> {
+  if (ret.deSujeto) {
+    const s = await rutaSujetoDeCota(e, Number(id));
+    if (s) return s;
+  }
+  return conRetorno(rutaFicha('cotas', id), ret);
+}
 
 export const accionCrearCota = (ctx: APIContext) =>
   procesar(ctx, {
     campos: CAMPOS_ALTA_COTA,
     conVersion: false,
+    lista: 'cotas',
     validar: validarCotaAlta,
-    ejecutar: (e, d) => crearCota(e, d),
-    destino: (r) => ({ ruta: rutaFicha('cotas', r.id), aviso: 'cota-creada' }),
+    ejecutar: async (e, d) => {
+      // La medida elegida de la lista tiene que existir de verdad en el catálogo; una nueva llega ya como clave generada del nombre.
+      const conocidas = new Set((await medidasConocidas(e.core)).map((m) => m.key));
+      if (!conocidas.has(d.key) && !/^[a-z0-9_]+$/.test(d.key))
+        return {
+          ok: false,
+          motivo: 'campo',
+          campo: 'key',
+          mensaje: 'Esa medida no está en el catálogo: elígela de la lista o escribe una nueva.',
+        };
+      return crearCota(e, d);
+    },
+    destino: async (r, ret, e) => ({
+      ruta: await destinoCota(e, r.id, ret),
+      aviso: 'cota-creada',
+      cota: r.id,
+    }),
   });
 
 export const accionEditarCota = (ctx: APIContext, id: number) =>
   procesar(ctx, {
     campos: CAMPOS_EDICION_COTA,
     conVersion: true,
+    lista: 'cotas',
     validar: validarCotaEdicion,
     ejecutar: (e, d, v) => editarCota(e, id, v, d),
-    destino: () => ({ ruta: rutaFicha('cotas', id), aviso: 'cota-guardada' }),
+    destino: async (_r, ret, e) => ({ ruta: await destinoCota(e, id, ret), aviso: 'cota-guardada', cota: id }),
+    conflicto: conflictoDe('cota', String(id), async (e) => {
+      const f = await leerCotaEdicion(e.core, id);
+      return f ? { version: f.version, valores: valoresDeCota(f) } : null;
+    }),
   });
 
 export const accionPendienteCota = (ctx: APIContext, id: number) =>
   procesar(ctx, {
     campos: ['note'],
     conVersion: true,
+    lista: 'cotas',
     validar: validarMotivoPendiente,
     ejecutar: (e, d, v) => marcarCotaPendiente(e, id, v, d.note),
-    destino: () => ({ ruta: rutaFicha('cotas', id), aviso: 'cota-pendiente' }),
+    destino: async (_r, ret, e) => ({ ruta: await destinoCota(e, id, ret), aviso: 'cota-pendiente', cota: id }),
   });

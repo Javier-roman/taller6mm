@@ -450,7 +450,13 @@ export function validarCotaEdicion(valores: Readonly<Record<string, string>>, ho
  * (`key`) o, si es nueva, como nombre en español (`key_nueva`) del que el sistema deriva la clave. Que la clave elegida exista de
  * verdad en el catálogo lo comprueba quien llama (necesita la base); aquí solo se cuida su forma.
  */
-export function validarCotaAlta(valores: Readonly<Record<string, string>>, hoy: string): Validado<DatosCotaAlta> {
+export function validarCotaAlta(entrada: Readonly<Record<string, string>>, hoy: string): Validado<DatosCotaAlta> {
+  // El formulario rellena la fecha con «hoy» por defecto: en una cota pendiente (sin dato) esa fecha automática no es un dato y se
+  // descarta. Una fecha escrita a propósito (distinta de hoy) sí se rechaza, como siempre.
+  const valores =
+    entrada['status'] === 'pending' && (entrada['checked_on'] ?? '').trim() === hoy
+      ? { ...entrada, checked_on: '' }
+      : entrada;
   const subject = z
     .string()
     .transform((v) => v.trim())

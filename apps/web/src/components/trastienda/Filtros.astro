@@ -19,7 +19,7 @@ const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
 <search>
 <form method="get" action={rutaLista(entidad)} aria-label="Buscar y filtrar">
   <div class="tt-filtros">
-    <Campo etiqueta="Buscar" name="q" type="search" defaultValue={consulta.q} maxLength={80} placeholder="Nombre o identificador" />
+    <Campo etiqueta="Buscar" name="q" type="search" defaultValue={consulta.q} maxLength={80} placeholder="Una o varias palabras del nombre" ayuda="Busca por todas las palabras, en cualquier orden." />
     {
       filtros.map((f) => (
         <Selector
@@ -59,7 +59,7 @@ const hayFiltro = consulta.q !== '' || Object.keys(consulta.filtros).length > 0;
     </details>
   </div>
   <div class="tt-filtros__acciones">
-    <Boton variante="laton" type="submit">Aplicar</Boton>
+    <Boton variante="acero" type="submit">Aplicar</Boton>
     {hayFiltro && <a href={rutaLista(entidad)}>Quitar filtros</a>}
   </div>
 </form>

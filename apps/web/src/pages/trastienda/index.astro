@@ -1,37 +1,169 @@
 ---
-// /trastienda: «quién soy». El cascarón de T1; las listas del catálogo llegan con T2. El middleware ya garantiza la sesión.
-
+// /trastienda: inicio con TAREAS (T3a). Lo primero que se ve es qué se puede hacer: un buscador de todo el catálogo y los accesos a
+// las tareas habituales (corregir una medida, revisar lo pendiente, crear una interfaz). Quién soy y la sesión van plegados: son un
+// dato de apoyo, no la tarea. El middleware ya garantiza la sesión; la búsqueda es de solo lectura (GET), sin JavaScript de cliente.
+import { listar } from '@taller6mm/db/trastienda';
+import { leerListado } from '@taller6mm/db/trastienda-parametros';
+import { etiquetaCota } from '@taller6mm/domain';
+import { Aviso } from '@taller6mm/ui/componentes';
 import { entorno } from '#entorno';
 import Trastienda from '../../layouts/Trastienda.astro';
+import { puedeEscribir, rutaNueva } from '../../lib/trastienda-escritura';
+import { ENTIDADES_INFO, horaLocal, metodoNoPermitido, rutaFicha, rutaLista } from '../../lib/trastienda-lectura';
 
 export const prerender = false;
 
 const { usuario, sesionExpiraEn } = Astro.locals;
 if (!usuario) return new Response('No encontrado', { status: 404 });
+const metodo = metodoNoPermitido(Astro.request);
+if (metodo) return metodo;
 const rol = usuario.rol === 'admin' ? 'Administrador' : 'Personal';
 const ambiente = entorno().ENVIRONMENT;
-// Fecha legible en español (la hora es UTC; el atributo datetime conserva el ISO).
-const hasta = sesionExpiraEn
-  ? new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(sesionExpiraEn))
-  : '';
+const hasta = sesionExpiraEn ? horaLocal(sesionExpiraEn) : null;
+const escribe = puedeEscribir(usuario);
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const ENTIDADES_BUSCADAS = ['replicas', 'plataformas', 'piezas', 'interfaces', 'cotas'] as const;
+const POR_GRUPO = 5;
+interface Grupo {
+  entidad: (typeof ENTIDADES_BUSCADAS)[number];
+  total: number;
+  items: { href: string; texto: string; detalle: string | null }[];
+}
+let grupos: Grupo[] = [];
+let pendientes = { cotas: null as number | null, interfaces: null as number | null };
+let fallo = false;
+try {
+  const db = entorno().CORE;
+  const consultaDe = (entidad: (typeof ENTIDADES_BUSCADAS)[number], texto: string, tam: number, filtros: Record<string, string> = {}) => {
+    const p = new URLSearchParams({ q: texto, ...filtros });
+    return { ...leerListado(entidad, p).consulta, tam };
+  };
+  if (q !== '') {
+    grupos = await Promise.all(
+      ENTIDADES_BUSCADAS.map(async (entidad): Promise<Grupo> => {
+        const c = consultaDe(entidad, q, POR_GRUPO);
+        const r = await listar(db, c as never);
+        const filas = r.filas as unknown as Record<string, unknown>[];
+        const str = (v: unknown) => (typeof v === 'string' ? v : '');
+        return {
+          entidad,
+          total: r.total,
+          items: filas.map((f) => {
+            const id = entidad === 'cotas' ? Number(f['id']) : str(f['id']);
+            if (entidad === 'replicas') return { href: rutaFicha(entidad, id), texto: `${str(f['brand_name'])} ${str(f['model'])}`, detalle: str(f['platform_name']) };
+            if (entidad === 'piezas') return { href: rutaFicha(entidad, id), texto: str(f['display_name']) || str(f['name']), detalle: str(f['family_name']) || null };
+            if (entidad === 'cotas') return { href: rutaFicha(entidad, id), texto: etiquetaCota(str(f['key'])), detalle: str(f['subject_name']) || null };
+            return { href: rutaFicha(entidad, id), texto: str(f['name']), detalle: str(f['kind']) || str(f['family_name']) || null };
+          }),
+        };
+      }),
+    );
+  } else {
+    const [cotas, interfaces] = await Promise.all([
+      listar(db, consultaDe('cotas', '', 1, { verificacion: 'pending' }) as never),
+      listar(db, consultaDe('interfaces', '', 1, { verificacion: 'pending', baja: 'no' }) as never),
+    ]);
+    pendientes = { cotas: cotas.total, interfaces: interfaces.total };
+  }
+} catch (error) {
+  console.error('trastienda: no se pudo preparar el inicio', error instanceof Error ? error.name : typeof error);
+  fallo = true;
+  Astro.response.status = 500;
+}
+const hayResultados = grupos.some((g) => g.total > 0);
+const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof ENTIDADES_INFO)}?q=${encodeURIComponent(q)}`;
 ---
 
-<Trastienda title="Quién soy">
-  <h1 class="mb-6 font-rotulo text-3xl uppercase tracking-rotulo text-hueso">Quién soy</h1>
-  <div class="t6-placa max-w-entradilla">
-  <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3" data-quien-soy>
-    <dt class="text-niebla">Correo</dt>
-    <dd class="font-datos text-hueso" data-campo="correo">{usuario.email}</dd>
-    <dt class="text-niebla">Rol</dt>
-    <dd class="text-hueso" data-campo="rol">{rol}</dd>
-    <dt class="text-niebla">Sesión válida hasta</dt>
-    <dd class="text-hueso"><time class="font-datos" datetime={sesionExpiraEn} data-campo="expira">{hasta}</time> (UTC)</dd>
-    <dt class="text-niebla">Entorno</dt>
-    <dd class="text-hueso">{ambiente}</dd>
-  </dl>
-  <p class="mt-6 text-s text-niebla">
-    Aquí llegarán las listas y la edición del catálogo. Por ahora la Trastienda solo comprueba quién entra y deja
-    constancia de cada acceso.
-  </p>
-  </div>
+<Trastienda title="Trastienda">
+  <h1 class="tt-titulo">Trastienda</h1>
+  <p class="tt-sub">Aquí se mantiene el catálogo: busca lo que quieres tocar o elige una tarea.</p>
+
+  <search class="tt-buscador">
+    <form method="get" action="/trastienda" aria-label="Buscar en todo el catálogo">
+      <label class="t6-campo__etiqueta" for="buscar-todo">Busca una réplica, plataforma, pieza, interfaz o medida</label>
+      <div class="tt-buscador__fila">
+        <input class="t6-campo__control" id="buscar-todo" name="q" type="search" value={q} maxlength="80" placeholder="Por ejemplo: rosca 14, M4, Glock…" autocomplete="off" required />
+        <button class="t6-boton t6-boton--laton" type="submit">Buscar</button>
+      </div>
+    </form>
+  </search>
+
+  {fallo && <Aviso tipo="error" titulo="No se ha podido preparar el inicio" viva>Ha fallado la lectura de la base de datos. Inténtalo de nuevo en unos minutos.</Aviso>}
+
+  {
+    q !== '' && !fallo ? (
+      <section class="tt-seccion" aria-labelledby="resultados" data-resultados>
+        <h2 id="resultados">Resultados para «{q}»</h2>
+        {!hayResultados && <p class="t6-mensaje t6-mensaje--desconocido">No hay nada con todas esas palabras. Prueba con menos palabras o con otra parte del nombre.</p>}
+        {grupos.filter((g) => g.total > 0).map((g) => (
+          <section class="tt-grupo-resultados" aria-labelledby={`res-${g.entidad}`}>
+            <h3 id={`res-${g.entidad}`}>{ENTIDADES_INFO[g.entidad].plural} ({g.total})</h3>
+            <ul class="tt-lista">
+              {g.items.map((i) => (
+                <li><a href={i.href}>{i.texto}</a>{i.detalle && <span class="tt-motivo">{i.detalle}</span>}</li>
+              ))}
+            </ul>
+            {g.total > g.items.length && <p class="tt-resumen"><a href={rutaBusqueda(g.entidad)}>Ver los {g.total} en {ENTIDADES_INFO[g.entidad].plural}</a></p>}
+          </section>
+        ))}
+        <p class="tt-sub"><a href="/trastienda">Quitar la búsqueda</a></p>
+      </section>
+    ) : !fallo ? (
+      <section class="tt-seccion" aria-labelledby="tareas">
+        <h2 id="tareas">¿Qué quieres hacer?</h2>
+        <ul class="tt-tareas">
+          <li>
+            <a class="tt-tarea tt-tarea--principal" href={rutaLista('cotas')}>
+              <strong>Corregir una medida</strong>
+              <span>Abre la lista de medidas con su fuente, y edita la que haga falta.</span>
+            </a>
+          </li>
+          <li>
+            <a class="tt-tarea" href={`${rutaLista('cotas')}?verificacion=pending`}>
+              <strong>Completar medidas pendientes</strong>
+              <span>{pendientes.cotas === null ? 'Medidas sin dato.' : `${pendientes.cotas} ${pendientes.cotas === 1 ? 'medida sin dato' : 'medidas sin dato'} a la espera de una fuente.`}</span>
+            </a>
+          </li>
+          <li>
+            <a class="tt-tarea" href={`${rutaLista('interfaces')}?verificacion=pending&baja=no`}>
+              <strong>Revisar interfaces sin fuente</strong>
+              <span>{pendientes.interfaces === null ? 'Interfaces pendientes.' : `${pendientes.interfaces} ${pendientes.interfaces === 1 ? 'interfaz pendiente' : 'interfaces pendientes'} de fuente.`}</span>
+            </a>
+          </li>
+          {escribe && (
+            <>
+              <li>
+                <a class="tt-tarea" href={rutaNueva('interfaces')}>
+                  <strong>Crear una interfaz</strong>
+                  <span>Un estándar de montaje nuevo (raíl, rosca, cargador).</span>
+                </a>
+              </li>
+              <li>
+                <a class="tt-tarea" href={rutaNueva('cotas')}>
+                  <strong>Añadir una medida nueva</strong>
+                  <span>Eligiendo a qué pertenece y qué se mide, de las listas.</span>
+                </a>
+              </li>
+            </>
+          )}
+        </ul>
+        <p class="tt-sub">También puedes recorrer las listas: <a href={rutaLista('replicas')}>réplicas</a>, <a href={rutaLista('plataformas')}>plataformas</a>, <a href={rutaLista('piezas')}>piezas</a>, <a href={rutaLista('interfaces')}>interfaces</a> y <a href={rutaLista('relaciones')}>relaciones</a>.</p>
+      </section>
+    ) : null
+  }
+
+  <details class="tt-tecnico tt-sesion">
+    <summary>Mi sesión</summary>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3" data-quien-soy>
+      <dt class="text-niebla">Correo</dt>
+      <dd class="font-datos text-hueso" data-campo="correo">{usuario.email}</dd>
+      <dt class="text-niebla">Rol</dt>
+      <dd class="text-hueso" data-campo="rol">{rol}</dd>
+      <dt class="text-niebla">Sesión válida hasta</dt>
+      <dd class="text-hueso">{hasta ? <time class="font-datos" datetime={sesionExpiraEn} title={`UTC: ${hasta.utc}`} data-campo="expira">{hasta.texto}</time> : ''} (hora de España)</dd>
+      <dt class="text-niebla">Entorno</dt>
+      <dd class="text-hueso">{ambiente}</dd>
+    </dl>
+  </details>
 </Trastienda>

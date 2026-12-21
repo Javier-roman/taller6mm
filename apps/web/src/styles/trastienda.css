@@ -451,4 +451,164 @@
     margin: 0;
     color: var(--niebla);
   }
+
+  /* Inicio con tareas y buscador global (T3a). */
+  .tt-buscador {
+    display: block;
+    max-inline-size: var(--ancho-entradilla);
+    margin-block-end: var(--espacio-8);
+  }
+
+  .tt-buscador__fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-3);
+    margin-block-start: var(--espacio-2);
+  }
+
+  .tt-buscador__fila .t6-campo__control {
+    flex: 1 1 calc(var(--espacio-12) * 4);
+  }
+
+  .tt-tareas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacio-12) * 4), 1fr));
+    gap: var(--espacio-4);
+    margin: 0 0 var(--espacio-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tt-tarea {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-1);
+    block-size: 100%;
+    padding: var(--espacio-4);
+    border: var(--trazo-fino) solid var(--acero);
+    border-radius: var(--radio-m);
+    background-color: var(--negro-pavonado);
+    color: var(--hueso);
+    text-decoration: none;
+  }
+
+  .tt-tarea span {
+    color: var(--niebla);
+    font-size: var(--texto-s);
+  }
+
+  .tt-tarea:hover {
+    border-color: var(--laton);
+  }
+
+  .tt-tarea--principal {
+    border-color: var(--laton);
+  }
+
+  .tt-grupo-resultados {
+    margin-block-end: var(--espacio-6);
+  }
+
+  .tt-sesion {
+    margin-block-start: var(--espacio-8);
+  }
+
+  /* Secciones plegables (ficha compacta): chevron propio como en `.tt-mas`. */
+  .tt-plegable > summary,
+  .tt-tecnico > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    min-block-size: var(--objetivo-tactil);
+    color: var(--niebla);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .tt-plegable > summary::-webkit-details-marker,
+  .tt-tecnico > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tt-plegable > summary::before,
+  .tt-tecnico > summary::before {
+    content: "";
+    inline-size: var(--espacio-2);
+    block-size: var(--espacio-2);
+    border-inline-end: var(--trazo-foco) solid currentcolor;
+    border-block-end: var(--trazo-foco) solid currentcolor;
+    rotate: -45deg;
+    transition: rotate var(--duracion-micro) var(--curva-mecanica);
+  }
+
+  .tt-plegable[open] > summary::before,
+  .tt-tecnico[open] > summary::before {
+    rotate: 45deg;
+  }
+
+  .tt-plegable > summary h2 {
+    margin: 0;
+    color: var(--hueso);
+    font-size: var(--texto-xl);
+  }
+
+  /* Qué cambió: antes → después, y la diferencia de un conflicto. */
+  .tt-cambios {
+    margin: var(--espacio-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tt-cambios li {
+    margin-block-end: var(--espacio-1);
+  }
+
+  .tt-antes {
+    color: var(--niebla);
+    text-decoration: line-through;
+  }
+
+  .tt-despues {
+    color: var(--hueso);
+    font-weight: var(--peso-semi);
+  }
+
+  .tt-conflicto {
+    margin-block-start: var(--espacio-3);
+  }
+
+  .tt-conflicto p {
+    max-inline-size: var(--ancho-entradilla);
+  }
+
+  .tt-deshacer {
+    margin-block-start: var(--espacio-3);
+  }
+
+  .tt-enlace-boton {
+    min-block-size: var(--objetivo-tactil);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--laton-claro);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .tt-enlace-boton:focus-visible {
+    outline: var(--trazo-foco) solid var(--naranja-senal);
+    outline-offset: var(--trazo-foco);
+  }
+
+  .tt-baja-bloqueada {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-1);
+    max-inline-size: var(--ancho-entradilla);
+  }
+
+  .tt-baja-bloqueada .tt-motivo {
+    margin: 0;
+  }
 }

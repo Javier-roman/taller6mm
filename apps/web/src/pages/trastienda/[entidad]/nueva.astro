@@ -2,6 +2,7 @@
 // /trastienda/<entidad>/nueva: alta de una interfaz o de una cota (T3a). GET enseña el formulario; POST lo procesa (el middleware ya
 // comprobó origen y CSRF) y, si todo va bien, redirige a la ficha con un aviso (PRG). Sin JavaScript de cliente.
 
+import { medidasConocidas, opcionesSujetos } from '@taller6mm/db/trastienda';
 import type { Errores } from '@taller6mm/db/trastienda-validacion';
 import { entorno } from '#entorno';
 import FormularioCota from '../../../components/trastienda/edicion/FormularioCota.astro';
@@ -10,7 +11,7 @@ import Trastienda from '../../../layouts/Trastienda.astro';
 import { type AvisoFormulario, accionCrearCota, accionCrearInterfaz, type ResultadoAccion } from '../../../lib/trastienda-acciones';
 import { esEditable, exigirEscritura, hoyUtc } from '../../../lib/trastienda-escritura';
 import { sujetoDeCota } from '../../../lib/trastienda-formularios';
-import { ENTIDADES_INFO, noEncontrada, rutaLista } from '../../../lib/trastienda-lectura';
+import { conRetorno, ENTIDADES_INFO, hrefLista, leerRetorno, noEncontrada, opcionesConCache, rutaDeSujeto, textoSujeto } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
 
@@ -37,25 +38,36 @@ if (metodo === 'POST') {
 const info = ENTIDADES_INFO[entidad];
 const hoy = hoyUtc(entorno().reloj.ahora());
 const csrf = Astro.locals.csrf ?? '';
-const sujeto = entidad === 'cotas' ? await sujetoDeCota(valores['subject'] ?? Astro.url.searchParams.get('sujeto')) : null;
-const volver = sujeto ? (sujeto.valor.startsWith('interface:') ? `/trastienda/interfaces/${sujeto.valor.slice(10)}` : `/trastienda/plataformas/${sujeto.valor.slice(9)}`) : rutaLista(entidad);
+const retorno = leerRetorno(entidad, Astro.url.searchParams);
+const sujetoBase = entidad === 'cotas' ? await sujetoDeCota(valores['subject'] ?? Astro.url.searchParams.get('sujeto')) : null;
+const [tipoSujeto, idSujeto] = sujetoBase ? sujetoBase.valor.split(':') : [];
+const sujeto = sujetoBase
+  ? { ...sujetoBase, tipo: textoSujeto(tipoSujeto ?? ''), href: rutaDeSujeto(tipoSujeto ?? '', idSujeto ?? '') }
+  : null;
+const volver = retorno.deSujeto && sujeto?.href ? sujeto.href : hrefLista(entidad, retorno);
+const action = conRetorno(`/trastienda/${entidad}/nueva`, retorno);
+// Listas del alta de una cota (sin JavaScript): a qué se puede añadir y qué medidas existen ya.
+const [sujetos, medidas] = entidad === 'cotas' && !sujeto ? await Promise.all([opcionesSujetos(entorno().CORE), medidasConocidas(entorno().CORE)]) : [[], []];
+// Las medidas existentes también se ofrecen con el sujeto fijo (para no duplicarlas).
+const medidasFijo = entidad === 'cotas' && sujeto ? await medidasConocidas(entorno().CORE) : medidas;
+const tipos = entidad === 'interfaces' ? (await opcionesConCache(entorno().CORE, entorno().reloj.ahora())).tiposInterfaz : [];
 const titulo = entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota';
 ---
 
 <Trastienda title={titulo}>
   <nav class="tt-migas" aria-label="Ruta">
-    <a href={rutaLista(entidad)}>{info.plural}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulo}</span>
+    <a href={hrefLista(entidad, retorno)}>{info.plural}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulo}</span>
   </nav>
   <h1 class="tt-titulo">{titulo}</h1>
   <p class="tt-sub">
-    {entidad === 'interfaces' ? 'Un estándar de montaje (raíl, rosca, cargador). Después podrás añadirle sus cotas con fuente.' : 'Una medida con su fuente, confianza y fecha, o «sin dato» con su motivo. Nada se inventa.'}
+    {entidad === 'interfaces' ? 'Un estándar de montaje (raíl, rosca, cargador). Después podrás añadirle sus cotas con fuente.' : 'Una medida con su fuente, confianza y fecha, o «pendiente» con su motivo. Nada se inventa.'}{' '}
     Cada cambio queda en el historial.
   </p>
   {
     entidad === 'interfaces' ? (
-      <FormularioInterfaz modo="crear" action="/trastienda/interfaces/nueva" valores={valores} errores={errores} version={null} csrf={csrf} cancelar={rutaLista('interfaces')} hoy={hoy} aviso={aviso} />
+      <FormularioInterfaz modo="crear" action={action} tipos={tipos} valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} aviso={aviso} />
     ) : (
-      <FormularioCota modo="crear" action="/trastienda/cotas/nueva" valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} sujeto={sujeto ?? undefined} aviso={aviso} />
+      <FormularioCota modo="crear" action={action} valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} sujeto={sujeto ?? undefined} sujetos={sujetos} medidas={medidasFijo} aviso={aviso} />
     )
   }
 </Trastienda>

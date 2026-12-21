@@ -20,11 +20,10 @@ const sujeto = rutaDeSujeto(c.subject_type, c.subject_id);
 <section class="tt-seccion" aria-labelledby="datos">
   <h2 id="datos">Datos</h2>
   <dl class="tt-datos">
-    <Dato etiqueta="Cota" valor={v.etiqueta} />
-    <Dato etiqueta="Clave" valor={c.key} datos />
-    <Dato etiqueta="Sujeto">
+    <Dato etiqueta="Medida" valor={v.etiqueta} />
+    <Dato etiqueta="Medida de">
       {sujeto ? <a href={sujeto}>{ficha.sujeto_nombre ?? c.subject_id}</a> : (ficha.sujeto_nombre ?? c.subject_id)}
-      <span class="tt-motivo">{textoSujeto(c.subject_type)} · <span class="tt-dato">{c.subject_id}</span></span>
+      <span class="tt-motivo">{textoSujeto(c.subject_type)}</span>
     </Dato>
     <Dato etiqueta="Valor">
       {
@@ -52,6 +51,7 @@ const sujeto = rutaDeSujeto(c.subject_type, c.subject_id);
       }
     </Dato>
     <Dato etiqueta="Nota" valor={c.note} motivo="Sin nota." />
-    <Dato etiqueta="Datos de ejemplo" valor={c.is_demo === 1 ? 'Sí (is_demo)' : 'No'} />
+    {c.is_demo === 1 && <Dato etiqueta="Dato de ejemplo" valor="Sí: solo existe en pruebas" />}
+    <Dato etiqueta="Datos técnicos"><span class="tt-dato">{c.key}</span> <span class="tt-motivo">Identificador interno de la medida.</span></Dato>
   </dl>
 </section>
