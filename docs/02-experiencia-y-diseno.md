@@ -175,7 +175,24 @@ Español de España, cercano y experto, con vocabulario de airsoft correcto (glo
 ## 6. Responsive
 Puntos de corte: 390 (móvil), 834 (tablet), 1280 y 1440 (escritorio), 1920+ (amplio). En móvil, el configurador muestra la réplica arriba, las ranuras como lista desplegable y los cajones como hojas inferiores.
 
+## 7. Principios de intuición
+La referencia es la claridad de las interfaces de Apple: el usuario sabe qué hacer sin leer un manual y nada le sorprende. `critico-diseno` juzga la estética; **`arquitecto-ux`** (y `/revisar-ux`) juzga esto. Son reglas comprobables, no gustos:
+
+1. **Una acción principal por pantalla**, evidente y con el estilo de acción primaria. Las secundarias, en segundo plano.
+2. **El mismo patrón para lo mismo**, en toda la aplicación (trastienda, Banco, Armería): un formulario, una lista o una confirmación se comportan igual en todas partes.
+3. **Lo simple primero, lo avanzado a un clic.** Revelación progresiva: nada de mostrar todos los campos a todos.
+4. **El estado del sistema, siempre visible:** dónde estoy (migas, título), qué acaba de pasar (aviso tras guardar, con qué cambió) y qué sigue.
+5. **Lenguaje del usuario, no de la base de datos.** Nada de ids, nombres de columnas ni jerga interna; vocabulario de airsoft correcto (docs/00).
+6. **Los errores dicen qué hacer** y llevan al campo. **Deshacer antes que confirmar:** se confirma solo lo que no se puede deshacer.
+7. **Lo peligroso, lejos y distinto** de lo habitual (en forma, posición y tono).
+8. **Valores por defecto razonables:** no se pide dos veces lo mismo ni lo que ya se sabe.
+9. **Sin callejones sin salida:** toda pantalla ofrece volver y seguir.
+10. **Una tarea se explica en una frase** («corregir una cota con su fuente», «montar mi réplica y ver dónde comprarla»). Si no, se rediseña el flujo.
+
+Cómo se aplica: en cada hito visual, antes de pasar capturas a Javi, `arquitecto-ux` recorre las tareas principales de la pantalla midiendo pasos y clics. Informe con bloqueantes, importantes y pulido, igual que `critico-diseno`.
+
 ## Criterios de aceptación
+- [ ] `arquitecto-ux` sin bloqueantes en las tareas principales de cada hito visual (Trastienda, Banco, Armería).
 - [ ] `/sistema` muestra tokens y componentes con todos sus estados, validado por `critico-diseno` sin bloqueantes.
 - [ ] La Armería cumple los presupuestos de §3.6, y la alternativa ligera es equivalente en navegación y datos.
 - [ ] Javi aprueba la dirección de arte con capturas a 390 y 1440 px ("wow" en la primera visita).
