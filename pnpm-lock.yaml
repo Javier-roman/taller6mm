@@ -245,6 +245,9 @@ catalogs:
     lighthouse:
       specifier: 13.5.0
       version: 13.5.0
+    nanostores:
+      specifier: 1.5.5
+      version: 1.5.5
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -385,6 +388,9 @@ importers:
       '@taller6mm/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@taller6mm/banco':
+        specifier: workspace:*
+        version: link:../../packages/banco
       '@taller6mm/compat':
         specifier: workspace:*
         version: link:../../packages/compat
@@ -498,6 +504,34 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.154.0(@types/node@26.6.5)
+
+  packages/banco:
+    dependencies:
+      '@taller6mm/compat':
+        specifier: workspace:*
+        version: link:../compat
+      nanostores:
+        specifier: 'catalog:'
+        version: 1.5.5
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@taller6mm/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.5
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.10.2
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(happy-dom@21.0.4)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/compat:
     dependencies:
@@ -3525,6 +3559,10 @@ packages:
 
   nanospinner@1.2.2:
     resolution: {integrity: sha512-Zt/AmG6qRU3e+WnzGGLuMCEAO/dAu45stNbHY223tUxldaDAeE+FxSPsd9Q+j+paejmm0ZbrNVs5Sraqy3dRxA==}
+
+  nanostores@1.5.5:
+    resolution: {integrity: sha512-FixtE239Gl6Gz0ZGCK0WzvNwObNCIwVT+L7zQcf1QgcA6AzBxblzqe9OT88qiucNkhsjSOqiogSaF5jVbJiqSA==}
+    engines: {node: ^20.0.0 || >=22.0.0}
 
   neotraverse@1.0.1:
     resolution: {integrity: sha512-WmmLty1YWwJl9yZi77v2dVIV6X2kuYV8YYBI/G3LWGKdGHmHUvL1z7FW0iDvEvGAwNEoc5x1tOOOyDnf5jJw/w==}
@@ -6932,6 +6970,8 @@ snapshots:
   nanospinner@1.2.2:
     dependencies:
       picocolors: 1.1.1
+
+  nanostores@1.5.5: {}
 
   neotraverse@1.0.1: {}
 

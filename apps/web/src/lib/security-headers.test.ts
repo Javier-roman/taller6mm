@@ -4,9 +4,13 @@ import {
   applySecurityHeaders,
   baseHeaders,
   CSP_DIRECTIVES,
+  EMBED_ANCESTORS_HEADER,
   HEADER_ONLY_CSP,
+  LOADER_HEADERS,
+  LOADER_PATH,
   mergeCsp,
   NON_HTML_CSP,
+  parseEmbedAncestors,
   staticHeaders,
 } from './security-headers.ts';
 
@@ -87,6 +91,71 @@ describe('cabeceras de seguridad (docs/08 §6.2)', () => {
     // Wrangler indexa las reglas por ruta: un segundo bloque /* anularía el primero.
     expect(file.split(/\r?\n/).filter((l) => l.trim() === '/*')).toHaveLength(1);
     expect(parseHeadersFile(file, '/*')).toEqual(staticHeaders('production'));
+  });
+});
+
+describe('embebido del Banco (ADR-0015)', () => {
+  const ORIGEN = 'https://tienda-ficticia.example';
+
+  test('parseEmbedAncestors: solo orígenes exactos; cualquier cosa rara = null (falla cerrado)', () => {
+    expect(parseEmbedAncestors(`${ORIGEN} http://localhost:4400`)).toEqual([ORIGEN, 'http://localhost:4400']);
+    for (const raw of [
+      null,
+      undefined,
+      '',
+      ' ',
+      '*',
+      'https://*.x.example',
+      `${ORIGEN}/ruta`,
+      "'none'",
+      `${ORIGEN}; script-src *`,
+      'http://tienda.example',
+      'a b c d e f g h i j k https://x.example',
+    ]) {
+      expect(parseEmbedAncestors(raw)).toBeNull();
+    }
+  });
+
+  test('con orígenes de socio: frame-ancestors a medida, sin X-Frame-Options, noindex y sin cabecera interna', () => {
+    const headers = new Headers({
+      'content-security-policy': "default-src 'self'",
+      'content-type': 'text/html',
+      [EMBED_ANCESTORS_HEADER]: ORIGEN,
+    });
+    applySecurityHeaders(headers, 'production');
+    expect(headers.get('content-security-policy')).toBe(`default-src 'self'; frame-ancestors ${ORIGEN}`);
+    expect(headers.get('x-frame-options')).toBeNull();
+    expect(headers.get(EMBED_ANCESTORS_HEADER)).toBeNull();
+    expect(headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(headers.get('cache-control')).toBe('no-store');
+    expect(headers.get('permissions-policy')).not.toContain('(self)');
+    expect(headers.get('cross-origin-opener-policy')).toBe('same-origin');
+    expect(headers.get('cross-origin-resource-policy')).toBe('cross-origin');
+  });
+
+  test('cabecera interna inválida: sigue sin poder enmarcarse y no se filtra', () => {
+    const headers = new Headers({ 'content-security-policy': "default-src 'self'", [EMBED_ANCESTORS_HEADER]: '*' });
+    applySecurityHeaders(headers, 'production');
+    expect(headers.get('content-security-policy')).toBe(`default-src 'self'; ${HEADER_ONLY_CSP}`);
+    expect(headers.get('x-frame-options')).toBe('DENY');
+    expect(headers.get(EMBED_ANCESTORS_HEADER)).toBeNull();
+  });
+
+  test('el resto del sitio no cambia: sin cabecera interna, DENY y none', () => {
+    const headers = new Headers({ 'content-security-policy': "default-src 'self'" });
+    applySecurityHeaders(headers, 'production');
+    expect(headers.get('x-frame-options')).toBe('DENY');
+    expect(headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+  });
+
+  test('el cargador del socio tiene su bloque en _headers, con CORP cross-origin tras retirar la de /*', () => {
+    const file = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
+    const bloque = parseHeadersFile(file, LOADER_PATH);
+    expect(bloque['! cross-origin-resource-policy']).toBe('');
+    const { '! cross-origin-resource-policy': _quitada, ...fijadas } = bloque;
+    expect(fijadas).toEqual(LOADER_HEADERS);
+    // El `/*` sigue siendo único.
+    expect(file.split(/\r?\n/).filter((l) => l.trim() === '/*')).toHaveLength(1);
   });
 });
 
