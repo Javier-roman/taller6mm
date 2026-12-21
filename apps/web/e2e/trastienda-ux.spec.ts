@@ -440,35 +440,3 @@ test.describe('ficha de interfaz compacta', () => {
     expect((await axe(page)).violations).toEqual([]);
   });
 });
-
-test.describe('capturas de revisión (solo con E2E_CAPTURAS=1)', () => {
-  test.skip(process.env['E2E_CAPTURAS'] !== '1', 'las capturas se hacen a propósito');
-  test('inicio, nueva cota, aviso, conflicto, ficha compacta e historial', async ({ page, context }) => {
-    test.skip(test.info().project.name !== 'escritorio-1440', 'solo escritorio');
-    const dir = '../../docs/informes/capturas';
-    await entrar(page, 'ux4');
-    await page.screenshot({ path: `${dir}/t3a-ux-inicio.png`, fullPage: true });
-    const x = hex();
-    const iid = await nuevaInterfaz(page, `Interfaz captura ${x}`);
-    await page.goto(`/trastienda/cotas/nueva?sujeto=interface:${iid}`);
-    await page.screenshot({ path: `${dir}/t3a-ux-nueva-cota.png`, fullPage: true });
-    const cid = await nuevaCota(page, iid, `Ancho ${x}`, '21,2');
-    await page.goto(`/trastienda/cotas/${cid}/editar`);
-    await campo(page, 'value').fill('22,5');
-    await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await page.screenshot({ path: `${dir}/t3a-ux-aviso-cambios.png`, fullPage: true });
-    const otra = await context.newPage();
-    await page.goto(`/trastienda/cotas/${cid}/editar`);
-    await otra.goto(`/trastienda/cotas/${cid}/editar`);
-    await campo(page, 'value').fill('23');
-    await page.getByRole('button', { name: 'Guardar cambios' }).click();
-    await campo(otra, 'value').fill('24');
-    await otra.getByRole('button', { name: 'Guardar cambios' }).click();
-    await otra.screenshot({ path: `${dir}/t3a-ux-conflicto.png`, fullPage: true });
-    await page.goto(`/trastienda/interfaces/${iid}`);
-    await page.screenshot({ path: `${dir}/t3a-ux-historial.png`, fullPage: true });
-    await page.goto('/trastienda/interfaces?demo=si&orden=usos&dir=desc');
-    await page.locator('tbody th a').first().click();
-    await page.screenshot({ path: `${dir}/t3a-ux-ficha-interfaz.png`, fullPage: true });
-  });
-});
