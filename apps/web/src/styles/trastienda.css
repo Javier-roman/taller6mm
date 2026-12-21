@@ -614,13 +614,22 @@
     outline-offset: var(--trazo-foco);
   }
 
+  .tt-subgrupo {
+    margin-block: var(--espacio-4) var(--espacio-2);
+    color: var(--niebla);
+    font-size: var(--texto-s);
+    font-weight: var(--peso-semi);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   .tt-baja-bloqueada {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: var(--espacio-1);
-    max-inline-size: var(--ancho-entradilla);
-    text-align: end;
+    max-inline-size: 65ch;
+    text-align: start;
   }
 
   .tt-baja-bloqueada .tt-motivo {

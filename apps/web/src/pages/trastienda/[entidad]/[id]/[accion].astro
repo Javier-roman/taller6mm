@@ -30,6 +30,7 @@ import {
   accionRestaurarInterfaz,
   accionRestaurarPieza,
   accionRestaurarPlataforma,
+  frenarEscritura,
   type ResultadoAccion,
 } from '../../../../lib/trastienda-acciones';
 import { ACCIONES, esEditable, exigirEscritura, hoyUtc, rutaAccion, sujetoEditable, valoresDeCota, valoresDeInterfaz, valoresDePieza, valoresDePlataforma } from '../../../../lib/trastienda-escritura';
@@ -56,6 +57,11 @@ const idCota = entidad === 'cotas' ? leerIdCota(idCrudo) : null;
 if (idSlug === null && idCota === null) return noEncontrada();
 const id: string | number = idSlug ?? (idCota as number);
 const retorno = leerRetorno(entidad, Astro.url.searchParams);
+
+if (metodo === 'POST') {
+  const freno = await frenarEscritura(Astro);
+  if (freno) return freno;
+}
 
 let fila:
   | Awaited<ReturnType<typeof leerInterfazEdicion>>

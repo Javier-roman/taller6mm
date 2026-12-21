@@ -214,6 +214,50 @@ function deFallo(
   }
 }
 
+const yaFrenadas = new WeakSet<Request>();
+
+/** Límite de ritmo por CUENTA (HMAC del id: el almacén del límite no guarda nada que sirva para reconstruir la sesión). Falla CERRADO:
+ * para escribir, mejor negarse que quedarse sin freno. Devuelve la respuesta de rechazo o `null` si puede seguir. */
+async function comprobarFreno(
+  usuarioId: string,
+  secreto: string,
+  ent: ReturnType<typeof entorno>,
+): Promise<Response | null> {
+  try {
+    const limite = ent.limitadorRitmo?.('trastienda-escritura') ?? limiteEnMemoria('trastienda-escritura');
+    const v = await limite.comprobar(
+      `esc:${(await hmacHex(secreto, `escritura|${usuarioId}`)).slice(0, 32)}`,
+      ent.reloj.ahora(),
+    );
+    if (!v.permitido)
+      return texto('Demasiados cambios seguidos. Espera un momento y vuelve a intentarlo.', 429, {
+        'retry-after': String(Math.max(1, Math.ceil(v.reintentarEn))),
+      });
+    return null;
+  } catch (error) {
+    console.error(
+      'trastienda: no se pudo comprobar el límite de escritura',
+      error instanceof Error ? error.name : typeof error,
+    );
+    return texto('Servicio no disponible. Inténtalo de nuevo en unos minutos.', 503);
+  }
+}
+
+/**
+ * Aplica el límite de escritura ANTES de que una página lea la base para un POST (un personal ya frenado no sigue gastando lecturas).
+ * Devuelve la respuesta de rechazo o `null`. `procesar` no vuelve a contar esa petición.
+ */
+export async function frenarEscritura(ctx: APIContext): Promise<Response | null> {
+  const usuario = exigirEscritura(ctx.locals);
+  if (usuario instanceof Response) return usuario;
+  const ent = entorno();
+  const secreto = ent.TRASTIENDA_SECRET;
+  if (!secretoValido(secreto)) return texto('No encontrado', 404);
+  const freno = await comprobarFreno(usuario.id, secreto, ent);
+  yaFrenadas.add(ctx.request);
+  return freno;
+}
+
 async function procesar<T>(ctx: APIContext, o: OpcionesAccion<T>): Promise<ResultadoAccion> {
   const usuario = exigirEscritura(ctx.locals);
   if (usuario instanceof Response) return { tipo: 'respuesta', respuesta: usuario };
@@ -222,24 +266,10 @@ async function procesar<T>(ctx: APIContext, o: OpcionesAccion<T>): Promise<Resul
   if (!secretoValido(secreto)) return { tipo: 'respuesta', respuesta: texto('No encontrado', 404) };
   const ahora = ent.reloj.ahora();
 
-  // Límite de ritmo por CUENTA (HMAC del id: el almacén del límite no guarda nada que sirva para reconstruir la sesión). Falla CERRADO:
-  // para escribir, mejor negarse que quedarse sin freno.
-  try {
-    const limite = ent.limitadorRitmo?.('trastienda-escritura') ?? limiteEnMemoria('trastienda-escritura');
-    const v = await limite.comprobar(`esc:${(await hmacHex(secreto, `escritura|${usuario.id}`)).slice(0, 32)}`, ahora);
-    if (!v.permitido)
-      return {
-        tipo: 'respuesta',
-        respuesta: texto('Demasiados cambios seguidos. Espera un momento y vuelve a intentarlo.', 429, {
-          'retry-after': String(Math.max(1, Math.ceil(v.reintentarEn))),
-        }),
-      };
-  } catch (error) {
-    console.error(
-      'trastienda: no se pudo comprobar el límite de escritura',
-      error instanceof Error ? error.name : typeof error,
-    );
-    return { tipo: 'respuesta', respuesta: texto('Servicio no disponible. Inténtalo de nuevo en unos minutos.', 503) };
+  // El límite se cuenta una sola vez por petición: la página puede haberlo aplicado ya con `frenarEscritura`, antes de leer la base.
+  if (!yaFrenadas.has(ctx.request)) {
+    const freno = await comprobarFreno(usuario.id, secreto, ent);
+    if (freno) return { tipo: 'respuesta', respuesta: freno };
   }
 
   const vacio = (mensaje: string, estado = 400): ResultadoAccion => ({

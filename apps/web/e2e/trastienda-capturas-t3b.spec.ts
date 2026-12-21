@@ -34,12 +34,30 @@ test('capturas de plataformas y piezas con datos de la semilla', async ({ page }
   await page.screenshot({ path: `${DIR}/t3b-inicio.png`, fullPage: true });
   await ficha(page, 'plataformas', 'colt', 'm4a1');
   await ficha(page, 'piezas', 'opt', 'opt-red-dot-micro');
-  await page.goto('/trastienda/plataformas/m4a1');
-  const motivo = page.locator('#motivo-baja');
-  if (await motivo.count()) {
-    await motivo.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `${DIR}/t3b-plataformas-baja-bloqueada.png`, fullPage: true });
-    await motivo.getByRole('link').first().click();
-    await page.screenshot({ path: `${DIR}/t3b-relaciones-filtradas.png`, fullPage: true });
+  // Error entre campos: «verificada» sin fuente, y demasiados mecanismos.
+  await page.goto('/trastienda/plataformas/nueva');
+  await page.locator('#campo-name').fill('Plataforma de prueba');
+  await page.locator('#campo-status').selectOption('verified');
+  await page.locator('#campo-mechanisms').fill(Array.from({ length: 9 }, (_, n) => `Mecanismo ${n}`).join('\n'));
+  await page.getByRole('button', { name: 'Crear plataforma' }).click();
+  await expect(page.locator('#resumen-errores')).toBeVisible();
+  await page.screenshot({ path: `${DIR}/t3b-plataformas-error-varios-campos.png`, fullPage: true });
+  // Baja bloqueada: solo la parte alta de la ficha (acciones y motivo), no la ficha entera.
+  for (const [entidad, id] of [
+    ['plataformas', 'm4a1'],
+    ['piezas', 'opt-red-dot-micro'],
+  ] as const) {
+    await page.goto(`/trastienda/${entidad}/${id}`);
+    await expect(page.locator('#motivo-baja')).toBeVisible();
+    await page.screenshot({
+      path: `${DIR}/t3b-${entidad}-baja-bloqueada.png`,
+      clip: { x: 0, y: 0, width: 1440, height: 560 },
+    });
   }
+  await page.goto('/trastienda/plataformas/m4a1');
+  await page.locator('#motivo-baja').getByRole('link').first().click();
+  await page.screenshot({
+    path: `${DIR}/t3b-relaciones-filtradas.png`,
+    clip: { x: 0, y: 0, width: 1440, height: 900 },
+  });
 });

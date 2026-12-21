@@ -116,6 +116,7 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
     ) : !fallo ? (
       <section class="tt-seccion" aria-labelledby="tareas">
         <h2 id="tareas">¿Qué quieres hacer?</h2>
+        <h3 class="tt-subgrupo">Corregir y completar</h3>
         <ul class="tt-tareas">
           <li>
             <a class="tt-tarea" href={rutaLista('cotas')}>
@@ -130,6 +131,9 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
               <span>{pendientes.cotas === null ? 'Medidas sin dato.' : `${pendientes.cotas === 1 ? 'medida sin dato' : 'medidas sin dato'} a la espera de una fuente.`}</span>
             </a>
           </li>
+        </ul>
+        <h3 class="tt-subgrupo">Revisar</h3>
+        <ul class="tt-tareas">
           <li>
             <a class="tt-tarea" href={`${rutaLista('interfaces')}?verificacion=pending&baja=no`}>
               <strong>Revisar interfaces sin fuente</strong>
@@ -137,8 +141,17 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
               <span>{pendientes.interfaces === null ? 'Interfaces pendientes.' : `${pendientes.interfaces === 1 ? 'interfaz pendiente' : 'interfaces pendientes'} de fuente.`}</span>
             </a>
           </li>
-          {escribe && (
-            <>
+          <li>
+            <a class="tt-tarea" href={`${rutaLista('plataformas')}?verificacion=pending&baja=no`}>
+              <strong>Revisar plataformas sin fuente</strong>
+              <span>Plataformas con la fuente pendiente de comprobar.</span>
+            </a>
+          </li>
+        </ul>
+        {escribe && (
+          <>
+            <h3 class="tt-subgrupo">Añadir</h3>
+            <ul class="tt-tareas">
               <li>
                 <a class="tt-tarea" href={rutaNueva('interfaces')}>
                   <strong>Crear una interfaz</strong>
@@ -163,9 +176,9 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
                   <span>Eligiendo a qué pertenece y qué se mide, de las listas.</span>
                 </a>
               </li>
-            </>
-          )}
-        </ul>
+            </ul>
+          </>
+        )}
       </section>
     ) : null
   }

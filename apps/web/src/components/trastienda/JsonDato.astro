@@ -5,8 +5,10 @@ import { jsonLegible } from '../../lib/trastienda-lectura';
 interface Props {
   texto: string | null | undefined;
   vacio?: string;
+  /** Una lista corta (mecanismos, variantes) en una sola línea y con la tipografía de interfaz, no la monoespaciada de los códigos. */
+  enLinea?: boolean;
 }
-const { texto, vacio = 'Sin dato' } = Astro.props;
+const { texto, vacio = 'Sin dato', enLinea = false } = Astro.props;
 const v = jsonLegible(texto);
 ---
 
@@ -15,6 +17,8 @@ const v = jsonLegible(texto);
     <span class="tt-sin-dato">{vacio}</span>
   ) : typeof v === 'string' ? (
     <span class="tt-dato">{v}</span>
+  ) : enLinea ? (
+    <span>{v.map((p) => p.valor).join(' · ')}</span>
   ) : (
     <ul class="tt-lista">
       {v.map((p) => (

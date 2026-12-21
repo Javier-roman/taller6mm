@@ -26,13 +26,13 @@ const { activos } = Astro.props;
             <li class="t6-placa">
               <p class="tt-estados">
                 <strong>{a.view === '3d' ? 'Modelo 3D' : 'Vista 2D'}</strong>
-                <span class="tt-dato">{a.id}</span>
                 <Chip tono={p.tono}>{p.texto}</Chip>
                 <Chip tono={l.tono}>{l.texto}</Chip>
                 <InsigniaFidelidad nivel={(['T0', 'T1', 'T2', 'T3'] as const).find((n) => n === a.level) ?? null} compacta />
                 <Chip tono={a.publishable === 1 ? 'ok' : 'error'}>{a.publishable === 1 ? 'Publicable' : 'No publicable'}</Chip>
                 {a.is_demo === 1 && <Chip tono="aviso">Ejemplo</Chip>}
               </p>
+              {a.publishable !== 1 && <p class="tt-motivo">No se puede publicar todavía: {a.provenance_reviewed_by ? 'la licencia o la atribución no lo permiten.' : 'falta revisar la procedencia y la licencia.'}</p>}
               <dl class="tt-datos">
                                 <div>
                   <dt>Atribución</dt>
@@ -61,6 +61,10 @@ const { activos } = Astro.props;
                   </dd>
                 </div>
               </dl>
+              <details class="tt-tecnico">
+                <summary>Datos técnicos</summary>
+                <dl class="tt-datos"><div><dt>Identificador</dt><dd class="tt-dato">{a.id}</dd></div></dl>
+              </details>
             </li>
           );
         })}

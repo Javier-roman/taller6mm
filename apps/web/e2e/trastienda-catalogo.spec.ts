@@ -582,6 +582,27 @@ test.describe('inicio, límite de ritmo, teclado y sin JavaScript', () => {
     expect(Number(reintento)).toBeGreaterThan(0);
   });
 
+  test('el límite de escritura también frena las ediciones (antes de leer el registro): 429 con Retry-After', async ({
+    page,
+    baseURL,
+  }) => {
+    await entrar(page, 'cata3');
+    const id = unico('ritmo-ed');
+    await crearPlataforma(page, id);
+    await page.goto(`/trastienda/plataformas/${id}/editar`);
+    const csrf = await csrfDe(page);
+    let estado = 0;
+    for (let i = 0; i < 40 && estado !== 429; i++) {
+      const r = await page.request.post(`/trastienda/plataformas/${id}/editar`, {
+        form: { csrf, version: '0', name: `Cambio ${i}`, family_id: FAMILIA, status: 'pending' },
+        headers: { origin: origenDe(baseURL) },
+        maxRedirects: 0,
+      });
+      estado = r.status();
+    }
+    expect(estado).toBe(429);
+  });
+
   test('teclado: se crea una plataforma sin ratón y cada campo tiene foco visible', async ({ page }) => {
     await entrar(page, 'cata1');
     await page.goto('/trastienda/plataformas/nueva');

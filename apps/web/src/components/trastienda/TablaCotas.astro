@@ -19,7 +19,17 @@ interface Props {
 }
 const { cotas, titulo = 'Cotas', demoRegistro = false, editar = false } = Astro.props;
 const columnas = editar ? 7 : 6;
-const filas = cotas.map((c) => ({
+// Precisión honesta (ADR-0011): una medida en mm no se enseña con más de 2 decimales (0,01 mm) aunque la fuente la convirtiera de pulgadas.
+// Es solo de visualización: el dato guardado no cambia, y el pie de la tabla lo dice cuando se ha redondeado alguno.
+const redondea = (n: number | null) => (n === null ? null : Math.round(n * 100) / 100);
+let redondeadas = 0;
+const paraVista = (c: CotaConId): CotaConId => {
+  if (c.unit !== 'mm') return c;
+  const r = { ...c, value: redondea(c.value), value_min: redondea(c.value_min), value_max: redondea(c.value_max) };
+  if (r.value !== c.value || r.value_min !== c.value_min || r.value_max !== c.value_max) redondeadas++;
+  return r;
+};
+const filas = cotas.map(paraVista).map((c) => ({
   id: c.id,
   demo: c.is_demo === 1,
   v: cotaDesdeFila({
@@ -101,3 +111,4 @@ const filas = cotas.map((c) => ({
     </tbody>
   </table>
 </section>
+{redondeadas > 0 && <p class="tt-resumen">Las medidas en mm se muestran redondeadas a 0,01 mm; el dato guardado conserva todos sus decimales.</p>}
