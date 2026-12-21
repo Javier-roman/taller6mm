@@ -1,6 +1,7 @@
 ---
 import type { FichaPlataforma } from '@taller6mm/db/trastienda';
-import { rutaFicha, textoRol } from '../../../lib/trastienda-lectura';
+import { BotonEnlace } from '@taller6mm/ui/componentes';
+import { NOMBRE_NIVEL, rutaFicha, textoRol } from '../../../lib/trastienda-lectura';
 import BloqueFuente from '../BloqueFuente.astro';
 import Dato from '../Dato.astro';
 import JsonDato from '../JsonDato.astro';
@@ -9,8 +10,11 @@ import TablaCotas from '../TablaCotas.astro';
 
 interface Props {
   ficha: FichaPlataforma;
+  /** «Añadir cota» (con permiso de escritura): el mismo patrón que en las interfaces. */
+  anadirCota?: string | undefined;
+  puedeEditarCotas?: boolean;
 }
-const { ficha } = Astro.props;
+const { ficha, anadirCota, puedeEditarCotas = false } = Astro.props;
 const p = ficha.plataforma;
 ---
 
@@ -40,7 +44,7 @@ const p = ficha.plataforma;
   titulo="Réplicas"
   vacio="Todavía no hay réplicas de esta plataforma."
   total={ficha.replicas.total}
-  items={ficha.replicas.filas.map((r) => ({ href: rutaFicha('replicas', r.id), texto: `${r.brand_name} ${r.model}`, detalle: `Fidelidad ${r.level}` }))}
+  items={ficha.replicas.filas.map((r) => ({ href: rutaFicha('replicas', r.id), texto: `${r.brand_name} ${r.model}`, detalle: NOMBRE_NIVEL[r.level] ?? r.level }))}
 />
 <Relacionados
   id="marcas"
@@ -50,5 +54,6 @@ const p = ficha.plataforma;
 />
 <section class="tt-seccion" aria-labelledby="cotas">
   <h2 id="cotas">Cotas</h2>
-  <TablaCotas demoRegistro={ficha.plataforma.is_demo === 1} cotas={ficha.cotas} titulo="Cotas de la plataforma" />
+  <TablaCotas demoRegistro={ficha.plataforma.is_demo === 1} cotas={ficha.cotas} titulo="Cotas de la plataforma" editar={puedeEditarCotas} />
+  {anadirCota && <p class="tt-vacio-accion"><BotonEnlace variante="acero" href={anadirCota}>Añadir cota</BotonEnlace></p>}
 </section>

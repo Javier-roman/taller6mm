@@ -1,24 +1,70 @@
 ---
-// Aviso de un envío rechazado que no es de un campo (conflicto de versiones, interfaz en uso…). Si es un conflicto, ofrece las dos
-// salidas: ver el registro como está ahora o recargar el formulario con los datos actuales (lo que se escribió queda en pantalla para copiarlo).
+// Aviso de un envío rechazado que no es de un campo (conflicto de versiones, registro duplicado, interfaz en uso…).
+// Conflicto con diferencia (T3a): enseña lo que la otra persona dejó guardado frente a lo que tú escribiste, y el formulario de debajo
+// ya trae tu cambio sobre la versión ACTUAL: basta revisar y guardar. Nada de «Recargar» que descarte lo escrito.
+// Conflicto sin diferencia (pantallas de confirmación, sin texto tuyo que perder): se ofrece ver el registro como está ahora.
 import { Aviso } from '@taller6mm/ui/componentes';
 import type { AvisoFormulario } from '../../../lib/trastienda-acciones';
 
 interface Props {
   aviso: AvisoFormulario;
-  /** Ficha del registro y formulario limpio, para el conflicto. */
+  /** Ficha del registro y formulario limpio, para el conflicto sin diferencia. */
   fichaHref?: string | undefined;
   recargarHref?: string | undefined;
 }
 const { aviso, fichaHref, recargarHref } = Astro.props;
+const d = aviso.diferencias;
 ---
 
 <Aviso tipo={aviso.tipo} titulo={aviso.titulo} viva className="mb-6">
   {aviso.texto}
+  {aviso.enlace && <p class="tt-acciones"><a href={aviso.enlace.href}>{aviso.enlace.texto}</a></p>}
   {
-    aviso.conflicto && fichaHref && recargarHref && (
+    aviso.conflicto && d && (
+      <div class="tt-conflicto" data-conflicto>
+        <p>
+          Hemos cargado en el formulario <strong>la versión actual con tu cambio encima</strong>. Revisa la diferencia y, si es lo que quieres, pulsa «Guardar mi cambio sobre la versión actual».
+        </p>
+        {d.deLaOtraPersona.length > 0 && (
+          <p>
+            La otra persona cambió también: <strong>{d.deLaOtraPersona.join(', ')}</strong>. Como tú no lo tocaste, se queda con su valor.
+          </p>
+        )}
+        {d.sinBase && (
+          <p class="tt-motivo">No hay historial de lo que tenías delante, así que se respeta todo lo que escribiste. Mira cada fila antes de guardar.</p>
+        )}
+        {d.filas.length === 0 ? (
+          <p>Lo guardado ahora y lo que escribiste coinciden: puedes guardar sin miedo a pisar nada.</p>
+        ) : (
+          <section class="t6-tabla" aria-labelledby="tabla-conflicto" tabindex="0">
+            <table>
+              <caption id="tabla-conflicto">Diferencias entre lo guardado y tu cambio</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Campo</th>
+                  <th scope="col">Ahora guardado (otra persona)</th>
+                  <th scope="col">Tu cambio</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.filas.map((f) => (
+                  <tr>
+                    <th scope="row">{f.etiqueta}</th>
+                    <td>{f.ahora}</td>
+                    <td>{f.tuyo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+      </div>
+    )
+  }
+  {
+    aviso.conflicto && !d && fichaHref && recargarHref && (
       <p class="tt-acciones">
-        <a href={recargarHref}>Recargar con los datos actuales</a>
+        <a href={recargarHref}>Volver a cargar con los datos actuales</a>
         <a href={fichaHref}>Ver cómo está ahora</a>
       </p>
     )

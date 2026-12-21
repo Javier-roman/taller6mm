@@ -328,7 +328,7 @@ const DEFINICIONES: Readonly<Record<Entidad, Definicion>> = {
     desde: 'interfaces i',
     buscar: ['i.id', 'i.name', 'i.kind'],
     filtros: {
-      tipo: igual('i.kind'),
+      tipo: (valor) => ({ sql: 'i.kind = ? COLLATE NOCASE', valores: [valor] }),
       verificacion: igual('i.status'),
       demo: demo('i.is_demo'),
       baja: (valor) => ({ sql: `i.deleted_at IS ${valor === 'si' ? 'NOT ' : ''}NULL`, valores: [] }),
@@ -397,6 +397,11 @@ const one = async <T>(db: Db, sql: string, ...valores: unknown[]): Promise<T | n
 /** `%` y `_` del texto del usuario no son comodines: se escapan junto con la propia barra. */
 export const patronLike = (texto: string): string => `%${texto.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
+export const MAX_PALABRAS_BUSQUEDA = 6;
+/** Palabras de una búsqueda (separadas por espacios, sin repetir, hasta 6): acota el SQL que puede construir una persona. */
+export const palabrasDeBusqueda = (q: string): string[] =>
+  [...new Set(q.split(/\s+/).filter((p) => p !== ''))].slice(0, MAX_PALABRAS_BUSQUEDA);
+
 /**
  * Una página de una lista. Filtro, orden y paginación se resuelven en SQL; el total sale del mismo WHERE. Una clave de orden o un
  * filtro que la entidad no admite se IGNORAN (la web ya los valida; esto es el último cerrojo, nunca se interpola nada del usuario).
@@ -408,9 +413,10 @@ export async function listar<E extends Entidad>(
   const def = DEFINICIONES[consulta.entidad];
   const condiciones: string[] = [];
   const valores: unknown[] = [];
-  if (consulta.q !== '') {
+  // Por palabras, en cualquier orden: «rosca 14» encuentra «Rosca de boca 14 mm». Cada palabra debe aparecer en alguna columna.
+  for (const palabra of palabrasDeBusqueda(consulta.q)) {
     condiciones.push(`(${def.buscar.map((c) => `${c} LIKE ? ESCAPE '\\'`).join(' OR ')})`);
-    for (let i = 0; i < def.buscar.length; i++) valores.push(patronLike(consulta.q));
+    for (let i = 0; i < def.buscar.length; i++) valores.push(patronLike(palabra));
   }
   for (const [nombre, valor] of Object.entries(consulta.filtros)) {
     const construir = Object.hasOwn(def.filtros, nombre) ? def.filtros[nombre] : undefined;
@@ -464,7 +470,7 @@ export async function opcionesFiltros(db: Db): Promise<OpcionesFiltros> {
     lista('interfaces'),
     rows<{ kind: string }>(
       db,
-      `SELECT DISTINCT kind FROM interfaces WHERE kind IS NOT NULL ORDER BY kind LIMIT ${OPCIONES_MAX}`,
+      `SELECT MIN(kind) AS kind FROM interfaces WHERE kind IS NOT NULL GROUP BY kind COLLATE NOCASE ORDER BY kind COLLATE NOCASE LIMIT ${OPCIONES_MAX}`,
     ),
   ]);
   return {
@@ -825,32 +831,104 @@ export interface EntradaHistorial {
   id: string;
   cuando: string;
   accion: string;
+  /** Entidad auditada (`interfaz`, `cota`…): el historial de una interfaz incluye los cambios de sus cotas. */
+  entidad: string;
+  entidad_id: string | null;
   actor_id: string | null;
   /** Correo de la cuenta si sigue existiendo; `null` = sin actor o cuenta ya inexistente. */
   actor_email: string | null;
+  /** Instantáneas JSON de antes y después (sin IP ni datos de la petición). */
+  antes_json: string | null;
+  despues_json: string | null;
 }
+/** `subject_type` de las cotas de cada entidad que puede tenerlas. */
+const SUJETO_DE_ENTIDAD: Partial<Record<Entidad, string>> = {
+  interfaces: 'interface',
+  plataformas: 'platform',
+  replicas: 'replica',
+  piezas: 'part',
+};
 /**
- * Historial de un registro, del más reciente al más antiguo. Solo quién, cuándo y qué acción: nunca `ip_hash`, `request_id` ni los
- * JSON de antes y después (T3 los mostrará como diferencia cuando haya escrituras). El índice `audit_log_entidad_idx` cubre el filtro.
+ * Historial de un registro, del más reciente al más antiguo: quién, cuándo, qué acción y el antes y el después (T3a). Nunca
+ * `ip_hash` ni `request_id`. El de una interfaz o plataforma incluye también los cambios de sus cotas. El índice
+ * `audit_log_entidad_idx` cubre el filtro por entidad.
  */
 export async function historial(db: Db, entidad: Entidad, id: string): Promise<Relacionado<EntradaHistorial>> {
   const clave = ENTIDAD_AUDITORIA[entidad];
+  const sujeto = SUJETO_DE_ENTIDAD[entidad];
+  const donde = sujeto
+    ? `((a.entidad = ? AND a.entidad_id = ?) OR (a.entidad = 'cota' AND a.entidad_id IN
+         (SELECT CAST(d.id AS TEXT) FROM dimensions d WHERE d.subject_type = ? AND d.subject_id = ?)))`
+    : '(a.entidad = ? AND a.entidad_id = ?)';
+  const params = sujeto ? [clave, id, sujeto, id] : [clave, id];
   const total =
-    (
-      await one<{ n: number }>(
-        db,
-        'SELECT COUNT(*) AS n FROM audit_log WHERE entidad = ? AND entidad_id = ?',
-        clave,
-        id,
-      )
-    )?.n ?? 0;
+    (await one<{ n: number }>(db, `SELECT COUNT(*) AS n FROM audit_log a WHERE ${donde}`, ...params))?.n ?? 0;
   const filas = await rows<EntradaHistorial>(
     db,
-    `SELECT a.id, a.cuando, a.accion, a.actor_id, u.email AS actor_email
+    `SELECT a.id, a.cuando, a.accion, a.entidad, a.entidad_id, a.actor_id, u.email AS actor_email, a.antes_json, a.despues_json
        FROM audit_log a LEFT JOIN staff_users u ON u.id = a.actor_id
-      WHERE a.entidad = ? AND a.entidad_id = ? ORDER BY a.id DESC LIMIT ${HISTORIAL_MAX}`,
-    clave,
-    id,
+      WHERE ${donde} ORDER BY a.id DESC LIMIT ${HISTORIAL_MAX}`,
+    ...params,
   );
   return { filas, total };
 }
+
+export interface CambioAuditado {
+  cuando: string;
+  accion: string;
+  actor_id: string | null;
+  antes_json: string | null;
+  despues_json: string | null;
+}
+/**
+ * La fila de auditoría que dejó un registro EN una versión concreta (`despues.version = version`). Sirve para dos cosas: enseñar
+ * qué cambió tras guardar, y reconstruir lo que una persona tenía delante cuando editó (para el conflicto de edición).
+ */
+export const cambioDeVersion = (db: Db, entidad: string, id: string, version: number): Promise<CambioAuditado | null> =>
+  one<CambioAuditado>(
+    db,
+    `SELECT cuando, accion, actor_id, antes_json, despues_json FROM audit_log
+      WHERE entidad = ? AND entidad_id = ? AND json_extract(despues_json, '$.version') = ? ORDER BY id DESC LIMIT 1`,
+    entidad,
+    id,
+    version,
+  );
+
+export interface OpcionSujeto {
+  readonly tipo: 'interface' | 'platform';
+  readonly id: string;
+  readonly nombre: string;
+}
+/** Sujetos que admiten cotas desde la Trastienda (interfaces vigentes y plataformas), para el selector de «Nueva cota». */
+export async function opcionesSujetos(db: Db): Promise<OpcionSujeto[]> {
+  const [interfaces, plataformas] = await Promise.all([
+    rows<{ id: string; nombre: string }>(
+      db,
+      'SELECT id, name AS nombre FROM interfaces WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE, id LIMIT 1000',
+    ),
+    rows<{ id: string; nombre: string }>(
+      db,
+      'SELECT id, name AS nombre FROM platforms ORDER BY name COLLATE NOCASE, id LIMIT 1000',
+    ),
+  ]);
+  return [
+    ...interfaces.map((o) => ({ tipo: 'interface' as const, ...o })),
+    ...plataformas.map((o) => ({ tipo: 'platform' as const, ...o })),
+  ];
+}
+/** Medidas que ya existen en el catálogo para interfaces y plataformas (clave tal cual está guardada) y cuántas cotas la usan. */
+/** ¿Existe esta clave de medida en el catálogo? Consulta exacta (la lista de `medidasConocidas` está acotada). */
+export const medidaExiste = async (db: Db, key: string): Promise<boolean> =>
+  (
+    await rows<{ n: number }>(
+      db,
+      `SELECT 1 AS n FROM dimensions WHERE key = ? AND subject_type IN ('interface', 'platform') LIMIT 1`,
+      key,
+    )
+  ).length > 0;
+
+export const medidasConocidas = (db: Db): Promise<{ key: string; n: number }[]> =>
+  rows<{ key: string; n: number }>(
+    db,
+    `SELECT key, COUNT(*) AS n FROM dimensions WHERE subject_type IN ('interface', 'platform') GROUP BY key ORDER BY key COLLATE NOCASE LIMIT 1000`,
+  );

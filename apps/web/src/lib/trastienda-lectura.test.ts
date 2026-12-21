@@ -62,7 +62,7 @@ describe('formato honesto', () => {
     }
   });
   test('fechas en es-ES y UTC; lo raro se devuelve como texto', () => {
-    expect(fechaLegible('2026-12-01')).toBe('1 de diciembre de 2026');
+    expect(fechaLegible('2026-12-01')).toBe('01/12/2026');
     expect(fechaLegible('2026-12-01T23:30:00.000Z')).toContain('23:30');
     expect(fechaLegible('<b>x</b>')).toBe('<b>x</b>');
     expect(fechaLegible(null)).toBeNull();

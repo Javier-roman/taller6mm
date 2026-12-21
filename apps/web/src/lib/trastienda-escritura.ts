@@ -24,7 +24,7 @@ export const puedeEscribir = (u: UsuarioSesion | undefined): boolean => !!u && (
 /** Avisos que pueden salir tras guardar: lista CERRADA (el código va en la URL; jamás se refleja texto libre). */
 export const AVISOS = {
   'interfaz-creada': 'Interfaz creada.',
-  'interfaz-guardada': 'Cambios guardados.',
+  'interfaz-guardada': 'Interfaz guardada.',
   'interfaz-sin-cambios': 'No había nada que cambiar: no se ha guardado nada.',
   'interfaz-baja': 'Interfaz dada de baja. Sigue en el historial y se puede restaurar.',
   'interfaz-restaurada': 'Interfaz restaurada.',
@@ -36,20 +36,38 @@ export type CodigoAviso = keyof typeof AVISOS;
 export const esAviso = (c: string): c is CodigoAviso => Object.hasOwn(AVISOS, c);
 
 export interface AvisoVisible {
+  readonly codigo: CodigoAviso;
   readonly texto: string;
   /** La búsqueda no pudo actualizarse en el momento: se reintenta sola en la siguiente escritura. */
   readonly indicePendiente: boolean;
+  /** Versión que dejó el cambio: con ella la ficha lee de la auditoría QUÉ cambió. Entero validado, nunca texto libre. */
+  readonly version: number | null;
+  /** Cota afectada (cuando el aviso se enseña en la ficha de su sujeto o en una lista). */
+  readonly cota: number | null;
 }
-/** Aviso de la URL (`?aviso=código&indice=pendiente`), o `null` si no hay o no es de la lista. */
+const entero = (v: string | null): number | null => (v !== null && /^\d{1,9}$/.test(v) ? Number(v) : null);
+/** Aviso de la URL (`?aviso=código&v=3&cota=12&indice=pendiente`), o `null` si no hay o no es de la lista. */
 export function avisoDeUrl(params: URLSearchParams): AvisoVisible | null {
   const codigo = params.get('aviso') ?? '';
   if (!esAviso(codigo)) return null;
-  return { texto: AVISOS[codigo], indicePendiente: params.get('indice') === 'pendiente' };
+  return {
+    codigo,
+    texto: AVISOS[codigo],
+    indicePendiente: params.get('indice') === 'pendiente',
+    version: entero(params.get('v')),
+    cota: entero(params.get('cota')),
+  };
 }
-export function urlConAviso(ruta: string, codigo: CodigoAviso, indicePendiente = false): string {
+export function urlConAviso(
+  ruta: string,
+  codigo: CodigoAviso,
+  extra: { indicePendiente?: boolean; version?: number; cota?: number | string } = {},
+): string {
   const p = new URLSearchParams({ aviso: codigo });
-  if (indicePendiente) p.set('indice', 'pendiente');
-  return `${ruta}?${p.toString()}`;
+  if (extra.version !== undefined) p.set('v', String(extra.version));
+  if (extra.cota !== undefined) p.set('cota', String(extra.cota));
+  if (extra.indicePendiente) p.set('indice', 'pendiente');
+  return ruta.includes('?') ? `${ruta}&${p.toString()}` : `${ruta}?${p.toString()}`;
 }
 
 /** Día de hoy en UTC (AAAA-MM-DD), a partir del reloj inyectado. */
@@ -66,6 +84,8 @@ export const rutaAccion = (entidad: EntidadEditable, id: string | number, accion
   `/trastienda/${entidad}/${encodeURIComponent(String(id))}/${accion}`;
 export const rutaNueva = (entidad: EntidadEditable, query?: Record<string, string>): string =>
   `/trastienda/${entidad}/nueva${query ? `?${new URLSearchParams(query).toString()}` : ''}`;
+/** Tipos de sujeto cuyas cotas se editan en T3a (el resto, en T4). */
+export const sujetoEditable = (tipo: string): boolean => tipo === 'interface' || tipo === 'platform';
 
 // --- Valores iniciales de los formularios de edición (de la base al texto de los campos) -----------------------------------------
 
@@ -117,8 +137,8 @@ export function valoresDeCota(f: {
     value_min: dec(f.value_min),
     value_max: dec(f.value_max),
     unit: f.unit,
-    // Una cota sin dato se edita para completarla: arranca en «verificada» y la persona decide.
-    status: f.status === 'pending' ? 'verified' : f.status,
+    // Una cota sin dato se edita para completarla: la persona elige «citada» o «verificada» (no se propone la más fuerte).
+    status: f.status === 'pending' ? 'cited' : f.status,
     sources: fuentes.join('\n'),
     confidence: t(f.confidence),
     checked_on: t(f.checked_on),

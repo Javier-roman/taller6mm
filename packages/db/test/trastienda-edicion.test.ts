@@ -5,6 +5,7 @@ import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { cargarPlataforma } from '../src/consultas.ts';
+import { cambioDeVersion, historial } from '../src/trastienda.ts';
 import {
   bajaInterfaz,
   crearCota,
@@ -354,17 +355,51 @@ describe('cotas', () => {
     expect(await crearCota(escritor(), cotaAlta(i, 'otra'))).toMatchObject({ ok: false, motivo: 'sujeto' });
   });
 
+  test('fecha de comprobación: la misma fecha vale si es la de hoy, y nunca se hereda una anterior (B2)', async () => {
+    const i = nuevoId('cf');
+    await crearInterfaz(escritor(), interfaz(i));
+    const alta = await crearCota(escritor(), cotaAlta(i, 'largo'));
+    if (!alta.ok) throw new Error('alta');
+    const id = Number(alta.id);
+    // Cambiar la medida conservando la fecha de una comprobación ANTERIOR: el servidor pone la de hoy (16-12), no hereda la vieja.
+    const e0 = await editarCota(escritor(), id, 0, { ...cuerpoCota(cotaAlta(i, 'largo')), value: 22.1 });
+    expect(e0).toMatchObject({ ok: true, version: 1 });
+    expect(await fila('SELECT value, checked_on FROM dimensions WHERE id = ?', id)).toEqual({
+      value: 22.1,
+      checked_on: '2026-12-16',
+    });
+    // B2: corregir OTRA VEZ el mismo día es legítimo (la fecha ya es la de hoy y se acepta), con valor o con fuente nuevos.
+    expect(
+      await editarCota(escritor(), id, 1, {
+        ...cuerpoCota(cotaAlta(i, 'largo')),
+        value: 22.2,
+        checked_on: '2026-12-16',
+      }),
+    ).toMatchObject({ ok: true, version: 2 });
+    // Una fecha anterior a la última comprobación, con la medida cambiada, es un error del CAMPO fecha (no un conflicto).
+    expect(
+      await editarCota(escritor(), id, 2, {
+        ...cuerpoCota(cotaAlta(i, 'largo')),
+        value: 22.3,
+        checked_on: '2026-12-02',
+      }),
+    ).toMatchObject({ ok: false, motivo: 'campo', campo: 'checked_on' });
+    // Sin tocar medida ni fuente, la fecha puede quedar donde estaba.
+    expect(
+      await editarCota(escritor(), id, 2, {
+        ...cuerpoCota(cotaAlta(i, 'largo')),
+        value: 22.2,
+        checked_on: '2026-12-16',
+      }),
+    ).toMatchObject({ ok: true, version: 3 });
+  });
+
   test('editar con concurrencia, y marcar pendiente vacía lo que exige el CHECK y conserva la unidad', async () => {
     const i = nuevoId('ce');
     await crearInterfaz(escritor(), interfaz(i));
     const alta = await crearCota(escritor(), cotaAlta(i, 'largo'));
     if (!alta.ok) throw new Error('alta');
     const id = Number(alta.id);
-    // Cambiar la medida sin tocar la fecha de comprobación se rechaza: no se puede heredar una comprobación que no se hizo.
-    expect(await editarCota(escritor(), id, 0, { ...cuerpoCota(cotaAlta(i, 'largo')), value: 22.5 })).toMatchObject({
-      ok: false,
-      motivo: 'estado',
-    });
     const e1 = await editarCota(escritor(), id, 0, {
       ...cuerpoCota(cotaAlta(i, 'largo')),
       value: 22.5,
@@ -440,4 +475,75 @@ describe('cotas', () => {
     const r = await crearCota(escritor(), { ...cotaAlta(plat, 'peso'), subject_type: 'platform', unit: 'mm' });
     expect(r.ok).toBe(true);
   });
+});
+
+describe('UX de T3a: tipo canónico, historial con cotas, versión auditada y réplicas', () => {
+  const cotaAlta = (sujeto: string, key: string): DatosCotaAlta => ({
+    subject_type: 'interface',
+    subject_id: sujeto,
+    key,
+    value: 21.2,
+    value_min: null,
+    value_max: null,
+    unit: 'mm',
+    status: 'verified',
+    sources: ['https://ejemplo.test/norma'],
+    confidence: 'high',
+    checked_on: '2026-12-01',
+    note: null,
+  });
+  test('«Rosca» y «rosca» no se duplican: se guarda con la grafía que ya existe', async () => {
+    const a = nuevoId('tk');
+    await crearInterfaz(escritor(), { ...interfaz(a), kind: 'Rosca-ux' });
+    const b = nuevoId('tk');
+    await crearInterfaz(escritor(), { ...interfaz(b), kind: 'rosca-ux' });
+    expect(await fila('SELECT kind FROM interfaces WHERE id = ?', b)).toEqual({ kind: 'Rosca-ux' });
+  });
+  test('el historial de una interfaz incluye los cambios de sus cotas, y cambioDeVersion encuentra lo que se vio', async () => {
+    const i = nuevoId('hc');
+    await crearInterfaz(escritor(), interfaz(i));
+    const alta = await crearCota(escritor(), cotaAlta(i, 'paso'));
+    if (!alta.ok) throw new Error('alta');
+    const h = await historial(core, 'interfaces', i);
+    expect(h.filas.map((f) => [f.entidad, f.accion]).sort()).toEqual([
+      ['cota', 'cota.crear'],
+      ['interfaz', 'interfaz.crear'],
+    ]);
+    const c = await cambioDeVersion(core, 'cota', alta.id, 0);
+    expect(JSON.parse(c?.despues_json ?? '{}')).toMatchObject({ key: 'paso', version: 0 });
+    expect(await cambioDeVersion(core, 'cota', alta.id, 7)).toBeNull();
+  });
+  test('un duplicado devuelve la cota que ya existe para poder enlazarla', async () => {
+    const i = nuevoId('hd');
+    await crearInterfaz(escritor(), interfaz(i));
+    const alta = await crearCota(escritor(), cotaAlta(i, 'paso'));
+    if (!alta.ok) throw new Error('alta');
+    expect(await crearCota(escritor(), cotaAlta(i, 'paso'))).toMatchObject({
+      ok: false,
+      motivo: 'duplicada',
+      campo: 'key',
+      existente: alta.id,
+    });
+  });
+  test('las cotas de una réplica no se editan desde T3a (el servidor lo impide, no solo el formulario)', async () => {
+    await core
+      .prepare(
+        `INSERT INTO dimensions (subject_type, subject_id, key, value, unit, status, sources, confidence, checked_on, is_demo, version)
+         VALUES ('replica', 'rep-ux', 'largo', 300, 'mm', 'cited', '["https://ejemplo.test/x"]', 'low', '2026-12-01', 1, 0)`,
+      )
+      .run();
+    const id = (await fila<{ id: number }>("SELECT id FROM dimensions WHERE subject_id = 'rep-ux'"))?.id ?? 0;
+    const datos: DatosCota = {
+      ...cuerpoDe(cotaAlta('x', 'largo')),
+      status: 'cited',
+      value: 301,
+      checked_on: '2026-12-16',
+    };
+    expect(await editarCota(escritor(), id, 0, datos)).toMatchObject({ ok: false, motivo: 'estado' });
+    expect(await marcarCotaPendiente(escritor(), id, 0, 'x')).toMatchObject({ ok: false, motivo: 'estado' });
+  });
+  const cuerpoDe = (d: DatosCotaAlta): DatosCota => {
+    const { subject_type: _t, subject_id: _s, key: _k, ...resto } = d;
+    return resto;
+  };
 });

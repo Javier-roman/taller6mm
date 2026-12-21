@@ -18,6 +18,7 @@ import {
   leerIdRelacion,
   listar,
   opcionesFiltros,
+  palabrasDeBusqueda,
   patronLike,
 } from '../src/trastienda.ts';
 
@@ -225,8 +226,30 @@ describe('historial', () => {
       ['catalogo.crear', null],
       ['catalogo.editar', 'ana@ejemplo.test'],
     ]);
-    expect(Object.keys(h.filas[0] ?? {}).sort()).toEqual(['accion', 'actor_email', 'actor_id', 'cuando', 'id']);
+    expect(Object.keys(h.filas[0] ?? {}).sort()).toEqual([
+      'accion',
+      'actor_email',
+      'actor_id',
+      'antes_json',
+      'cuando',
+      'despues_json',
+      'entidad',
+      'entidad_id',
+      'id',
+    ]);
     expect((await historial(db, 'plataformas', 'rep-1')).total).toBe(0); // otra entidad con el mismo id no se mezcla
+  });
+});
+
+describe('búsqueda por palabras', () => {
+  test('«rosca x» y «x rosca» encuentran «Rosca X» en cualquier orden; una palabra que no está lo vacía', async () => {
+    expect((await listar(db, consulta('interfaces', { q: 'rosca x' }))).total).toBe(1);
+    expect((await listar(db, consulta('interfaces', { q: 'x   rosca' }))).total).toBe(1);
+    expect((await listar(db, consulta('interfaces', { q: 'rosca zzz' }))).total).toBe(0);
+  });
+  test('las palabras se acotan y los comodines siguen escapados', async () => {
+    expect(palabrasDeBusqueda('a b a c d e f g h')).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    expect((await listar(db, consulta('interfaces', { q: '% _' }))).total).toBe(0);
   });
 });
 

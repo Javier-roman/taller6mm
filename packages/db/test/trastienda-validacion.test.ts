@@ -5,6 +5,7 @@ import {
   leerCampos,
   leerVersion,
   limpiarTexto,
+  slugDe,
   urlDeFuente,
   validarCotaAlta,
   validarCotaEdicion,
@@ -122,13 +123,50 @@ describe('interfaz', () => {
   });
   test('alta: identificador con forma de slug y no reservado', () => {
     expect(validarInterfazAlta({ id: 'rail-nuevo', ...interfazOk }, HOY).ok).toBe(true);
-    for (const id of ['', 'Rail', 'nueva', 'editar', '-x', 'a b', 'a'.repeat(81), '../x'])
+    for (const id of ['Rail', 'nueva', 'editar', '-x', 'a b', 'a'.repeat(81), '../x'])
       expect(validarInterfazAlta({ id, ...interfazOk }, HOY).ok, id).toBe(false);
   });
 });
 
+describe('alta por listas', () => {
+  test('el identificador de una interfaz se genera del nombre si se deja vacío', () => {
+    const r = validarInterfazAlta({ id: '', ...interfazOk, name: 'Rosca de boca 14 mm (CCW)' }, HOY);
+    expect(r).toMatchObject({ ok: true, valor: { id: 'rosca-de-boca-14-mm-ccw' } });
+    expect(validarInterfazAlta({ id: '', ...interfazOk, name: '¿¿??' }, HOY)).toMatchObject({
+      ok: false,
+      errores: { id: expect.stringMatching(/a mano/) },
+    });
+  });
+  test('la clave de una medida existente se respeta tal cual (con espacios y tildes); la nueva se genera del nombre', () => {
+    const base = { subject: 'platform:m4a1', key: '', key_nueva: '', ...cotaOk };
+    // «Otra medida nueva…» (aunque llegue con espacios) no es una clave: se usa el nombre escrito.
+    expect(validarCotaAlta({ ...base, key: ' __nueva ', key_nueva: 'Largo total' }, HOY)).toMatchObject({
+      ok: true,
+      valor: { key: 'largo_total' },
+    });
+    expect(validarCotaAlta({ ...base, key: ' __nueva ', key_nueva: '' }, HOY)).toMatchObject({ ok: false });
+    expect(validarCotaAlta({ ...base, key: 'diámetro nominal' }, HOY)).toMatchObject({
+      ok: true,
+      valor: { key: 'diámetro nominal', subject_type: 'platform' },
+    });
+    expect(validarCotaAlta({ ...base, key_nueva: 'Diámetro del cañón' }, HOY)).toMatchObject({
+      ok: true,
+      valor: { key: 'diametro_del_canon' },
+    });
+    expect(validarCotaAlta(base, HOY)).toMatchObject({
+      ok: false,
+      errores: { key: expect.stringMatching(/Elige la medida/) },
+    });
+  });
+  test('slugDe quita tildes y signos', () => {
+    expect(slugDe('Rosca de boca 14 mm')).toBe('rosca-de-boca-14-mm');
+    expect(slugDe('  Ñandú / paso ', '_')).toBe('nandu_paso');
+    expect(slugDe('???')).toBe('');
+  });
+});
+
 describe('cota', () => {
-  const alta = { subject: 'interface:picatinny', key: 'slot_width', ...cotaOk };
+  const alta = { subject: 'interface:picatinny', key: 'slot_width', key_nueva: '', ...cotaOk };
   test('un valor y un rango a la vez, cero y recuentos decimales se rechazan', () => {
     const mala = (extra: Record<string, string>) => validarCotaAlta({ ...alta, ...extra }, HOY);
     expect(mala({ value_min: '1', value_max: '2' }).ok).toBe(false);
@@ -193,7 +231,9 @@ describe('cota', () => {
   test('sujeto y clave: solo interfaz o plataforma, con forma de slug', () => {
     for (const subject of ['part:x', 'interface:', 'interface:A', 'interface:x:y', 'x', 'replica:r'])
       expect(validarCotaAlta({ ...alta, subject }, HOY).ok, subject).toBe(false);
-    expect(validarCotaAlta({ ...alta, key: 'Ancho' }, HOY).ok).toBe(false);
+    // La clave elegida de la lista puede llevar tildes y mayúsculas; que exista en el catálogo lo comprueba quien llama (con la base).
+    expect(validarCotaAlta({ ...alta, key: '' }, HOY).ok).toBe(false);
+    expect(validarCotaAlta({ ...alta, key: 'a\u202eb' }, HOY).ok).toBe(false);
   });
   test('edición: no admite sujeto ni clave (inmutables) ni el estado «pending»', () => {
     expect(validarCotaEdicion(cotaOk, HOY).ok).toBe(true);

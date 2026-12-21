@@ -1,10 +1,13 @@
 ---
-// /trastienda/<entidad>/<id>/<acción>: editar, dar de baja y restaurar una interfaz; editar y marcar «sin dato» una cota (T3a).
-// GET enseña el formulario o la pantalla de confirmación con la versión actual del registro; POST aplica el cambio (el middleware ya
-// comprobó origen y CSRF) y redirige a la ficha (PRG). Un registro inexistente o un id mal formado: la misma 404.
-import { leerCotaEdicion, leerInterfazEdicion, usosDeInterfaz } from '@taller6mm/db/trastienda-edicion';
+// /trastienda/<entidad>/<id>/<acción>: editar una interfaz o una cota, dar de baja o restaurar una interfaz, marcar «sin dato» una
+// cota (T3a). GET enseña el formulario (o la confirmación de «sin dato», que pide un motivo); POST aplica el cambio (el middleware ya
+// comprobó origen y CSRF) y redirige (PRG). Baja y restaurar NO piden confirmación (son reversibles): se hacen desde un botón de la
+// ficha y el aviso ofrece «Deshacer»; un GET a esas rutas solo devuelve a la ficha. Un registro inexistente o un id mal formado: 404.
+
+import { leerCotaEdicion, leerInterfazEdicion } from '@taller6mm/db/trastienda-edicion';
 import { leerIdCota, leerIdSlug } from '@taller6mm/db/trastienda-parametros';
 import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { cotaDesdeFila, etiquetaCota } from '@taller6mm/domain';
 import { Aviso, BotonEnlace } from '@taller6mm/ui/componentes';
 import { entorno } from '#entorno';
 import Confirmacion from '../../../../components/trastienda/edicion/Confirmacion.astro';
@@ -20,8 +23,9 @@ import {
   accionRestaurarInterfaz,
   type ResultadoAccion,
 } from '../../../../lib/trastienda-acciones';
-import { ACCIONES, esEditable, exigirEscritura, hoyUtc, rutaAccion, valoresDeCota, valoresDeInterfaz } from '../../../../lib/trastienda-escritura';
-import { ENTIDADES_INFO, noEncontrada, rutaFicha, rutaLista } from '../../../../lib/trastienda-lectura';
+import { ACCIONES, esEditable, exigirEscritura, hoyUtc, rutaAccion, sujetoEditable, valoresDeCota, valoresDeInterfaz } from '../../../../lib/trastienda-escritura';
+import { sujetoDeCota } from '../../../../lib/trastienda-formularios';
+import { conRetorno, ENTIDADES_INFO, fechaCorta, hrefLista, leerRetorno, noEncontrada, opcionesConCache, rutaDeSujeto, rutaFicha, textoSujeto } from '../../../../lib/trastienda-lectura';
 
 export const prerender = false;
 
@@ -42,19 +46,22 @@ const idSlug = entidad === 'interfaces' ? leerIdSlug(idCrudo) : null;
 const idCota = entidad === 'cotas' ? leerIdCota(idCrudo) : null;
 if (idSlug === null && idCota === null) return noEncontrada();
 const id: string | number = idSlug ?? (idCota as number);
+const retorno = leerRetorno(entidad, Astro.url.searchParams);
 
-let registro: { version: number } | null = null;
 let fila: Awaited<ReturnType<typeof leerInterfazEdicion>> | Awaited<ReturnType<typeof leerCotaEdicion>> = null;
-let usos = 0;
+let tipos: readonly string[] = [];
 try {
   fila = entidad === 'interfaces' ? await leerInterfazEdicion(core, idSlug as string) : await leerCotaEdicion(core, idCota as number);
-  if (fila && entidad === 'interfaces' && accion === 'baja') usos = await usosDeInterfaz(core, idSlug as string);
+  if (entidad === 'interfaces' && accion === 'editar') tipos = (await opcionesConCache(core, entorno().reloj.ahora())).tiposInterfaz;
 } catch (error) {
   console.error('trastienda: no se pudo leer el registro a editar', entidad, error instanceof Error ? error.name : typeof error);
   return new Response('Error interno. Inténtalo de nuevo en unos minutos.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
 if (!fila) return noEncontrada();
-registro = fila;
+const registro = fila;
+const ficha = conRetorno(rutaFicha(entidad, id), retorno);
+// Baja y restaurar se hacen con un botón de la ficha: entrar por la dirección solo devuelve a ella.
+if (metodo !== 'POST' && (accion === 'baja' || accion === 'restaurar')) return Astro.redirect(ficha, 303);
 
 let valores: Readonly<Record<string, string>> = {};
 let errores: Errores = {};
@@ -79,82 +86,86 @@ const info = ENTIDADES_INFO[entidad];
 const f = fila as NonNullable<typeof fila>;
 const interfaz = entidad === 'interfaces' ? (f as NonNullable<Awaited<ReturnType<typeof leerInterfazEdicion>>>) : null;
 const cota = entidad === 'cotas' ? (f as NonNullable<Awaited<ReturnType<typeof leerCotaEdicion>>>) : null;
-const nombre = interfaz ? interfaz.name : `«${cota?.key}»`;
-const ficha = rutaFicha(entidad, id);
-const accionUrl = rutaAccion(entidad, id, accion);
+const sujetoCota = cota ? await sujetoDeCota(`${cota.subject_type}:${cota.subject_id}`) : null;
+const nombreSujeto = sujetoCota?.nombre ?? cota?.subject_id ?? '';
+const etiquetaMedida = cota ? etiquetaCota(cota.key) : '';
+const hrefSujeto = cota ? rutaDeSujeto(cota.subject_type, cota.subject_id) : null;
+const nombre = interfaz ? interfaz.name : `${etiquetaMedida} · ${nombreSujeto}`;
+const accionUrl = conRetorno(rutaAccion(entidad, id, accion), retorno);
 const inicial = publicado ? valores : interfaz ? valoresDeInterfaz(interfaz) : cota ? valoresDeCota(cota) : {};
 const deBaja = interfaz?.deleted_at != null;
 const titulos: Record<string, string> = { editar: 'Editar', baja: 'Dar de baja', restaurar: 'Restaurar', pendiente: 'Marcar sin dato' };
 const titulo = `${titulos[accion]}: ${nombre}`;
+const editable = cota ? sujetoEditable(cota.subject_type) : true;
+const vista = cota ? cotaDesdeFila(cota) : null;
 ---
 
 <Trastienda title={titulo}>
   <nav class="tt-migas" aria-label="Ruta">
-    <a href={rutaLista(entidad)}>{info.plural}</a> <span aria-hidden="true">/</span> <a href={ficha}>{interfaz ? interfaz.name : `Cota «${cota?.key}»`}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulos[accion]}</span>
+    <a href={hrefLista(entidad, retorno)}>{info.plural}</a> <span aria-hidden="true">/</span>
+    {cota && hrefSujeto && <><a href={hrefSujeto}>{nombreSujeto}</a> <span aria-hidden="true">/</span></>}
+    <a href={ficha}>{interfaz ? interfaz.name : etiquetaMedida}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulos[accion]}</span>
   </nav>
   <h1 class="tt-titulo">{titulo}</h1>
   {
+    (accion === 'baja' || accion === 'restaurar') && aviso && (
+      <>
+        <Aviso tipo={aviso.tipo} titulo={aviso.titulo} viva className="mb-6">
+          {aviso.texto}
+          {aviso.enlace && <p class="tt-acciones"><a href={aviso.enlace.href}>{aviso.enlace.texto}</a></p>}
+        </Aviso>
+        <p class="tt-acciones"><BotonEnlace variante="laton" href={ficha}>Volver a la ficha</BotonEnlace></p>
+      </>
+    )
+  }
+  {
+    cota && !editable && (
+      <Aviso tipo="info" titulo="Esta cota se edita en T4">
+        Las cotas de {textoSujeto(cota.subject_type).toLowerCase()}s llegan con la edición de réplicas y piezas (T4). Por ahora solo se editan las de interfaces y plataformas.
+        <p class="tt-acciones"><BotonEnlace variante="fantasma" href={ficha}>Volver a la ficha</BotonEnlace></p>
+      </Aviso>
+    )
+  }
+  {
     accion === 'editar' && interfaz && deBaja && (
-      <Aviso tipo="aviso" titulo="Esta interfaz está de baja" className="mb-6">
-        Una interfaz de baja no se edita. Restáurala primero.
-        <p class="tt-acciones"><BotonEnlace variante="laton" href={rutaAccion('interfaces', id, 'restaurar')}>Ir a restaurar</BotonEnlace><BotonEnlace variante="fantasma" href={ficha}>Volver a la ficha</BotonEnlace></p>
+      <Aviso tipo="aviso" titulo="Esta interfaz está dada de baja">
+        Una interfaz dada de baja no se edita. Restáurala primero desde su ficha.
+        <p class="tt-acciones"><BotonEnlace variante="laton" href={ficha}>Volver a la ficha</BotonEnlace></p>
       </Aviso>
     )
   }
   {
     accion === 'editar' && interfaz && !deBaja && (
       <>
-        <p class="tt-sub">Los cambios quedan en el historial con su antes y su después. Si otra persona edita a la vez, se te avisará en vez de pisar su trabajo.</p>
-        <FormularioInterfaz modo="editar" action={accionUrl} id={interfaz.id} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} recargar={accionUrl} />
+        <p class="tt-sub">Los cambios quedan en el historial con su antes y su después. Si otra persona edita a la vez, verás la diferencia en vez de pisar su trabajo.</p>
+        <FormularioInterfaz modo="editar" action={accionUrl} id={interfaz.id} tipos={tipos} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} />
       </>
     )
   }
   {
-    accion === 'editar' && cota && (
+    accion === 'editar' && cota && editable && (
       <>
         <p class="tt-sub">
-          Una cota conocida lleva valor, fuente https, confianza y fecha. Para dejarla sin dato, usa
-          <a href={rutaAccion('cotas', id, 'pendiente')}>«Marcar sin dato»</a>.
+          Una cota conocida lleva valor, fuente https, confianza y fecha. Para dejarla sin dato, usa{' '}
+          <a href={conRetorno(rutaAccion('cotas', id, 'pendiente'), retorno)}>«Marcar sin dato»</a>.
         </p>
-        <FormularioCota modo="editar" action={accionUrl} sujeto={{ valor: `${cota.subject_type}:${cota.subject_id}`, nombre: `${cota.subject_type === 'interface' ? 'Interfaz' : 'Plataforma'} ${cota.subject_id}` }} clave={cota.key} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} recargar={accionUrl} />
+        <FormularioCota modo="editar" action={accionUrl} sujeto={{ valor: `${cota.subject_type}:${cota.subject_id}`, nombre: nombreSujeto, tipo: textoSujeto(cota.subject_type), href: hrefSujeto }} clave={{ texto: etiquetaMedida, tecnica: cota.key }} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} />
       </>
     )
   }
   {
-    accion === 'baja' && interfaz && (
-      deBaja ? (
-        <Aviso tipo="info" titulo="Ya está de baja">Esta interfaz ya se dio de baja. <a href={ficha}>Volver a la ficha</a>.</Aviso>
-      ) : usos > 0 ? (
-        <Aviso tipo="error" titulo="No se puede dar de baja: está en uso">
-          La usan {usos} {usos === 1 ? 'relación' : 'relaciones'} (plataformas, familias de piezas o piezas). Si se diera de baja, la web pública seguiría mostrándola por esas relaciones.
-          Quita primero esas relaciones.
-          <p class="tt-acciones"><BotonEnlace variante="fantasma" href={ficha}>Volver a la ficha</BotonEnlace></p>
-        </Aviso>
-      ) : (
-        <Confirmacion action={accionUrl} csrf={csrf} version={version} titulo="¿Dar de baja esta interfaz?" boton="Dar de baja" peligro cancelar={ficha} aviso={aviso} recargar={accionUrl}>
-          <p>La interfaz <strong>{interfaz.name}</strong> dejará de salir en las listas públicas y en la búsqueda. No se borra nada: sus datos y su historial se conservan y se puede restaurar cuando quieras.</p>
-        </Confirmacion>
-      )
-    )
-  }
-  {
-    accion === 'restaurar' && interfaz && (
-      !deBaja ? (
-        <Aviso tipo="info" titulo="No está de baja">Esta interfaz está vigente. <a href={ficha}>Volver a la ficha</a>.</Aviso>
-      ) : (
-        <Confirmacion action={accionUrl} csrf={csrf} version={version} titulo="¿Restaurar esta interfaz?" boton="Restaurar" cancelar={ficha} aviso={aviso} recargar={accionUrl}>
-          <p>La interfaz <strong>{interfaz.name}</strong> volverá a las listas, a la búsqueda y a sus cotas, tal como estaba.</p>
-        </Confirmacion>
-      )
-    )
-  }
-  {
-    accion === 'pendiente' && cota && (
+    accion === 'pendiente' && cota && editable && vista && (
       cota.status === 'pending' ? (
         <Aviso tipo="info" titulo="Ya está sin dato">Esta cota ya está sin dato. <a href={ficha}>Volver a la ficha</a>.</Aviso>
       ) : (
         <Confirmacion action={accionUrl} csrf={csrf} version={version} titulo="¿Marcar esta cota «sin dato»?" boton="Marcar sin dato" peligro cancelar={ficha} aviso={aviso} recargar={accionUrl} errores={errores} motivo={{ etiqueta: 'Motivo', ayuda: 'Por qué no hay dato: qué falta o qué se ha intentado. Hasta 500 caracteres.', valor: valores['note'] ?? '' }}>
-          <p>Se borrarán el valor, la fuente, la confianza y la fecha de <strong>{cota.key}</strong> (la medida actual queda guardada en el historial). Una cota sin dato no se enseña como número: lo desconocido es «sin dato», nunca un valor inventado.</p>
+          <p>Se vaciará lo que hay ahora en <strong>{etiquetaMedida}</strong> (queda guardado en el historial, no se pierde):</p>
+          <ul class="tt-lista">
+            <li>Valor: <span class="tt-dato">{vista.texto ?? 'Sin dato'}</span></li>
+            <li>Fuentes: {vista.fuentes.length > 0 ? vista.fuentes.join(' · ') : 'ninguna'}</li>
+            <li>Comprobada el: {vista.consultadaEl ? fechaCorta(vista.consultadaEl) : 'sin fecha'}</li>
+          </ul>
+          <p>Una cota sin dato no se enseña como número: lo desconocido es «sin dato», nunca un valor inventado.</p>
         </Confirmacion>
       )
     )

@@ -11,7 +11,7 @@ import Paginacion from '../../../components/trastienda/Paginacion.astro';
 import TablaLista from '../../../components/trastienda/TablaLista.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
 import { puedeEscribir, rutaNueva } from '../../../lib/trastienda-escritura';
-import { definicionesFiltros, ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, opcionesConCache, urlLista } from '../../../lib/trastienda-lectura';
+import { conRetorno, definicionesFiltros, ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, opcionesConCache, rotuloEdicion, urlLista } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
 
@@ -41,11 +41,12 @@ const fueraDeRango = resultado !== null && resultado.filas.length === 0 && resul
 
 <Trastienda title={info.plural}>
   <h1 class="tt-titulo">{info.plural}</h1>
-  <p class="tt-sub">{info.descripcion} {(entidad === 'interfaces' || entidad === 'cotas') && puedeEscribir(acceso) ? '' : 'Solo lectura.'}</p>
+  <p class="tt-sub">{info.descripcion}</p>
+  <p class="tt-sub">{puedeEscribir(acceso) ? rotuloEdicion(info) : 'Solo lectura.'}</p>
   {
     puedeEscribir(acceso) && (entidad === 'interfaces' || entidad === 'cotas') && (
       <p class="tt-acciones">
-        <BotonEnlace variante="laton" href={rutaNueva(entidad)}>{entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota'}</BotonEnlace>
+        <BotonEnlace variante="laton" href={conRetorno(rutaNueva(entidad), { desde: urlLista(entidad, consulta).split('?')[1] ?? '', deSujeto: false })}>{entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota'}</BotonEnlace>
       </p>
     )
   }

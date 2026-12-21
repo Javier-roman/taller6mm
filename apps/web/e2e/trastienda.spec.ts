@@ -124,7 +124,8 @@ test.describe('inicio de sesión', () => {
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
     await entrar(page, cuenta('sesion'), CLAVE);
     await expect(page).toHaveURL(/\/trastienda$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Quién soy' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Trastienda' })).toBeVisible();
+    await page.getByText('Mi sesión').click();
     await expect(page.locator('[data-campo="correo"]')).toHaveText(cuenta('sesion'));
     await expect(page.locator('[data-campo="rol"]')).toHaveText('Administrador');
 

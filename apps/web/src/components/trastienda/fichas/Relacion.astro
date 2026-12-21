@@ -26,7 +26,7 @@ const est = r.destino_status ? etiquetaVerificacion(r.destino_status) : null;
       {destino ? <a href={destino}>{r.destino_nombre}</a> : r.destino_nombre} <span class="tt-motivo">{textoSujeto(r.destino_tipo)} · <span class="tt-dato">{r.destino_id}</span></span>
     </Dato>
     <Dato etiqueta="Rol" valor={r.rol ? textoRol(r.rol) : null} motivo="Este tipo de relación no distingue entre ofrecer y requerir." />
-    <Dato etiqueta="Matiz" valor={r.nota} motivo="Sin matiz." />
+    <Dato etiqueta="Aclaración" valor={r.nota} motivo="Sin aclaración." />
     {est && <Dato etiqueta="Fuente de la interfaz"><Chip tono={est.tono}>{est.texto}</Chip> <a href={rutaFicha('interfaces', r.destino_id)}>ver la ficha de la interfaz</a></Dato>}
     <Dato etiqueta="Datos de ejemplo" valor={r.is_demo === 1 ? 'Sí (is_demo)' : 'No'} />
   </dl>

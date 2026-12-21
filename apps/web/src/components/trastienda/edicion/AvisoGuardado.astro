@@ -1,0 +1,42 @@
+---
+// Aviso tras guardar (PRG): dice QUÉ cambió, con el antes → después de cada campo modificado y en lenguaje de usuario, y ofrece
+// «Deshacer» cuando la acción es reversible (baja o restauración: es otro envío con la versión actual, y también queda auditado).
+import { Aviso } from '@taller6mm/ui/componentes';
+import type { Cambio } from '../../../lib/trastienda-cambios';
+
+interface Props {
+  texto: string;
+  cambios: readonly Cambio[];
+  creado: boolean;
+  indicePendiente: boolean;
+  deshacer: { action: string; texto: string } | null;
+  csrf: string;
+  version: number | null;
+}
+const { texto, cambios, creado, indicePendiente, deshacer, csrf, version } = Astro.props;
+---
+
+<Aviso tipo="ok" titulo={texto} viva className="mb-6">
+  {
+    cambios.length > 0 && (
+      <ul class="tt-cambios" aria-label="Qué ha cambiado">
+        {cambios.map((c) => (
+          <li>
+            <strong>{c.etiqueta}:</strong> <span class="tt-antes">{c.antes}</span> <span aria-hidden="true">→</span><span class="t6-sr"> pasa a </span> <span class="tt-despues">{c.despues}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {cambios.length === 0 && creado && <p class="tt-motivo">Es un registro nuevo: sus datos están en el historial.</p>}
+  {indicePendiente && <p>El cambio está guardado, pero el índice de búsqueda no se ha podido actualizar ahora: se reintentará solo en el siguiente cambio.</p>}
+  {
+    deshacer && (
+      <form method="post" action={deshacer.action} class="tt-deshacer">
+        <input type="hidden" name="csrf" value={csrf} />
+        <input type="hidden" name="version" value={String(version ?? 0)} />
+        <button type="submit" class="tt-enlace-boton">{deshacer.texto}</button>
+      </form>
+    )
+  }
+</Aviso>
