@@ -177,6 +177,26 @@ describe('buscar', () => {
     expect(lecturas).toBe(tras2);
   });
 
+  test('accesorios: los de marca primero, con sus medidas con fuente contadas, y filtrables por marca', async () => {
+    const todo = await buscar(bases(), params('tipo=part'), 'local');
+    const holosun = await buscar(bases(), params('tipo=part&marca=holosun'), 'local');
+    expect(holosun.total).toBeGreaterThan(0);
+    expect(holosun.resultados.find((r) => r.id === 'holosun-hs510c')?.medidas).toBe(5);
+    expect((await opcionesFiltros(env.CORE, 9_999_999_999_999)).marcas.map((m) => m.valor)).toContain('holosun');
+    const generico = await buscar(bases(), params('q=bipode&tipo=part'), 'local');
+    expect(generico.resultados[0]?.medidas).toBe(0);
+    // Los genéricos (sin marca) van detrás de todos los de marca.
+    expect(todo.resultados.map((r) => r.id)).toContain('holosun-hs510c');
+  });
+
+  test('si ninguna ficha tiene todas las palabras, salen las que tienen alguna y se avisa', async () => {
+    const r = await buscar(bases(), params('q=mira+holografica'), 'local');
+    expect(r.aproximada).toBe(true);
+    expect(r.resultados.map((x) => x.titulo).join(' ')).toMatch(/Hologr[aá]fica/);
+    expect((await buscar(bases(), params('q=m4a1'), 'local')).aproximada).toBeUndefined();
+    expect(expresionFts('de m4', 'alguna')).toBeNull();
+  });
+
   test('sin coincidencias: lista vacía', async () => {
     expect((await buscar(bases(), params('q=zzzzzqx'), 'local')).resultados).toEqual([]);
   });
@@ -209,12 +229,36 @@ describe('fichas', () => {
     expect(pendiente).toMatchObject({ conocida: false, texto: null });
   });
 
-  test('plataforma: familia, marcas y solo las réplicas con modelo (Carabina AR), sin marca inventada', async () => {
+  test('plataforma: familia, marcas y réplicas con modelo o con ficha del fabricante citada, sin marca inventada', async () => {
     const f = await cargarPlataforma(env.CORE, 'm4a1', 'local');
     expect(f?.familia).toBe('M4 / AR-15 y derivados');
     expect(f?.marcas.length).toBeGreaterThan(3);
-    expect(f?.replicas.map((r) => [r.id, r.nivel])).toEqual([['mk18-mrm0lten', 'T0']]);
-    expect(f?.replicas[0]?.titulo).not.toMatch(/desconocida/i);
+    const ids = f?.replicas.map((r) => r.id) ?? [];
+    expect(ids).toContain('mk18-mrm0lten');
+    expect(ids).toContain('tokyo-marui-m4a1-carbine-standard');
+    for (const r of f?.replicas ?? []) {
+      expect(r.nivel).toBe('T0');
+      expect(r.titulo).not.toMatch(/desconocida/i);
+    }
+  });
+
+  test('una réplica sin modelo se ve fuera de producción si cita la ficha del fabricante; sin fuente, nunca', async () => {
+    const id = 'tokyo-marui-m4a1-carbine-standard';
+    const f = await cargarReplica(env.CORE, id, 'preview');
+    expect(f).toMatchObject({ marca: 'Tokyo Marui', activo: null, nivel: 'T0' });
+    expect(f?.nombre).toBe('Tokyo Marui M4A1 Carbine (Standard Type)');
+    expect(f?.nombreOriginal).toContain('スタンダードタイプ');
+    expect(f?.fuente?.url).toMatch(/^https:\/\/www\.tokyo-marui\.co\.jp\//);
+    expect(f?.cotas.some((c) => c.conocida && c.fuentes.length > 0)).toBe(true);
+    for (const entorno of ['production', '']) expect(await cargarReplica(env.CORE, id, entorno)).toBeNull();
+    await env.CORE.prepare(
+      "INSERT INTO replicas (id, platform_id, brand_id, model, level, is_demo) VALUES ('t-sin-fuente', 'm4a1', 'cyma', 'SIN FUENTE', 'T0', 1)",
+    ).run();
+    try {
+      expect(await cargarReplica(env.CORE, 't-sin-fuente', 'local')).toBeNull();
+    } finally {
+      await env.CORE.prepare("DELETE FROM replicas WHERE id = 't-sin-fuente'").run();
+    }
   });
 
   test('slug inválido o inexistente: null', async () => {
@@ -499,7 +543,7 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
       expect(JSON.stringify(f), slug).not.toMatch(/sin-marca|Marca desconocida/);
     }
     const r = await buscar(bases(), params('tipo=replica'), 'preview');
-    expect(r.total).toBe(3);
+    expect(r.total).toBe(11); // 3 con modelo visible y 8 con ficha del fabricante citada
     expect(JSON.stringify(r.resultados)).not.toMatch(/sin-marca|Marca desconocida/);
   });
 

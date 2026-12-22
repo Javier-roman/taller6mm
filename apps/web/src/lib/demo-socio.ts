@@ -13,6 +13,30 @@ export const SOCIO_DEMO = 'tienda-demo';
 /** Plataforma que enseña la demo. */
 export const PLATAFORMA_DEMO = 'm4a1';
 
+/**
+ * Qué funciona HOY en la demo y qué no, para decírselo a la tienda antes de que lo descubra sola. Se escribe a mano: al
+ * conectar el motor, las ranuras o el botón de compra hay que mover la línea de lista (el e2e de la demo falla si el
+ * configurador ya deja montar piezas y esto sigue diciendo que no).
+ */
+export const ESTADO_DEMO = {
+  hoy: [
+    'El configurador se abre dentro de tu página, con tus colores.',
+    'El cliente elige su réplica base: hoy, M4 de Tokyo Marui y APS catalogadas con la ficha del fabricante.',
+    'Tu web recibe un aviso cada vez que cambia el montaje.',
+  ],
+  todaviaNo: [
+    'Montar accesorios sobre la réplica.',
+    'Decir si una pieza encaja, por qué y con qué fuente.',
+    'El botón que lleva cada pieza a su ficha en tu tienda.',
+    'Precios y stock: no los mostramos ni los pedimos en esta versión.',
+  ],
+  pedimos: [
+    'La dirección exacta de tu web (con https).',
+    'Pegar dos líneas de código en la página donde lo quieras.',
+    'Para el futuro botón de compra: qué referencia tuya corresponde a cada pieza.',
+  ],
+} as const;
+
 /** La demo existe en local y en preview; cualquier otro valor cuenta como producción (falla cerrado, como el resto de la web). */
 export const demoDisponible = (entorno: string | undefined): boolean => entorno === 'local' || entorno === 'preview';
 
@@ -60,6 +84,15 @@ const VEREDICTOS = [
 ] as const;
 export type VeredictoPanel = (typeof VEREDICTOS)[number];
 
+/** Los mismos nombres que usa el configurador: el panel no enseña identificadores internos. */
+const NOMBRE_VEREDICTO: Readonly<Record<VeredictoPanel, string>> = {
+  compatible: 'compatible',
+  compatible_con_adaptador: 'compatible con adaptador',
+  requiere_modificacion: 'requiere modificación',
+  incompatible: 'incompatible',
+  desconocido: 'no lo sabemos',
+};
+
 export interface LineaEvento {
   tipo: string;
   resumen: string;
@@ -83,19 +116,27 @@ export function resumirEvento(tipo: string, detalle: unknown): LineaEvento | nul
     typeof detalle === 'object' && detalle !== null ? (detalle as Record<string, unknown>) : {};
   switch (tipo) {
     case 'ready':
-      return { tipo, resumen: `Listo · plataforma ${limpiar(d['platformSlug'], 80) || 'sin indicar'}` };
+      return {
+        tipo,
+        resumen: `El configurador está listo · plataforma ${limpiar(d['platformSlug'], 80) || 'sin indicar'}`,
+      };
     case 'build-changed': {
       const v = VEREDICTOS.find((x) => x === d['verdict']);
       const nodos = Array.isArray(d['nodeVerdicts']) ? d['nodeVerdicts'].length : 0;
       if (!v) return null;
+      // Sin piezas no hay nada que encajar: el «compatible» que llega de un montaje vacío no se enseña como un acierto.
+      if (nodos === 0) return { tipo, resumen: 'El cliente ha elegido su réplica · sin piezas, nada que comprobar' };
       return {
         tipo,
-        resumen: `Veredicto global: ${v} · ${nodos} ${nodos === 1 ? 'pieza evaluada' : 'piezas evaluadas'}${nodos === 0 ? ' (réplica base sin accesorios)' : ''}`,
+        resumen: `El montaje ha cambiado · ${nodos} ${nodos === 1 ? 'pieza' : 'piezas'} · resultado: ${NOMBRE_VEREDICTO[v]}`,
       };
     }
     case 'go-to-shop':
     case 'add-to-cart':
-      return { tipo, resumen: `${limpiar(d['partSlug'], 80)} · SKU ${limpiar(d['sku'], 64)}` };
+      return {
+        tipo,
+        resumen: `El cliente quiere esta pieza: ${limpiar(d['partSlug'], 80)} · tu referencia ${limpiar(d['sku'], 64)}`,
+      };
     default:
       return null;
   }

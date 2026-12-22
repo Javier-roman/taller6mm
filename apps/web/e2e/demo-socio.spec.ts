@@ -34,7 +34,9 @@ test.describe('demo de integración para tiendas (/demo/socio)', () => {
     await expect(page.locator('#dev-eventos li').filter({ hasText: 'build-changed' }).first()).toBeVisible({
       timeout: 10_000,
     });
-    await expect(page.locator('#dev-eventos')).toContainText('Veredicto global');
+    // Sin piezas, el panel no canta un «compatible» que nadie ha comprobado.
+    await expect(page.locator('#dev-eventos')).toContainText('nada que comprobar');
+    await expect(page.locator('#dev-eventos')).not.toContainText('compatible');
     await expect(page.locator('#dev-json')).toContainText('"type": "build-changed"');
 
     // Tema de la tienda: cambia la página y no rompe el iframe.
@@ -48,6 +50,19 @@ test.describe('demo de integración para tiendas (/demo/socio)', () => {
     await expect(dentro.locator('body')).toHaveCSS('background-color', 'rgb(22, 26, 31)');
     await expect.poll(async () => (await marco.boundingBox())?.height ?? 9999).toBeLessThan(640);
     expect(errores).toEqual([]);
+  });
+
+  test('la demo dice lo que no funciona, y deja de decirlo cuando funcione', async ({ page }) => {
+    await page.goto('/demo/socio');
+    await expect(page.locator('[data-lista="todavia-no"]')).toContainText('Montar accesorios');
+    await expect(page.locator('#config-estado')).toBeVisible();
+    const dentro = page.frameLocator('#demo-banco iframe');
+    await expect(dentro.locator('#sel-replica option').first()).toBeAttached({ timeout: 15_000 });
+    await dentro.locator('#btn-empezar').click();
+    // Hoy el catálogo no tiene ranuras. Si este recuento deja de ser 0, ya se pueden montar piezas: actualiza ESTADO_DEMO
+    // (lib/demo-socio.ts), el aviso de la página y el guion de docs/banco/demo-socio.md.
+    await expect(dentro.locator('#banco-build')).toBeVisible();
+    await expect(dentro.locator('#sel-ranura option')).toHaveCount(0);
   });
 
   test('el configurador solo se deja enmarcar por el origen de la propia demo (frame-ancestors exacto, sin comodines)', async ({
