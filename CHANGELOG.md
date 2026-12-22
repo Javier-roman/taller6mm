@@ -5,6 +5,13 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Recorrido como tienda: demo, guion y catálogo (2026-12-22)
+- `/demo/socio` empieza por lo que recibe la tienda, separa «qué funciona hoy», «qué no, todavía» y «qué te pediríamos», y pliega el código. El guion solo enseña lo que funciona e incluye una lista previa.
+- Las 8 réplicas con ficha de fabricante y sin modelo se ven fuera de producción (antes, 404). Producción no cambia.
+- Los filtros de marca y plataforma sirven para accesorios; si ninguna ficha tiene todas las palabras, salen las que tienen alguna, con aviso.
+- Fichas más cortas: cotas sin dato en una línea, «Relación sin fuente» por grupo y títulos sin texto japonés (el nombre completo sigue en los datos).
+- Informe con fricciones, argumento comercial y preguntas abiertas en `docs/informes/recorrido-tienda.md`.
+
 ### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
 - Alta, edición, baja lógica y restauración de interfaces; alta, edición y «marcar sin dato» de cotas (de interfaces y plataformas). Una cota se guarda con fuente `https`, confianza y fecha de comprobación no futura, o queda sin dato con su motivo. Formularios que funcionan sin JavaScript (POST + redirección con aviso), errores atados a su campo con resumen enlazado, pantalla propia de confirmación para la baja, 0 KB de JS de cliente.
 - Escritura segura reutilizable: `exigirEscritura`, CSRF y origen, freno de 30 escrituras por minuto y cuenta (falla cerrado), Zod estricto (NFC, límites, campos desconocidos rechazados), concurrencia optimista por `version` y errores sin detalles internos. `CUERPO_MAX` de la Trastienda sube de 8 a 32 KB.
