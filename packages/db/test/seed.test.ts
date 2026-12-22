@@ -52,7 +52,7 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM platform_families')).toBeGreaterThanOrEqual(20);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(84);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM interfaces')).toBeGreaterThanOrEqual(89);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(203);
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(263);
     // Cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida), ocho de la semilla M4 y once de la semilla AK.
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(24);
     expect(await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id = 'sin-marca'")).toBe(5);
@@ -176,13 +176,13 @@ describe('core sembrado', () => {
         'SELECT count(*) AS n FROM parts p WHERE generator_family IS NOT NULL AND NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
     ).toBe(0);
-    // Los 17 accesorios de la semilla de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
+    // Los 123 accesorios de las semillas de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
     expect(
       await count(
         env.CORE,
         'SELECT count(*) AS n FROM parts p WHERE NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
-    ).toBe(63);
+    ).toBe(123);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM assets WHERE publishable = 1 OR r2_key IS NOT NULL')).toBe(
       0,
     );

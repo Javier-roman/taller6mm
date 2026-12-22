@@ -146,41 +146,53 @@ export const NombresPiezasFileSchema = z.object({
  * `catalogo/semilla-m4-tanda1.json` (Fase 2): réplicas y accesorios con ficha citada de fabricante.
  * Una cota con valor trae fuente https, confianza y fecha; sin esas tres cosas el archivo no valida.
  */
-const CotaSemilla = z
-  .object({
-    clave: z.string().min(1),
-    valor: z.number().nonnegative().nullable(),
-    unidad: z.enum(['mm', 'in', 'count']),
-    /**
-     * Cuánto respalda la fuente la cifra (mismo criterio que `DIMENSION_STATUSES`): `verified` = leída tal cual en la ficha
-     * del fabricante del producto; `cited` = fuente pública no oficial, cifra ambigua o sacada de un listado. Explícito en
-     * cada cota (no se deduce); la desconocida lleva `null`.
-     */
-    estado: z.enum(['verified', 'cited']).nullable(),
-    fuente: z.string().url().startsWith('https://').nullable(),
-    fecha_consulta: Fecha.nullable(),
-    confianza: SpanishConfidence.nullable(),
-    nota: z.string().nullable(),
-  })
-  .superRefine((c, ctx) => {
-    const conocida = c.valor !== null;
-    if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
-      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
-    if (conocida && !c.estado)
-      ctx.addIssue({
-        code: 'custom',
-        message: `«${c.clave}»: una cota con valor necesita su estado (verified o cited)`,
-      });
-    if (!conocida && c.estado)
-      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota desconocida no lleva estado` });
-    if (c.estado === 'verified' && c.confianza !== 'alta')
-      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota verificada lleva confianza alta` });
-    if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
-      ctx.addIssue({
-        code: 'custom',
-        message: `«${c.clave}»: una cota desconocida no lleva fuente, fecha ni confianza`,
-      });
-  });
+const CotaSemillaCampos = z.object({
+  clave: z.string().min(1),
+  valor: z.number().nonnegative().nullable(),
+  unidad: z.enum(['mm', 'in', 'count']),
+  fuente: z.string().url().startsWith('https://').nullable(),
+  fecha_consulta: Fecha.nullable(),
+  confianza: SpanishConfidence.nullable(),
+  nota: z.string().nullable(),
+});
+/** Reglas comunes a todas las tandas: respaldo completo si hay valor, ninguno si no lo hay, y `verified` solo con confianza alta. */
+function validarCota(c: z.infer<typeof CotaSemillaCampos> & { estado: string | null }, ctx: z.RefinementCtx) {
+  const conocida = c.valor !== null;
+  if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
+  if (c.estado === 'verified' && c.confianza !== 'alta')
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota verificada lleva confianza alta` });
+  if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
+    ctx.addIssue({
+      code: 'custom',
+      message: `«${c.clave}»: una cota desconocida no lleva fuente, fecha ni confianza`,
+    });
+}
+const CotaSemilla = CotaSemillaCampos.extend({
+  /**
+   * Cuánto respalda la fuente la cifra (mismo criterio que `DIMENSION_STATUSES`): `verified` = leída tal cual en la ficha
+   * del fabricante del producto; `cited` = fuente pública no oficial, cifra ambigua o sacada de un listado. Explícito en
+   * cada cota (no se deduce); la desconocida lleva `null`.
+   */
+  estado: z.enum(['verified', 'cited']).nullable(),
+}).superRefine((c, ctx) => {
+  validarCota(c, ctx);
+  if (c.valor !== null && !c.estado)
+    ctx.addIssue({
+      code: 'custom',
+      message: `«${c.clave}»: una cota con valor necesita su estado (verified o cited)`,
+    });
+  if (c.valor === null && c.estado)
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota desconocida no lleva estado` });
+});
+/** Tanda 2: igual que la anterior, pero la cota sin valor se marca `pending` en vez de `null`. */
+const CotaSemillaT2 = CotaSemillaCampos.extend({ estado: z.enum(['verified', 'cited', 'pending']) }).superRefine(
+  (c, ctx) => {
+    validarCota(c, ctx);
+    if ((c.valor === null) !== (c.estado === 'pending'))
+      ctx.addIssue({ code: 'custom', message: `«${c.clave}»: pending es solo para la cota sin valor` });
+  },
+);
 const FuenteSemilla = z.object({ url: z.string().url().startsWith('https://'), fecha_consulta: Fecha });
 
 /**
@@ -240,7 +252,14 @@ const SemillaTandaBase = z.object({
 
 /** `verified` solo con fuente del dominio oficial de la marca. */
 function exigirDominioOficial(
-  semilla: Pick<z.infer<typeof SemillaTandaBase>, 'replicas' | 'accesorios'>,
+  semilla: Record<
+    'replicas' | 'accesorios',
+    readonly {
+      id: string;
+      marca: string;
+      cotas: readonly { clave: string; estado: string | null; fuente: string | null }[];
+    }[]
+  >,
   ctx: z.RefinementCtx,
 ): void {
   for (const s of [...semilla.replicas, ...semilla.accesorios])
@@ -268,6 +287,49 @@ export const SemillaAkTanda1Schema = SemillaTandaBase.omit({ esquema: true })
   .superRefine(exigirDominioOficial);
 export type SemillaAkTanda1 = z.infer<typeof SemillaAkTanda1Schema>;
 
+/**
+ * `catalogo/semilla-m4-tanda2.json` (B5 del plan del MVP): solo accesorios (las réplicas son las de la tanda 1), cada
+ * cota con su `estado`, y las interfaces que la tanda propone porque no existían en el catálogo (se siembran como
+ * `proposed`, con su fuente y confianza, nunca como verificadas).
+ */
+export const SemillaM4Tanda2Schema = z
+  .object({
+    esquema: z.literal('semilla-m4-tanda2/v1'),
+    titulo: z.string(),
+    nota: z.string(),
+    generado: Fecha,
+    fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
+    marcas: z.array(z.string()),
+    interfaces_propuestas: z.array(
+      z.object({
+        id: z.string(),
+        nombre: z.string(),
+        tipo: z.string(),
+        descripcion: z.string(),
+        fuente: FuenteSemilla,
+        confianza: SpanishConfidence,
+        notas: z.string(),
+      }),
+    ),
+    accesorios: z.array(
+      z.object({
+        id: z.string(),
+        nombre: z.string(),
+        familia: z.string(),
+        marca: z.string(),
+        modelo: z.string(),
+        tipo: z.enum(['accessory', 'consumable', 'part']),
+        requiere: z.array(z.string()),
+        ofrece: z.array(z.string()),
+        fuente: FuenteSemilla,
+        notas: z.string(),
+        cotas: z.array(CotaSemillaT2),
+      }),
+    ),
+  })
+  .superRefine((s, ctx) => exigirDominioOficial({ replicas: [], accesorios: s.accesorios }, ctx));
+export type SemillaM4Tanda2 = z.infer<typeof SemillaM4Tanda2Schema>;
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -289,4 +351,6 @@ export interface RawCatalog {
   semillaM4Tanda1: unknown;
   /** `catalogo/semilla-ak-tanda1.json`: réplicas y accesorios AK con ficha oficial citada (B5). Opcional. */
   semillaAkTanda1?: unknown;
+  /** `catalogo/semilla-m4-tanda2.json`: accesorios de la tanda 2 (B5). Opcional: los tests antiguos no la traen. */
+  semillaM4Tanda2?: unknown;
 }

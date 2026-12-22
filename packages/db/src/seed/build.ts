@@ -30,6 +30,7 @@ import {
   type RawCatalog,
   SemillaAkTanda1Schema,
   SemillaM4Tanda1Schema,
+  SemillaM4Tanda2Schema,
 } from './sources.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
@@ -161,7 +162,10 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
   });
 
 /** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
-type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number];
+type CotaSemilla = Omit<z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number], 'estado'> & {
+  /** `verified` solo si la fuente es el dominio oficial de la marca; cualquier otro caso con valor entra como citada. */
+  estado?: 'verified' | 'cited' | 'pending' | null;
+};
 export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
   const unit = c.unidad === 'count' ? 'count' : 'mm';
   if (c.valor === null) return { ...pending(subjectType, subjectId, c.clave, c.nota), unit } as const;
@@ -174,7 +178,7 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
     min: null,
     max: null,
     unit,
-    status: c.estado ?? 'cited',
+    status: c.estado === 'verified' ? 'verified' : 'cited',
     sources: [c.fuente ?? ''],
     confidence: confidence(c.confianza),
     checkedOn: c.fecha_consulta as IsoDate,
@@ -203,24 +207,29 @@ const DEMO_CLEANUP = [
   'DELETE FROM `brands` WHERE `is_demo` = 1',
 ];
 
-/** Semilla M4 + semilla AK (si existe) como una sola: réplicas y accesorios concatenados y marcas sin repetir. */
-function parseSemilla(raw: RawCatalog) {
+/**
+ * Todas las tandas de fichas citadas como una sola: réplicas y accesorios concatenados y marcas sin repetir. Solo la M4
+ * tanda 1 es obligatoria; las demás son opcionales para que un catálogo antiguo siga sembrándose.
+ */
+function parseSemillas(raw: RawCatalog) {
   const m4 = SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1);
   const ak = raw.semillaAkTanda1 === undefined ? null : SemillaAkTanda1Schema.parse(raw.semillaAkTanda1);
+  const m4t2 = raw.semillaM4Tanda2 === undefined ? null : SemillaM4Tanda2Schema.parse(raw.semillaM4Tanda2);
   return {
     semilla: {
       ...m4,
-      marcas: [...new Set([...m4.marcas, ...(ak?.marcas ?? [])])],
+      marcas: [...new Set([...m4.marcas, ...(ak?.marcas ?? []), ...(m4t2?.marcas ?? [])])],
       replicas: [...m4.replicas, ...(ak?.replicas ?? [])],
-      accesorios: [...m4.accesorios, ...(ak?.accesorios ?? [])],
+      accesorios: [...m4.accesorios, ...(ak?.accesorios ?? []), ...(m4t2?.accesorios ?? [])],
     },
     interfacesNuevas: ak?.interfaces_nuevas ?? [],
+    interfacesPropuestas: m4t2?.interfaces_propuestas ?? [],
     familiasNuevas: ak?.familias_nuevas ?? [],
   };
 }
 
 function parseAll(raw: RawCatalog) {
-  const { semilla, interfacesNuevas, familiasNuevas } = parseSemilla(raw);
+  const { semilla, interfacesNuevas, interfacesPropuestas, familiasNuevas } = parseSemillas(raw);
   return {
     interfaces: [...InterfacesFileSchema.parse(raw.interfaces).interfaces, ...interfacesNuevas],
     plataformas: PlataformasFileSchema.parse(raw.plataformas),
@@ -229,6 +238,7 @@ function parseAll(raw: RawCatalog) {
     nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
     replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
     semilla,
+    interfacesPropuestas,
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -327,6 +337,22 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
             isDemo: true,
           });
         }
+  // Interfaces que propone la tanda 2 (sin norma en el catálogo): `pending`, con su fuente y su confianza.
+  for (const n of src.interfacesPropuestas)
+    if (!interfaceRows.has(n.id))
+      interfaceRows.set(n.id, {
+        id: n.id,
+        name: n.nombre,
+        kind: n.tipo,
+        description: n.descripcion,
+        // `pending`, no `proposed`: tiene fuente y confianza, pero ninguna norma primaria que la verifique.
+        status: 'pending',
+        sourceUrl: n.fuente.url,
+        sourceCheckedOn: n.fuente.fecha_consulta,
+        confidence: confidence(n.confianza),
+        notes: n.notas,
+        isDemo: true,
+      });
   report.proposedInterfaces = [...new Set(report.proposedInterfaces)].sort();
   add(core.interfaces, [...interfaceRows.values()]);
 
