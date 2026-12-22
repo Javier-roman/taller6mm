@@ -92,8 +92,7 @@ export const TEMAS: Readonly<Record<'oscuro' | 'claro', Tema>> = {
       ],
       madera: [
         [0, C.laton],
-        [0.4, C['verde-ranger']],
-        [1, C['tinta-papel']],
+        [1, C['sobre-laton']],
       ],
     },
   },

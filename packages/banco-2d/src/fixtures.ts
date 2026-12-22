@@ -156,13 +156,13 @@ const OPTICA =
   `<path d="M60,12 L60,48 M90,12 L90,48" stroke="${C['negro-pavonado']}" stroke-opacity="0.6" stroke-width="2"/></svg>`;
 
 const CARGADOR_AR =
-  `<svg viewBox="0 0 78 154"><defs>${grad('m', C.hueso, C.niebla, C['trazo-fuerte'])}</defs>` +
+  `<svg viewBox="0 0 78 154"><defs>${grad('m', C.acero, C.grafito, C.carbon)}</defs>` +
   `<path d="M2,2 L48,2 L74,136 Q76,152 62,152 L36,152 Q21,152 19,138 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.5" stroke-linejoin="round"/>` +
   `<path d="M10,40 L56,40 M13,70 L62,70 M16,100 L67,100 M19,128 L72,128" stroke="${C['negro-pavonado']}" stroke-opacity="0.5" stroke-width="2" fill="none"/>` +
   `<path d="M5,6 L22,138" stroke="${C.hueso}" stroke-opacity="0.6" stroke-width="2" fill="none"/></svg>`;
 
 const CARGADOR_AK =
-  `<svg viewBox="0 0 144 150"><defs>${grad('m', C.niebla, C['trazo-fuerte'], C.acero)}</defs>` +
+  `<svg viewBox="0 0 144 150"><defs>${grad('m', C.acero, C.grafito, C.carbon)}</defs>` +
   `<path d="M2,2 L70,2 Q80,64 132,110 Q144,124 132,136 L92,150 Q28,118 2,2 Z" fill="url(#m)" stroke="${C['negro-pavonado']}" stroke-width="1.5" stroke-linejoin="round"/>` +
   `<path d="M22,40 L74,40 M40,80 L100,92 M72,114 L120,128" stroke="${C['negro-pavonado']}" stroke-opacity="0.5" stroke-width="2.2" fill="none"/>` +
   `<path d="M8,8 Q26,90 80,138" stroke="${C.hueso}" stroke-opacity="0.4" stroke-width="2" fill="none"/></svg>`;
