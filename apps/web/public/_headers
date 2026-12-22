@@ -10,3 +10,10 @@
   Cross-Origin-Resource-Policy: same-origin
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
+
+# Cargador del socio (ADR-0015): lo carga OTRO origen con <script src>. Cloudflare SUMA las cabeceras de las reglas que
+# coinciden: se retira primero la de /* (`!`) y se fija la de este script. Generado desde LOADER_HEADERS; un test lo comprueba.
+/embed/loader.js
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

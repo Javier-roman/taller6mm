@@ -12,7 +12,15 @@ import { createServer, type IncomingMessage, type OutgoingHttpHeaders, type Serv
 import { Readable } from 'node:stream';
 import { entorno } from '../entorno/node';
 import { proxiesDeConfianza, resolverCliente, sanearCabeceras } from '../lib/ip-cliente';
-import { baseHeaders, mergeCsp, staticHeaders } from '../lib/security-headers';
+import {
+  baseHeaders,
+  EMBED_ANCESTORS_HEADER,
+  LOADER_HEADERS,
+  LOADER_PATH,
+  mergeCsp,
+  parseEmbedAncestors,
+  staticHeaders,
+} from '../lib/security-headers';
 import { conCabeceras, respuestaInterna, servirObjetosPublicos } from '../lib/servidor-comun';
 
 type Manejador = (req: IncomingMessage, res: ServerResponse) => void | Promise<void>;
@@ -69,11 +77,16 @@ function conSeguridad(res: ServerResponse, ambiente: string): void {
       return v === undefined || v === null ? null : Array.isArray(v) ? v.join(', ') : String(v);
     };
     const estatico = res.getHeader('last-modified') !== undefined;
+    // Lista de orígenes de un socio que la página de embebido deja en una cabecera interna (se valida y se retira).
+    const ancestros = parseEmbedAncestors(leer(EMBED_ANCESTORS_HEADER));
+    res.removeHeader(EMBED_ANCESTORS_HEADER);
+    if (pasadas) delete pasadas[EMBED_ANCESTORS_HEADER];
+    const esCargador = estatico && (res.req?.url ?? '').split('?')[0] === LOADER_PATH;
     const cabeceras = estatico
-      ? staticHeaders(ambiente)
+      ? { ...staticHeaders(ambiente), ...(esCargador ? LOADER_HEADERS : {}) }
       : {
-          ...baseHeaders(ambiente),
-          'content-security-policy': mergeCsp(leer('content-security-policy'), leer('content-type')),
+          ...baseHeaders(ambiente, ancestros !== null),
+          'content-security-policy': mergeCsp(leer('content-security-policy'), leer('content-type'), ancestros),
         };
     for (const [nombre, valor] of Object.entries(cabeceras)) {
       res.setHeader(nombre, valor);

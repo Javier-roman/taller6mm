@@ -1,0 +1,9 @@
+{
+  "extends": "@taller6mm/config/tsconfig.base.json",
+  "compilerOptions": {
+    // DOM solo por los estándares web (atob/btoa, TextEncoder, crypto); el núcleo no toca `window` ni `document`.
+    "lib": ["ES2024", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

@@ -61,6 +61,7 @@ type BuildNode = {
 };
 ```
 - Validado con Zod; migraciones de esquema versionadas mediante `schemaVersion`.
+- **Estado, deshacer, URL y reconciliación con el catálogo (B3)**: [banco/estado-y-url.md](banco/estado-y-url.md). **Embebido (B4)**: [banco/embebido.md](banco/embebido.md).
 - Historial deshacer/rehacer (Ctrl+Z / Ctrl+Shift+Z).
 - Persistencia:
   - sin cuenta, en IndexedDB, y se sincroniza al iniciar sesión;

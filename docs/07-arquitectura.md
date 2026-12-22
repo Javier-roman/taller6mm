@@ -39,6 +39,7 @@ La decisión base está en `docs/adr/0001-stack.md` (Astro 7 + islas React en Cl
 | `apps/crawler` | Descubrir, descargar, extraer, normalizar, clasificar, emparejar y enviar lotes | Node 26, Crawlee, transformers.js |
 | `apps/pipeline` | Assets T0–T3 y validación de fidelidad | Python 3.12 (uv), Blender, gltf-transform |
 | `packages/compat` | Motor de compatibilidad | TS puro |
+| `packages/banco` | Estado del Banco (reductor, deshacer, URL compartible, puente del iframe); ver [banco/estado-y-url.md](banco/estado-y-url.md) y [banco/embebido.md](banco/embebido.md) | TS puro + nanostores |
 | `packages/market` | Normalización, emparejado, precio puesto en casa, optimizador | TS puro + HiGHS (WASM) |
 | `packages/db` | Esquemas, migraciones, seeds y repositorios | Drizzle + D1 |
 | `packages/domain` | Tipos y contratos compartidos | Zod 4 |
