@@ -113,9 +113,9 @@ describe('buscar', () => {
     const todo = await buscar(bases(), params('tipo=part'), 'local');
     expect(todo.total).toBe(222); // 227 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
-    expect(todo.paginas).toBe(11);
-    const p7 = await buscar(bases(), params('tipo=part&pagina=11'), 'local');
-    expect(p7.resultados).toHaveLength(12);
+    expect(todo.paginas).toBe(12);
+    const p7 = await buscar(bases(), params('tipo=part&pagina=12'), 'local');
+    expect(p7.resultados).toHaveLength(2);
     const fuera = await buscar(bases(), params('tipo=part&pagina=25'), 'local');
     expect(fuera.resultados).toEqual([]);
   });
@@ -130,7 +130,7 @@ describe('buscar', () => {
     // Las piezas no declaran plataforma: solo salen las de familias que sirven a cualquier plataforma (ópticas y linternas
     // de las semillas de fichas citadas, tandas 1 y 2: miras, magnificadores, linternas, apoyos, bípodes y monturas), no las
     // específicas de AR.
-    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(53);
+    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(58);
     expect((await buscar(bases(), params('marca=no-existe'), 'local')).total).toBe(0);
   });
 
