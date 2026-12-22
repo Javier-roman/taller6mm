@@ -110,3 +110,32 @@ describe('almacén reactivo', () => {
     );
   });
 });
+
+describe('transact', () => {
+  test('cambiar una pieza por otra es UN paso de deshacer', () => {
+    const { store } = setup();
+    addTo(store, 'root', 'handguard', 'guardamanos-ejemplo');
+    const antes = store.$build.get();
+    const id = antes?.nodes[0]?.id ?? '';
+    const r = store.transact([
+      { type: 'remove-part', nodeId: id },
+      { type: 'add-part', nodeId: store.newId(), parentId: 'root', slotKey: 'handguard', partSlug: 'optica-ejemplo' },
+    ]);
+    expect(r.ok).toBe(true);
+    expect(store.$build.get()?.nodes.map((n) => n.partSlug)).toEqual(['optica-ejemplo']);
+    store.undo();
+    expect(store.$build.get()).toEqual(antes);
+  });
+
+  test('todo o nada: si una acción falla, ni cambia el build ni se apunta paso', () => {
+    const { store } = setup();
+    addTo(store, 'root', 'handguard', 'guardamanos-ejemplo');
+    const antes = store.$build.get();
+    const r = store.transact([
+      { type: 'remove-part', nodeId: antes?.nodes[0]?.id ?? '' },
+      { type: 'add-part', nodeId: store.newId(), parentId: 'root', slotKey: 'optic', partSlug: 'inventada' },
+    ]);
+    expect(r).toEqual({ ok: false, error: 'pieza-desconocida' });
+    expect(store.$build.get()).toBe(antes);
+  });
+});

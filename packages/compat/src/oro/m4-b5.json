@@ -1,0 +1,73 @@
+{
+  "id": "m4-b5",
+  "casos": "M4-B5",
+  "titulo": "Silenciador táctico sobre la MWS sin adaptador conocido",
+  "spec": {
+    "parts": [
+      {
+        "slug": "tokyo-marui-tactical-silencer-black",
+        "name": "Tokyo Marui Tactical Silencer (negro)"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca"
+      },
+      {
+        "slug": "rosca-m16-cw",
+        "name": "Rosca de boca 16 mm a derechas (CW)",
+        "kind": "rosca"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ar15",
+        "key": "muzzle",
+        "accepts": "rosca-m14x1-ccw",
+        "url": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+        "conf": "high",
+        "card": "many",
+        "replica": "tokyo-marui-m4a1-mws"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "tokyo-marui-tactical-silencer-black",
+        "cls": "muzzle",
+        "requires": "rosca-m16-cw",
+        "url": "https://www.tokyo-marui.co.jp/products/option/2/422",
+        "conf": "high"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "tokyo-marui-tactical-silencer-black"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "No se encontró ningún adaptador de 14 mm inversa a 16 mm CW en fichas oficiales (buscados_sin_resultado). Sin fuente de ninguna de las dos roscas y sin adaptador, el motor no afirma ni descarta.",
+  "nota": "No incluye la excepción de m4-b3: es el mismo montaje visto solo con ranuras y montajes (sin el aviso explícito de la ficha), que debe quedar en desconocido."
+}

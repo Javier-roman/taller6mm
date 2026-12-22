@@ -1,0 +1,51 @@
+---
+// Entorno del Banco: el tapete en penumbra donde la réplica, las piezas y los textos son un mismo sitio. El servidor manda la
+// escena vacía (el fondo es el primer contenido visible) y `entorno.ts` pone la réplica, las ranuras y las piezas.
+import './entorno.css';
+import { urlFondo } from './laminas';
+
+interface Props {
+  titulo: string;
+  /** El título es el h1 de la página, también incrustado (el iframe es su propio documento). */
+  demo?: boolean;
+}
+const { titulo, demo = false } = Astro.props;
+---
+
+<section class="bt" data-banco data-estado="cargando" data-luz="foco" data-vista="2d" aria-label="Banco de montaje">
+  <div class="bt-lamina">
+    <div class="bt-escena" aria-hidden="true">
+      <div class="bt-luz">
+        <img class="bt-fondo" src={urlFondo('penumbra')} alt="" fetchpriority="high" />
+        <div class="bt-capas" data-capas="penumbra"></div>
+      </div>
+      <div class="bt-luz bt-luz-plena">
+        <img class="bt-fondo" src={urlFondo('plena')} alt="" fetchpriority="low" />
+        <div class="bt-capas" data-capas="plena"></div>
+      </div>
+    </div>
+    <div class="bt-3d" data-3d hidden></div>
+    <svg class="bt-guias" data-guias aria-hidden="true" focusable="false"></svg>
+
+    <header class="bt-cabecera">
+      <h1 data-titulo>{titulo}</h1>
+      <p data-nivel></p>
+      <p class="bt-ejemplo" data-ejemplo hidden={!demo}>Datos de ejemplo: réplica y piezas ficticias</p>
+    </header>
+
+    <div class="bt-mensaje" data-mensaje>
+      <p class="bt-mensaje-titulo" data-mensaje-titulo>Encendiendo el flexo…</p>
+      <p data-mensaje-texto>Cargando el catálogo de piezas.</p>
+      <div data-mensaje-acciones></div>
+      <noscript><p>El banco necesita JavaScript para montar piezas.</p></noscript>
+    </div>
+
+    <ul class="bt-ranuras" data-ranuras aria-label="Ranuras de la réplica"></ul>
+    <section class="bt-bandeja" data-bandeja aria-labelledby="bt-bandeja-titulo" hidden></section>
+  </div>
+
+  <div class="bt-lista" data-lista hidden></div>
+
+  <div class="bt-margen" data-margen role="toolbar" aria-label="Banco" hidden></div>
+  <p class="bt-vivo" data-vivo role="status" aria-live="polite"></p>
+</section>

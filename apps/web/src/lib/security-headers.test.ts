@@ -154,6 +154,8 @@ describe('embebido del Banco (ADR-0015)', () => {
     expect(bloque['! cross-origin-resource-policy']).toBe('');
     const { '! cross-origin-resource-policy': _quitada, ...fijadas } = bloque;
     expect(fijadas).toEqual(LOADER_HEADERS);
+    // Sin CORS, un `<script integrity>` (SRI) de otro origen no carga: el navegador no deja comprobar la huella.
+    expect(bloque['access-control-allow-origin']).toBe('*');
     // El `/*` sigue siendo único.
     expect(file.split(/\r?\n/).filter((l) => l.trim() === '/*')).toHaveLength(1);
   });

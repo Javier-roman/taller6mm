@@ -1,0 +1,53 @@
+{
+  "id": "m4-b3",
+  "casos": "M4-B3",
+  "titulo": "Silenciador táctico de Tokyo Marui sobre la MWS: la ficha lo descarta",
+  "spec": {
+    "parts": [
+      {
+        "slug": "tokyo-marui-tactical-silencer-black",
+        "name": "Tokyo Marui Tactical Silencer (negro)"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "tokyo-marui-tactical-silencer-black",
+        "target": "replica",
+        "slug": "tokyo-marui-m4a1-mws",
+        "verdict": "incompatible",
+        "reason": "La ficha pide boca de 16 mm a derechas y dice que no se puede montar en 14 mm inversa.",
+        "url": "https://www.tokyo-marui.co.jp/products/option/2/422",
+        "conf": "high",
+        "slotKey": null
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "tokyo-marui-tactical-silencer-black"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "incompatible",
+      "confidence": "high",
+      "sourceIncludes": "https://www.tokyo-marui.co.jp/products/option/2/422"
+    }
+  ],
+  "evidencia": "La ficha del silenciador pide boca de 16 mm a derechas y avisa de que NO entra en 14 mm inversa (option/2/422); la MWS es 14 mm inversa (H4)."
+}

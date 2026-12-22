@@ -1,5 +1,6 @@
 // Estabilidad entre versiones del catálogo (plan B3, criterio 4 de «configurador perfecto»). Un build guardado o compartido
-// lleva el `catalogEpoch` con el que se hizo. Si el catálogo actual es otro:
+// lleva el `catalogEpoch` con el que se hizo. Se comprueba SIEMPRE, también con el mismo epoch: la huella es pública y cualquiera
+// puede escribir un enlace (o un `set-build`) que la lleve junto a piezas inventadas.
 //   - se CONSERVA todo lo que sigue existiendo (las piezas se referencian por slug estable, ADR-0012);
 //   - lo que ya no existe se quita Y SE AVISA («pieza retirada»), junto con lo que colgaba de ello: nunca se sustituye por
 //     otra pieza parecida ni se inventa nada;
@@ -28,7 +29,6 @@ export function reconcileWithCatalog(build: BuildTree, snapshot: CatalogSnapshot
     build.root.platformSlug !== snapshot.platform.slug ||
     !snapshot.replicas.some((r) => r.slug === build.root.replicaSlug);
   if (rootRetired) return { build, epochChanged, retired: [], rootRetired: true };
-  if (!epochChanged) return { build, epochChanged: false, retired: [], rootRetired: false };
 
   const parts = new Set(snapshot.parts.map((p) => p.slug));
   const retired: RetiredNode[] = [];
@@ -44,9 +44,11 @@ export function reconcileWithCatalog(build: BuildTree, snapshot: CatalogSnapshot
       keptIds.add(n.id);
     }
   }
+  // Nada que cambiar: el mismo objeto, para no apuntar un paso de historial.
+  if (!epochChanged && retired.length === 0) return { build, epochChanged, retired, rootRetired: false };
   return {
     build: { ...build, catalogEpoch: snapshot.catalogEpoch, nodes: kept },
-    epochChanged: true,
+    epochChanged,
     retired,
     rootRetired: false,
   };

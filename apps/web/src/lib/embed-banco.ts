@@ -69,6 +69,8 @@ export interface ConfigEmbebido {
   origenes: string[];
   plataforma: string | null;
   idioma: Locale;
+  /** Tienda de demostración: puede enseñar el catálogo de ejemplo (en producción estos socios no se cargan). */
+  ejemplo: boolean;
 }
 
 export function configEmbebido(socio: Socio, plataforma: string | null, idioma: Locale): ConfigEmbebido {
@@ -78,6 +80,7 @@ export function configEmbebido(socio: Socio, plataforma: string | null, idioma: 
     origenes: socio.origenes,
     plataforma,
     idioma,
+    ejemplo: socio.demo,
   };
 }
 

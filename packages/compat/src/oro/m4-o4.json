@@ -1,0 +1,86 @@
+{
+  "id": "m4-o4",
+  "casos": "M4-O4",
+  "titulo": "Holosun HS507COMP sobre la MWS con la montura 507C PIC",
+  "spec": {
+    "parts": [
+      {
+        "slug": "holosun-hs507comp",
+        "name": "Holosun HS507COMP"
+      },
+      {
+        "slug": "holosun-507c-pic-mount",
+        "name": "Holosun 507C Picatinny Mount"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "picatinny-mil-std-1913",
+        "name": "Picatinny (MIL-STD-1913)",
+        "kind": "raíl"
+      },
+      {
+        "slug": "huella-rmr",
+        "name": "Huella RMR",
+        "kind": "huella"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ar15",
+        "key": "rail.top",
+        "accepts": "picatinny-mil-std-1913",
+        "url": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+        "conf": "high",
+        "card": "many",
+        "replica": "tokyo-marui-m4a1-mws"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "holosun-hs507comp",
+        "cls": "rail",
+        "requires": "huella-rmr",
+        "url": "https://www.holosun.com/products/hs507comp-rd",
+        "conf": "medium"
+      }
+    ],
+    "adapters": [
+      {
+        "part": "holosun-507c-pic-mount",
+        "from": "picatinny-mil-std-1913",
+        "to": "huella-rmr",
+        "url": "https://www.holosun.com/products/507c-pic-mount",
+        "conf": "high"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "rail.top",
+      "part": "holosun-hs507comp"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible_con_adaptador",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.holosun.com/products/507c-pic-mount"
+    }
+  ],
+  "evidencia": "Igual que m4-o3; la ficha de la montura cita la 507COMP."
+}

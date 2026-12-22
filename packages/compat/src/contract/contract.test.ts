@@ -340,6 +340,13 @@ describe('EmbedMessageSchema (postMessage v1)', () => {
     { ...tag, type: 'set-theme', theme: { accent: '#0b5cad' } },
   ];
 
+  test('`sin_piezas` es un estado del montaje, nunca el veredicto de una pieza', () => {
+    const base = { ...tag, type: 'build-changed', build: validBuild };
+    expect(parseOutgoingEmbedMessage({ ...base, verdict: 'sin_piezas', nodeVerdicts: [] }).ok).toBe(true);
+    const nodeVerdicts = [{ nodeId: '01TEST00000000000000000001', verdict: 'sin_piezas' }];
+    expect(parseOutgoingEmbedMessage({ ...base, verdict: 'compatible', nodeVerdicts }).ok).toBe(false);
+  });
+
   test('acepta los 5 mensajes salientes y los 3 entrantes', () => {
     for (const m of salientes) expect(issuesOf(parseOutgoingEmbedMessage(m)), m.type).toBe('');
     for (const m of entrantes) expect(issuesOf(parseIncomingEmbedMessage(m)), m.type).toBe('');
@@ -369,7 +376,14 @@ describe('EmbedMessageSchema (postMessage v1)', () => {
   });
 
   test('go-to-shop y add-to-cart exigen URL https sin credenciales', () => {
-    for (const url of ['http://t.example/a', 'javascript:alert(1)', 'https://u:p@t.example/a'])
+    for (const url of [
+      'http://t.example/a',
+      'javascript:alert(1)',
+      'https://u:p@t.example/a',
+      'https:t.example/a', // `URL` lo arregla solo; el cargador del socio exige `https://` y lo tiraría sin avisar
+      'https:\\\\t.example/a',
+      'https://t.example\\@otro.example/a',
+    ])
       expect(parseOutgoingEmbedMessage({ ...salientes[2], url }).ok, url).toBe(false);
   });
 

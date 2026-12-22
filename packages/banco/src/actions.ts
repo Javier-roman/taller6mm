@@ -9,13 +9,13 @@ import {
   SlugSchema,
   UlidSchema,
 } from '@taller6mm/compat';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 /** El estado del Banco ES el árbol del contrato (`schemaVersion`, `catalogEpoch`, `root`, `nodes`). */
 export type BuildState = BuildTree;
 
 const Parent = z.union([z.literal('root'), UlidSchema]);
-const Rail = z.int().min(0).max(999);
+const Rail = z.int().check(z.minimum(0), z.maximum(999));
 
 export const BuildActionSchema = z.discriminatedUnion('type', [
   z.strictObject({
@@ -24,7 +24,7 @@ export const BuildActionSchema = z.discriminatedUnion('type', [
     parentId: Parent,
     slotKey: SlotKeySchema,
     partSlug: SlugSchema,
-    railSlotIndex: Rail.optional(),
+    railSlotIndex: z.optional(Rail),
   }),
   /** Quita la pieza y todo lo que cuelga de ella. */
   z.strictObject({ type: z.literal('remove-part'), nodeId: UlidSchema }),
@@ -32,9 +32,9 @@ export const BuildActionSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('move-part'),
     nodeId: UlidSchema,
-    parentId: Parent.optional(),
-    slotKey: SlotKeySchema.optional(),
-    railSlotIndex: Rail.nullable().optional(),
+    parentId: z.optional(Parent),
+    slotKey: z.optional(SlotKeySchema),
+    railSlotIndex: z.optional(z.nullable(Rail)),
   }),
   /** Otra plataforma vacía el árbol (sus piezas no tienen por qué encajar); otra réplica de la misma lo conserva. */
   z.strictObject({
@@ -53,8 +53,7 @@ export const BuildActionSchema = z.discriminatedUnion('type', [
     targetNodeId: UlidSchema,
     adapters: z
       .array(z.strictObject({ nodeId: UlidSchema, partSlug: SlugSchema, slotKey: SlotKeySchema }))
-      .min(1)
-      .max(2),
+      .check(z.minLength(1), z.maxLength(2)),
     targetSlotKey: SlotKeySchema,
   }),
 ]);
@@ -208,6 +207,17 @@ export function applyAction(state: BuildState, input: unknown, options: ReduceOp
       return ordered ? done({ ...state, nodes: ordered }) : fail('ciclo');
     }
   }
+}
+
+/** Aplica una lista de acciones en orden, todo o nada: si una falla, devuelve su error y el estado de partida no cambia. */
+export function applyActions(state: BuildState, inputs: readonly unknown[], options: ReduceOptions = {}): ReduceResult {
+  let actual = state;
+  for (const input of inputs) {
+    const r = applyAction(actual, input, options);
+    if (!r.ok) return r;
+    actual = r.state;
+  }
+  return done(actual);
 }
 
 /** Build vacío de una réplica (primer estado de una sesión). */

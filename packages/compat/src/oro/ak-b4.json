@@ -1,0 +1,53 @@
+{
+  "id": "ak-b4",
+  "casos": "AK-B4",
+  "titulo": "ZDTK-4 sobre LCT LCK-12: excluida por la ficha",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-zdtk-4-silencer",
+        "name": "LCT ZDTK-4 silenciador"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "lct-zdtk-4-silencer",
+        "target": "replica",
+        "slug": "lct-lck-12-aeg",
+        "verdict": "incompatible",
+        "reason": "La ficha del silenciador excluye de forma explícita la LCK-12.",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=373&cid=70&cid2=96",
+        "conf": "medium",
+        "slotKey": null
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lck-12-aeg",
+        "name": "LCT LCK-12"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lck-12-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-zdtk-4-silencer"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "incompatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=373&cid=70&cid2=96"
+    }
+  ],
+  "evidencia": "La ficha de ZDTK-4 excluye de forma explícita LCK-12, ZK-12, ZK-12U, LCK-15 y LCK-19 (pid 373)."
+}

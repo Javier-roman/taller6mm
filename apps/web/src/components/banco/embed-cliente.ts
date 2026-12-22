@@ -1,8 +1,7 @@
-// Isla de /embed/banco (andamio de B4): conecta el estado del Banco con el DOM y con la página del socio. Pinta SOLO con
-// `textContent` y atributos fijos (nunca HTML con datos externos) y no guarda nada en el navegador: el build vive en la URL
-// del iframe (`#b=…`) y en la memoria. La interfaz visual definitiva sustituirá este archivo, no el estado ni el puente.
-import { buildToFragment, createEmbedBridge, readFragment, themeToCssVars, unknownEvaluator } from '@taller6mm/banco';
-import { createBancoStore } from '@taller6mm/banco/store';
+// Isla de /embed/banco: el entorno del Banco dentro de la página de un socio. Aquí solo está lo propio del embebido: revalidar la
+// configuración, el tema de la tienda, el puente `postMessage` y la carga del catálogo. Pinta SOLO con `textContent` y no guarda
+// nada en el navegador: el montaje vive en la URL del iframe (`#b=…`).
+import { createEmbedBridge, type EmbedBridge, themeToCssVars } from '@taller6mm/banco';
 import {
   type CatalogSnapshot,
   type PartnerConfig,
@@ -11,32 +10,12 @@ import {
   SlugSchema,
 } from '@taller6mm/compat';
 import type { ConfigEmbebido } from '../../lib/embed-banco';
-
-// Sin `extends HTMLElement`: los tipos de Workers de la web redefinen `Element` y chocan con el DOM en el genérico.
-const $ = <T = HTMLElement>(id: string): T => {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`falta #${id}`);
-  return el as unknown as T;
-};
-
-const VEREDICTO: Record<string, string> = {
-  compatible: 'Compatible',
-  compatible_con_adaptador: 'Compatible con adaptador',
-  requiere_modificacion: 'Requiere modificación',
-  incompatible: 'Incompatible',
-  desconocido: 'No lo sé',
-};
-const CONFIANZA: Record<string, string> = { high: 'alta', medium: 'media', low: 'baja' };
-const ERRORES_URL: Record<string, string> = {
-  'demasiado-grande': 'El enlace del montaje es demasiado largo y se ha ignorado.',
-  formato: 'El enlace del montaje no es válido y se ha ignorado.',
-  'version-no-soportada': 'El enlace se creó con otra versión del Banco y no se puede abrir.',
-  contrato: 'El enlace del montaje no cumple el formato y se ha ignorado.',
-};
+import { alinear, arrancar, raizBanco } from './entorno/arranque';
+import { aplicarTema } from './entorno/tema';
 
 function leerConfig(): ConfigEmbebido | null {
   try {
-    const raw: unknown = JSON.parse($('banco-config').textContent ?? '');
+    const raw: unknown = JSON.parse(document.getElementById('banco-config')?.textContent ?? '');
     const c = raw as ConfigEmbebido;
     // Se revalida con el contrato: la isla no se fía ni de lo que le dejó su propio servidor.
     const socio = parsePartnerConfig({
@@ -51,197 +30,99 @@ function leerConfig(): ConfigEmbebido | null {
   }
 }
 
-async function main(): Promise<void> {
-  const estado = $('banco-estado');
-  const config = leerConfig();
-  if (!config) {
-    estado.textContent = 'No se pudo leer la configuración del configurador.';
-    return;
-  }
-  const socio = config.socio as Pick<PartnerConfig, 'skus' | 'theme'>;
-  const store = createBancoStore({ evaluator: unknownEvaluator });
+async function cargarCatalogo(plataforma: string, ejemplo: boolean): Promise<CatalogSnapshot> {
+  // Tienda de demostración (nunca en producción: `cargarSocios` la descarta): catálogo de ejemplo, marcado como tal.
+  if (ejemplo) return (await import('./entorno/demo')).catalogoDemo();
+  const r = await fetch(`/api/v1/banco/catalogo?plataforma=${encodeURIComponent(plataforma)}`, { credentials: 'omit' });
+  if (!r.ok) throw new Error('http');
+  const parsed = parseCatalogSnapshot(await r.json());
+  if (!parsed.ok) throw new Error('contrato');
+  return parsed.value;
+}
 
-  const aplicarTema = (t: PartnerConfig['theme']) => {
+async function main(): Promise<void> {
+  const raiz = raizBanco();
+  const config = leerConfig();
+  const socio = config?.socio as Pick<PartnerConfig, 'skus' | 'theme' | 'texts'> | undefined;
+
+  let puente: EmbedBridge | null = null;
+  const { store, entorno, avisos } = arrancar(raiz, {
+    ...(socio && {
+      tienda: {
+        etiqueta: socio.texts.shopLabel ?? 'Ir a la tienda',
+        tiene: (slug: string) => Object.hasOwn(socio.skus, slug),
+        pide: (slug: string) => void puente?.requestShop('go-to-shop', slug),
+      },
+    }),
+    alCambiar: (build, informe) => {
+      if (informe) puente?.notifyBuildChanged(build, informe);
+    },
+  });
+  if (!config || !socio)
+    return entorno.error('El configurador no está bien instalado', 'La configuración de la tienda no es válida.');
+
+  const { ejemplo } = config;
+  const tema = (t: PartnerConfig['theme']) => {
     for (const [k, v] of Object.entries(themeToCssVars(t))) document.documentElement.style.setProperty(k, v);
+    aplicarTema(raiz, t);
   };
-  aplicarTema(socio.theme);
+  tema(socio.theme);
 
   // Puente con la página del socio: solo responde a `hello` de un origen permitido (ver packages/banco/src/bridge.ts).
+  const permitida = (slug: string) => config.socio.platforms.length === 0 || config.socio.platforms.includes(slug);
   const bridge = createEmbedBridge({
     allowedOrigins: config.origenes,
     skus: socio.skus,
+    baseTheme: socio.theme,
     post: (m, to) => window.parent.postMessage(m, to),
     onSetBuild: (b) => {
-      if (config.socio.platforms.length > 0 && !config.socio.platforms.includes(b.root.platformSlug)) return;
+      if (!permitida(b.root.platformSlug)) return;
       store.load(b);
-      store.reconcile({ undoable: false });
+      // Puede llegar antes que el catálogo o ser de otra plataforma: entonces primero se carga el suyo.
+      if (store.$snapshot.get()?.platform.slug === b.root.platformSlug) entorno.listo(alinear(store));
+      else void cargar(b.root.platformSlug);
     },
-    onSetTheme: aplicarTema,
+    onSetTheme: tema,
     catalogEpoch: () => store.$snapshot.get()?.catalogEpoch ?? '0000000000000000',
     platformSlug: () => store.$build.get()?.root.platformSlug ?? config.plataforma,
   });
+  puente = bridge;
+  // El alto que se pide depende SOLO del ancho (la escena es 16:10): así no hay bucle entre el iframe y su contenido.
+  const avisarAlto = () => bridge.notifyResize(Math.min(960, Math.max(640, Math.round(raiz.clientWidth / 1.6))));
+  new ResizeObserver(avisarAlto).observe(raiz);
   window.addEventListener('message', (ev) => {
     // Defensa en profundidad: el puente también lo comprueba, pero aquí se corta antes de tocar nada.
     if (ev.source !== window.parent || !config.origenes.includes(ev.origin)) return;
-    bridge.receive({ origin: ev.origin, data: ev.data, fromParent: true });
+    if (bridge.receive({ origin: ev.origin, data: ev.data, fromParent: true }) === 'handled') avisarAlto();
   });
 
-  // Build inicial desde la URL (si la hay).
-  const leido = readFragment(location.hash);
-  let aviso = '';
-  if (leido.ok) store.load(leido.build);
-  else if (leido.code !== 'vacio') aviso = ERRORES_URL[leido.code] ?? '';
-
-  const plataforma = SlugSchema.safeParse(leido.ok ? leido.build.root.platformSlug : config.plataforma);
-  if (!plataforma.success) {
-    estado.textContent = 'Falta indicar la plataforma (parámetro «plataforma»).';
-    return;
+  // Si llegan dos peticiones seguidas (la de la página y un montaje de la tienda), solo pinta la última.
+  let turno = 0;
+  async function cargar(plataforma: string): Promise<void> {
+    const mio = ++turno;
+    let catalogo: CatalogSnapshot;
+    try {
+      catalogo = await cargarCatalogo(plataforma, ejemplo && plataforma === 'm4-ejemplo');
+    } catch {
+      if (mio === turno)
+        entorno.error(
+          'No se ha podido cargar el catálogo',
+          'Inténtalo de nuevo en unos minutos.',
+          () => void cargar(plataforma),
+        );
+      return;
+    }
+    if (mio !== turno) return;
+    store.setSnapshot(catalogo);
+    entorno.listo([...avisos.splice(0), ...alinear(store)]);
   }
-  if (config.socio.platforms.length > 0 && !config.socio.platforms.includes(plataforma.data)) {
-    estado.textContent = 'Esta plataforma no está disponible en esta tienda.';
-    return;
-  }
 
-  let snapshot: CatalogSnapshot;
-  try {
-    const r = await fetch(`/api/v1/banco/catalogo?plataforma=${encodeURIComponent(plataforma.data)}`, {
-      credentials: 'omit',
-    });
-    if (!r.ok) throw new Error('http');
-    const parsed = parseCatalogSnapshot(await r.json());
-    if (!parsed.ok) throw new Error('contrato');
-    snapshot = parsed.value;
-  } catch {
-    estado.textContent = 'No se pudo cargar el catálogo. Inténtalo de nuevo en unos minutos.';
-    return;
-  }
-  store.setSnapshot(snapshot);
-  const rec = store.reconcile({ undoable: false });
-  estado.textContent = '';
-  $('banco-inicio').hidden = store.$build.get() !== null;
-  $('banco-build').hidden = store.$build.get() === null;
-
-  // --- Pintado --------------------------------------------------------------------------------------------------
-  const selReplica = $<HTMLSelectElement>('sel-replica');
-  for (const r of snapshot.replicas) selReplica.appendChild(new Option(r.name, r.slug));
-  $('btn-empezar').addEventListener('click', () => {
-    if (!selReplica.value) return;
-    store.start(snapshot.platform.slug, selReplica.value);
-  });
-
-  const selPieza = $<HTMLSelectElement>('sel-pieza');
-  for (const p of snapshot.parts) selPieza.appendChild(new Option(p.name, p.slug));
-  const nombre = (slug: string) => snapshot.parts.find((p) => p.slug === slug)?.name ?? slug;
-
-  const selRanura = $<HTMLSelectElement>('sel-ranura');
-  // `click` y no `submit`: el iframe va con sandbox sin `allow-forms`, que cancelaría el envío del formulario.
-  $('btn-anadir').addEventListener('click', () => {
-    const [owner, slotKey] = selRanura.value.split('|');
-    if (!owner || !slotKey || !selPieza.value) return;
-    const r = store.dispatch({
-      type: 'add-part',
-      nodeId: store.newId(),
-      parentId: owner,
-      slotKey,
-      partSlug: selPieza.value,
-    });
-    if (!r.ok) $('banco-aviso').textContent = 'No se pudo añadir la pieza.';
-  });
-  $('btn-deshacer').addEventListener('click', () => store.undo());
-  $('btn-rehacer').addEventListener('click', () => store.redo());
-  $('btn-2d').addEventListener('click', () => store.setView('2d'));
-  $('btn-3d').addEventListener('click', () => store.setView('3d'));
-
-  const li = (texto: string, ...botones: HTMLButtonElement[]) => {
-    const el = document.createElement('li');
-    el.appendChild(document.createTextNode(texto));
-    for (const b of botones) el.appendChild(b);
-    return el;
-  };
-  const boton = (texto: string, onClick: () => void) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = texto;
-    b.addEventListener('click', onClick);
-    return b;
-  };
-
-  const pintar = () => {
-    const build = store.$build.get();
-    $('banco-inicio').hidden = build !== null;
-    $('banco-build').hidden = build === null;
-    if (!build) return;
-    const report = store.$report.get();
-    const views = store.$views.get();
-
-    $<HTMLButtonElement>('btn-deshacer').disabled = !store.$canUndo.get();
-    $<HTMLButtonElement>('btn-rehacer').disabled = !store.$canRedo.get();
-    const activa = store.$activeView.get();
-    $('btn-2d').setAttribute('aria-pressed', String(activa === '2d'));
-    $('btn-3d').setAttribute('aria-pressed', String(activa === '3d'));
-    $<HTMLButtonElement>('btn-3d').disabled = !views?.['3d'].available;
-    const v = views?.[activa];
-    $('banco-vistas').textContent = v
-      ? `Vista ${activa.toUpperCase()}: fidelidad ${v.label ?? 'sin dato'}${v.level ? ` (${v.level})` : ''}.${
-          views?.['3d'].available
-            ? ''
-            : ` 3D no disponible: falta modelo de ${views?.['3d'].missing.map((m) => m.name).join(', ')}.`
-        }${v.credits.length > 0 ? ` Créditos: ${v.credits.join('; ')}.` : ''}`
-      : '';
-
-    const avisos: string[] = [];
-    if (aviso) avisos.push(aviso);
-    if (rec?.epochChanged) avisos.push('El catálogo ha cambiado desde que se creó este montaje.');
-    for (const r of rec?.retired ?? []) avisos.push(`Pieza retirada del catálogo: ${r.partSlug}.`);
-    if (rec?.rootRetired) avisos.push('La réplica de este montaje ya no está en el catálogo.');
-    if (store.$evaluatorFailed.get()) avisos.push('No se pudo calcular la compatibilidad.');
-    $('banco-aviso').textContent = avisos.join(' ');
-
-    $('banco-global').textContent = report ? `Estado global: ${VEREDICTO[report.verdict] ?? report.verdict}.` : '';
-    const lista = $('banco-lista');
-    lista.replaceChildren(
-      ...build.nodes.map((n) => {
-        const nr = report?.nodes.find((x) => x.nodeId === n.id);
-        const texto = `${nombre(n.partSlug)} → ${n.slotKey}: ${VEREDICTO[nr?.verdict ?? 'desconocido']}. ${nr?.reason ?? ''}${
-          nr?.confidence ? ` (confianza ${CONFIANZA[nr.confidence]})` : ''
-        } `;
-        const botones = [boton('Quitar', () => store.dispatch({ type: 'remove-part', nodeId: n.id }))];
-        if (Object.hasOwn(socio.skus, n.partSlug))
-          botones.push(boton('Ir a la tienda', () => bridge.requestShop('go-to-shop', n.partSlug)));
-        return li(texto, ...botones);
-      }),
-    );
-
-    selRanura.replaceChildren(
-      ...store.$slots
-        .get()
-        .filter((s) => s.free)
-        .map(
-          (s) =>
-            new Option(
-              `${s.slotKey}${s.ownerNodeId === 'root' ? '' : ` (de ${nombre(build.nodes.find((n) => n.id === s.ownerNodeId)?.partSlug ?? '')})`}`,
-              `${s.ownerNodeId}|${s.slotKey}`,
-            ),
-        ),
-    );
-
-    $('banco-debug').textContent = JSON.stringify(
-      {
-        build,
-        informe: report && { verdict: report.verdict, epochMatches: report.epochMatches, nodes: report.nodes },
-        url: buildToFragment(build),
-      },
-      null,
-      2,
-    );
-    history.replaceState(null, '', buildToFragment(build));
-    if (report) bridge.notifyBuildChanged(build, report);
-    requestAnimationFrame(() => bridge.notifyResize(document.documentElement.scrollHeight));
-  };
-
-  for (const a of [store.$build, store.$report, store.$activeView, store.$canUndo, store.$canRedo]) a.listen(pintar);
-  pintar();
-  new ResizeObserver(() => bridge.notifyResize(document.documentElement.scrollHeight)).observe(document.body);
+  const inicial = SlugSchema.safeParse(store.$build.get()?.root.platformSlug ?? config.plataforma);
+  if (!inicial.success)
+    return entorno.error('Falta elegir la plataforma', 'La tienda no ha indicado qué réplicas enseñar.');
+  if (!permitida(inicial.data))
+    return entorno.error('Plataforma no disponible', 'Esta tienda no trabaja con la plataforma de este montaje.');
+  await cargar(inicial.data);
 }
 
 void main();

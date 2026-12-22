@@ -35,3 +35,5 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 # En los tests, `assert` es la forma de comprobar.
 "tests/**" = ["S101"]
+# A, B, W, H… son las imágenes y tamaños de la fórmula de composición (capas.py).
+"blender/banco_entorno/**" = ["N803", "N806", "N813"]
