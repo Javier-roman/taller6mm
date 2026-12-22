@@ -93,6 +93,9 @@
 }
 .bt-escena {
   inset: 0;
+  /* Las piezas se ordenan entre ellas; ninguna puede ponerse por encima de un texto. */
+  isolation: isolate;
+  transition: opacity var(--duracion-escena) var(--curva-mecanica);
 }
 .bt-luz {
   inset: calc(var(--sobra-y) * -100%) calc(var(--sobra-x) * -100%);
@@ -229,15 +232,63 @@
   position: absolute;
   left: calc(var(--x) * 100%);
   top: calc(var(--y) * 100%);
-  width: calc(var(--ancho) * 100%);
   z-index: 1;
+  animation: bt-aparece var(--duracion-panel) var(--curva-mecanica);
 }
 .bt-ranura[data-activa] {
+  width: calc(var(--ancho) * 100%);
   z-index: 3;
 }
 .bt-ranura:not([data-activa])::before {
-  opacity: 0.55;
-  inset: calc(var(--espacio-4) * -1) 20% calc(var(--espacio-4) * -1) calc(var(--espacio-8) * -1);
+  opacity: 0.6;
+  inset: calc(var(--espacio-6) * -1) calc(var(--espacio-8) * -1);
+}
+/* Con una ranura abierta, las demás: un anillo sobre la réplica; el nombre sale al pasar o al llegar con el tabulador. */
+.bt-marca {
+  display: none;
+}
+.bt-ranura[data-marca] {
+  translate: -50% -50%;
+}
+.bt-ranura[data-marca]::before {
+  display: none;
+}
+.bt-ranura[data-marca] .bt-rotulo {
+  display: grid;
+  place-items: center;
+  width: var(--objetivo-tactil);
+  height: var(--objetivo-tactil);
+}
+.bt-ranura[data-marca] .bt-marca {
+  display: block;
+  width: var(--espacio-3);
+  height: var(--espacio-3);
+  border: var(--trazo-foco) solid var(--cota);
+  border-radius: var(--radio-avatar);
+  background: rgb(8 12 15 / 0.6);
+}
+.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca) {
+  position: absolute;
+  bottom: 85%;
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--duracion-micro) var(--curva-mecanica);
+}
+.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca, .bt-rotulo-ranura) {
+  display: none;
+}
+.bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) > .bt-rotulo-ranura {
+  opacity: 1;
+  color: var(--hueso);
+  text-shadow:
+    0 0 var(--espacio-2) var(--negro-pavonado),
+    0 0 var(--espacio-1) var(--negro-pavonado);
+}
+.bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) .bt-marca {
+  border-color: var(--bt-acento);
 }
 .bt-rotulo {
   display: grid;
@@ -283,6 +334,7 @@
 
 .bt-v {
   display: inline-flex;
+  vertical-align: bottom;
   align-items: center;
   gap: var(--espacio-1);
   font-size: var(--texto-s);
@@ -567,9 +619,20 @@
 .bt-lista-puesta {
   font-weight: var(--peso-semi);
 }
+.bt-lista-otras {
+  margin-top: var(--espacio-1);
+}
 .bt-lista-otras > li {
-  padding-block: var(--espacio-1);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--espacio-4);
+  min-height: var(--objetivo-tactil);
   font-size: var(--texto-s);
+}
+.bt-lista-otras .bt-motivo {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--espacio-2);
 }
 .bt-lista-otras .bt-motivo {
   color: var(--niebla);

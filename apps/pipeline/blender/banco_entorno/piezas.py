@@ -11,7 +11,7 @@ ANCLAS = {
     "magnifier": (-163, 60, 6),
     "muzzle": (330, 0, 6),
     "light": (168, 0, 44),
-    "foregrip": (112, -70, 0),
+    "foregrip": (110, -24, 6),
     "magazine": (-36, -140, 10),
     "stock": (-340, -26, 10),
 }

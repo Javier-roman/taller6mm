@@ -21,30 +21,26 @@ export interface Manifiesto {
   base: Partial<Record<Luz, Capa>>;
   piezas: Record<string, Lamina & { ranura: string }>;
   anclas: Record<string, readonly number[]>;
-  /** Fondo ampliado: cuánto sobresale de la lámina 16:10 (factor de ancho y de alto). */
-  fondo: { ancho: number; alto: number };
 }
 
 export interface Rotulo {
-  /** Esquina superior izquierda del texto. */
+  /** Esquina superior izquierda del texto con la escena en reposo. */
   en: Punto;
-  /** Ancho máximo al desplegar el veredicto. */
-  ancho: number;
-  /** De qué lado del texto sale la línea guía. */
-  sale: 'abajo' | 'arriba' | 'izquierda';
+  /** Sitio y ancho del veredicto al abrir la ranura: un hueco libre del tapete, junto a la pieza y sin pisarla. */
+  abierto: { en: Punto; ancho: number };
   /** Hacia dónde se queda apartada una pieza que se está probando. */
   aparta: Punto;
 }
 
 /** Sitio de cada rótulo: elegido a mano sobre los huecos libres del tapete, para que el veredicto se lea junto a su pieza. */
 export const ROTULOS: Readonly<Record<string, Rotulo>> = {
-  stock: { en: [0.045, 0.155], ancho: 0.2, sale: 'abajo', aparta: [-1, 0] },
-  magnifier: { en: [0.262, 0.135], ancho: 0.19, sale: 'abajo', aparta: [0, -1] },
-  optic: { en: [0.472, 0.135], ancho: 0.2, sale: 'abajo', aparta: [0, -1] },
-  light: { en: [0.69, 0.135], ancho: 0.19, sale: 'abajo', aparta: [0, -1] },
-  muzzle: { en: [0.805, 0.45], ancho: 0.175, sale: 'arriba', aparta: [1, 0] },
-  foregrip: { en: [0.635, 0.45], ancho: 0.155, sale: 'izquierda', aparta: [0, 1] },
-  magazine: { en: [0.515, 0.565], ancho: 0.27, sale: 'izquierda', aparta: [0, 1] },
+  stock: { en: [0.045, 0.155], abierto: { en: [0.045, 0.54], ancho: 0.24 }, aparta: [-1, 0] },
+  magnifier: { en: [0.262, 0.135], abierto: { en: [0.045, 0.115], ancho: 0.24 }, aparta: [0, -1] },
+  optic: { en: [0.472, 0.135], abierto: { en: [0.545, 0.1], ancho: 0.3 }, aparta: [0, -1] },
+  light: { en: [0.69, 0.135], abierto: { en: [0.63, 0.1], ancho: 0.25 }, aparta: [0, -1] },
+  muzzle: { en: [0.805, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [1, 0] },
+  foregrip: { en: [0.635, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [0, 1] },
+  magazine: { en: [0.515, 0.565], abierto: { en: [0.545, 0.46], ancho: 0.3 }, aparta: [0, 1] },
 };
 
 /** Orden de lectura y de tabulación: de la culata a la boca, primero lo de arriba. */
@@ -84,10 +80,13 @@ export function sitioDePrueba(cuerpo: Caja, ancla: Punto, aparta: Punto): Punto 
   return [ancla[0] + aparta[0] * (cuerpo[2] / 2 + HUECO), ancla[1] + aparta[1] * (cuerpo[3] / 2 + HUECO)];
 }
 
-/** Extremos de la línea guía de un rótulo hasta su ancla (en fracciones). */
-export function guia(r: Rotulo, caja: { w: number; h: number }, ancla: Punto): readonly [Punto, Punto] {
-  const [x, y] = r.en;
-  if (r.sale === 'abajo') return [[x, y + caja.h], ancla];
-  if (r.sale === 'arriba') return [[x, y], ancla];
-  return [[x - 0.006, y + 0.014], ancla];
+/** Línea guía: del borde del texto (caja en fracciones) más cercano al ancla, hasta el ancla. */
+export function guia([x, y, w, h]: Caja, ancla: Punto): readonly [Punto, Punto] {
+  const aire = 0.006;
+  const px = Math.min(Math.max(ancla[0], x), x + w);
+  const py = ancla[1] > y + h ? y + h + aire : ancla[1] < y ? y - aire : Math.min(Math.max(ancla[1], y), y + h);
+  // Si el ancla queda a un lado, la línea sale del costado y no cruza el texto.
+  if (ancla[0] < x - aire) return [[x - aire, Math.min(Math.max(ancla[1], y + 0.012), y + h - 0.012)], ancla];
+  if (ancla[0] > x + w + aire && ancla[1] <= y + h) return [[x + w + aire, py], ancla];
+  return [[px, py], ancla];
 }

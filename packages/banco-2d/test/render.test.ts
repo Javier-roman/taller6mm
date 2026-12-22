@@ -431,6 +431,39 @@ describe('renderVista2D · rendimiento', () => {
   });
 });
 
+describe('renderVista2D · legibilidad', () => {
+  const nodo = (n: number, slotKey: string) => ({
+    id: `01JEXTRA00000000000000${String(n).padStart(4, '0')}`,
+    parentId: 'root' as const,
+    slotKey,
+    partSlug: 'optica-ejemplo',
+  });
+  // Seis piezas en la misma ranura: el peor caso para los globos numerados.
+  const apretada: BuildTree = {
+    ...buildM4Optica,
+    nodes: [...buildM4Optica.nodes, ...[1, 2, 3, 4, 5, 6].map((n) => nodo(n, 'muzzle'))],
+  };
+
+  it.each([buildM4Basica, buildM4Optica, apretada])('ningún texto baja de 14', (build) => {
+    const { svg } = renderVista2D(snapshotM4, build, resolverEjemplo);
+    const tallas = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(tallas.length).toBeGreaterThan(0);
+    expect(Math.min(...tallas)).toBeGreaterThanOrEqual(14);
+  });
+
+  it('los globos numerados no se tapan entre ellos ni con varias piezas en la misma ranura', () => {
+    const { svg } = renderVista2D(snapshotM4, apretada, resolverEjemplo, { leyenda: false });
+    const c = [...svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="11"/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
+    expect(c).toHaveLength(apretada.nodes.length);
+    for (const [i, a] of c.entries())
+      for (const b of c.slice(i + 1))
+        expect(Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0))).toBeGreaterThanOrEqual(22);
+  });
+});
+
 describe('helpers de comprobación (que de verdad detectan)', () => {
   it('infracciones() marca lo prohibido', () => {
     expect(infracciones('<svg><script>x</script></svg>')).not.toEqual([]);

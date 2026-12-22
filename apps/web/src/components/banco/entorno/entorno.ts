@@ -200,13 +200,17 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         const li = el('li', 'bt-ranura');
         li.dataset['ranura'] = r;
         if (activa) li.dataset['activa'] = '';
-        const [x, y] = sitio?.en ?? [0, 0];
+        // En reposo, todos los rótulos. Con una ranura abierta, las demás quedan como marcas sobre la réplica.
+        const enMarca = ranura !== null && !activa;
+        li.toggleAttribute('data-marca', enMarca);
+        const [x, y] = (enMarca ? ancla(r) : activa ? sitio?.abierto.en : sitio?.en) ?? [0, 0];
         li.style.setProperty('--x', String(x));
         li.style.setProperty('--y', String(y));
-        li.style.setProperty('--ancho', String(sitio?.ancho ?? 0.2));
+        if (activa) li.style.setProperty('--ancho', String(sitio?.abierto.ancho ?? 0.2));
         const b = el(
           'button',
           'bt-rotulo',
+          el('span', 'bt-marca'),
           el('span', 'bt-rotulo-ranura', nombreRanura(r)),
           probada
             ? el('span', 'bt-rotulo-pieza', probada.parte.name, ' ', nivel(probada.parte))
@@ -382,9 +386,12 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const r = e.dataset['ranura'] ?? '';
       const sitio = ROTULOS[r];
       if (!sitio) continue;
-      const alto = e.offsetHeight / H;
       const a = vista?.ancla(r) ?? ancla(r);
-      const [p, f] = guia(sitio, { w: sitio.ancho, h: alto }, a);
+      if ('marca' in e.dataset) continue;
+      // La línea sale del nombre de la ranura (lo primero que se lee), no del bloque entero.
+      const texto = (e.firstElementChild ?? e) as unknown as HTMLElement;
+      const caja = [e.offsetLeft / W, e.offsetTop / H, texto.offsetWidth / W, texto.offsetHeight / H] as const;
+      const [p, f] = guia(caja, a);
       const linea = document.createElementNS(NS, 'path');
       linea.setAttribute('d', `M${p[0] * W} ${p[1] * H}L${f[0] * W} ${f[1] * H}`);
       const punto = document.createElementNS(NS, 'circle');
@@ -497,7 +504,11 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   ) => {
     zLista.hidden = !enLista;
     if (!enLista) return zLista.replaceChildren();
-    const ranuras = store.$slots.get().filter((s) => s.ownerNodeId === 'root');
+    const puesto = (r: string) => (ORDEN as readonly string[]).indexOf(r) + 1 || 99;
+    const ranuras = store.$slots
+      .get()
+      .filter((s) => s.ownerNodeId === 'root')
+      .sort((a, b) => puesto(a.slotKey) - puesto(b.slotKey));
     zLista.replaceChildren(
       el('h2', null, 'El montaje, ranura a ranura'),
       el(
@@ -531,13 +542,13 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                     null,
                     el('p', null, c.parte.name, ' ', nivel(c.parte), ' ', veredicto(c.evaluacion, 'corto')),
                   );
-                  if (c.evaluacion?.verdict !== 'compatible' && c.evaluacion?.reason)
-                    fila.append(el('p', 'bt-motivo', c.evaluacion.reason));
                   if (!no) {
                     const b = boton('Montar', `lista:${r}:${c.parte.slug}`, () => montar(r, c.parte.slug));
                     b.setAttribute('aria-label', `Montar ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
                     fila.append(b);
                   }
+                  if (c.evaluacion?.verdict !== 'compatible' && c.evaluacion?.reason)
+                    fila.append(el('p', 'bt-motivo', c.evaluacion.reason));
                   return fila;
                 }),
               ),
@@ -610,12 +621,12 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const replica = snap.replicas.find((r) => r.slug === build.root.replicaSlug);
     q('titulo').textContent = replica?.name ?? build.root.replicaSlug;
     const v = store.$views.get()?.[store.$activeView.get()];
+    const n = build.nodes.length;
     q('nivel').textContent = [
-      v?.level && v.label
-        ? `${FIDELIDAD[v.label]} (${v.level}): sin medidas de un modelo concreto`
-        : 'Fidelidad sin dato',
+      v?.level && v.label ? `${FIDELIDAD[v.label]} (${v.level})` : 'Fidelidad sin dato',
+      n === 1 ? '1 pieza' : `${n} piezas`,
       // Sin piezas no hay veredicto: una réplica desnuda no «encaja» con nada.
-      build.nodes.length > 0 && informe?.verdict === 'compatible' ? 'todo encaja' : null,
+      n > 0 && informe?.verdict === 'compatible' ? 'todo encaja' : null,
     ]
       .filter(Boolean)
       .join(' · ');

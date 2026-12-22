@@ -83,10 +83,13 @@ async function main(): Promise<void> {
     platformSlug: () => store.$build.get()?.root.platformSlug ?? config.plataforma,
   });
   puente = bridge;
+  // El alto que se pide depende SOLO del ancho (la escena es 16:10): así no hay bucle entre el iframe y su contenido.
+  const avisarAlto = () => bridge.notifyResize(Math.min(960, Math.max(640, Math.round(raiz.clientWidth / 1.6))));
+  new ResizeObserver(avisarAlto).observe(raiz);
   window.addEventListener('message', (ev) => {
     // Defensa en profundidad: el puente también lo comprueba, pero aquí se corta antes de tocar nada.
     if (ev.source !== window.parent || !config.origenes.includes(ev.origin)) return;
-    bridge.receive({ origin: ev.origin, data: ev.data, fromParent: true });
+    if (bridge.receive({ origin: ev.origin, data: ev.data, fromParent: true }) === 'handled') avisarAlto();
   });
 
   const plataforma = SlugSchema.safeParse(store.$build.get()?.root.platformSlug ?? config.plataforma);
