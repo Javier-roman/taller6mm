@@ -36,27 +36,28 @@
 Las piezas añaden ranuras. El guardamanos aporta segmentos de raíl y posiciones M-LOK; una montura de óptica aporta la ranura `optic` a cierta altura; un adaptador cambia la interfaz. Por eso el build es un **árbol**: réplica → ranuras → piezas → ranuras → piezas…
 
 ### 3.3 Colocación sobre raíl
-- Se arrastra a lo largo del raíl ajustándose al paso real del estándar (las ranuras Picatinny van a unos 10 mm). El paso exacto de cada estándar vive en la tabla `interfaces`, no en el código.
+- Se arrastra a lo largo del raíl ajustándose al paso real del estándar (las ranuras Picatinny van a unos 10 mm). La posición se guarda como **índice de ranura** (`railSlotIndex`), nunca en mm. El paso exacto de cada estándar vive en la tabla `interfaces`, no en el código.
 - Cada pieza ocupa un intervalo (huella) del raíl. No se puede solapar, y al arrastrar se resaltan las posiciones válidas.
 - Alternativa sin arrastre: botones ◀ ▶ y campo numérico de posición (accesibilidad, criterio 2.5.7).
 - Regla en mm opcional, superpuesta.
 
 ## 4. Modelo de datos del build
+> **Enmienda B1 (ADR-0015/0016, 21-12-2026).** El contrato vigente vive en `packages/compat/src/contract/` y se describe en [docs/banco/contrato.md](banco/contrato.md). Cambios respecto al borrador anterior: las piezas se referencian por **slug** (`partSlug`, ADR-0012), no por ordinal; la posición en un raíl es un índice de ranura (`placement.railSlotIndex`), **no milímetros** (los mm solo se muestran si la interfaz tiene cota con fuente); el build lleva `catalogEpoch`; no hay `variantId` ni `purchase` hasta que existan variantes y precios (Fase 4).
 ```ts
 type BuildTree = {
   schemaVersion: 1;
-  root: { productId: string; variantId: string };
-  nodes: BuildNode[]; // orden estable
+  catalogEpoch: string;       // huella del catálogo con el que se hizo (16 hex)
+  root: { platformSlug: string; replicaSlug: string };
+  nodes: BuildNode[];         // orden estable: el padre antes que sus hijos
 };
 
 type BuildNode = {
-  id: string;              // ULID
-  parentId: string | 'root';
-  slotKey: string;         // ranura del padre donde se monta
-  productId: string;
-  variantId: string;       // color o versión exacta
-  placement?: { railOffsetMm?: number; flipped?: boolean };
-  purchase?: { shopId?: string; listingId?: string; owned?: boolean }; // "ya la tengo" la excluye de la compra
+  id: string;                 // ULID
+  parentId: 'root' | string;
+  slotKey: string;            // ranura del padre donde se monta
+  partSlug: string;
+  placement?: { railSlotIndex?: number; flipped?: boolean };
+  owned?: boolean;            // "ya la tengo"
 };
 ```
 - Validado con Zod; migraciones de esquema versionadas mediante `schemaVersion`.
