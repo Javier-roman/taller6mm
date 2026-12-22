@@ -179,13 +179,14 @@
       "valor_max": null,
       "unidad": "mm",
       "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
         "https://www.octagonairsoft.com/product-page/tokyo-marui-m4a1-mws-gbb-airsoft",
         "https://airsoftmania.eu/products/tokyo-marui-m4a1-mws-gas-blowback-rifle"
       ],
-      "fecha_consulta": "2026-11-12",
-      "confianza": "media",
-      "estado": "citado",
-      "nota": "Dos tiendas coinciden; otras dan 230, 245 o 260 mm. Falta la ficha oficial de Tokyo Marui."
+      "fecha_consulta": "2026-12-15",
+      "confianza": "alta",
+      "estado": "verificado",
+      "nota": "Ficha oficial de Tokyo Marui (409, 銃身長 250 mm), consultada el 2026-12-15; dos tiendas coinciden. Otras dan 230, 245 o 260 mm: descartadas."
     },
     {
       "id": "canon-ext-vfc-vr16-m105",
@@ -310,13 +311,14 @@
       "valor_max": null,
       "unidad": "bolas",
       "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/1/362",
         "https://www.patrolbase.co.uk/tokyo-marui-m4a1-mws-zet-system-gbbr",
         "https://www.octagonairsoft.com/product-page/tokyo-marui-m4a1-mws-gbb-airsoft"
       ],
-      "fecha_consulta": "2026-11-12",
-      "confianza": "media",
-      "estado": "citado",
-      "nota": "Dos tiendas coinciden en 35 bolas. Alto/ancho/grosor: null."
+      "fecha_consulta": "2026-12-15",
+      "confianza": "alta",
+      "estado": "verificado",
+      "nota": "Ficha oficial de Tokyo Marui (opción 362, 装弾数35発), consultada el 2026-12-15; dos tiendas coinciden. Alto/ancho/grosor: null."
     },
     {
       "id": "cargador-tm-mws-alto",
@@ -644,7 +646,7 @@
       "fecha_consulta": "2026-11-12",
       "confianza": "media",
       "estado": "citado",
-      "nota": "Varias tiendas dan 777; Everyday Airsoft redondea a 775."
+      "nota": "Varias tiendas dan 777; Everyday Airsoft redondea a 775. Sustituida por la cota verificada de la réplica «tokyo-marui-m4a1-mws» (ficha oficial 409, semilla-m4-tanda1.json); queda aquí solo como contraste de tiendas."
     },
     {
       "id": "replica-tm-m4a1-mws-longitud-abierta",
@@ -664,7 +666,7 @@
       "fecha_consulta": "2026-11-12",
       "confianza": "media",
       "estado": "citado",
-      "nota": "Varias tiendas dan 854; Everyday Airsoft redondea a 860."
+      "nota": "Varias tiendas dan 854; Everyday Airsoft redondea a 860. Sustituida por la cota verificada de la réplica «tokyo-marui-m4a1-mws» (ficha oficial 409, semilla-m4-tanda1.json); queda aquí solo como contraste de tiendas."
     },
     {
       "id": "replica-gg-cm16-raider-longitud",

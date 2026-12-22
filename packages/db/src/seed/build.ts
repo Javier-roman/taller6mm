@@ -161,9 +161,9 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
   });
 
 /** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
-type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number] & {
-  /** Solo la tanda 3: `verified` si la fuente es el dominio oficial de la marca. */
-  estado?: 'verified' | 'pending';
+type CotaSemilla = Omit<z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number], 'estado'> & {
+  /** `verified` solo si la fuente es el dominio oficial de la marca; cualquier otro caso entra como citada. */
+  estado?: 'verified' | 'cited' | 'pending' | null;
 };
 export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
   const unit = c.unidad === 'count' ? 'count' : 'mm';
@@ -638,7 +638,7 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
           min: c.valor_min,
           max: c.valor_max,
           unit,
-          status: 'cited',
+          status: c.estado === 'verificado' ? 'verified' : 'cited',
           sources: c.fuentes,
           confidence: confidence(c.confianza),
           checkedOn: c.fecha_consulta,

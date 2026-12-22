@@ -34,3 +34,12 @@ export const dormirFalso = (reloj: { avanzar(ms: number): void }) => async (ms: 
   reloj.avanzar(ms);
   await Promise.resolve();
 };
+
+/** Espera a una condición (sondeo) en vez de dormir un tiempo fijo: en un runner lento un `setTimeout` corto no basta. */
+export async function esperarHasta(cond: () => boolean, ms = 5_000): Promise<void> {
+  const limite = Date.now() + ms;
+  while (!cond()) {
+    if (Date.now() > limite) throw new Error('esperarHasta: la condición no se cumplió a tiempo');
+    await new Promise((r) => setTimeout(r, 5));
+  }
+}

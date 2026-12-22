@@ -1907,7 +1907,6 @@
           "clave": "longitud del cable (publicada)",
           "valor": 180,
           "unidad": "mm",
-          "estado": "verified",
           "fuente": "https://www.tokyo-marui.co.jp/products/option/5/363",
           "fecha_consulta": "2026-12-21",
           "confianza": "media",
