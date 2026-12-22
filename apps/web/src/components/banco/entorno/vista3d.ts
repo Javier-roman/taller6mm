@@ -36,7 +36,7 @@ import { urlFondo } from './laminas';
 
 export interface Vista3d {
   /** Piezas puestas y piezas sueltas (centro sobre la lámina, en fracciones). */
-  pon(puestas: readonly string[], sueltas: readonly { slug: string; en: Punto }[], plena: boolean): void;
+  pon(puestas: readonly string[], sueltas: readonly { slug: string; malla: string; en: Punto }[], plena: boolean): void;
   /** Con una ranura abierta la cámara vuelve a su sitio, para que los rótulos coincidan con las piezas. */
   fijaCamara(fija: boolean): void;
   /** Dónde cae el ancla de una ranura en la lámina ahora mismo. */
@@ -393,7 +393,7 @@ void main() {
         // Entra desde arriba y se asienta: un gesto corto, sin rebote.
         anima(420, (t) => ob.position.set(0, 0, (1 - t) * 0.07));
       }
-      for (const { slug, en } of sueltas) {
+      for (const { slug, malla, en } of sueltas) {
         const k = `s:${slug}`;
         const destino = sobreTapete(en);
         const ya = vivas.get(k);
@@ -402,7 +402,7 @@ void main() {
           if (desde.distanceTo(destino) > 0.001) anima(420, (t) => ya.position.lerpVectors(desde, destino, t));
           continue;
         }
-        const ob = suelta(slug);
+        const ob = suelta(malla);
         if (!ob) continue;
         vivas.set(k, ob);
         piezas.add(ob);

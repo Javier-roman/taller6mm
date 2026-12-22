@@ -3,6 +3,9 @@
 import type { BuildState, EvaluationReport, Evaluator, NodeEvaluation } from '@taller6mm/banco';
 import type { BancoStore } from '@taller6mm/banco/store';
 import type { CatalogSnapshot } from '@taller6mm/compat';
+
+type Parte = CatalogSnapshot['parts'][number];
+
 import { accionesMontar, type Candidata, candidatas, ocupante } from './candidatas';
 import { crearEscena } from './escena';
 import {
@@ -17,7 +20,7 @@ import {
   sitioDePrueba,
 } from './geometria';
 import { icono } from './iconos';
-import { CONFIANZA, FIDELIDAD, fecha, nombreRanura, VEREDICTOS } from './textos';
+import { CONFIANZA, FIDELIDAD, FUENTES, fecha, nombreRanura, SIN_ILUSTRAR, VEREDICTOS } from './textos';
 import type { Vista3d } from './vista3d';
 
 export interface OpcionesEntorno {
@@ -132,6 +135,15 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   };
   const parte = (slug: string) => store.$snapshot.get()?.parts.find((p) => p.slug === slug);
   const nombre = (slug: string) => parte(slug)?.name ?? slug;
+  /**
+   * ¿Las láminas y mallas horneadas son DE esta pieza? Hoy todas son genéricas y de ejemplo: un producto real que se llamara igual no
+   * puede salir con nuestra forma, así que hace falta que la ficha lo diga, no que coincida el nombre.
+   */
+  const dibujada = (slug: string) => {
+    const p = parte(slug);
+    return p?.isDemo === true && p.view2d.kind === 'render';
+  };
+  const montadaDe = (slug: string) => (dibujada(slug) ? manifiesto.piezas[slug]?.montada : undefined);
   const decir = (t: string) => {
     zVivo.textContent = t;
   };
@@ -161,11 +173,26 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const v = VEREDICTOS[e?.verdict ?? 'desconocido'];
     return el('span', `bt-v bt-v-${v.icono}`, icono(v.icono), v[forma]);
   };
+  /** El adaptador también es una pieza montada: se nombra, con su nivel. */
+  const conAdaptadores = (slugs: readonly string[] | undefined) =>
+    slugs?.length
+      ? el(
+          'span',
+          'bt-nota',
+          'con ',
+          ...slugs.flatMap((s) => [nombre(s), ' ', parte(s) ? nivel(parte(s) as Parte) : null]),
+        )
+      : null;
+  const sinIlustrar = (slug: string) => !dibujada(slug) && el('span', 'bt-nota', SIN_ILUSTRAR);
   const fuente = (e: NodeEvaluation | null) => {
     if (!e) return null;
     const trozos: string[] = [];
     // Un dato inventado no tiene ni confianza ni fecha de comprobación que enseñar.
-    if (e.source?.isDemo) return el('p', 'bt-fuente', 'Dato de ejemplo: nadie lo ha comprobado');
+    if (e.demo || e.source?.isDemo) return el('p', 'bt-fuente', 'Dato de ejemplo: nadie lo ha comprobado');
+    if (e.source) {
+      const sitios = new Set(e.source.sources.map((u) => new URL(u).hostname.replace(/^www\./, '')));
+      trozos.push([FUENTES[e.source.kind] ?? 'fuente', ...sitios].join(', '));
+    }
     if (e.confidence) trozos.push(`confianza ${CONFIANZA[e.confidence]}`);
     if (e.source?.checkedOn) trozos.push(`comprobado el ${fecha(e.source.checkedOn)}`);
     if (trozos.length === 0) trozos.push('Sin fuente: por eso no lo afirmamos');
@@ -204,7 +231,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       c?.evaluacion?.verdict === 'compatible_con_adaptador'
         ? (c.evaluacion.adapters?.[0]?.parts.map((p) => p.partSlug) ?? [])
         : [];
-    const tieneLamina = manifiesto.piezas[slug]?.montada && manifiesto.piezas[slug]?.suelta;
+    const tieneLamina = montadaDe(slug) && manifiesto.piezas[slug]?.suelta;
     if (!reducido.matches && !lista && ranura === r && tieneLamina && raiz.dataset['vista'] === '2d') vuelo = slug;
     prueba = null;
     const res = store.transact(accionesMontar(snap, build, r, slug, adaptadores, () => store.newId()));
@@ -245,7 +272,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const claves = ORDEN.filter((r) => store.$slots.get().some((s) => s.ownerNodeId === 'root' && s.slotKey === r));
     zRanuras.replaceChildren(
       ...claves.map((r) => {
-        const quien = ocupante(build, r)?.visible;
+        const puesto = ocupante(build, r);
+        const quien = puesto?.visible;
         const p = quien && parte(quien.partSlug);
         const e = informe?.nodes.find((n) => n.nodeId === quien?.id) ?? null;
         const activa = ranura === r;
@@ -274,6 +302,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
             : p
               ? el('span', 'bt-rotulo-pieza', p.name, ' ', nivel(p))
               : el('span', 'bt-rotulo-pieza bt-vacia', 'Libre'),
+          !probada && conAdaptadores(puesto?.adaptadores),
+          p && !probada && sinIlustrar(p.slug),
           !activa && e && e.verdict !== 'compatible' && veredicto(e, 'corto'),
         );
         b.type = 'button';
@@ -330,7 +360,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
 
   // --- Bandeja: las piezas que caben en la ranura, tumbadas en el tapete -----------------------------------------
 
-  const laminaDe = (slug: string) => (manifiesto.piezas[slug]?.suelta ? slug : o.cajaPieza);
+  const laminaDe = (slug: string) => (dibujada(slug) && manifiesto.piezas[slug]?.suelta ? slug : o.cajaPieza);
 
   const pintarBandeja = (build: BuildState) => {
     const vivas = new Set<string>();
@@ -346,7 +376,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const h2 = texto.firstElementChild;
       if (h2) h2.id = 'bt-bandeja-titulo';
       // Si alguna lleva nota, todas reservan esa línea: los nombres quedan a la misma altura.
-      const hayNota = opciones.some((c) => c.parte.view2d.kind !== 'render');
+      const hayNota = opciones.some((c) => !dibujada(c.parte.slug));
       const ul = el('ul', 'bt-piezas');
       opciones.forEach((c, i) => {
         const slug = c.parte.slug;
@@ -357,7 +387,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         let estado: 'visible' | 'hueco' = c.montada ? 'hueco' : 'visible';
         const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
         if (vuelo === slug) {
-          const m = manifiesto.piezas[slug]?.montada?.penumbra;
+          const m = montadaDe(slug)?.penumbra;
           if (m) destino = centro(m.cuerpo);
           estado = 'visible';
         } else if (enPrueba && cuerpo) destino = sitioDePrueba(cuerpo, ancla(r), r);
@@ -371,7 +401,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           'bt-pieza-boton',
           el('span', 'bt-pieza-nombre', c.parte.name, ' ', nivel(c.parte)),
           c.montada ? el('span', 'bt-v', 'Puesta en la réplica') : veredicto(c.evaluacion, 'corto'),
-          hayNota && el('span', 'bt-pieza-nota', c.parte.view2d.kind === 'render' ? '\u00a0' : 'Sin ilustrar todavía'),
+          hayNota && el('span', 'bt-pieza-nota', dibujada(c.parte.slug) ? '\u00a0' : SIN_ILUSTRAR),
         );
         b.type = 'button';
         b.dataset['foco'] = `pieza:${slug}`;
@@ -397,17 +427,21 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     } else zBandeja.replaceChildren();
 
     // Piezas montadas que no se pueden dibujar puestas (no encajan o no tienen lámina): se quedan junto a su ranura.
-    for (const r of ORDEN) {
-      const slug = ocupante(build, r)?.visible.partSlug;
-      if (!slug || (manifiesto.piezas[slug]?.montada && noEncaja(build, r) === false)) continue;
-      const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
-      if (!cuerpo) continue;
+    for (const { r, slug, en } of apartadas(build)) {
       const clave = `p:${r}:${slug}`;
-      if (escena.suelta(clave, laminaDe(slug), sitioDePrueba(cuerpo, ancla(r), r), 'visible')) vivas.add(clave);
+      if (escena.suelta(clave, laminaDe(slug), en, 'visible')) vivas.add(clave);
     }
     escena.quitarSueltas(vivas);
   };
 
+  /** Montadas que no se pueden dibujar en su sitio (en 2D y en 3D). Si en su ranura se está probando otra, se apartan del todo. */
+  const apartadas = (build: BuildState) =>
+    ORDEN.flatMap((r) => {
+      const slug = ocupante(build, r)?.visible.partSlug;
+      if (!slug || (ranura === r && prueba) || (montadaDe(slug) && !noEncaja(build, r))) return [];
+      const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
+      return cuerpo ? [{ r, slug, en: sitioDePrueba(cuerpo, ancla(r), r) }] : [];
+    });
   const noEncaja = (build: BuildState, r: string) => {
     const id = ocupante(build, r)?.visible.id;
     return store.$report.get()?.nodes.find((n) => n.nodeId === id)?.verdict === 'incompatible';
@@ -418,7 +452,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const puestas = new Set<string>();
     ORDEN.forEach((r, i) => {
       const slug = ocupante(build, r)?.visible.partSlug;
-      const l = slug && manifiesto.piezas[slug]?.montada;
+      const l = slug && montadaDe(slug);
       // Mientras se prueba otra en su ranura, la que estaba puesta se aparta; al dejarla, vuelve.
       if (slug && l && vuelo !== slug && !noEncaja(build, r) && !(ranura === r && prueba)) {
         puestas.add(slug);
@@ -426,6 +460,16 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       }
     });
     for (const slug of Object.keys(manifiesto.piezas)) if (!puestas.has(slug)) escena.fija(`m:${slug}`, null);
+  };
+
+  /** Sin lámina propia no queda NADA de la réplica anterior: enseñar otra detrás de la lista sería hacerla pasar por esta. */
+  const despejar = () => {
+    escena.fija('base', null);
+    for (const slug of Object.keys(manifiesto.piezas)) escena.fija(`m:${slug}`, null);
+    escena.quitarSueltas(new Set());
+    zRanuras.replaceChildren();
+    zGuias.replaceChildren();
+    zBandeja.hidden = true;
   };
 
   const enfocar = () => {
@@ -597,14 +641,25 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         'bt-lista-ranuras',
         ...ranuras.map((s) => {
           const r = s.slotKey;
-          const quien = ocupante(build, r)?.visible;
+          const puesto = ocupante(build, r);
+          const quien = puesto?.visible;
           const p = quien && parte(quien.partSlug);
           const e = informe?.nodes.find((n) => n.nodeId === quien?.id) ?? null;
           const li = el('li', null, el('h3', null, nombreRanura(r)));
           mete(
             li,
             p
-              ? el('p', 'bt-lista-puesta', p.name, ' ', nivel(p), ' ', veredicto(e, 'corto'))
+              ? el(
+                  'p',
+                  'bt-lista-puesta',
+                  p.name,
+                  ' ',
+                  nivel(p),
+                  ' ',
+                  veredicto(e, 'corto'),
+                  conAdaptadores(puesto?.adaptadores),
+                  sinIlustrar(p.slug),
+                )
               : el('p', 'bt-lista-puesta bt-vacia', 'Libre'),
           );
           if (e) mete(li, el('p', 'bt-motivo', e.reason));
@@ -627,15 +682,25 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                   const fila = el(
                     'li',
                     null,
-                    el('p', null, c.parte.name, ' ', nivel(c.parte), ' ', veredicto(c.evaluacion, 'corto')),
+                    el(
+                      'p',
+                      null,
+                      c.parte.name,
+                      ' ',
+                      nivel(c.parte),
+                      ' ',
+                      veredicto(c.evaluacion, 'corto'),
+                      sinIlustrar(c.parte.slug),
+                    ),
                   );
                   if (!no) {
                     const b = boton('Montar', `lista:${r}:${c.parte.slug}`, () => montar(r, c.parte.slug));
                     b.setAttribute('aria-label', `Montar ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
                     mete(fila, b);
                   }
-                  if (c.evaluacion?.verdict !== 'compatible' && c.evaluacion?.reason)
-                    mete(fila, el('p', 'bt-motivo', c.evaluacion.reason));
+                  if (c.evaluacion?.reason) mete(fila, el('p', 'bt-motivo', c.evaluacion.reason));
+                  const suya = fuente(c.evaluacion);
+                  if (suya) mete(fila, suya);
                   return fila;
                 }),
               ),
@@ -672,7 +737,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     if (snap.replicas.length > 1) {
       const sel = el('select', 'bt-select');
       sel.setAttribute('aria-label', 'Réplica');
-      for (const r of snap.replicas) mete(sel, new Option(r.name, r.slug));
+      for (const r of snap.replicas)
+        mete(sel, new Option(`${r.name} · ${o.replicasIlustradas.has(r.slug) ? r.level : 'sin ilustrar'}`, r.slug));
       acciones.splice(
         0,
         1,
@@ -708,9 +774,11 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const replica = snap.replicas.find((r) => r.slug === build.root.replicaSlug);
     q('titulo').textContent = replica?.name ?? build.root.replicaSlug;
     const v = store.$views.get()?.[store.$activeView.get()];
+    const ilustrada = o.replicasIlustradas.has(build.root.replicaSlug);
+    q('ejemplo').hidden = !(snap.platform.isDemo || replica?.isDemo || snap.parts.some((p) => p.isDemo));
     const n = build.nodes.length;
     q('nivel').textContent = [
-      v?.level && v.label ? `${FIDELIDAD[v.label]} (${v.level})` : 'Fidelidad sin dato',
+      !ilustrada ? SIN_ILUSTRAR : v?.level && v.label ? `${FIDELIDAD[v.label]} (${v.level})` : 'Fidelidad sin dato',
       // El motor llama a esto `sin_piezas`: una réplica desnuda no «encaja» con nada.
       n === 0 ? 'sin piezas, nada que comprobar' : n === 1 ? '1 pieza' : `${n} piezas`,
 
@@ -719,7 +787,6 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       .filter(Boolean)
       .join(' · ');
 
-    const ilustrada = o.replicasIlustradas.has(build.root.replicaSlug);
     const soloLista = !ilustrada || estrecho();
     const enLista = lista || soloLista;
     bLista.disabled = soloLista;
@@ -745,19 +812,21 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       pintarFijas(build);
       pintarRanuras(build, informe);
       pintarBandeja(build);
-    }
+    } else despejar();
     if (tresD && vista) {
+      const fuera = apartadas(build);
       const puestas = ORDEN.flatMap((r) =>
-        ranura === r && prueba ? [] : (ocupante(build, r)?.visible.partSlug ?? []),
+        (ranura === r && prueba) || fuera.some((f) => f.r === r) ? [] : (ocupante(build, r)?.visible.partSlug ?? []),
       );
-      const sueltas = opciones.flatMap((c, i) => {
+      const candidatasSueltas = opciones.flatMap((c, i) => {
         const slug = c.parte.slug;
         const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
         if (c.montada || !cuerpo) return [];
         const en =
           prueba === slug && ranura ? sitioDePrueba(cuerpo, ancla(ranura), ranura) : (sitios[i] ?? [0.5, 0.78]);
-        return [{ slug, en }];
+        return [{ slug, malla: laminaDe(slug), en }];
       });
+      const sueltas = [...candidatasSueltas, ...fuera.map(({ slug, en }) => ({ slug, malla: laminaDe(slug), en }))];
       vista.pon(puestas, sueltas, plena);
       vista.fijaCamara(ranura !== null);
     }
@@ -796,6 +865,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   const cambia = () => {
     pintar();
     const b = store.$build.get();
+    // Quitar piezas que ya no están en el catálogo no es un cambio del usuario: si la tienda lo guardara, perdería su montaje.
+    const rec = store.$reconciliation.get();
+    if (rec && rec.retired.length > 0 && rec.build === b) return;
     if (b && arrancado) o.alCambiar?.(b, store.$report.get());
   };
   store.$build.listen(cambia);

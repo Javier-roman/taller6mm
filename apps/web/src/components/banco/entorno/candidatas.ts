@@ -23,14 +23,16 @@ const ORDEN_VEREDICTO = [
 
 const claseEncaja = (clase: string, ranura: string) => ranura === clase || ranura.startsWith(`${clase}.`);
 
-/** Nodo raíz que ocupa una ranura de la réplica (el adaptador si lo hay), y la pieza final que cuelga de él. */
+/** Lo que ocupa una ranura de la réplica: el nodo raíz, la pieza final que se ve y los adaptadores que hay entre medias. */
 export function ocupante(build: BuildState, ranura: string) {
   const primero = build.nodes.find((n) => n.parentId === 'root' && n.slotKey === ranura);
   if (!primero) return null;
   let visible = primero;
+  const adaptadores: string[] = [];
   for (;;) {
     const hijo = build.nodes.find((n) => n.parentId === visible.id && n.slotKey === visible.slotKey);
-    if (!hijo) return { primero, visible };
+    if (!hijo) return { primero, visible, adaptadores };
+    adaptadores.push(visible.partSlug);
     visible = hijo;
   }
 }

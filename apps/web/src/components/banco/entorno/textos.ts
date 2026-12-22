@@ -21,6 +21,13 @@ export const VEREDICTOS: Readonly<Record<Verdict, { corto: string; titular: stri
   desconocido: { corto: 'No lo sé', titular: 'No sé si encaja', icono: 'desconocido' },
 };
 
+/** Quién respalda un dato. */
+export const FUENTES: Readonly<Record<string, string>> = {
+  estandar: 'norma técnica',
+  fabricante: 'ficha del fabricante',
+  manual: 'manual',
+};
+export const SIN_ILUSTRAR = 'Sin ilustrar todavía';
 export const CONFIANZA = { high: 'alta', medium: 'media', low: 'baja' } as const;
 export const FIDELIDAD = { ilustrativa: 'Ilustrativa', aproximada: 'Aproximada', verificada: 'Verificada' } as const;
 

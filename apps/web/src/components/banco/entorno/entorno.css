@@ -573,6 +573,13 @@
 .bt-pieza-boton[aria-pressed="true"]:not([aria-disabled="true"]) .bt-pieza-nombre {
   box-shadow: 0 var(--trazo-foco) var(--bt-acento);
 }
+.bt-nota {
+  display: block;
+  font-size: var(--texto-s);
+  font-weight: var(--peso-regular);
+  line-height: var(--interlineado-compacto);
+  color: var(--niebla);
+}
 .bt-pieza-nota {
   font-size: var(--texto-s);
   line-height: var(--interlineado-compacto);

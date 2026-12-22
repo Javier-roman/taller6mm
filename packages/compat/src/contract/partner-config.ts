@@ -96,8 +96,8 @@ export const PartnerConfigSchema = z
       }),
       {},
     ),
-    /** Plataformas que el socio ofrece; ausente = todas las publicadas. */
-    platforms: z.optional(z.array(SlugSchema).check(z.maxLength(16))),
+    /** Plataformas que el socio ofrece; ausente = todas las publicadas (vacía no vale: sería ambigua). */
+    platforms: z.optional(z.array(SlugSchema).check(z.minLength(1), z.maxLength(16))),
   })
   .check(
     z.superRefine((p, ctx) => {
