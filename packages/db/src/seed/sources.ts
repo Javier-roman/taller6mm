@@ -203,50 +203,70 @@ export function esDominioOficial(marca: string, url: string): boolean {
   return (DOMINIOS_OFICIALES[marca] ?? []).some((d) => host === d || host.endsWith(`.${d}`));
 }
 
-export const SemillaM4Tanda1Schema = z
-  .object({
-    esquema: z.literal('semilla-m4-tanda1/v1'),
-    generado: Fecha,
-    fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
-    marcas: z.array(z.string()),
-    replicas: z.array(
-      z.object({
-        id: z.string(),
-        plataforma: z.string(),
-        marca: z.string(),
-        modelo: z.string(),
-        mecanismo: z.string().nullable(),
-        fuente: FuenteSemilla,
-        notas: z.string(),
-        cotas: z.array(CotaSemilla),
-      }),
-    ),
-    accesorios: z.array(
-      z.object({
-        id: z.string(),
-        nombre: z.string(),
-        familia: z.string(),
-        marca: z.string(),
-        modelo: z.string(),
-        tipo: z.enum(['accessory', 'consumable', 'part']),
-        requiere: z.array(z.string()),
-        ofrece: z.array(z.string()),
-        fuente: FuenteSemilla,
-        notas: z.string(),
-        cotas: z.array(CotaSemilla),
-      }),
-    ),
-  })
-  .superRefine((semilla, ctx) => {
-    for (const s of [...semilla.replicas, ...semilla.accesorios])
-      for (const c of s.cotas)
-        if (c.estado === 'verified' && !(c.fuente && esDominioOficial(s.marca, c.fuente)))
-          ctx.addIssue({
-            code: 'custom',
-            message: `«${s.id}» · «${c.clave}»: verified exige una fuente del dominio oficial de ${s.marca}`,
-          });
-  });
+/** Forma común de las tandas sin refinar: Zod no permite `omit` sobre un objeto con reglas propias. */
+const SemillaTandaBase = z.object({
+  esquema: z.literal('semilla-m4-tanda1/v1'),
+  generado: Fecha,
+  fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
+  marcas: z.array(z.string()),
+  replicas: z.array(
+    z.object({
+      id: z.string(),
+      plataforma: z.string(),
+      marca: z.string(),
+      modelo: z.string(),
+      mecanismo: z.string().nullable(),
+      fuente: FuenteSemilla,
+      notas: z.string(),
+      cotas: z.array(CotaSemilla),
+    }),
+  ),
+  accesorios: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      familia: z.string(),
+      marca: z.string(),
+      modelo: z.string(),
+      tipo: z.enum(['accessory', 'consumable', 'part']),
+      requiere: z.array(z.string()),
+      ofrece: z.array(z.string()),
+      fuente: FuenteSemilla,
+      notas: z.string(),
+      cotas: z.array(CotaSemilla),
+    }),
+  ),
+});
+
+/** `verified` solo con fuente del dominio oficial de la marca. */
+function exigirDominioOficial(
+  semilla: Pick<z.infer<typeof SemillaTandaBase>, 'replicas' | 'accesorios'>,
+  ctx: z.RefinementCtx,
+): void {
+  for (const s of [...semilla.replicas, ...semilla.accesorios])
+    for (const c of s.cotas)
+      if (c.estado === 'verified' && !(c.fuente && esDominioOficial(s.marca, c.fuente)))
+        ctx.addIssue({
+          code: 'custom',
+          message: `«${s.id}» · «${c.clave}»: verified exige una fuente del dominio oficial de ${s.marca}`,
+        });
+}
+
+export const SemillaM4Tanda1Schema = SemillaTandaBase.superRefine(exigirDominioOficial);
 export type SemillaM4Tanda1 = z.infer<typeof SemillaM4Tanda1Schema>;
+
+/**
+ * `catalogo/semilla-ak-tanda1.json` (B5): misma forma que la semilla M4, con otro `esquema` y, opcionalmente,
+ * las interfaces y familias de pieza propias de la tanda (así no se toca el catálogo compartido). Se fusiona con la M4.
+ */
+export const SemillaAkTanda1Schema = SemillaTandaBase.omit({ esquema: true })
+  .extend({
+    esquema: z.literal('semilla-ak-tanda1/v1'),
+    interfaces_nuevas: InterfacesFileSchema.shape.interfaces.default([]),
+    familias_nuevas: FamiliasFileSchema.shape.familias.default([]),
+  })
+  .superRefine(exigirDominioOficial);
+export type SemillaAkTanda1 = z.infer<typeof SemillaAkTanda1Schema>;
 
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
@@ -267,4 +287,6 @@ export interface RawCatalog {
   piezas: Record<string, unknown>;
   /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
   semillaM4Tanda1: unknown;
+  /** `catalogo/semilla-ak-tanda1.json`: réplicas y accesorios AK con ficha oficial citada (B5). Opcional. */
+  semillaAkTanda1?: unknown;
 }

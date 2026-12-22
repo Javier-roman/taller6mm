@@ -1,0 +1,2281 @@
+{
+  "esquema": "semilla-ak-tanda1/v1",
+  "titulo": "Semilla B5, tanda 1: réplicas y accesorios AK (AEG) con ficha oficial citada",
+  "generado": "2026-12-21",
+  "nota": "Datos de ejemplo (is_demo) hasta verificación humana. Solo fichas públicas de fabricante (Tokyo Marui y LCT), una página cada vez y a ritmo bajo; ambos dominios devuelven 404 en /robots.txt (sin reglas). Lo que no está en la fuente es null con bandera. Sin textos ni imágenes ajenas: solo hechos (cotas, URL, fecha). Los pesos de las fichas se citan en la nota porque el catálogo solo admite mm y recuento. Todas las cotas van `cited` (como la semilla M4): `verified` queda reservado hasta el repaso humano; el esquema lo admite solo con fuente del dominio oficial. Las lecturas se hicieron con una herramienta de lectura de páginas que resume: pendiente de repaso humano.",
+  "fuentes_descartadas": [
+    {
+      "fuente": "Tiendas (Evike, Red Wolf, Patrol Base, Airsoft GI y similares)",
+      "motivo": "Son tiendas, no fabricantes: fuera de la semilla y sin lectura directa (cualquier petición real a tiendas exige permiso de Javi). Solo aparecieron como resultados de búsqueda."
+    },
+    {
+      "fuente": "lctairsoft.com/upload/download/1758847044.pdf (catálogo 2025)",
+      "motivo": "Solo se pudo leer la portada: las páginas interiores son imágenes. No se usa."
+    },
+    {
+      "fuente": "Tokyo Marui: listado de opciones (productid=198), entradas sin enlace propio",
+      "motivo": "El listado da capacidad y rosca pero no medidas; las entradas sin ficha propia solo se usan donde se cita el listado como fuente."
+    }
+  ],
+  "marcas": ["Tokyo Marui", "LCT"],
+  "interfaces_nuevas": [
+    {
+      "id": "rosca-24x1-5-cw",
+      "nombre": "Rosca de boca 24 mm horaria (CW), M24x1,5",
+      "tipo": "rosca",
+      "descripcion": "Rosca de boca de 24 mm a derechas (CW) según LCT (paso M24x1,5 según su adaptador PK311); aparece en la boca de la LCK-104.",
+      "cotas": [
+        {
+          "nombre": "diámetro nominal",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«M24X1.5 RH» en la ficha oficial del adaptador PK311 de LCT."
+        },
+        {
+          "nombre": "paso",
+          "valor": 1.5,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«M24X1.5 RH» en la ficha oficial del adaptador PK311 de LCT."
+        }
+      ],
+      "estado": "verificado",
+      "fuente": {
+        "url": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Fuente: ficha del fabricante (LCT), no norma. Que una réplica concreta la lleve se declara por réplica (ficha o sección de roscas de compat-ak-candidatos.json), nunca por plataforma: LCKM y las AK Tokyo Marui llevan 14 mm CCW."
+    },
+    {
+      "id": "base-lateral-ak",
+      "nombre": "Base lateral de montaje AK (riel lateral para óptica)",
+      "tipo": "raíl",
+      "descripcion": "Base soldada o integrada en el lateral izquierdo del receptor sobre la que se monta un riel lateral con óptica.",
+      "cotas": [],
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Tokyo Marui la llama «サイドマウントベース» en las fichas AK74MN, AKS74N y AK102 y dice que para una óptica hace falta el riel lateral de 20 mm de ancho, aparte. Sin cotas ni norma publicadas: pendiente."
+    }
+  ],
+  "familias_nuevas": [
+    {
+      "id": "tapa-receptor-ak",
+      "nombre": "Tapa de receptor AK (con o sin raíl)",
+      "grupo": "cuerpo",
+      "parametros": [],
+      "interfaces": [],
+      "aplica_a": ["ak"],
+      "marcas_ejemplo": ["LCT"],
+      "nivel_esperado": "T0",
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=370&cid=70&cid2=93",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Propuesta de la semilla AK: LCT vende «ZB-33 Dust Cover» y «PK213 Upper Rail System» en su categoría TOP COVER. Interfaces propias pendientes."
+    }
+  ],
+  "replicas": [
+    {
+      "id": "tokyo-marui-ak47-next-gen",
+      "plataforma": "akm",
+      "marca": "Tokyo Marui",
+      "modelo": "AK47 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/440",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 3.155 g con cargador vacío y batería. Acabado de culata y guardamanos de aspecto madera según la ficha. Cargador de acero prensado de 90 bolas; la ficha dice que no es compatible con el cargador del AK74 y que, con un adaptador, admite cargadores AK estándar sin autostop ni retén de cerrojo.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 875,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/440",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada; la ficha da una sola longitud y no aclara el estado de la culata."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/440",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/440",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/440",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak-storm-next-gen",
+      "plataforma": "ak-tacticos",
+      "marca": "Tokyo Marui",
+      "modelo": "AK Storm (AKストーム, Next Generation)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.985 g con cargador vacío y batería. Guardamanos fino con M-LOK en ambos lados y raíl de 20 mm (3, 5 y 7 ranuras, según la ficha); incluye una montura para el Micro Prosight de Tokyo Marui. Cargadores del AK74 no compatibles; adaptador incluido para cargadores AK estándar con limitaciones.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 715,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 790,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-aks47-next-gen",
+      "plataforma": "akm",
+      "marca": "Tokyo Marui",
+      "modelo": "AKS47 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 3.300 g con cargador vacío y batería. Culata plegable con botón de bloqueo. Trae 2 adaptadores de cargador (cargadores AK estándar sin autostop ni retén; no admite los del AK47 Next Generation); los del AK74 no son compatibles.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 643,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 888,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 300,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/463",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak102-next-gen",
+      "plataforma": "ak74",
+      "marca": "Tokyo Marui",
+      "modelo": "AK102 (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.900 g con cargador vacío (la ficha no aclara si incluye batería). El AK-102 pertenece a la serie AK-100; se asocia a la plataforma «ak74» del catálogo por ser la más cercana, sin afirmar que sean la misma. Incluye base lateral de montaje y guardamanos con raíl de 20 mm. No compatible con cargadores del tipo estándar.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 602,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 848,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 260,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 470,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/219",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak74mn-next-gen",
+      "plataforma": "ak74",
+      "marca": "Tokyo Marui",
+      "modelo": "AK74MN (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 3.040 g con cargador vacío. Culata plegable lateral; base de montaje lateral: para una óptica hace falta el riel lateral de 20 mm que se vende aparte. Cargadores no compatibles con el tipo estándar.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 700,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 943,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 460,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 74,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-aks74u-next-gen",
+      "plataforma": "ak74",
+      "marca": "Tokyo Marui",
+      "modelo": "AKS74U (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.630 g con cargador vacío. Culata plegable lateral; guardamanos de madera. Cargador de 74 no intercambiable con el tipo estándar; hay un cargador de 480 de venta aparte.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 499,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 739,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 260,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 74,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/199",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-aks74n-next-gen",
+      "plataforma": "ak74",
+      "marca": "Tokyo Marui",
+      "modelo": "AKS74N (Next Generation, 次世代電動ガン)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.960 g con cargador vacío. Culata plegable lateral de acero estampado; base de montaje lateral (óptica con el riel lateral AK74 de 20 mm, aparte). Cargador no compatible con el tipo estándar.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 703,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 945,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 460,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 74,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak47s-standard",
+      "plataforma": "akm",
+      "marca": "Tokyo Marui",
+      "modelo": "AK47S (Standard Type, スタンダードタイプ)",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 2.800 g con cargador vacío y batería. Culata plegable bajo el cuerpo con botón de bloqueo. Batería de 8,4 V NiMH 1300 mAh tipo AK. El cargador de 600 es solo de la serie AK; los cargadores de la línea Next Generation no son compatibles con el tipo estándar.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada, sin calificar)",
+          "valor": 642,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "全長 publicada sin calificar: la ficha solo etiqueta la cifra larga como culata extendida/desplegada. Que sea la de culata retraída es una inferencia por contraste, no un dato publicado."
+        },
+        {
+          "clave": "longitud total (culata extendida)",
+          "valor": 880,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 con la culata desplegada, tal como se publica."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 455,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no se aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 70,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 del cargador que se entrega con la réplica."
+        },
+        {
+          "clave": "rosca de boca para opciones del fabricante: diámetro",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/27",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha dice que, tras retirar el apagallamas o protector de boca, se montan opciones de «14mm逆ネジ» (14 mm a izquierdas). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "lct-lckm-aeg",
+      "plataforma": "akm",
+      "marca": "LCT",
+      "modelo": "LCKM AEG",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 3,5 kg. Receptor de acero completo; la batería se aloja en la culata.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 913,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Overall Length» de la ficha (全長); no se aclara el estado de la culata."
+        },
+        {
+          "clave": "longitud del cañón interno (publicada)",
+          "valor": 435,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Inner Barrel Length» de la ficha (cañón interno de latón)."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 130,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Magazine capacity» de la ficha (130 rounds)."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Muzzle thread: 14mm CCW»: diámetro 14 mm, sentido CCW (antihorario). El paso no se publica."
+        }
+      ]
+    },
+    {
+      "id": "lct-lck-104-aeg",
+      "plataforma": "ak74",
+      "marca": "LCT",
+      "modelo": "LCK-104 AEG",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 3,3 kg. El AK-104 es de la serie AK-100; se asocia a «ak74» como plataforma más cercana del catálogo.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 830,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Overall Length» de la ficha (全長); no se aclara el estado de la culata."
+        },
+        {
+          "clave": "longitud total (plegada)",
+          "valor": 590,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«折疊» (plegado) de la ficha."
+        },
+        {
+          "clave": "longitud del cañón interno (publicada)",
+          "valor": 365,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Inner Barrel Length» de la ficha (cañón interno de latón)."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 130,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Magazine capacity» de la ficha (130 rounds)."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicado)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Muzzle Thread: 24mm CW»: diámetro 24 mm, sentido CW (horario). El paso no se publica en esta ficha (LCT lo da como M24x1,5 en el adaptador PK311)."
+        }
+      ]
+    },
+    {
+      "id": "lct-lck-74m-aeg",
+      "plataforma": "ak74",
+      "marca": "LCT",
+      "modelo": "LCK-74M AEG",
+      "mecanismo": "AEG",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante. Peso publicado: 3,5 kg. Receptor de acero completo; batería en la culata.",
+      "cotas": [
+        {
+          "clave": "longitud total (publicada)",
+          "valor": 950,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Overall Length» de la ficha (全長); no se aclara el estado de la culata."
+        },
+        {
+          "clave": "longitud del cañón interno (publicada)",
+          "valor": 435,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Inner Barrel Length» de la ficha (cañón interno de latón)."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 130,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«Magazine capacity» de la ficha (130 rounds)."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicado, opción 1)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha publica «Muzzle thread: 14mm CCW / 24mm CW» sin aclarar cuál es la de serie y cuál se consigue con adaptador: se guardan las dos cifras y no se asigna ninguna a la réplica."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicado, opción 2)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=196&cid=69&cid2=81&cid3=13",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "Ver la opción 1: la ficha enumera 14 mm CCW y 24 mm CW juntas."
+        }
+      ]
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "lct-pk438-kfh-style-flash-hider",
+      "nombre": "LCT PK438 apagallamas tipo KFH",
+      "familia": "apagallamas",
+      "marca": "LCT",
+      "modelo": "PK438",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2247&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio CNC 6061; peso publicado 150 g; rosca 14 mm CCW (campo «Detail»). La ficha lista modelos AK que deben montarse con el adaptador PK437 (LCK-104, LCKS-74UN, LCKMSU…). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2247&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«14 mm CCW (L)» en el campo «Detail»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk020-lck74-flash-hider",
+      "nombre": "LCT PK020 apagallamas LCK74",
+      "familia": "apagallamas",
+      "marca": "LCT",
+      "modelo": "PK020",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=575&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero; peso publicado 112,8 g. El campo «Detail» dice «14 mm CCW (L) / 24 mm CW (R)» sin aclarar si son dos variantes o dos roscas de la misma pieza, así que no se declara requisito de rosca. Los LCK-12/15/19 necesitan el adaptador PK404. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado, opción 1)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=575&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«14 mm CCW (L) / 24 mm CW (R)»: la ficha no aclara el uso de cada una."
+        },
+        {
+          "clave": "rosca: diámetro (publicado, opción 2)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=575&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "Ver la opción 1."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk021-lcks74u-flash-hider",
+      "nombre": "LCT PK021 apagallamas LCKS74U",
+      "familia": "apagallamas",
+      "marca": "LCT",
+      "modelo": "PK021",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=577&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero; peso publicado 139,8 g. «Detail»: «14 mm CCW (L) / 24 mm CW (R)», sin aclarar cuál aplica; sin requisito de rosca declarado. Los LCK-12/15/19 necesitan el adaptador PK404. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado, opción 1)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=577&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«14 mm CCW (L) / 24 mm CW (R)»: la ficha no aclara el uso de cada una."
+        },
+        {
+          "clave": "rosca: diámetro (publicado, opción 2)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=577&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "Ver la opción 1."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-zdtk-4-silencer",
+      "nombre": "LCT ZDTK-4 silenciador",
+      "familia": "silenciador",
+      "marca": "LCT",
+      "modelo": "ZDTK-4",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=373&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 368 g; «14 mm CCW (L)». Compatible con «LCT various designs LCK» salvo AS VAL, MRK VAL, LGM VAL, VSS, SVD, LCK-12, ZK-12, ZK-12U, LCK-15 y LCK-19. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=373&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«14 mm CCW (L)»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-zdtk-putnik-silencer",
+      "nombre": "LCT ZDTK PUTNIK silenciador",
+      "familia": "silenciador",
+      "marca": "LCT",
+      "modelo": "ZDTK PUTNIK",
+      "tipo": "accessory",
+      "requiere": ["rosca-24x1-5-cw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=377&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 434 g; «24 mm CW (R)». Los LCK-12/15/19 deben montarse con PK404; se puede usar con el adaptador PK311 (14 mm a 24 mm). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=377&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«24 mm CW (R)»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-zdtk-4p-silencer",
+      "nombre": "LCT ZDTK-4P silenciador",
+      "familia": "silenciador",
+      "marca": "LCT",
+      "modelo": "ZDTK-4P",
+      "tipo": "accessory",
+      "requiere": ["rosca-24x1-5-cw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=375&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 360 g; «24 mm CW (R)». Los LCK-12/15/19 deben montarse con PK404; también con el adaptador PK311. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=375&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«24 mm CW (R)»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-pro-silencer-short",
+      "nombre": "Tokyo Marui Pro Silenciador (tipo corto)",
+      "familia": "silenciador",
+      "marca": "Tokyo Marui",
+      "modelo": "Pro Silencer (short type)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=198",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Opción de Tokyo Marui para las AK Next Generation: el listado de opciones indica que va en bocas con rosca inversa de 14 mm. El listado no enlaza una ficha propia: no hay medidas ni peso.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«14mm逆ネジ» (14 mm a izquierdas) en el listado de opciones."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-new-full-auto-tracer",
+      "nombre": "Tokyo Marui NEW Full Auto Tracer",
+      "familia": "trazadora",
+      "marca": "Tokyo Marui",
+      "modelo": "NEWフルオートトレーサー",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/2/086",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Trazadora de boca para bocas con «14mm逆ネジ»; peso 634 g sin pilas; alimentación 4 pilas AAA (no incluidas). La ficha pide consultar la tabla de opciones y suministros antes de comprar.",
+      "cotas": [
+        {
+          "clave": "rosca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/2/086",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«14mm逆ネジ»."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica longitud ni diámetro."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk437-24cw-to-14ccw-adapter",
+      "nombre": "LCT PK437 adaptador de rosca 24 CW a 14 CCW",
+      "familia": "adaptador-rosca",
+      "marca": "LCT",
+      "modelo": "PK437",
+      "tipo": "accessory",
+      "requiere": ["rosca-24x1-5-cw"],
+      "ofrece": ["rosca-m14x1-ccw"],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero; peso publicado 36 g. El nombre oficial indica entrada «24CW» y salida «14CCW». Los LCK-104, LCK-105, LCKS-74UN, LCKMSU… deben montarse con este adaptador para usar bocachas de 14 mm CCW; los LCK-12/15/19 usan el PK404. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca de entrada: diámetro (publicado)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Del nombre oficial «24CW to 14CCW»; la ficha no tiene un campo de rosca aparte."
+        },
+        {
+          "clave": "rosca de salida: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Del nombre oficial «24CW to 14CCW»."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk311-14ccw-to-24cw-adapter",
+      "nombre": "LCT PK311 adaptador de rosca M14 a M24",
+      "familia": "adaptador-rosca",
+      "marca": "LCT",
+      "modelo": "PK311",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": ["rosca-24x1-5-cw"],
+      "fuente": {
+        "url": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero; peso publicado 38,8 g. Ficha en japonés: entrada «M14X1.0 LH», salida «M24X1.5 RH»; para bocas LCT LCK de 14 mm inversa. Lista como compatibles los silenciadores y apagallamas de 24 mm (PK242, ZDTK-2, PK020/021/022, PK067, PK139, ZDTK, ZDTK-T, ZDTK-4P, ZDTK-4PT…). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca de entrada: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«M14X1.0 LH»."
+        },
+        {
+          "clave": "rosca de entrada: paso (publicado)",
+          "valor": 1,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«M14X1.0 LH»."
+        },
+        {
+          "clave": "rosca de salida: diámetro (publicado)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«M24X1.5 RH»."
+        },
+        {
+          "clave": "rosca de salida: paso (publicado)",
+          "valor": 1.5,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«M24X1.5 RH»."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk404-lck12-m24-adapter",
+      "nombre": "LCT PK404 adaptador de rosca LCK-12/15 a M24",
+      "familia": "adaptador-rosca",
+      "marca": "LCT",
+      "modelo": "PK404",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": ["rosca-24x1-5-cw"],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=320&cid=70&cid2=96",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero CNC; peso publicado 30 g; rosca «24 mm CW». Para LCT LCK-12, LCK-15, ZK-12, ZK-12U y LCK-19; lista como utilizables PK020, PK021, PK022, PK067, PK139, PK242, PK247, ZDTK-2, PK259/T, ZDTK-19/T, ZDTK, ZDTK-T, ZDTK-4P y ZDTK-4PT. La ficha no da la rosca de entrada, por eso no se declara requisito. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "rosca de salida: diámetro (publicado)",
+          "valor": 24,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=320&cid=70&cid2=96",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«24 mm CW (右牙)»."
+        },
+        {
+          "clave": "rosca de entrada: diámetro",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica la rosca de entrada del adaptador."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk173-lck74-wooden-fixed-stock",
+      "nombre": "LCT PK173 culata fija de madera LCK74",
+      "familia": "culata-fija",
+      "marca": "LCT",
+      "modelo": "PK173",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=673&cid=70&cid2=95",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Madera; peso publicado 220 g. Para LCK-74M, LCK-74, LCKM, LCKM-63, TX-63, RPK, MRK-74, MRK-105, M-LOK LCK104, M-LOK LCKM y MK-74 (lista oficial). Puede sustituirse por PK142/143/155/180/193/410. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk340-tk-folding-stock-tube",
+      "nombre": "LCT PK340 tubo de culata plegable TK",
+      "familia": "culata-plegable",
+      "marca": "LCT",
+      "modelo": "PK340",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=312&cid=70&cid2=95",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 380 g. Para LCKS-74, LCK-74MN, LCK-104/105, LCKS-74UN, LCK-106 y PP-19-01, entre otros (lista oficial); admite las culatas PK308, PK344, PK353, M025, M027 y M114. Resuelve el poco espacio para batería de las culatas plegables. Sin interfaz declarada: la ficha no describe el anclaje al receptor. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk344-lck12-stock",
+      "nombre": "LCT PK344 culata LCK-12",
+      "familia": "culata-fija",
+      "marca": "LCT",
+      "modelo": "PK344",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=1710&cid=70&cid2=95",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon / acero; peso publicado 207,4 g. Para LCK-12, ZK-12, ZK-12U, LCK-15, LTS-Keymod, TX-MIG, TX-M, TX-74UN, TX-5, TK-104, LCK-16, MRK VAL, LC-3AR y L4/LR4 (lista oficial). Utilizable con PK200/PK340/PK415. Sin interfaz declarada. La familia «culata-fija» es la más cercana del catálogo: la ficha no dice si la culata es fija o telescópica. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk353-lck12-k16-tactical-buttstock",
+      "nombre": "LCT PK353 culata táctica LCK12-K16",
+      "familia": "culata-fija",
+      "marca": "LCT",
+      "modelo": "PK353",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=681&cid=70&cid2=95",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "ABS / acero; peso publicado 305,6 g. Para LCK-12, LCK-15, LCK-16, TX-74UN, TX-MIG, TK-104, LC-3AR y L4/LR4 (lista oficial). Utilizable con PK200/PK340/PK415. Sin interfaz declarada; la familia es la más cercana del catálogo, no un dato del fabricante. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk308-lts-stock",
+      "nombre": "LCT PK308 culata LTS",
+      "familia": "culata-fija",
+      "marca": "LCT",
+      "modelo": "PK308",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=309&cid=70&cid2=95",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon / acero; peso publicado 243 g. Para LCK-12, ZK-12, LCK-15, LTS-Keymod, TX-MIG, TX-M, TX-74UN, TK-104, LCK-16, LC-3AR y L4/LR4 (lista oficial). Utilizable con PK200/PK340/PK415. Sin interfaz declarada; la familia es la más cercana del catálogo, no un dato del fabricante. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk405-lck16-side-rail",
+      "nombre": "LCT PK405 raíl lateral LCK-16",
+      "familia": "montura-optica",
+      "marca": "LCT",
+      "modelo": "PK405",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=321&cid=70&cid2=114",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon / acero; peso publicado 36 g. Para LCK-16 y PK407. La ficha no publica dimensiones ni el tipo de raíl. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica dimensiones ni la norma del raíl."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk357-forward-optical-rail-118",
+      "nombre": "LCT PK357 sistema de raíl óptico delantero 118,5",
+      "familia": "montura-optica",
+      "marca": "LCT",
+      "modelo": "PK357",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=892&cid=70&cid2=114",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 111,8 g. Para VZK-MSU, LCKMSU, LCKS-74UN, ZKS-74UN, TX-74UN, TX-S74UN, LCK-106 y TK-BABY. No compatible con PK209/PK212 (lo dice la ficha). La ficha no da la norma del raíl. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud (publicada como «size:118.5L»)",
+          "valor": 118.5,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=892&cid=70&cid2=114",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "baja",
+          "nota": "La ficha escribe «size:118.5L» sin unidad; se asume mm por el contexto, sin confirmar."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk229-forward-optical-rail-146",
+      "nombre": "LCT PK229 sistema de raíl óptico delantero 146",
+      "familia": "montura-optica",
+      "marca": "LCT",
+      "modelo": "PK229",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=1285&cid=70&cid2=114",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 135,6 g. Para AMD65, TX-5, TX-65 y MPi-AKS-74NK. No compatible con PK202/PK208. El «146L» del nombre se deja sin valor: la ficha no indica la unidad. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud (publicada como «146L» en el nombre)",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El nombre dice «146L» sin unidad ni campo de dimensiones; no se asume."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk218-lck-rear-rail",
+      "nombre": "LCT PK218 raíl trasero LCK",
+      "familia": "montura-optica",
+      "marca": "LCT",
+      "modelo": "PK218",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=868&cid=70&cid2=114",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 41,8 g. Compatible con «LCT various designs LCK» salvo VZK-MSU, LCKMSU, LCKS-74UN, ZKS-74UN, VSS, AS Val, SR-3/SR-3M, LCK-106, PKP, TX-74UN, TX-S74UN, LTS-Keymod, LCK-12, ZK-12, LCK-15, LCK-16 y LCK-19 (lista oficial). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk294-barrel-mounted-rail-adapter",
+      "nombre": "LCT PK294 adaptador de raíl sobre cañón (dos lados)",
+      "familia": "segmento-rail",
+      "marca": "LCT",
+      "modelo": "PK294",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=888&cid=70&cid2=114",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio; peso publicado 78,6 g. «For LCT various designs LCK». Detalle oficial: «For Barrel Ø13mm~16.8mm». El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "diámetro de cañón admitido: mínimo",
+          "valor": 13,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=888&cid=70&cid2=114",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«For Barrel Ø13mm~16.8mm»."
+        },
+        {
+          "clave": "diámetro de cañón admitido: máximo",
+          "valor": 16.8,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=888&cid=70&cid2=114",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«For Barrel Ø13mm~16.8mm»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak74-side-rail",
+      "nombre": "Tokyo Marui riel lateral AK74",
+      "familia": "montura-optica",
+      "marca": "Tokyo Marui",
+      "modelo": "AK74 サイドレイル",
+      "tipo": "accessory",
+      "requiere": ["base-lateral-ak"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Opción de Tokyo Marui para la AKS74N/AK74MN Next Generation (se monta en la base de montaje lateral de la réplica). La ficha de la réplica dice que da un raíl de 20 mm de ancho para ópticas; no afirma que sea Picatinny. Sin ficha propia enlazada: sin medidas.",
+      "cotas": [
+        {
+          "clave": "ancho de raíl (publicado)",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«20mm» en la ficha de la AKS74N; no aclara si es el ancho exterior ni la norma."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk060-lcks74un-lower-handguard",
+      "nombre": "LCT PK060 guardamanos inferior de madera LCKS74UN",
+      "familia": "guardamanos-ak",
+      "marca": "LCT",
+      "modelo": "PK060",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=628&cid=70&cid2=92",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Madera; peso publicado 91,2 g. Para LCKMSU, LCKS-74UN, LCK-106, VZK-MSU, ZKS-74UN, TX-74UN, TX-S74UN y Sport ZKS-74UN. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk059-lckmsu-lower-handguard",
+      "nombre": "LCT PK059 guardamanos inferior de madera LCKMSU",
+      "familia": "guardamanos-ak",
+      "marca": "LCT",
+      "modelo": "PK059",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=614&cid=70&cid2=92",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Madera; peso publicado 155,2 g. Para LCKMSU, LCKS-74UN, LCK-106, VZK-MSU, ZKS-74UN, TX-74UN, TX-S74UN y Sport ZKS-74UN. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk058-aims-lower-handguard",
+      "nombre": "LCT PK058 guardamanos inferior de madera AIMS",
+      "familia": "guardamanos-ak",
+      "marca": "LCT",
+      "modelo": "PK058",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=279&cid=70&cid2=92",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Madera; peso publicado 163,8 g. Para LCK-74, LCKM, LCK-104 y similares (lista oficial). Las series LCKM-63, TX-63, AMD-65, TX-65, TX-5 y LTS Keymod 9.5 necesitan sustituir el retén PK167. Desmontando las piezas metálicas se carga directo en PP-19-01, ZP-19-01, TK-PDW-9MM, ZK-PDW-9MM, LPPK-20 y LKR-9. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk169-lck47-steel-upper-handguard",
+      "nombre": "LCT PK169 guardamanos superior de acero con ventilación LCK47",
+      "familia": "guardamanos-ak",
+      "marca": "LCT",
+      "modelo": "PK169",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=862&cid=70&cid2=92",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero; peso publicado 140 g. Para la familia LCK-74/LCKM/LCK-104/RPK (lista oficial extensa). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk434-mpi-ak-lower-handguard",
+      "nombre": "LCT PK434 guardamanos inferior MPi AK",
+      "familia": "guardamanos-ak",
+      "marca": "LCT",
+      "modelo": "PK434",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2200&cid=70&cid2=92",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Baquelita / acero; peso publicado 167 g. Para LCK-74MN, LCK-74M, LCKM, LCK-104, MPi-AKS-74NK y otros (lista oficial). AMD65, LCKM-63, TX-5, TX-65 y TX-63 necesitan sustituir el retén PK167. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk187-rpks74-wooden-pistol-grip",
+      "nombre": "LCT PK187 pistolete de madera RPKS74",
+      "familia": "pistolete-ak",
+      "marca": "LCT",
+      "modelo": "PK187",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=594&cid=70&cid2=94",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Madera; peso publicado 60 g. «LCT various designs LCK» salvo VSS, AS VAL, MRK VAL, LGM VAL, SR-3/SR-3M, PKP, RPD, PP-19-01 y similares. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk057-lck47-wooden-pistol-grip",
+      "nombre": "LCT PK057 pistolete de madera LCK47",
+      "familia": "pistolete-ak",
+      "marca": "LCT",
+      "modelo": "PK057",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=591&cid=70&cid2=94",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Madera; peso publicado 67,6 g. Solo para LCK47 y LCK47S (lista oficial). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk364-lck74-grip-bakelite",
+      "nombre": "LCT PK364 pistolete LCK 74",
+      "familia": "pistolete-ak",
+      "marca": "LCT",
+      "modelo": "PK364",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=895&cid=70&cid2=94",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Fibra de nailon (el nombre oficial dice «Bakelite»: se refiere al aspecto); peso publicado 40,4 g. «LCT various designs LCK» salvo, entre otros, LCK-47 y LCK-47S (excluidos de forma explícita). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk045-lck-pistol-grip-bakelite",
+      "nombre": "LCT PK045 pistolete LCK (baquelita)",
+      "familia": "pistolete-ak",
+      "marca": "LCT",
+      "modelo": "PK045",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=280&cid=70&cid2=94",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon; peso publicado 44 g. «LCT various designs LCK» salvo, entre otros, LCK-47, LCK-47S, LCK-12, LCK-15, LCK-16 y LCK-19. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk009-lck104-pistol-grip",
+      "nombre": "LCT PK009 pistolete LCK104",
+      "familia": "pistolete-ak",
+      "marca": "LCT",
+      "modelo": "PK009",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=563&cid=70&cid2=94",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon; peso publicado 44 g. Misma lista de compatibilidad que el PK045: excluye explícitamente LCK-47, LCK-47S, LCK-12, LCK-15, LCK-16 y LCK-19. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk121-lck47-70rds-metal-magazine",
+      "nombre": "LCT PK121 cargador de 70 LCK47 (metal)",
+      "familia": "cargador-ak",
+      "marca": "LCT",
+      "modelo": "PK121",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=281&cid=70&cid2=90",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero completo; peso publicado 256,2 g. «LCT various designs LCK» salvo RPD, PKP, PKM, PP-19, PP-19-01, ZP19-01, PDW 9 mm, LPPK-20, VAL, VSS, SR-3 y LKR-9. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada en el nombre)",
+          "valor": 70,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=281&cid=70&cid2=90",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La capacidad figura en el nombre del producto, no en un campo propio."
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk134-lck74-70rds-magazine",
+      "nombre": "LCT PK134 cargador de 70 LCK74",
+      "familia": "cargador-ak",
+      "marca": "LCT",
+      "modelo": "PK134",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=283&cid=70&cid2=90",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "ABS / POM / acero; peso publicado 160 g. Misma lista de compatibilidad que el PK121. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada en el nombre)",
+          "valor": 70,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=283&cid=70&cid2=90",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La capacidad figura en el nombre del producto, no en un campo propio."
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk250-lck74-130rds-magazine",
+      "nombre": "LCT PK250 cargador de 130 LCK74",
+      "familia": "cargador-ak",
+      "marca": "LCT",
+      "modelo": "PK250",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=298&cid=70&cid2=90",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Fibra de nailon / ABS / acero; peso publicado 160,4 g. «LCT various designs LCK» con las mismas exclusiones que el PK121 (más Sport ZP-19-01). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada en el nombre)",
+          "valor": 130,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=298&cid=70&cid2=90",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La capacidad figura en el nombre del producto, no en un campo propio."
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk107-lck47-600rds-metal-magazine",
+      "nombre": "LCT PK107 cargador de 600 LCK47 (metal)",
+      "familia": "cargador-ak",
+      "marca": "LCT",
+      "modelo": "PK107",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=688&cid=70&cid2=90",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Acero completo; peso publicado 250 g. «LCT various designs LCK» con las exclusiones habituales (RPD, PKP, PKM, PP-19, PDW 9 mm, VAL, VSS, SR-3, LKR-9). El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada en el nombre)",
+          "valor": 600,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=688&cid=70&cid2=90",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La capacidad figura en el nombre del producto, no en un campo propio."
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak74-480rds-magazine",
+      "nombre": "Tokyo Marui cargador de 480 para AK74 (Next Generation)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "AK74用 480連射マガジン",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=198",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Opción de Tokyo Marui para la serie AK Next Generation; capacidad 480 según el listado de opciones. El listado dice que no es compatible con el tipo estándar de eléctricas. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 480,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«480連射マガジン»."
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El listado de opciones no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-aks74u-480rds-magazine",
+      "nombre": "Tokyo Marui cargador de 480 para AKS74U (Next Generation)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "AK74用 AKS74U 480連射マガジン",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=198",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Opción de Tokyo Marui para la AKS74U Next Generation; capacidad 480 según el listado de opciones; no compatible con el tipo estándar. Sin interfaz de pozo/montaje declarada: la compatibilidad depende de la familia de fabricante (TM Next Generation, TM Standard, LCT) y no está modelada.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 480,
+          "unidad": "count",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=198",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«480連射マガジン»."
+        },
+        {
+          "clave": "altura",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El listado de opciones no publica dimensiones."
+        }
+      ]
+    },
+    {
+      "id": "lct-zb33-dust-cover",
+      "nombre": "LCT ZB-33 tapa de receptor",
+      "familia": "tapa-receptor-ak",
+      "marca": "LCT",
+      "modelo": "ZB-33",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=370&cid=70&cid2=93",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 152 g. Para la familia LCK-74/LCKM/LCK-104 (lista oficial); debe emparejarse con los guardamanos ZB-10M, ZB-30 o ZB-10L. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk213-lck-upper-rail-system",
+      "nombre": "LCT PK213 sistema de raíl superior LCK",
+      "familia": "tapa-receptor-ak",
+      "marca": "LCT",
+      "modelo": "PK213",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=485&cid=70&cid2=93",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Aluminio 6061 / acero; peso publicado 236 g. Para LCK-74, LCKM, LCK-104, RPK, AMD-65 y AK BABY, entre otros (lista oficial). La ficha no publica la norma del raíl. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk406-horizontal-foregrip",
+      "nombre": "LCT PK406 empuñadura delantera horizontal",
+      "familia": "empunadura-angular",
+      "marca": "LCT",
+      "modelo": "PK406",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=322&cid=70&cid2=98",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon / aluminio / acero; peso publicado 125 g. «For LCT AEG». No se publica el sistema de fijación; la familia es la más cercana del catálogo, no un dato del fabricante. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-m022-tactical-fore-grip",
+      "nombre": "LCT M022 empuñadura delantera táctica",
+      "familia": "empunadura-vertical",
+      "marca": "LCT",
+      "modelo": "M022",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=1962&cid=70&cid2=98",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "POM; peso publicado 104 g. La ficha NO lista modelos compatibles ni la fijación: la compatibilidad queda desconocida. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "lct-pk283-3-position-folding-grip",
+      "nombre": "LCT PK283 empuñadura delantera plegable de 3 posiciones",
+      "familia": "empunadura-angular",
+      "marca": "LCT",
+      "modelo": "PK283",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=870&cid=70&cid2=98",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Nailon / acero; peso publicado 114,8 g. «For LCT various designs LCK»; el ángulo se ajusta a paralelo, 45 o 90 grados (dato oficial). No se publica el sistema de fijación. El fabricante advierte que no puede asegurar la compatibilidad con productos que no sean LCT.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha oficial no publica dimensiones (solo peso y compatibilidad); se deja desconocido."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-mtd-tactical-dot-sight",
+      "nombre": "Tokyo Marui MTD (Marui Tactical Dot Sight)",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "MTD",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/456",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Punto rojo con protector de lente; incluye montura baja y montura alta con palanca QD, para raíl de 20 mm de ancho. Peso 104 g con pila; ajuste ±40 MOA. La ficha pide consultar la tabla de opciones y suministros: no declara compatibilidad con las AK.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 67,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 67 mm (71 mm con el protector de lente)."
+        },
+        {
+          "clave": "altura sobre la montura baja",
+          "valor": 3.9,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "La ficha da 3,9 mm «desde la parte superior de la base del mount Low hasta la parte inferior del MTD»; no es la altura total del conjunto."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-pro-scope-zoom-3-9x",
+      "nombre": "Tokyo Marui Pro Scope zoom 3-9x",
+      "familia": "mira-telescopica",
+      "marca": "Tokyo Marui",
+      "modelo": "プロスコープ ズーム（3～9倍）",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/122",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Visor 3-9 aumentos, tubo de 25,4 mm (1 in); peso aproximado 430 g. Se necesitan anillos de montaje y base, aparte.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 325,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/122",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 325 mm."
+        },
+        {
+          "clave": "diámetro del tubo",
+          "valor": 25.4,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/122",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "チューブ径 25,4 mm (1 pulgada)."
+        },
+        {
+          "clave": "diámetro de la lente objetivo",
+          "valor": 40,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/122",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "対物レンズ径 40 mm."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-illuminated-short-zoom-3-9x",
+      "nombre": "Tokyo Marui NEW Illuminated Short Zoom Scope 3-9x",
+      "familia": "mira-telescopica",
+      "marca": "Tokyo Marui",
+      "modelo": "NEWイルミネーテッド・ショートズームスコープ（3〜9倍）",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/283",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Visor 3-9 aumentos con retícula mildot roja o verde; tubo aproximado de 25 mm; anillos de palanca incluidos para raíl de 20 mm (solo se puede usar el anillo incluido). La ficha no publica longitud ni peso.",
+      "cotas": [
+        {
+          "clave": "diámetro de la lente objetivo",
+          "valor": 32,
+          "unidad": "mm",
+          "estado": "cited",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/283",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "La ficha da 32 mm para la lente objetivo."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "estado": null,
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica longitud total."
+        }
+      ]
+    }
+  ]
+}
