@@ -1,0 +1,852 @@
+/*
+ * Base común de las tres propuestas del Banco v1. Solo tokens de packages/ui (tokens.css). Las pocas
+ * medidas sueltas de aquí son de dibujo (viewBox del plano) o de maquetación del prototipo.
+ */
+html {
+  scrollbar-width: thin;
+}
+body {
+  margin: 0;
+  background-image: none;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+button {
+  font: inherit;
+}
+:focus-visible {
+  outline: var(--trazo-foco) solid var(--naranja-senal);
+  outline-offset: 2px;
+}
+
+/* ── Banda de datos de ejemplo (en cada página) ─────────────────────────── */
+.demo-banda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-1) var(--espacio-4);
+  background: var(--sobre-laton);
+  border-block-end: var(--trazo-fino) solid var(--laton);
+  color: var(--laton-claro);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+}
+.demo-banda b {
+  padding: 0 var(--espacio-2);
+  background: var(--laton);
+  color: var(--sobre-laton);
+}
+
+/* ── Utilidades ─────────────────────────────────────────────────────────── */
+.mono {
+  font-family: var(--fuente-datos);
+  font-variant-numeric: tabular-nums;
+}
+.rotulo {
+  margin: 0;
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  font-stretch: var(--anchura-semicondensada);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.t6-boton {
+  white-space: nowrap;
+}
+.t6-boton[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--niebla);
+  cursor: not-allowed;
+}
+.t6-boton--pequeno {
+  min-height: var(--objetivo-tactil);
+  padding-inline: var(--espacio-3);
+}
+.kbd {
+  padding: 0 var(--espacio-1);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+  color: var(--niebla);
+}
+
+/* ── Interruptor de vista 2D | 3D ───────────────────────────────────────── */
+.vistas {
+  display: inline-flex;
+  align-items: stretch;
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+}
+.vistas button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--objetivo-tactil);
+  padding: 0 var(--espacio-4);
+  border: 0;
+  background: transparent;
+  color: var(--hueso);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--interletra-versalitas);
+  cursor: pointer;
+}
+.vistas button[aria-pressed='true'] {
+  background: var(--grafito);
+  box-shadow: inset 0 calc(-1 * var(--trazo-foco)) 0 var(--laton);
+}
+.vistas button[aria-disabled='true'] {
+  color: var(--niebla);
+  cursor: not-allowed;
+  border-inline-start: var(--trazo-fino) dashed var(--trazo-fuerte);
+}
+.motivo-3d {
+  margin: 0;
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+}
+
+/* ── La lámina: plano T0 con profundidad ────────────────────────────────── */
+.hoja {
+  position: relative;
+  padding: var(--espacio-4) var(--espacio-4) var(--espacio-2);
+  border: var(--trazo-fino) solid var(--acero);
+  background-color: var(--papel);
+  background-image: var(--luz-flexo), var(--luz-cenital);
+  color: var(--tinta-papel);
+  box-shadow: var(--sombra-elevada);
+}
+.hoja::before,
+.hoja::after {
+  position: absolute;
+  inline-size: var(--espacio-4);
+  block-size: var(--espacio-4);
+  border: 0 solid var(--tinta-papel);
+  content: '';
+}
+.hoja::before {
+  inset: var(--espacio-2) auto auto var(--espacio-2);
+  border-block-start-width: var(--trazo-foco);
+  border-inline-start-width: var(--trazo-foco);
+}
+.hoja::after {
+  inset: auto var(--espacio-2) var(--espacio-2) auto;
+  border-block-end-width: var(--trazo-foco);
+  border-inline-end-width: var(--trazo-foco);
+}
+.hoja__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2) var(--espacio-4);
+  padding: var(--espacio-1) var(--espacio-3) var(--espacio-2);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+  color: var(--tinta-papel);
+}
+.regla {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+.regla i {
+  display: inline-block;
+  inline-size: var(--espacio-6);
+  block-size: var(--espacio-2);
+  border: var(--trazo-fino) solid var(--tinta-papel);
+  border-block-start: 0;
+}
+.hoja-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+/* Dibujo: línea de plano sobre papel; el grosor y las sombras dan los planos de profundidad. */
+.hoja-svg .ln,
+.hoja-svg .ln-f {
+  stroke: var(--tinta-papel);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.hoja-svg .ln {
+  stroke-width: 1.2;
+}
+.hoja-svg .ln-f {
+  stroke-width: 1.9;
+}
+.hoja-svg .fill-a {
+  fill: color-mix(in oklab, var(--tinta-papel) 7%, var(--papel));
+}
+.hoja-svg .fill-b {
+  fill: color-mix(in oklab, var(--tinta-papel) 18%, var(--papel));
+}
+.hoja-svg .fill-c {
+  fill: color-mix(in oklab, var(--tinta-papel) 12%, var(--papel));
+}
+.hoja-svg .hach,
+.hoja-svg .rl {
+  stroke: var(--tinta-papel);
+  stroke-width: 1;
+  fill: none;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.hoja-svg .rl {
+  stroke-width: 2.4;
+  opacity: 0.85;
+}
+.hoja-svg .rayado {
+  stroke: var(--tinta-papel);
+  stroke-width: 1;
+  opacity: 0.22;
+}
+.hoja-svg .sombra-suelo {
+  fill: color-mix(in oklab, var(--negro-pavonado) 22%, transparent);
+  filter: blur(6px);
+}
+/* Cada capa proyecta su sombra hacia abajo a la izquierda (luz del flexo, arriba a la derecha). */
+.hoja-svg .capa-fondo {
+  filter: drop-shadow(-1px 2px 2px color-mix(in oklab, var(--negro-pavonado) 28%, transparent));
+}
+.hoja-svg .capa-1 {
+  filter: drop-shadow(-2px 3px 3px color-mix(in oklab, var(--negro-pavonado) 30%, transparent));
+}
+.hoja-svg .capa-2 {
+  filter: drop-shadow(-3px 4px 4px color-mix(in oklab, var(--negro-pavonado) 33%, transparent));
+}
+.hoja-svg .capa-3 {
+  filter: drop-shadow(-4px 5px 5px color-mix(in oklab, var(--negro-pavonado) 36%, transparent));
+}
+.hoja-svg .capa-riel {
+  filter: drop-shadow(-2px 3px 2px color-mix(in oklab, var(--negro-pavonado) 38%, transparent));
+}
+.hoja-svg .capa-alta {
+  filter: drop-shadow(-5px 7px 5px color-mix(in oklab, var(--negro-pavonado) 40%, transparent));
+}
+
+/* Pieza sin ilustración: volumen T0 a la escala de la cota publicada, con rayado y borde discontinuo. */
+.hoja-svg .vol__cuerpo {
+  fill: var(--hueso);
+  stroke: var(--tinta-papel);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+}
+.hoja-svg .vol__cara {
+  fill: color-mix(in oklab, var(--tinta-papel) 30%, var(--papel));
+  stroke: var(--tinta-papel);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.hoja-svg .vol__sin-dato {
+  stroke: var(--naranja-senal);
+  stroke-width: 3;
+  stroke-dasharray: 3 3;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  display: none;
+}
+.hoja-svg .vol__txt {
+  font-family: var(--fuente-datos);
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--tinta-papel);
+  paint-order: stroke;
+  stroke: var(--hueso);
+  stroke-width: 3;
+}
+.hoja-svg .vol--fantasma .vol__cuerpo {
+  fill: color-mix(in oklab, var(--hueso) 70%, transparent);
+  stroke: var(--tinta-papel);
+  stroke-width: 2.2;
+}
+.hoja-svg .vol--fantasma .vol__cara {
+  opacity: 0.55;
+}
+.hoja-svg .vista__adaptador {
+  fill: var(--hueso);
+  stroke: var(--tinta-papel);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.hoja-svg .vista__txt {
+  font-family: var(--fuente-datos);
+  font-size: 8px;
+  fill: var(--tinta-papel);
+}
+.hoja-svg .vista {
+  animation: aparece var(--duracion-panel) var(--curva-mecanica) both;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Nodos de ranura (ref-01): + vacía, ✓ ocupada, ⇄ con adaptador, ? sin datos, candado bloqueada. */
+.hoja-svg .nodo__aro {
+  fill: var(--hueso);
+  stroke: var(--tinta-papel);
+  stroke-width: 2;
+}
+.hoja-svg .nodo path,
+.hoja-svg .nodo rect {
+  fill: none;
+  stroke: var(--tinta-papel);
+  stroke-width: 1.9;
+  stroke-linecap: square;
+}
+.hoja-svg .nodo__q,
+.hoja-svg .nodo__num {
+  font-family: var(--fuente-datos);
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--tinta-papel);
+}
+.hoja-svg .nodo__punto {
+  fill: var(--tinta-papel);
+}
+.hoja-svg .nodo--vacia .nodo__aro {
+  stroke-dasharray: 4 3;
+}
+.hoja-svg .nodo--ocupada .nodo__aro {
+  fill: var(--tinta-papel);
+}
+.hoja-svg .nodo--ocupada path {
+  stroke: var(--papel);
+}
+.hoja-svg .nodo--aviso .nodo__aro {
+  fill: var(--estado-aviso);
+}
+.hoja-svg .nodo--duda .nodo__aro {
+  fill: var(--hueso);
+  stroke-dasharray: 2 2;
+}
+.hoja-svg .nodo--bloqueada .nodo__aro {
+  fill: color-mix(in oklab, var(--tinta-papel) 25%, var(--papel));
+}
+.hoja-svg .nodo--serie .nodo__aro {
+  r: 7;
+  fill: var(--papel);
+}
+.hoja-svg .nodo--sel .nodo__aro {
+  fill: var(--naranja-senal);
+}
+.hoja-svg .nodo--sel path,
+.hoja-svg .nodo--sel rect {
+  stroke: var(--tinta-papel);
+}
+.hoja-svg .nodo__halo {
+  fill: none;
+  stroke: var(--naranja-senal);
+  stroke-width: 3;
+}
+.hoja-svg .etq__linea {
+  stroke: var(--tinta-papel);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.hoja-svg .etq__n {
+  font-family: var(--fuente-interfaz);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-stretch: 87.5%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--tinta-papel);
+}
+.hoja-svg .etq__s {
+  font-family: var(--fuente-datos);
+  font-size: 11px;
+  fill: var(--tinta-papel);
+}
+.hoja-svg .etq--sel .etq__n {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--naranja-senal);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* ── Marcador T0 de una pieza sin ilustración (nunca una imagen) ─────────── */
+.marcador-t0 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--espacio-1);
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: var(--espacio-2);
+  border: var(--trazo-fino) dashed var(--trazo-fuerte);
+  background-color: color-mix(in oklab, var(--papel) 10%, var(--carbon));
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--cota) 14%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  line-height: var(--interlineado-compacto);
+  text-align: center;
+}
+.marcador-t0__caja {
+  display: none;
+}
+.marcador-t0__txt {
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+}
+.marcador-t0__cota {
+  font-family: var(--fuente-datos);
+  color: var(--cota);
+}
+.marcador-t0--grande {
+  min-block-size: 6rem;
+}
+
+/* ── Barra de datos reales (sin precios ni stock en v1) ──────────────────── */
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--espacio-1) var(--espacio-6);
+  margin: 0;
+}
+.datos > div {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  min-inline-size: 0;
+}
+.datos dt {
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  font-stretch: var(--anchura-semicondensada);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+}
+.datos dd {
+  margin: 0;
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-s);
+}
+.datos small {
+  display: block;
+  color: var(--niebla);
+  font-family: var(--fuente-interfaz);
+  font-size: var(--texto-xs);
+}
+.estado-global {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--estado-ok);
+  font-weight: var(--peso-semi);
+}
+
+/* ── Lista de ranuras (la lista es la fuente de verdad; el dibujo la acompaña) ── */
+.ranuras {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ranura {
+  display: grid;
+  grid-template-columns: var(--espacio-6) 1fr auto;
+  align-items: center;
+  gap: var(--espacio-3);
+  inline-size: 100%;
+  min-block-size: var(--objetivo-tactil);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--trazo-fino) solid transparent;
+  border-inline-start: var(--espacio-1) solid var(--acero);
+  background: transparent;
+  color: var(--hueso);
+  text-align: start;
+  cursor: pointer;
+}
+.ranura:hover {
+  background: var(--grafito);
+}
+.ranura[aria-current='true'] {
+  border-color: var(--acero);
+  border-inline-start-color: var(--naranja-senal);
+  background: var(--grafito);
+}
+.ranura__ico {
+  display: grid;
+  place-items: center;
+  inline-size: var(--espacio-6);
+  block-size: var(--espacio-6);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  color: var(--niebla);
+}
+.ranura__ico .t6-icono {
+  inline-size: var(--espacio-4);
+  block-size: var(--espacio-4);
+}
+.ranura__ico--vacia {
+  border-style: dashed;
+}
+.ranura__ico--ocupada {
+  border-color: var(--estado-ok);
+  color: var(--estado-ok);
+}
+.ranura__ico--aviso {
+  border-color: var(--estado-aviso);
+  color: var(--estado-aviso);
+}
+.ranura__ico--duda {
+  border-color: var(--estado-desconocido);
+  border-style: dashed;
+  color: var(--estado-desconocido);
+}
+.ranura__ico--bloqueada {
+  border-color: var(--acero);
+  color: var(--niebla);
+}
+.ranura__txt {
+  display: grid;
+  min-inline-size: 0;
+}
+.ranura__nombre {
+  font-weight: var(--peso-semi);
+  font-size: var(--texto-s);
+}
+.ranura__det {
+  overflow: hidden;
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ranura__det b {
+  color: var(--hueso);
+  font-weight: var(--peso-medio);
+}
+.ranura__estado {
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+}
+
+/* ── Tarjeta de candidata ────────────────────────────────────────────────── */
+.cands {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cand {
+  position: relative;
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: var(--trazo-fino) solid var(--acero);
+  background: var(--carbon);
+}
+.cand[aria-current='true'] {
+  border-color: var(--naranja-senal);
+  background: var(--grafito);
+  box-shadow: inset var(--espacio-1) 0 0 var(--naranja-senal);
+}
+.cand__cab {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--espacio-3);
+  align-items: center;
+}
+.cand__marca {
+  margin: 0;
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--interletra-versalitas);
+  text-transform: uppercase;
+}
+.cand__nombre {
+  margin: 0;
+  font-size: var(--texto-m);
+  font-weight: var(--peso-semi);
+  line-height: var(--interlineado-compacto);
+}
+.cand__datos {
+  margin: 0;
+  color: var(--niebla);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+}
+.cand__tira {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+.adaptador {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: var(--trazo-fino) dashed var(--estado-aviso);
+  background: color-mix(in oklab, var(--estado-aviso) 6%, var(--carbon));
+}
+.adaptador h4,
+.adaptador p {
+  margin: 0;
+}
+.adaptador h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-size: var(--texto-s);
+}
+.adaptador p {
+  color: var(--niebla);
+  font-size: var(--texto-s);
+}
+.pasos-ok {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--espacio-1);
+  color: var(--niebla);
+  font-size: var(--texto-s);
+}
+.pasos-ok li {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: baseline;
+}
+.pasos-ok b {
+  color: var(--hueso);
+  font-weight: var(--peso-medio);
+}
+.sabemos {
+  margin: 0;
+  display: grid;
+  gap: var(--espacio-1);
+  font-size: var(--texto-s);
+}
+.sabemos div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding-block: var(--espacio-1);
+  border-block-end: var(--trazo-fino) solid var(--acero);
+}
+.sabemos dt {
+  color: var(--niebla);
+}
+.sabemos dd {
+  margin: 0;
+  font-family: var(--fuente-datos);
+  text-align: end;
+}
+.sabemos .falta dd {
+  color: var(--estado-desconocido);
+  font-family: var(--fuente-interfaz);
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+.filtros button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-block-size: var(--objetivo-tactil);
+  padding: 0 var(--espacio-3);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+  background: transparent;
+  color: var(--hueso);
+  font-size: var(--texto-s);
+  cursor: pointer;
+}
+.filtros button[aria-pressed='true'] {
+  background: var(--grafito);
+  border-color: var(--laton);
+  box-shadow: inset 0 calc(-1 * var(--trazo-foco)) 0 var(--laton);
+}
+.filtros .n {
+  font-family: var(--fuente-datos);
+  color: var(--niebla);
+}
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-4);
+  margin: 0;
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+}
+
+/* ── Banner de marca y migas ─────────────────────────────────────────────── */
+.migas {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--niebla);
+  font-size: var(--texto-s);
+}
+.migas a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-block-size: var(--objetivo-tactil);
+  color: var(--niebla);
+}
+.migas strong {
+  color: var(--hueso);
+  font-weight: var(--peso-semi);
+}
+.marca {
+  font-weight: var(--peso-negrita);
+  letter-spacing: var(--interletra-rotulo);
+  text-transform: uppercase;
+}
+
+/* ── Ajustes de la 1.ª vuelta ─────────────────────────────────────────── */
+.marcador-t0 {
+  min-inline-size: 5.75rem;
+  padding: var(--espacio-1);
+  letter-spacing: 0;
+}
+.marcador-t0__txt {
+  letter-spacing: 0;
+  font-size: var(--texto-xs);
+}
+.cand__cab {
+  grid-template-columns: 5.75rem 1fr;
+}
+.cand__tira .t6-boton,
+.adaptador + .cand__tira .t6-boton {
+  min-block-size: var(--objetivo-tactil);
+}
+.ranura__det {
+  white-space: normal;
+}
+.cajon__pie {
+  display: grid;
+  gap: var(--espacio-2);
+}
+.cajon__pie .cand__tira {
+  flex-wrap: nowrap;
+}
+.cajon__pie .cand__tira .t6-boton:first-child {
+  flex: 1;
+}
+.cajon__pie .cand__tira {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.cajon__pie .t6-boton {
+  white-space: normal;
+}
+.filtros button {
+  padding: 0 var(--espacio-2);
+}
+.hoja-svg .nodo--ocupada .nodo__num {
+  fill: var(--papel);
+}
+
+/* ── 2.ª vuelta (revisión de diseño) ───────────────────────────────────── */
+.hoja {
+  box-shadow:
+    -0.375rem 0.625rem 1.5rem color-mix(in oklab, var(--negro-pavonado) 75%, transparent),
+    -1px 2px 0 color-mix(in oklab, var(--negro-pavonado) 60%, transparent);
+  background-image: radial-gradient(70% 90% at 100% 0%, color-mix(in oklab, var(--laton-claro) 16%, transparent), transparent 70%), var(--luz-cenital);
+}
+.hoja-svg .sombra-suelo {
+  display: none;
+}
+.hoja-svg .ln {
+  stroke-width: 0.9;
+}
+.hoja-svg .ln-f {
+  stroke-width: 1.5;
+}
+.hoja-svg .vol .capa-alta {
+  transition: transform var(--duracion-componente) var(--curva-mecanica);
+}
+.hoja-svg .vista .capa-alta {
+  transform: translate(2px, -3px);
+  filter: drop-shadow(-6px 9px 7px color-mix(in oklab, var(--negro-pavonado) 45%, transparent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja-svg .vista .capa-alta {
+    transform: none;
+  }
+}
+.hoja-svg .etq__s {
+  font-size: 12px;
+}
+.hoja-svg .vol__txt {
+  font-size: 11px;
+}
+.vistas button[aria-disabled='true'] {
+  border-inline-start: var(--trazo-fino) dashed var(--acero);
+  text-decoration: line-through;
+  text-decoration-color: var(--trazo-fuerte);
+}
+.motivo-3d {
+  font-size: var(--texto-s);
+}
+.t6-compat__meta dd[data-confianza] .t6-compat__nivel i {
+  background-color: var(--acero);
+}
+dd[data-confianza='alta'] .t6-compat__nivel i,
+dd[data-confianza='media'] .t6-compat__nivel i:nth-child(-n + 2),
+dd[data-confianza='baja'] .t6-compat__nivel i:first-child {
+  background-color: var(--cota) !important;
+}
+.t6-compat__meta dd {
+  white-space: normal;
+}
+.barra .t6-boton,
+.herr .t6-boton {
+  min-block-size: var(--objetivo-tactil);
+  font-size: var(--texto-xs);
+  border-color: var(--acero);
+}
+.flota {
+  box-shadow:
+    -0.25rem 0.5rem 1.25rem color-mix(in oklab, var(--negro-pavonado) 70%, transparent),
+    var(--sombra-elevada);
+}
+.t6-compat--compacta {
+  border: 0;
+  background-color: var(--grafito);
+  padding-block: var(--espacio-1);
+}

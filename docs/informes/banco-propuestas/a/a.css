@@ -1,0 +1,174 @@
+/* Propuesta A · Banco de trabajo central. Cajón a la derecha, ranuras a la izquierda, datos reales abajo. */
+.banco {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: calc(100vh - 2rem);
+  min-block-size: 40rem;
+  container: banco / inline-size;
+  background-image: var(--reticula);
+  background-size:
+    calc(var(--espacio-4) * 5) calc(var(--espacio-4) * 5),
+    calc(var(--espacio-4) * 5) calc(var(--espacio-4) * 5),
+    var(--espacio-4) var(--espacio-4),
+    var(--espacio-4) var(--espacio-4);
+}
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: var(--espacio-1) var(--espacio-6);
+  background: var(--carbon);
+  border-block-end: var(--trazo-fino) solid var(--acero);
+  box-shadow: var(--sombra-placa);
+}
+.cuerpo {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr) 24rem;
+  min-block-size: 0;
+}
+.col-ranuras {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  overflow: auto;
+  background: color-mix(in oklab, var(--carbon) 88%, var(--negro-pavonado));
+  border-inline-end: var(--trazo-fino) solid var(--acero);
+}
+.col-ranuras .atajos {
+  display: grid;
+  gap: var(--espacio-1);
+  padding-block-start: var(--espacio-3);
+  border-block-start: var(--trazo-fino) solid var(--acero);
+}
+.mesa {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) var(--espacio-6);
+  min-inline-size: 0;
+}
+.mesa__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+}
+.mesa__cab .fila {
+  align-items: center;
+}
+.mesa__lamina {
+  display: grid;
+  align-content: center;
+}
+.cajon {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-block-size: 0;
+  background: var(--carbon);
+  background-image: var(--brillo-placa);
+  border-inline-start: var(--trazo-fino) solid var(--acero);
+  box-shadow: var(--sombra-elevada);
+}
+.cajon__cab {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  border-block-end: var(--trazo-fino) solid var(--acero);
+}
+.cajon__cab h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--texto-xl);
+}
+.cajon__n {
+  color: var(--niebla);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-regular);
+}
+.cajon__cuerpo {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  overflow: auto;
+}
+.cajon__pie {
+  display: grid;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-block-start: var(--trazo-fino) solid var(--acero);
+  background: var(--grafito);
+}
+.cajon__pie .t6-boton {
+  inline-size: 100%;
+}
+.pie-datos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: var(--espacio-2) var(--espacio-6);
+  background: var(--carbon);
+  border-block-start: var(--trazo-fino) solid var(--acero);
+}
+
+/* Versión incrustada: ancho variable. Por debajo de 1000 px el cajón baja bajo el plano y las ranuras pasan a una fila. */
+.embed .banco {
+  block-size: auto;
+  min-block-size: 0;
+}
+@container banco (max-width: 1000px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    max-block-size: 44rem;
+  }
+  .col-ranuras {
+    grid-column: 1 / -1;
+  }
+  .hoja-svg .etq__n,
+  .hoja-svg .etq__s,
+  .hoja-svg .etq__linea {
+    display: none;
+  }
+  .col-ranuras {
+    padding: var(--espacio-2) var(--espacio-4);
+    border-inline-end: 0;
+    border-block-end: var(--trazo-fino) solid var(--acero);
+  }
+  .col-ranuras .ranuras {
+    display: flex;
+    gap: var(--espacio-2);
+    overflow-x: auto;
+  }
+  .col-ranuras .ranura {
+    grid-template-columns: var(--espacio-6) auto;
+    inline-size: auto;
+    white-space: nowrap;
+  }
+  .col-ranuras .ranura__estado,
+  .col-ranuras .ranura__det,
+  .col-ranuras .atajos,
+  .col-ranuras .rotulo {
+    display: none;
+  }
+  .cajon__cab .filtros {
+    gap: var(--espacio-1);
+  }
+  .mesa {
+    padding: var(--espacio-3) var(--espacio-4);
+  }
+}
+.cajon__pie > .t6-boton {
+  inline-size: 100%;
+}
+@container banco (max-width: 1000px) {
+  .cajon__cab .filtros {
+    display: none;
+  }
+  .cajon__cab {
+    padding: var(--espacio-3) var(--espacio-4);
+  }
+}

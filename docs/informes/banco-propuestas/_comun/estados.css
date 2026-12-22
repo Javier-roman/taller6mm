@@ -1,0 +1,128 @@
+.estados {
+  display: grid;
+  gap: var(--espacio-6);
+  max-inline-size: 90rem;
+  margin: 0 auto;
+  padding: var(--espacio-6);
+  background-image: none;
+}
+.estados__cab h1 {
+  margin: var(--espacio-1) 0;
+  font-size: var(--texto-3xl);
+}
+.estados__cab p:last-child {
+  margin: 0;
+  color: var(--niebla);
+  max-inline-size: var(--ancho-entradilla);
+}
+.estados__rejilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  align-items: start;
+}
+.est {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: var(--trazo-fino) solid var(--acero);
+  background: var(--carbon);
+  background-image: var(--brillo-placa);
+  box-shadow: var(--sombra-placa);
+}
+.est:nth-child(8) {
+  grid-column: span 2;
+}
+.est:nth-child(7) {
+  grid-column: span 2;
+}
+.est header {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.est h2 {
+  margin: 0;
+  font-size: var(--texto-m);
+}
+.est__n {
+  display: grid;
+  place-items: center;
+  inline-size: var(--espacio-6);
+  block-size: var(--espacio-6);
+  border: var(--trazo-fino) solid var(--cota);
+  color: var(--cota);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+}
+.est__c {
+  display: grid;
+  gap: var(--espacio-3);
+}
+.est__txt {
+  margin: 0;
+  font-size: var(--texto-s);
+}
+.est__nota {
+  margin: 0;
+  padding-block-start: var(--espacio-2);
+  border-block-start: var(--trazo-fino) solid var(--acero);
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+}
+.est__lista {
+  margin: 0;
+  padding-inline-start: var(--espacio-4);
+  color: var(--niebla);
+  font-size: var(--texto-s);
+}
+.est__lista b {
+  color: var(--hueso);
+}
+.hoja--mini {
+  padding: var(--espacio-2);
+}
+.hoja--mini::before,
+.hoja--mini::after {
+  display: none;
+}
+.par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-3);
+}
+.ranura--demo {
+  cursor: default;
+}
+.zoom {
+  overflow: hidden;
+  block-size: 14rem;
+  border: var(--trazo-fino) solid var(--acero);
+  background: var(--papel);
+}
+.zoom__in {
+  inline-size: 260%;
+  margin-inline-start: -28%;
+  margin-block-start: -4%;
+}
+.esqueletos {
+  display: grid;
+  gap: var(--espacio-2);
+}
+.est {
+  min-inline-size: 0;
+}
+.est .fila {
+  flex-wrap: wrap;
+}
+.est .t6-boton {
+  white-space: normal;
+}
+.zoom {
+  block-size: 15rem;
+}
+.zoom__in {
+  inline-size: 175%;
+  margin-inline-start: -38%;
+  margin-block-start: -2%;
+}

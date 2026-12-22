@@ -1,0 +1,250 @@
+/* Propuesta C · Lienzo a pantalla completa. Todo flota sobre la mesa; el veredicto sale del propio nodo. */
+.banco {
+  container: banco / inline-size;
+}
+.lienzo {
+  position: relative;
+  block-size: calc(100vh - 2rem);
+  min-block-size: 44rem;
+  overflow: hidden;
+  background-color: var(--negro-pavonado);
+  background-image: var(--luz-cenital), var(--reticula);
+  background-size:
+    100% 100%,
+    calc(var(--espacio-4) * 5) calc(var(--espacio-4) * 5),
+    calc(var(--espacio-4) * 5) calc(var(--espacio-4) * 5),
+    var(--espacio-4) var(--espacio-4),
+    var(--espacio-4) var(--espacio-4);
+}
+.flota {
+  position: absolute;
+  z-index: 2;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: var(--trazo-fino) solid var(--acero);
+  background: color-mix(in oklab, var(--carbon) 94%, transparent);
+  background-image: var(--brillo-placa);
+  box-shadow: var(--sombra-elevada);
+  backdrop-filter: blur(6px);
+}
+.cab {
+  inset: var(--espacio-4) auto auto var(--espacio-4);
+  padding-block: var(--espacio-1);
+}
+.herr {
+  inset: var(--espacio-4) var(--espacio-4) auto auto;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding-block: var(--espacio-1);
+}
+.herr .vistas + .motivo-3d {
+  display: none;
+}
+.dock {
+  inset: 5.5rem auto auto var(--espacio-4);
+  inline-size: 15rem;
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+}
+.dock .ranura {
+  grid-template-columns: var(--espacio-6) 1fr;
+  padding: var(--espacio-1) var(--espacio-2);
+}
+.dock .ranura__estado {
+  display: none;
+}
+.lamina {
+  position: absolute;
+  inset: 140px auto auto 268px;
+  inline-size: 760px;
+}
+.lider {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.lider path {
+  fill: none;
+  stroke: var(--naranja-senal);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.veredicto {
+  inset: 5.5rem var(--espacio-4) auto auto;
+  inline-size: 24rem;
+  display: grid;
+  gap: var(--espacio-3);
+  max-block-size: calc(100% - 7rem);
+  overflow: auto;
+  border-color: var(--naranja-senal);
+}
+.veredicto__cab {
+  display: flex;
+  justify-content: space-between;
+}
+.veredicto__pie {
+  display: grid;
+  gap: var(--espacio-2);
+}
+.veredicto__pie .cand__tira {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.veredicto__pie .t6-boton {
+  white-space: normal;
+}
+.estanteria {
+  inset: auto auto var(--espacio-4) 268px;
+  inline-size: 760px;
+  display: grid;
+  gap: var(--espacio-2);
+}
+.est__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+.est__cab .filtros button {
+  min-block-size: var(--objetivo-tactil);
+}
+.est__lista {
+  display: flex;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0 0 var(--espacio-2);
+  list-style: none;
+  overflow-x: auto;
+}
+.est__ficha {
+  display: grid;
+  gap: var(--espacio-1);
+  inline-size: 9.75rem;
+  padding: var(--espacio-2);
+  border: var(--trazo-fino) solid var(--acero);
+  background: var(--carbon);
+  color: var(--hueso);
+  text-align: start;
+  cursor: pointer;
+}
+.est__ficha[aria-current='true'] {
+  border-color: var(--naranja-senal);
+  background: var(--grafito);
+  box-shadow: inset 0 var(--espacio-1) 0 var(--naranja-senal);
+}
+.est__ficha .marcador-t0 {
+  min-block-size: 3.25rem;
+  min-inline-size: 0;
+}
+.est__n {
+  display: grid;
+  font-weight: var(--peso-semi);
+  line-height: var(--interlineado-compacto);
+}
+.est__n small {
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-regular);
+}
+.est__l {
+  color: var(--niebla);
+  font-size: var(--texto-xs);
+}
+.datos-flota {
+  inset: auto var(--espacio-4) var(--espacio-4) auto;
+  inline-size: 24rem;
+}
+.datos-flota .datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-2) var(--espacio-4);
+}
+.datos-flota .datos small {
+  display: none;
+}
+.ver-lista {
+  position: absolute;
+  inset: auto auto var(--espacio-4) var(--espacio-4);
+  z-index: 2;
+  background: var(--carbon);
+}
+.lienzo .hoja {
+  background-color: var(--papel);
+}
+/* Incrustado: ancho variable. Ranuras en una fila arriba; plano y estantería a la izquierda, veredicto a la derecha. */
+.embed .lienzo {
+  block-size: auto;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  grid-template-areas:
+    'cab cab'
+    'dock dock'
+    'lamina veredicto'
+    'est veredicto';
+  align-items: start;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  overflow: visible;
+}
+.embed .flota,
+.embed .lamina {
+  position: static;
+  inline-size: auto;
+}
+.embed .cab {
+  grid-area: cab;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--espacio-1);
+}
+.embed .dock {
+  grid-area: dock;
+  padding: var(--espacio-1) var(--espacio-2);
+}
+.embed .lamina {
+  grid-area: lamina;
+}
+.embed .veredicto {
+  grid-area: veredicto;
+  max-block-size: none;
+}
+.embed .estanteria {
+  grid-area: est;
+}
+.embed .dock .rotulo {
+  display: none;
+}
+.embed .dock .ranuras {
+  display: flex;
+  overflow-x: auto;
+}
+.embed .dock .ranura {
+  grid-template-columns: var(--espacio-6) auto;
+  white-space: nowrap;
+}
+.embed .hoja-svg .etq__n,
+.embed .hoja-svg .etq__s {
+  display: none;
+}
+.embed .motivo-3d {
+  position: absolute;
+  inline-size: var(--trazo-fino);
+  block-size: var(--trazo-fino);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.embed .est__ficha {
+  inline-size: 8.5rem;
+}
+.embed .est__cab .filtros {
+  display: none;
+}
+.embed .est__ficha .compat-texto {
+  display: none;
+}
