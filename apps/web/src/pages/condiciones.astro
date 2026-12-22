@@ -1,0 +1,135 @@
+---
+// /condiciones: condiciones de uso del material y reserva de derechos (docs/09 §5 y §8). Es un BORRADOR a la espera de
+// revisión por un abogado de propiedad intelectual: el aviso visible no se quita hasta entonces. SSR porque el canal de
+// contacto es configuración del entorno (`CONTACTO_LEGAL`), no un dato del repositorio.
+import { BRAND } from '@taller6mm/ui/brand';
+import { entorno } from '#entorno';
+import PaginaCatalogo from '../layouts/PaginaCatalogo.astro';
+import { contactoLegal } from '../lib/proteccion';
+import { origenActual } from '../lib/sitio';
+
+export const prerender = false;
+Astro.response.headers.set('cache-control', 'public, max-age=3600');
+
+const contacto = contactoLegal(entorno().CONTACTO_LEGAL);
+const REPO = 'https://github.com/Javier-roman/taller6mm';
+const avisoRepo = `${REPO}/issues/new?title=${encodeURIComponent('Aviso de retirada de contenido')}`;
+const canonical = `${origenActual(Astro.url)}/condiciones`;
+const h2 = 'font-rotulo text-2xl uppercase tracking-rotulo text-laton-claro';
+---
+
+<PaginaCatalogo
+  title="Condiciones de uso"
+  description={`Condiciones de uso del material de ${BRAND.name}: ilustraciones, biblioteca de piezas y datos del catálogo.`}
+  canonical={canonical}
+>
+  <div class="mx-auto flex max-w-lectura flex-col gap-6 px-4 py-12 text-hueso tablet:px-8">
+    <h1 class="font-grabado text-3xl tracking-grabado break-words tablet:text-4xl">Condiciones de uso</h1>
+
+    <p
+      role="note"
+      class="border border-naranja-senal bg-carbon p-4 text-niebla"
+      data-borrador
+    >
+      <strong class="text-hueso">BORRADOR.</strong> Este texto está pendiente de revisión por un abogado de propiedad
+      intelectual y puede cambiar. Es la intención de uso que declaramos hoy; no sustituye al aviso legal definitivo.
+    </p>
+
+    <section class="flex flex-col gap-3" aria-labelledby="objeto">
+      <h2 id="objeto" class={h2}>Qué cubren</h2>
+      <p>
+        {BRAND.name} es un taller virtual de airsoft. Estas condiciones se aplican al material que publicamos: las
+        ilustraciones y los modelos, la biblioteca de piezas, los datos del catálogo (fichas, compatibilidades y su
+        organización), el texto y el diseño de la web y el configurador.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="permitido">
+      <h2 id="permitido" class={h2}>Lo que puedes hacer</h2>
+      <ul class="flex list-disc flex-col gap-2 pl-6">
+        <li>Navegar, buscar y usar el configurador para tu uso personal.</li>
+        <li>Compartir el enlace de una ficha o de una build.</li>
+        <li>Citar una ficha con una captura breve y un enlace a la página original, con fines de comentario o información.</li>
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="prohibido">
+      <h2 id="prohibido" class={h2}>Lo que no está permitido</h2>
+      <ul class="flex list-disc flex-col gap-2 pl-6">
+        <li>
+          Extraer, rastrear o descargar de forma automática (robots, scrapers, scripts) las ilustraciones, los modelos,
+          la biblioteca de piezas o los datos del catálogo, y reunirlos en una base de datos propia o ajena.
+        </li>
+        <li>Copiar, redistribuir, vender o reutilizar ese material, en todo o en parte sustancial, sin permiso escrito.</li>
+        <li>
+          Usar el material, o copias de él, para entrenar, ajustar o alimentar sistemas de inteligencia artificial,
+          incluida la recuperación de contenido para generar respuestas.
+        </li>
+        <li>Eludir los límites de ritmo, los bloqueos u otras medidas técnicas, o ayudar a otros a hacerlo.</li>
+        <li>Quitar o alterar las marcas de origen y los avisos de nivel de fidelidad de los assets.</li>
+        <li>Presentar nuestro material como propio o como aprobado por nosotros.</li>
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="tdm">
+      <h2 id="tdm" class={h2}>Reserva de derechos de minería de textos y datos</h2>
+      <p>
+        Reservamos expresamente los derechos de minería de textos y datos sobre todo el contenido de esta web, en los
+        términos del artículo 4 de la Directiva (UE) 2019/790 y de su transposición al derecho español. La reserva es
+        legible por máquinas en <code>/robots.txt</code> (línea <code>Content-Signal</code>), en
+        <code>/.well-known/tdmrep.json</code> y en la cabecera HTTP <code>tdm-reservation</code> (y,
+        con el dominio definitivo, <code>tdm-policy</code>). Permitimos la indexación por buscadores; no el entrenamiento de modelos de IA ni el uso
+        del contenido como entrada de sistemas de IA. Si quieres una licencia, escríbenos por el canal de más abajo.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="configurador">
+      <h2 id="configurador" class={h2}>Configurador integrado en otras webs</h2>
+      <p>
+        El configurador puede incrustarse en la web de una tienda solo bajo un acuerdo previo con nosotros. Sin ese
+        acuerdo no se permite incrustarlo, replicarlo ni alojar sus recursos en otro sitio. Quien lo incrusta no recibe
+        derechos sobre las ilustraciones, la biblioteca de piezas ni los datos más allá de mostrarlos dentro del
+        configurador, no puede extraerlos de él y debe mantener visibles el nivel de fidelidad de cada pieza, la fecha
+        de los precios y la procedencia de los datos.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="terceros">
+      <h2 id="terceros" class={h2}>Marcas y contenido de terceros</h2>
+      <p>
+        Los nombres de marcas y modelos se usan solo para identificar productos reales; no implican asociación ni
+        patrocinio. No publicamos fotos, modelos ni textos de terceros sin permiso. Si crees que algo infringe tus
+        derechos, avísanos.
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="avisos">
+      <h2 id="avisos" class={h2}>Avisos y retirada de contenido</h2>
+      <p>
+        Para avisarnos de un contenido que vulnera tus derechos, indica qué contenido es (con su dirección), por qué crees
+        que lo vulnera y cómo contactarte. Lo revisaremos y, si procede, lo retiraremos con rapidez.
+      </p>
+      {
+        contacto.tipo === 'correo' ? (
+          <p>Escribe a <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>.</p>
+        ) : (
+          <p>
+            Mientras no haya una dirección propia, abre un aviso en <a href={avisoRepo} rel="noopener">el repositorio del
+            proyecto</a>. Ten en cuenta que es público: no pongas en él datos personales.
+          </p>
+        )
+      }
+    </section>
+
+    <section class="flex flex-col gap-3" aria-labelledby="medidas">
+      <h2 id="medidas" class={h2}>Medidas técnicas y sus límites</h2>
+      <p>
+        Aplicamos límites de ritmo y otras medidas para dificultar la extracción automática. No podemos impedir que
+        alguien capture lo que se muestra en pantalla; por eso la protección descansa, sobre todo, en estas condiciones y
+        en la ley. Evadir las medidas técnicas está prohibido (véase más arriba).
+      </p>
+    </section>
+
+    <p class="text-s text-niebla">Versión del borrador: diciembre de 2026.</p>
+  </div>
+</PaginaCatalogo>

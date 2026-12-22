@@ -4,6 +4,7 @@
 //   ENVIRONMENT    local | preview | production (sin valor se asume production: falla cerrado, como en el Worker)
 //   SITE_ORIGIN    origen público (https://…); vacío = origen de la petición
 //   RITMO_SECRET   sal del HMAC del límite de ritmo
+//   CONTACTO_LEGAL correo de avisos legales y retirada de contenido (opcional; se muestra en /condiciones)
 //   TRASTIENDA_SECRET  secreto de la Trastienda (≥ 32 caracteres); sin él, /trastienda responde 404
 /// <reference types="node" />
 import path from 'node:path';
@@ -37,6 +38,7 @@ export function entorno(): EntornoWeb {
     ENVIRONMENT: process.env['ENVIRONMENT'] || 'production',
     SITE_ORIGIN: process.env['SITE_ORIGIN'] || undefined,
     RITMO_SECRET: process.env['RITMO_SECRET'] || undefined,
+    CONTACTO_LEGAL: process.env['CONTACTO_LEGAL'] || undefined,
     TRASTIENDA_SECRET: process.env['TRASTIENDA_SECRET'] || undefined,
     reloj: relojSistema,
     cabeceraIpCliente: CABECERA_IP_NODE,

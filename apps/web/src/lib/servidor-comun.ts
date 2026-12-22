@@ -6,7 +6,7 @@ import type { LectorObjetos } from '@taller6mm/platform';
 import manifiestoVistas from '../components/armeria/vistas.json';
 import replicasWeb from '../components/replicas/replicas-web.json';
 import { clavesPermitidas, servirReplica } from './replicas-web';
-import { applySecurityHeaders } from './security-headers';
+import { applySecurityHeaders, type ContextoRespuesta, esRutaDeActivo } from './security-headers';
 import { clavesDelManifiesto, servirVista } from './vistas';
 
 const VISTAS_PERMITIDAS = clavesDelManifiesto(manifiestoVistas);
@@ -24,12 +24,22 @@ const permitidasEn = (entorno: string | undefined) => {
   return lista;
 };
 
-/** Vista de La Armería o modelo de réplica si la ruta es suya y está permitida en el entorno; si no, `null`. */
+/**
+ * Vista de La Armería o modelo de réplica si la ruta es suya y está permitida en el entorno; si no, `null`. Solo se sirve lo
+ * que figura en las listas blancas: nunca un índice de directorio ni una ruta fuera de ellas. Con `frenar`, antes de tocar
+ * el almacén se aplica el límite de ritmo a cualquier petición bajo `/assets/` (también a las que acaben en 404, para que
+ * probar rutas a ciegas cuente).
+ */
 export async function servirObjetosPublicos(
   request: Request,
   almacen: LectorObjetos | undefined,
   entorno: string | undefined,
+  frenar?: (request: Request) => Promise<Response | null>,
 ): Promise<Response | null> {
+  if (frenar && esRutaDeActivo(new URL(request.url).pathname)) {
+    const frenada = await frenar(request);
+    if (frenada) return frenada;
+  }
   return (
     (await servirVista(request, almacen, VISTAS_PERMITIDAS)) ??
     (await servirReplica(request, almacen, permitidasEn(entorno)))
@@ -43,10 +53,10 @@ export const respuestaInterna = () =>
   });
 
 /** Copia de la respuesta con las cabeceras de seguridad (un WebSocket aceptado, 101, no admite cambios). */
-export function conCabeceras(response: Response, entorno: string): Response {
+export function conCabeceras(response: Response, entorno: string, contexto: ContextoRespuesta = {}): Response {
   if (response.status === 101) return response;
   const secured = new Response(response.body, response);
-  applySecurityHeaders(secured.headers, entorno);
+  applySecurityHeaders(secured.headers, entorno, contexto);
   return secured;
 }
 
@@ -56,15 +66,26 @@ export function conCabeceras(response: Response, entorno: string): Response {
  */
 export async function responder(
   request: Request,
-  contexto: { vistas: LectorObjetos | undefined; entorno: string },
+  contexto: {
+    vistas: LectorObjetos | undefined;
+    entorno: string;
+    /** Origen público configurado, para `tdm-policy`. */
+    origen?: string | undefined;
+    /** Freno de ritmo de los assets (ver `frenadorDeActivos`). */
+    frenar?: ((request: Request) => Promise<Response | null>) | undefined;
+  },
   siguiente: () => Promise<Response>,
 ): Promise<Response> {
   let response: Response;
   try {
-    response = (await servirObjetosPublicos(request, contexto.vistas, contexto.entorno)) ?? (await siguiente());
+    response =
+      (await servirObjetosPublicos(request, contexto.vistas, contexto.entorno, contexto.frenar)) ?? (await siguiente());
   } catch (error) {
     console.error('web: excepción no controlada', error instanceof Error ? error.name : typeof error);
     response = respuestaInterna();
   }
-  return conCabeceras(response, contexto.entorno);
+  return conCabeceras(response, contexto.entorno, {
+    pathname: new URL(request.url).pathname,
+    ...(contexto.origen ? { origen: contexto.origen } : {}),
+  });
 }

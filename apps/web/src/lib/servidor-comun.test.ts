@@ -42,3 +42,58 @@ describe('servidor común (Worker y Node)', () => {
     expect(r.headers.get('x-content-type-options')).toBe('nosniff');
   });
 });
+
+describe('protección contra extracción en la cadena común', () => {
+  const peticionDe = (ruta: string) => new Request(`https://web.test${ruta}`);
+
+  it('frena los assets antes de tocar el almacén (429) y no frena lo que no es un asset', async () => {
+    let lecturas = 0;
+    const contador: CubetaVistas = {
+      async get() {
+        lecturas += 1;
+        return null;
+      },
+    };
+    const frenar = async () => new Response('x', { status: 429 });
+    expect((await servirObjetosPublicos(peticionDe(`/assets/${una}`), contador, 'preview', frenar))?.status).toBe(429);
+    expect(lecturas).toBe(0);
+    expect(await servirObjetosPublicos(peticionDe('/plataformas/m4'), contador, 'preview', frenar)).toBeNull();
+  });
+
+  it('nunca sirve índices de directorio ni rutas fuera de la lista blanca', async () => {
+    const todo: CubetaVistas = { get: async () => ({ body: new Blob(['x']).stream(), httpEtag: '"e"', size: 1 }) };
+    for (const ruta of [
+      '/assets/',
+      '/assets/armeria/',
+      '/assets/replicas/',
+      '/assets/replicas/../x',
+      '/assets/replicas/%2e%2e/x',
+    ])
+      expect(await servirObjetosPublicos(peticionDe(ruta), todo, 'preview'), ruta).toBeNull();
+  });
+
+  it('los assets llevan caché inmutable, noai y la reserva TDM (con política si hay origen)', async () => {
+    const r = await responder(
+      peticionDe(`/assets/${una}`),
+      { vistas: almacen([una]), entorno: 'preview', origen: 'https://web.test' },
+      async () => new Response('no', { status: 404 }),
+    );
+    expect(r.status).toBe(200);
+    expect(r.headers.get('cache-control')).toContain('immutable');
+    expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow, noai, noimageai');
+    expect(r.headers.get('tdm-reservation')).toBe('1');
+    expect(r.headers.get('tdm-policy')).toBe('https://web.test/.well-known/tdm-policy.json');
+  });
+
+  it('la respuesta 429 del freno también lleva cabeceras y no se cachea', async () => {
+    const frenar = async () => new Response('x', { status: 429, headers: { 'cache-control': 'no-store' } });
+    const r = await responder(
+      peticionDe(`/assets/${una}`),
+      { vistas: almacen([una]), entorno: 'production', frenar },
+      async () => new Response('no'),
+    );
+    expect(r.status).toBe(429);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    expect(r.headers.get('tdm-reservation')).toBe('1');
+  });
+});

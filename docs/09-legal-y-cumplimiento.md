@@ -34,6 +34,8 @@ Las obligaciones adicionales de las "plataformas en línea" tienen exenciones pa
 - **Diseños**: la reforma del diseño de la UE (Reglamento (UE) 2024/2822, aplicable desde el 1-5-2025) extiende la protección a los productos digitales y añade una excepción de **uso referencial**. Representar productos reales para identificarlos y compararlos encaja en ese espíritu, pero hay que **validarlo con un abogado**.
 - **Derechos de autor**: las fotos, renders y modelos 3D ajenos están protegidos, así que no se publican sin permiso (docs/05). Tampoco se copian los textos de las fichas de las tiendas.
 - **Minería de textos y datos (TDM)**: la excepción general (Directiva (UE) 2019/790, art. 4, transpuesta en España) cede ante las reservas expresas legibles por máquina: robots.txt, líneas `Content-Signal` y condiciones de uso. Si hay reserva, no se procesa.
+- **Reserva de derechos de TDM de Taller6mm (hecha, pendiente de revisión legal)**: la web reserva expresamente, para todo su contenido, los derechos de minería de textos y datos del art. 4.3 de la Directiva (UE) 2019/790 de forma legible por máquinas (`robots.txt` con `Content-Signal: search=yes, ai-input=no, ai-train=no`, `/.well-known/tdmrep.json`, cabeceras `tdm-reservation`/`tdm-policy` y `<meta>`) y en texto en `/condiciones`. Detalle técnico en docs/08 §6.4. **Puntos para el abogado:** (1) si una reserva en los términos de uso más una legible por máquina cumple el requisito de «forma adecuada» del art. 4.3 y de su transposición en el TRLPI; (2) valor probatorio de las cabeceras y del `tdmrep.json`; (3) protección de la biblioteca de piezas y del catálogo como obra o como base de datos (derecho sui generis, Directiva 96/9/CE); (4) las ilustraciones y modelos propios frente a lo cedido; (5) cláusulas del configurador incrustado (licencia a tiendas, atribución, responsabilidad); (6) ley aplicable y jurisdicción; (7) procedimiento de avisos y retirada (DSA art. 16) y su canal.
+- **Lo que el derecho no resuelve:** la reserva y las condiciones dan base para reclamar, pero no impiden la copia. Quien muestra algo en pantalla no puede evitar que se capture, y los rastreadores que no respetan `robots.txt` ignoran la reserva. Por eso se combina con medidas técnicas disuasorias (docs/08 §6.4).
 - **Derecho sui generis sobre bases de datos** (Directiva 96/9/CE): no se extraen partes sustanciales del catálogo de una tienda. Tomamos hechos puntuales (precio, stock) y enlazamos.
 - **Contenido de usuarios**: licencia no exclusiva y gratuita para mostrar sus fotos, builds y reseñas, revocable con la baja salvo en builds derivadas por terceros.
 - **Referencias de videojuegos** (`docs/referencias/`): solo inspiración interna; no se reproduce nada.
@@ -51,7 +53,7 @@ Los ingresos por afiliación o patrocinio suponen actividad económica. Antes de
 Las plantillas se preparan en la Fase 9 y las revisa un abogado:
 - Aviso legal.
 - Política de privacidad y política de cookies.
-- Términos de uso.
+- Términos de uso. **Borrador publicado en `/condiciones`** (prohíbe extraer, copiar y reutilizar ilustraciones, biblioteca de piezas y datos del catálogo, el uso para entrenar IA y regula el configurador incrustado; canal de avisos por `CONTACTO_LEGAL`, sin correo en el repositorio). Lleva un aviso visible de borrador que no se quita hasta la revisión por un abogado de propiedad intelectual.
 - Normas de comunidad.
 - Política de moderación y recursos (DSA).
 - Página `/bot`: qué rastreamos y cómo excluirse.

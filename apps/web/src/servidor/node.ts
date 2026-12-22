@@ -12,12 +12,14 @@ import { createServer, type IncomingMessage, type OutgoingHttpHeaders, type Serv
 import { Readable } from 'node:stream';
 import { entorno } from '../entorno/node';
 import { proxiesDeConfianza, resolverCliente, sanearCabeceras } from '../lib/ip-cliente';
-import { baseHeaders, mergeCsp, staticHeaders } from '../lib/security-headers';
+import { frenadorDeActivos, origenConfigurado } from '../lib/proteccion';
+import { baseHeaders, type ContextoRespuesta, mergeCsp, staticHeaders } from '../lib/security-headers';
 import { conCabeceras, respuestaInterna, servirObjetosPublicos } from '../lib/servidor-comun';
 
 type Manejador = (req: IncomingMessage, res: ServerResponse) => void | Promise<void>;
 
-const PREFIJOS_OBJETOS = ['/assets/armeria/', '/assets/replicas/'];
+// Todo `/assets/`: lo que no esté en las listas blancas cae en Astro (404), pero antes pasa por el freno de ritmo.
+const PREFIJOS_OBJETOS = ['/assets/'];
 
 /** Request mínima (método, URL y cabeceras) para las rutas de objetos; el cuerpo nunca se lee. */
 function aRequest(req: IncomingMessage): Request {
@@ -58,7 +60,7 @@ async function escribir(response: Response, res: ServerResponse): Promise<void> 
  * Los estáticos (los que `send` marca con `Last-Modified`) llevan las mismas que `_headers` en Cloudflare: solo
  * `frame-ancestors`; el resto, la CSP de Astro más `frame-ancestors` (o una CSP cerrada si no es HTML).
  */
-function conSeguridad(res: ServerResponse, ambiente: string): void {
+function conSeguridad(res: ServerResponse, ambiente: string, contexto: ContextoRespuesta = {}): void {
   const original = res.writeHead.bind(res) as (...args: unknown[]) => ServerResponse;
   res.writeHead = ((estado: number, ...resto: unknown[]) => {
     const pasadas = resto.find(
@@ -70,9 +72,9 @@ function conSeguridad(res: ServerResponse, ambiente: string): void {
     };
     const estatico = res.getHeader('last-modified') !== undefined;
     const cabeceras = estatico
-      ? staticHeaders(ambiente)
+      ? staticHeaders(ambiente, contexto)
       : {
-          ...baseHeaders(ambiente),
+          ...baseHeaders(ambiente, contexto),
           'content-security-policy': mergeCsp(leer('content-security-policy'), leer('content-type')),
         };
     for (const [nombre, valor] of Object.entries(cabeceras)) {
@@ -99,6 +101,9 @@ async function main(): Promise<void> {
   const ent = ambiente.ENVIRONMENT;
   // Proxies de confianza (IPs o CIDR, separados por comas). Vacío = nadie: se usa la IP de la conexión y se descartan las
   // cabeceras de proxy. Con Caddy en el compose, su IP fija en la red interna (ver infra/servidor-web/compose.yaml).
+  const origen = origenConfigurado(ambiente.SITE_ORIGIN);
+  const contextoDe = (ruta: string): ContextoRespuesta => ({ pathname: ruta, ...(origen ? { origen } : {}) });
+  const frenar = frenadorDeActivos(ambiente);
   const confianza = proxiesDeConfianza(process.env['TRUSTED_PROXIES']);
   console.log(`web: proxies de confianza ${confianza.vacio ? 'ninguno' : 'configurados'}`);
   const fallo = (res: ServerResponse) => {
@@ -123,7 +128,7 @@ async function main(): Promise<void> {
       return;
     }
     const delegar = () => {
-      conSeguridad(res, ent);
+      conSeguridad(res, ent, contextoDe(ruta));
       return Promise.resolve(astro(req, res));
     };
     const esObjeto =
@@ -133,8 +138,8 @@ async function main(): Promise<void> {
       return;
     }
     // Misma cadena que el Worker: lista blanca por entorno, ETag, 304 y caché inmutable; lo que no sea suyo cae en Astro (404).
-    servirObjetosPublicos(aRequest(req), ambiente.VISTAS, ent)
-      .then((respuesta) => (respuesta ? escribir(conCabeceras(respuesta, ent), res) : delegar()))
+    servirObjetosPublicos(aRequest(req), ambiente.VISTAS, ent, frenar)
+      .then((respuesta) => (respuesta ? escribir(conCabeceras(respuesta, ent, contextoDe(ruta)), res) : delegar()))
       .catch(() => fallo(res));
   });
 

@@ -1,0 +1,16 @@
+{
+  "@context": ["http://www.w3.org/ns/odrl.jsonld", "http://www.w3.org/ns/tdmrep.jsonld"],
+  "@type": "Offer",
+  "profile": "http://www.w3.org/ns/tdmrep",
+  "uid": "urn:taller6mm:tdm-policy:1",
+  "assigner": {
+    "uid": "urn:taller6mm:titular",
+    "vcard:fn": "Taller6mm"
+  },
+  "permission": [
+    {
+      "action": "tdm:mine",
+      "duty": [{ "action": "obtainConsent" }]
+    }
+  ]
+}

@@ -16,6 +16,8 @@ export interface EntornoWeb {
   readonly ENVIRONMENT: string;
   readonly SITE_ORIGIN: string | undefined;
   readonly RITMO_SECRET: string | undefined;
+  /** Dirección de contacto para avisos legales y retirada de contenido (`/condiciones`). Configuración, no secreto; sin ella la página remite al repositorio. */
+  readonly CONTACTO_LEGAL: string | undefined;
   /** Secreto de la Trastienda (HMAC de CSRF, ip_hash y correos): variable de entorno o `wrangler secret`, ≥ 32 caracteres. Sin él, la Trastienda no existe (404). */
   readonly TRASTIENDA_SECRET: string | undefined;
   readonly reloj: Reloj;

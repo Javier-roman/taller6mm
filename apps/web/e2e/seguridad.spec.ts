@@ -76,3 +76,38 @@ test.describe('CSRF (checkOrigin de Astro)', () => {
     });
   }
 });
+
+test.describe('protección contra extracción (docs/08 §6.4)', () => {
+  test('robots.txt declara la reserva de usos (Content-Signal) incluso fuera de producción', async ({ request }) => {
+    const res = await request.get('/robots.txt');
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toMatch(/^Content-Signal: search=yes, ai-input=no, ai-train=no$/m);
+  });
+
+  test('/.well-known/tdmrep.json reserva el sitio y la política es JSON válido', async ({ request }) => {
+    const reglas = await (await request.get('/.well-known/tdmrep.json')).json();
+    expect(reglas[0]).toMatchObject({ location: '/', 'tdm-reservation': 1 });
+    const politica = await (await request.get('/.well-known/tdm-policy.json')).json();
+    expect(politica['@type']).toBe('Offer');
+  });
+
+  test('las respuestas del Worker y los estáticos llevan tdm-reservation: 1', async ({ request }) => {
+    for (const ruta of ['/estado', '/favicon.svg', '/no-existe']) {
+      expect((await request.get(ruta)).headers()['tdm-reservation'], ruta).toBe('1');
+    }
+  });
+
+  test('/condiciones se muestra como borrador y enlaza el canal de avisos', async ({ request }) => {
+    const res = await request.get('/condiciones');
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('BORRADOR');
+    expect(html).toContain('name="tdm-reservation"');
+  });
+
+  test('no hay índices de directorio en /assets/', async ({ request }) => {
+    for (const ruta of ['/assets/', '/assets/armeria/', '/assets/replicas/']) {
+      expect((await request.get(ruta)).status(), ruta).toBe(404);
+    }
+  });
+});
