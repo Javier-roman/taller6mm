@@ -52,9 +52,12 @@ describe('demo de integración para tiendas', () => {
       '2 piezas · resultado: compatible',
     );
     // Un montaje sin piezas no se presenta como «compatible»: no se ha comprobado nada.
-    const vacio = resumirEvento('build-changed', { verdict: 'compatible', nodeVerdicts: [] })?.resumen;
-    expect(vacio).toContain('nada que comprobar');
-    expect(vacio).not.toContain('compatible');
+    for (const verdict of ['sin_piezas', 'compatible']) {
+      const vacio = resumirEvento('build-changed', { verdict, nodeVerdicts: [] })?.resumen;
+      expect(vacio).toContain('nada que comprobar');
+      expect(vacio).not.toContain('compatible');
+    }
+    expect(resumirEvento('build-changed', { verdict: 'toString', nodeVerdicts: [{}] })).toBeNull();
     expect(resumirEvento('build-changed', { verdict: 'desconocido', nodeVerdicts: [{}] })?.resumen).toContain(
       'no lo sabemos',
     );

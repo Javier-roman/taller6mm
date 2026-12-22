@@ -1,10 +1,12 @@
 // Isla de /embed/banco (andamio de B4): conecta el estado del Banco con el DOM y con la página del socio. Pinta SOLO con
 // `textContent` y atributos fijos (nunca HTML con datos externos) y no guarda nada en el navegador: el build vive en la URL
 // del iframe (`#b=…`) y en la memoria. La interfaz visual definitiva sustituirá este archivo, no el estado ni el puente.
-import { buildToFragment, createEmbedBridge, readFragment, themeToCssVars, unknownEvaluator } from '@taller6mm/banco';
+import { buildToFragment, createEmbedBridge, readFragment, themeToCssVars } from '@taller6mm/banco';
 import { createBancoStore } from '@taller6mm/banco/store';
 import {
+  type BuildVerdict,
   type CatalogSnapshot,
+  evaluate,
   type PartnerConfig,
   parseCatalogSnapshot,
   parsePartnerConfig,
@@ -19,7 +21,8 @@ const $ = <T = HTMLElement>(id: string): T => {
   return el as unknown as T;
 };
 
-const VEREDICTO: Record<string, string> = {
+const VEREDICTO: Record<BuildVerdict, string> = {
+  sin_piezas: 'Sin piezas: nada que comprobar',
   compatible: 'Compatible',
   compatible_con_adaptador: 'Compatible con adaptador',
   requiere_modificacion: 'Requiere modificación',
@@ -62,7 +65,7 @@ async function main(): Promise<void> {
     return;
   }
   const socio = config.socio as Pick<PartnerConfig, 'skus' | 'theme'>;
-  const store = createBancoStore({ evaluator: unknownEvaluator });
+  const store = createBancoStore({ evaluator: evaluate });
 
   const aplicarTema = (t: PartnerConfig['theme']) => {
     for (const [k, v] of Object.entries(themeToCssVars(t))) document.documentElement.style.setProperty(k, v);
@@ -200,7 +203,7 @@ async function main(): Promise<void> {
     if (store.$evaluatorFailed.get()) avisos.push('No se pudo calcular la compatibilidad.');
     $('banco-aviso').textContent = avisos.join(' ');
 
-    $('banco-global').textContent = report ? `Estado global: ${VEREDICTO[report.verdict] ?? report.verdict}.` : '';
+    $('banco-global').textContent = report ? `Estado global: ${VEREDICTO[report.verdict]}.` : '';
     const lista = $('banco-lista');
     lista.replaceChildren(
       ...build.nodes.map((n) => {

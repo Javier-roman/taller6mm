@@ -5,7 +5,7 @@
 //   - la página de la tienda y el iframe salen del MISMO origen, así que el socio de demostración se enmarca a sí mismo:
 //     a su lista fija (solo locales) se añade UN origen exacto, el de la propia petición, y solo si es válido. Nunca un comodín;
 //   - el panel de desarrollador solo pinta con `textContent` lo que llega por `postMessage` (datos no fiables).
-import { MAX_PARTNER_ORIGINS, OriginSchema, type PartnerTheme } from '@taller6mm/compat';
+import { type BuildVerdict, MAX_PARTNER_ORIGINS, OriginSchema, type PartnerTheme } from '@taller6mm/compat';
 import type { Socio } from './embed-banco';
 
 /** Id del socio de demostración (`socios/demo/tienda-demo.json`). */
@@ -21,12 +21,12 @@ export const PLATAFORMA_DEMO = 'm4a1';
 export const ESTADO_DEMO = {
   hoy: [
     'El configurador se abre dentro de tu página, con tus colores.',
-    'El cliente elige su réplica base: hoy, M4 de Tokyo Marui y APS catalogadas con la ficha del fabricante.',
+    'El cliente monta accesorios sobre una réplica: hoy, la Tokyo Marui SOPMOD M4 (Next Generation).',
+    'De cada pieza dice si encaja, si pide adaptador, si no encaja o si no lo sabemos, con el motivo y la fuente.',
     'Tu web recibe un aviso cada vez que cambia el montaje.',
   ],
   todaviaNo: [
-    'Montar accesorios sobre la réplica.',
-    'Decir si una pieza encaja, por qué y con qué fuente.',
+    'Montar piezas en las demás réplicas: se pueden elegir, pero aún no tenemos los datos de sus ranuras.',
     'El botón que lleva cada pieza a su ficha en tu tienda.',
     'Precios y stock: no los mostramos ni los pedimos en esta versión.',
   ],
@@ -75,17 +75,9 @@ export const TEMAS_SOCIO = {
   },
 } as const satisfies Record<string, PartnerTheme>;
 
-const VEREDICTOS = [
-  'compatible',
-  'compatible_con_adaptador',
-  'requiere_modificacion',
-  'incompatible',
-  'desconocido',
-] as const;
-export type VeredictoPanel = (typeof VEREDICTOS)[number];
-
 /** Los mismos nombres que usa el configurador: el panel no enseña identificadores internos. */
-const NOMBRE_VEREDICTO: Readonly<Record<VeredictoPanel, string>> = {
+const NOMBRE_VEREDICTO: Readonly<Record<BuildVerdict, string>> = {
+  sin_piezas: 'sin piezas, nada que comprobar',
   compatible: 'compatible',
   compatible_con_adaptador: 'compatible con adaptador',
   requiere_modificacion: 'requiere modificación',
@@ -121,11 +113,14 @@ export function resumirEvento(tipo: string, detalle: unknown): LineaEvento | nul
         resumen: `El configurador está listo · plataforma ${limpiar(d['platformSlug'], 80) || 'sin indicar'}`,
       };
     case 'build-changed': {
-      const v = VEREDICTOS.find((x) => x === d['verdict']);
+      const recibido = d['verdict'];
+      const v =
+        typeof recibido === 'string' && Object.hasOwn(NOMBRE_VEREDICTO, recibido) ? (recibido as BuildVerdict) : null;
       const nodos = Array.isArray(d['nodeVerdicts']) ? d['nodeVerdicts'].length : 0;
       if (!v) return null;
-      // Sin piezas no hay nada que encajar: el «compatible» que llega de un montaje vacío no se enseña como un acierto.
-      if (nodos === 0) return { tipo, resumen: 'El cliente ha elegido su réplica · sin piezas, nada que comprobar' };
+      // Sin piezas no hay nada que encajar: nunca se enseña como un acierto, diga lo que diga el mensaje.
+      if (v === 'sin_piezas' || nodos === 0)
+        return { tipo, resumen: 'El cliente ha elegido su réplica · sin piezas, nada que comprobar' };
       return {
         tipo,
         resumen: `El montaje ha cambiado · ${nodos} ${nodos === 1 ? 'pieza' : 'piezas'} · resultado: ${NOMBRE_VEREDICTO[v]}`,

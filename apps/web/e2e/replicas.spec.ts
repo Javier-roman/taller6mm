@@ -114,7 +114,7 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
         .locator('[data-nivel="T0"]'),
     ).toBeVisible();
     await page.goto('/buscar?tipo=replica');
-    await expect(page.getByRole('status')).toContainText('11 resultados');
+    await expect(page.getByRole('status')).toContainText('69 resultados');
     await page.goto('/buscar?q=carabina');
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Carabina AR corta con RIS', exact: true }),
