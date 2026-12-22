@@ -1,6 +1,6 @@
 ---
-// Ficha de réplica: SSR. Hoy son las cinco réplicas ilustrativas con modelo 3D (T0, sin fabricante ni medidas
-// conocidos; ADR-0011). En producción solo existen las de estado `publico`. Slug inválido o inexistente: 404.
+// Ficha de réplica: SSR. Dos clases: las ilustrativas con modelo 3D (T0, sin fabricante ni medidas conocidos; ADR-0011) y,
+// solo fuera de producción, las de fabricante con ficha citada y sin modelo todavía. En producción, solo las `publico`. Slug inválido o inexistente: 404.
 
 import { cargarReplica } from '@taller6mm/db/consultas';
 import { entorno } from '#entorno';
@@ -23,5 +23,7 @@ Astro.csp?.insertScriptResource("'wasm-unsafe-eval'");
 <FichaPagina
   ficha={ficha}
   ruta={`/replicas/${ficha.id}`}
-  descripcion={`${ficha.nombre}: modelo ilustrativo de réplica de airsoft sobre ${ficha.plataforma.nombre}. Proporciones aproximadas, sin medidas inventadas.`}
+  descripcion={ficha.activo
+    ? `${ficha.nombre}: modelo ilustrativo de réplica de airsoft sobre ${ficha.plataforma.nombre}. Proporciones aproximadas, sin medidas inventadas.`
+    : `${ficha.nombre}: réplica de airsoft sobre ${ficha.plataforma.nombre}. Datos publicados por el fabricante, con su fuente y su fecha.`}
 />

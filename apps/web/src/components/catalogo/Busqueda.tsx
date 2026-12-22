@@ -12,9 +12,8 @@ export interface FiltrosDisponibles {
 }
 
 export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusqueda; filtros: FiltrosDisponibles }) {
-  // Las piezas aún no tienen marca ni plataforma en el catálogo: esos filtros se desactivan y se dice por qué.
+  // Cada ayuda dice qué deja fuera el filtro: con accesorios, los genéricos (sin marca) y las familias de otra plataforma.
   const soloPiezas = params.tipo === 'part';
-  const motivo = 'Las piezas aún no tienen marca ni plataforma en el catálogo.';
   return (
     <form method="get" action="/buscar" aria-label="Buscar en el catálogo" className="flex flex-col gap-4">
       <Campo etiqueta="Qué buscas" name="q" type="search" defaultValue={params.q} maxLength={80} autoComplete="off" />
@@ -33,11 +32,10 @@ export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusq
         <Selector
           etiqueta="Marca"
           name="marca"
-          disabled={soloPiezas}
           ayuda={
             soloPiezas
-              ? motivo
-              : 'Relación sin fuente: las marcas de cada plataforma son conocimiento general del sector.'
+              ? 'Solo salen los accesorios con ficha de su fabricante; los genéricos no tienen marca.'
+              : 'En las plataformas, la marca es conocimiento general del sector, sin fuente.'
           }
           defaultValue={params.marca ?? ''}
           marcador="Todas"
@@ -48,12 +46,7 @@ export function FormularioBusqueda({ params, filtros }: { params: ParametrosBusq
           name="plataforma"
           defaultValue={params.plataforma ?? ''}
           marcador="Todas"
-          disabled={soloPiezas}
-          ayuda={
-            soloPiezas
-              ? motivo
-              : 'Las piezas aún no declaran plataforma: con este filtro solo salen plataformas y réplicas.'
-          }
+          ayuda="En accesorios filtra por tipo de pieza: no comprueba si encaja en tu réplica."
           opciones={filtros.plataformas.map((p) => ({ valor: p.valor, texto: p.texto }))}
         />
       </div>
@@ -92,23 +85,28 @@ export function ListaResultados({
   respuesta: RespuestaBusqueda;
   miniaturas?: Miniaturas;
 }) {
-  const { resultados, total, pagina, paginas, truncada } = respuesta;
+  const { resultados, total, pagina, paginas, truncada, aproximada } = respuesta;
   if (resultados.length === 0) {
     const sinReplicas = params.tipo === 'replica';
     return (
       <div className="t6-mensaje t6-mensaje--desconocido" data-estado-busqueda="vacio">
         <p>
           {sinReplicas
-            ? 'No hay réplicas con estos criterios. Hoy solo hay unos pocos modelos ilustrativos: se añaden uno a uno, cada uno con su fuente.'
+            ? 'No hay réplicas con estos criterios. El catálogo está empezando: las réplicas se añaden una a una, cada una con su fuente.'
             : 'No hay resultados con estos criterios.'}
         </p>
         <p>
           {sinReplicas ? (
-            <a href="/buscar?tipo=platform">Mira las plataformas catalogadas</a>
+            <>
+              <a href="/buscar?tipo=replica">Mira todas las réplicas</a> o{' '}
+              <a href="/buscar?tipo=platform">las plataformas catalogadas</a>.
+            </>
           ) : (
-            <a href="/buscar">Quita los filtros</a>
+            <>
+              <a href="/buscar">Quita los filtros</a>, prueba con una sola palabra («mira», «culata», «M4») o mira{' '}
+              <a href="/buscar?tipo=replica">las réplicas</a> y <a href="/buscar?tipo=part">los accesorios</a>.
+            </>
           )}
-          {sinReplicas ? '.' : ' o prueba con menos palabras.'}
         </p>
       </div>
     );
@@ -118,6 +116,7 @@ export function ListaResultados({
       <p role="status" className="text-niebla">
         {total} {total === 1 ? 'resultado' : 'resultados'}
         {truncada ? ' (mostramos los primeros: afina la búsqueda)' : ''} · página {pagina} de {paginas}
+        {aproximada ? '. Ninguna ficha tiene todas las palabras: estas tienen alguna.' : ''}
       </p>
       <ul className="flex flex-col gap-3">
         {resultados.map((r) => (
@@ -137,16 +136,28 @@ export function ListaResultados({
                   decoding="async"
                   className="h-16 w-24 flex-none rounded-m border border-trazo-fuerte bg-negro-pavonado object-contain"
                 />
+              ) : r.tipo === 'replica' ? (
+                // Mismo hueco que la miniatura: la lista queda alineada y se ve que falta la imagen, no que ha fallado.
+                <span className="flex h-16 w-24 flex-none items-center justify-center rounded-m border border-dashed border-trazo-fuerte text-xs text-niebla">
+                  Sin imagen
+                </span>
               ) : null}
               <div className="flex min-w-0 flex-col gap-1">
                 <a className="text-l text-hueso after:absolute after:inset-0 after:content-['']" href={r.href}>
                   {r.titulo}
                 </a>
                 {r.subtitulo ? <span className="text-s text-niebla">{r.subtitulo}</span> : null}
+                {r.medidas > 0 ? (
+                  <span className="text-s text-cota" data-medidas={r.medidas}>
+                    {r.medidas === 1
+                      ? '1 dato publicado, con su fuente'
+                      : `${r.medidas} datos publicados, con su fuente`}
+                  </span>
+                ) : null}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Chip sinIcono>{TIPO[r.tipo]}</Chip>
+              {params.tipo ? null : <Chip sinIcono>{TIPO[r.tipo]}</Chip>}
               <InsigniaFidelidad nivel={r.nivel} />
               {r.isDemo ? <InsigniaDemo /> : null}
             </div>
