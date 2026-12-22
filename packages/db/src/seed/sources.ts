@@ -314,6 +314,51 @@ export const SemillaM4Tanda2Schema = z.object({
 });
 export type SemillaM4Tanda2 = z.infer<typeof SemillaM4Tanda2Schema>;
 
+const ClaveRanura = z.string().regex(/^[a-z0-9._]{1,64}$/);
+/** Lo que respalda una regla del Banco: sin fuente oficial, fecha y confianza no hay regla. `evidencia` es para quien revisa. */
+const reglaCitada = {
+  fuentes: z.array(z.string().url().startsWith('https://')).min(1).max(8),
+  fecha_consulta: Fecha,
+  confianza: SpanishConfidence,
+  evidencia: z.string().min(1),
+};
+const ranuraCitada = {
+  clave: ClaveRanura,
+  interfaz: z.string(),
+  cardinalidad: z.enum(['one', 'many']),
+  obligatoria: z.boolean(),
+  ...reglaCitada,
+};
+/**
+ * `catalogo/banco-m4-sopmod.json`: lo que hace montable a UNA réplica en el Banco. Las ranuras cuelgan de la réplica (tabla
+ * `replica_slots`), nunca de su plataforma, que agrupa otras a las que estas fichas no se refieren.
+ */
+export const SemillaBancoSchema = z.strictObject({
+  esquema: z.literal('semilla-banco/v1'),
+  titulo: z.string(),
+  nota: z.string(),
+  generado: Fecha,
+  replica: z.string(),
+  interfaces_propuestas: SemillaM4Tanda2Schema.shape.interfaces_propuestas,
+  accesorios: SemillaM4Tanda2Schema.shape.accesorios,
+  ranuras: z.array(z.strictObject(ranuraCitada)).min(1),
+  ranuras_pieza: z.array(z.strictObject({ pieza: z.string(), ...ranuraCitada })),
+  monturas: z.array(
+    z.strictObject({
+      pieza: z.string(),
+      clase: ClaveRanura,
+      interfaz: z.string(),
+      /** Ranuras de raíl que ocupa; null = la ficha no lo dice. */
+      huella_ranuras: z.int().min(1).nullable(),
+      ...reglaCitada,
+    }),
+  ),
+  adaptadores: z.array(z.strictObject({ pieza: z.string(), desde: z.string(), hacia: z.string(), ...reglaCitada })),
+  /** `ranura` y `pieza` son interfaces: la que ofrece la ranura no admite la que exige la pieza. */
+  exclusiones: z.array(z.strictObject({ ranura: z.string(), pieza: z.string(), ...reglaCitada })),
+});
+export type SemillaBanco = z.infer<typeof SemillaBancoSchema>;
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -335,4 +380,6 @@ export interface RawCatalog {
   semillaM4Tanda1: unknown;
   /** `catalogo/semilla-m4-tanda2.json`: accesorios de la tanda 2 (B5). Opcional: los tests antiguos no la traen. */
   semillaM4Tanda2?: unknown;
+  /** `catalogo/banco-m4-sopmod.json`: ranuras y monturas de la primera réplica montable. Cita piezas de la tanda 2. */
+  semillaBanco?: unknown;
 }

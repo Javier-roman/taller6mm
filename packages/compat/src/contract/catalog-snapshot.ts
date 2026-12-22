@@ -137,8 +137,8 @@ export const SnapshotSlotSchema = z
     /**
      * Ámbito de réplica (opcional, solo con dueño `platform`). Una plataforma agrupa réplicas que difieren en lo que
      * importa (rosca de boca CCW frente a CW): un hecho que no vale para TODAS no puede colgar de la plataforma. Con este
-     * campo la ranura vale solo para esa réplica y sustituye a la de plataforma de la misma clave. La base aún no lo
-     * guarda (una migración aditiva lo hará): hasta entonces `construirSnapshot` nunca lo emite.
+     * campo la ranura vale solo para esa réplica y sustituye a la de plataforma de la misma clave. Sale de la
+     * tabla `replica_slots` (migración 0010).
      */
     replicaSlug: SlugSchema.optional(),
     slotKey: SlotKeySchema,
@@ -191,7 +191,7 @@ export const SnapshotEquivalenceSchema = z
 /**
  * Exclusión declarada con fuente: «una ranura que ofrece `slotInterface` NO admite una pieza que requiere `partInterface`»
  * (la ficha lo dice expresamente). Es lo único que da `incompatible` por interfaz: que dos normas sean distintas no basta.
- * Opcional y hoy sin tabla en la base.
+ * Opcional. Sale de la tabla `interface_exclusions` (migración 0010).
  */
 export const SnapshotExclusionSchema = SnapshotEquivalenceSchema;
 

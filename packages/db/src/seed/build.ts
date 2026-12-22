@@ -28,6 +28,7 @@ import {
   PiezasFileSchema,
   PlataformasFileSchema,
   type RawCatalog,
+  SemillaBancoSchema,
   SemillaM4Tanda1Schema,
   SemillaM4Tanda2Schema,
 } from './sources.ts';
@@ -188,6 +189,13 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
 // --- Construcción ---------------------------------------------------------------------------------
 
 const DEMO_CLEANUP = [
+  // Las reglas del Banco apuntan a piezas, réplicas e interfaces: se borran antes que ellas.
+  'DELETE FROM `compat_overrides` WHERE `is_demo` = 1',
+  'DELETE FROM `interface_exclusions` WHERE `is_demo` = 1',
+  'DELETE FROM `adapters` WHERE `is_demo` = 1',
+  'DELETE FROM `mounts` WHERE `is_demo` = 1',
+  'DELETE FROM `slots` WHERE `is_demo` = 1',
+  'DELETE FROM `replica_slots` WHERE `is_demo` = 1',
   'DELETE FROM `assets` WHERE `is_demo` = 1',
   'DELETE FROM `dimensions` WHERE `is_demo` = 1',
   'DELETE FROM `part_interfaces` WHERE `part_id` IN (SELECT `id` FROM `parts` WHERE `is_demo` = 1)',
@@ -212,15 +220,17 @@ const DEMO_CLEANUP = [
  */
 function parseSemillas(raw: RawCatalog) {
   const t1 = SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1);
-  if (raw.semillaM4Tanda2 === undefined) return { semilla: t1, interfacesPropuestas: [] };
+  if (raw.semillaM4Tanda2 === undefined) return { semilla: t1, interfacesPropuestas: [], banco: null };
   const t2 = SemillaM4Tanda2Schema.parse(raw.semillaM4Tanda2);
+  const banco = raw.semillaBanco === undefined ? null : SemillaBancoSchema.parse(raw.semillaBanco);
   return {
     semilla: {
       ...t1,
       marcas: [...new Set([...t1.marcas, ...t2.marcas])],
-      accesorios: [...t1.accesorios, ...t2.accesorios],
+      accesorios: [...t1.accesorios, ...t2.accesorios, ...(banco?.accesorios ?? [])],
     },
-    interfacesPropuestas: t2.interfaces_propuestas,
+    interfacesPropuestas: [...t2.interfaces_propuestas, ...(banco?.interfaces_propuestas ?? [])],
+    banco,
   };
 }
 
@@ -619,6 +629,64 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   );
   add(core.partInterfaces, partInterfaceRows);
   add(core.assets, [...assetRows, ...replicaAssetRows]);
+
+  // Banco: ranuras de la réplica, monturas, adaptadores y exclusiones. La base rechaza una referencia que no exista (FK).
+  if (src.banco) {
+    const b = src.banco;
+    const regla = (r: { fuentes: string[]; fecha_consulta: string; confianza: 'alta' | 'media' | 'baja' }) => ({
+      sourceKind: 'fabricante' as const,
+      sourceUrls: JSON.stringify(r.fuentes),
+      sourceCheckedOn: r.fecha_consulta,
+      confidence: CONFIDENCE_MAP[r.confianza],
+      isDemo: true,
+    });
+    const ranura = (r: (typeof b.ranuras)[number]) => ({
+      slotKey: r.clave,
+      acceptsInterfaceId: r.interfaz,
+      cardinality: r.cardinalidad,
+      required: r.obligatoria,
+      ...regla(r),
+    });
+    add(
+      core.replicaSlots,
+      b.ranuras.map((r) => ({ id: `${b.replica}--${r.clave}`, replicaId: b.replica, ...ranura(r) })),
+    );
+    add(
+      core.slots,
+      b.ranuras_pieza.map((r) => ({ id: `${r.pieza}--${r.clave}`, partId: r.pieza, ...ranura(r) })),
+    );
+    add(
+      core.mounts,
+      b.monturas.map((m) => ({
+        id: `${m.pieza}--${m.clase}--${m.interfaz}`,
+        partId: m.pieza,
+        slotClass: m.clase,
+        requiredInterfaceId: m.interfaz,
+        railFootprintSlots: m.huella_ranuras,
+        footprintStatus: m.huella_ranuras === null ? ('pending' as const) : ('cited' as const),
+        ...regla(m),
+      })),
+    );
+    add(
+      core.adapters,
+      b.adaptadores.map((a) => ({
+        id: `${a.pieza}--${a.desde}--${a.hacia}`,
+        partId: a.pieza,
+        fromInterfaceId: a.desde,
+        toInterfaceId: a.hacia,
+        ...regla(a),
+      })),
+    );
+    add(
+      core.interfaceExclusions,
+      b.exclusiones.map((x) => ({
+        id: `${x.ranura}--${x.pieza}`,
+        slotInterfaceId: x.ranura,
+        partInterfaceId: x.pieza,
+        ...regla(x),
+      })),
+    );
+  }
 
   // Cotas de interfaces estándar (de pulgadas a mm sin perder la cifra original en la nota).
   for (const i of src.interfaces)

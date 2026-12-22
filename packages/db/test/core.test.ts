@@ -43,6 +43,7 @@ describe('0001_catalogo', () => {
       '0006_trastienda_auth.sql',
       '0007_catalogo_edicion.sql',
       '0008_banco_compatibilidad.sql',
+      '0010_banco_ranuras_replica.sql',
     ]);
     const tables = await db
       .prepare(
