@@ -155,6 +155,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
                 <th scope="row">
                   <a href={fichaDe('plataformas', f.id)}>{f.name}</a>
                   {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Dato de ejemplo</Chip></>}
+                  {f.deleted_at && <> <Chip tono="error">Dada de baja</Chip></>}
                 </th>
                 <td>{f.family_name}</td>
                 <td><Chip tono={e.tono}>{e.texto}</Chip></td>
@@ -199,6 +200,7 @@ const lic = (l: string | null) => (l ? l.split(',').filter(Boolean) : []);
                   <a href={fichaDe('piezas', f.id)}>{f.display_name ?? f.name}</a>
                   {!todasDemo && f.is_demo === 1 && <> <Chip tono="aviso">Dato de ejemplo</Chip></>}
                   {f.pose_of && <> <Chip>Pose</Chip></>}
+                  {f.deleted_at && <> <Chip tono="error">Dada de baja</Chip></>}
                 </th>
                 <td>{textoTipoPieza(f.kind)}</td>
                 <td>{f.brand_name ?? <span class="tt-sin-dato">Sin marca</span>}</td>

@@ -13,13 +13,17 @@
     "./trastienda": "./src/trastienda.ts",
     "./trastienda-parametros": "./src/trastienda-parametros.ts",
     "./trastienda-edicion": "./src/trastienda-edicion.ts",
-    "./trastienda-validacion": "./src/trastienda-validacion.ts"
+    "./trastienda-edicion-catalogo": "./src/trastienda-edicion-catalogo.ts",
+    "./trastienda-integridad": "./src/trastienda-integridad.ts",
+    "./trastienda-validacion": "./src/trastienda-validacion.ts",
+    "./banco": "./src/banco.ts"
   },
   "scripts": {
     "typecheck": "wrangler types && tsc -p tsconfig.json",
     "test": "vitest run && vitest run -c vitest.node.config.ts"
   },
   "dependencies": {
+    "@taller6mm/compat": "workspace:*",
     "@taller6mm/domain": "workspace:*",
     "@taller6mm/platform": "workspace:*",
     "drizzle-orm": "catalog:",

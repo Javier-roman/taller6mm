@@ -25,6 +25,13 @@ const USOS = [
   'ux2',
   'ux3',
   'ux4',
+  'cata1',
+  'cata2',
+  'cata3',
+  'cata4',
+  'cata5',
+  'cata6',
+  'cata-ritmo',
 ];
 const PROYECTOS = ['movil-390', 'escritorio-1440'];
 

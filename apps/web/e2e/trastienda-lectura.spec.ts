@@ -281,6 +281,9 @@ test.describe('fichas', () => {
     });
     await page.getByRole('link', { name: `Plataforma 01 ${X}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(`Plataforma 01 ${X}`);
+    await page.locator('details').evaluateAll((d) => {
+      for (const e of d) (e as HTMLDetailsElement).open = true;
+    });
     await page.getByRole('link', { name: `Marca A ${X} Modelo A ${X}` }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(`Modelo A ${X}`);
   });

@@ -7,8 +7,10 @@ import type { Errores } from '@taller6mm/db/trastienda-validacion';
 import { entorno } from '#entorno';
 import FormularioCota from '../../../components/trastienda/edicion/FormularioCota.astro';
 import FormularioInterfaz from '../../../components/trastienda/edicion/FormularioInterfaz.astro';
+import FormularioPieza from '../../../components/trastienda/edicion/FormularioPieza.astro';
+import FormularioPlataforma from '../../../components/trastienda/edicion/FormularioPlataforma.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
-import { type AvisoFormulario, accionCrearCota, accionCrearInterfaz, type ResultadoAccion } from '../../../lib/trastienda-acciones';
+import { type AvisoFormulario, accionCrearCota, accionCrearInterfaz, accionCrearPieza, accionCrearPlataforma, type ResultadoAccion } from '../../../lib/trastienda-acciones';
 import { esEditable, exigirEscritura, hoyUtc } from '../../../lib/trastienda-escritura';
 import { sujetoDeCota } from '../../../lib/trastienda-formularios';
 import { conRetorno, ENTIDADES_INFO, hrefLista, leerRetorno, noEncontrada, opcionesConCache, rutaDeSujeto, textoSujeto } from '../../../lib/trastienda-lectura';
@@ -27,7 +29,8 @@ let valores: Readonly<Record<string, string>> = {};
 let errores: Errores = {};
 let aviso: AvisoFormulario | undefined;
 if (metodo === 'POST') {
-  const r: ResultadoAccion = await (entidad === 'interfaces' ? accionCrearInterfaz(Astro) : accionCrearCota(Astro));
+  const crear = { interfaces: accionCrearInterfaz, cotas: accionCrearCota, plataformas: accionCrearPlataforma, piezas: accionCrearPieza }[entidad];
+  const r: ResultadoAccion = await crear(Astro);
   if (r.tipo === 'redirigir') return Astro.redirect(r.destino, 303);
   if (r.tipo === 'respuesta') return r.respuesta;
   Astro.response.status = r.estado;
@@ -50,8 +53,16 @@ const action = conRetorno(`/trastienda/${entidad}/nueva`, retorno);
 const [sujetos, medidas] = entidad === 'cotas' && !sujeto ? await Promise.all([opcionesSujetos(entorno().CORE), medidasConocidas(entorno().CORE)]) : [[], []];
 // Las medidas existentes también se ofrecen con el sujeto fijo (para no duplicarlas).
 const medidasFijo = entidad === 'cotas' && sujeto ? await medidasConocidas(entorno().CORE) : medidas;
-const tipos = entidad === 'interfaces' ? (await opcionesConCache(entorno().CORE, entorno().reloj.ahora())).tiposInterfaz : [];
-const titulo = entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota';
+const opcionesForm = entidad === 'cotas' ? null : await opcionesConCache(entorno().CORE, entorno().reloj.ahora());
+const tipos = opcionesForm?.tiposInterfaz ?? [];
+const TITULOS = { interfaces: 'Nueva interfaz', cotas: 'Nueva cota', plataformas: 'Nueva plataforma', piezas: 'Nueva pieza' } as const;
+const INTRO = {
+  interfaces: 'Un estándar de montaje (raíl, rosca, cargador). Después podrás añadirle sus cotas con fuente.',
+  cotas: 'Una medida con su fuente, confianza y fecha, o «pendiente» con su motivo. Nada se inventa.',
+  plataformas: 'Una base de réplica (M4A1, AK-74, Glock 17…). Después podrás añadirle cotas; sus interfaces y fabricantes se relacionan aparte. Nace sin réplicas ni relaciones.',
+  piezas: 'Una pieza o un accesorio del catálogo. Nace con fidelidad T0 (ilustrativa) y sin modelos: el nivel sube al revisar sus modelos.',
+} as const;
+const titulo = TITULOS[entidad];
 ---
 
 <Trastienda title={titulo}>
@@ -60,12 +71,16 @@ const titulo = entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota';
   </nav>
   <h1 class="tt-titulo">{titulo}</h1>
   <p class="tt-sub">
-    {entidad === 'interfaces' ? 'Un estándar de montaje (raíl, rosca, cargador). Después podrás añadirle sus cotas con fuente.' : 'Una medida con su fuente, confianza y fecha, o «pendiente» con su motivo. Nada se inventa.'}{' '}
+    {INTRO[entidad]}{' '}
     Cada cambio queda en el historial.
   </p>
   {
     entidad === 'interfaces' ? (
       <FormularioInterfaz modo="crear" action={action} tipos={tipos} valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} aviso={aviso} />
+    ) : entidad === 'plataformas' ? (
+      <FormularioPlataforma modo="crear" action={action} familias={opcionesForm?.familiasPlataforma ?? []} interfaces={opcionesForm?.interfacesVivas ?? []} valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} aviso={aviso} />
+    ) : entidad === 'piezas' ? (
+      <FormularioPieza modo="crear" action={action} marcas={opcionesForm?.marcas ?? []} familias={opcionesForm?.familiasPieza ?? []} valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} aviso={aviso} />
     ) : (
       <FormularioCota modo="crear" action={action} valores={valores} errores={errores} version={null} csrf={csrf} cancelar={volver} hoy={hoy} sujeto={sujeto ?? undefined} sujetos={sujetos} medidas={medidasFijo} aviso={aviso} />
     )

@@ -3,6 +3,7 @@
 // (la lista sale con los valores por defecto de ese parámetro). El resultado ya es un `ConsultaLista` listo para `listar`.
 import { z } from 'zod';
 import {
+  BAJA,
   CONFIANZAS_FILTRO,
   type ConsultaLista,
   DEMO,
@@ -35,7 +36,7 @@ const BUSQUEDA = z
 
 /** Esquema de cada filtro, por entidad (los valores de las listas cerradas vienen de `trastienda.ts`, una sola fuente). */
 const ESQUEMAS_FILTRO: Readonly<Record<string, Readonly<Record<string, z.ZodType<string>>>>> = {
-  plataformas: { familia: SLUG, verificacion: z.enum(VERIFICACIONES_FUENTE), demo: z.enum(DEMO) },
+  plataformas: { familia: SLUG, verificacion: z.enum(VERIFICACIONES_FUENTE), demo: z.enum(DEMO), baja: z.enum(BAJA) },
   replicas: {
     plataforma: SLUG,
     marca: SLUG,
@@ -50,9 +51,16 @@ const ESQUEMAS_FILTRO: Readonly<Record<string, Readonly<Record<string, z.ZodType
     nivel: z.enum(NIVELES),
     publicacion: z.enum(PUBLICACIONES),
     demo: z.enum(DEMO),
+    baja: z.enum(BAJA),
+    pose: SLUG,
   },
-  interfaces: { tipo: TEXTO_CORTO, verificacion: z.enum(VERIFICACIONES_FUENTE), demo: z.enum(DEMO) },
-  relaciones: { tipo: z.enum(TIPOS_RELACION), interfaz: SLUG },
+  interfaces: {
+    tipo: TEXTO_CORTO,
+    verificacion: z.enum(VERIFICACIONES_FUENTE),
+    demo: z.enum(DEMO),
+    baja: z.enum(BAJA),
+  },
+  relaciones: { tipo: z.enum(TIPOS_RELACION), interfaz: SLUG, plataforma: SLUG, pieza: SLUG },
   cotas: {
     sujeto: z.enum(SUJETOS_COTA),
     verificacion: z.enum(VERIFICACIONES_COTA),

@@ -19,6 +19,7 @@ import { getTableColumns, getTableName } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { z } from 'zod';
 import { SEARCH_TABLE } from '../busqueda.ts';
+import { ALIAS_BUSQUEDA, palabrasUnidas } from '../busqueda-alias.ts';
 import * as core from '../core.ts';
 import {
   CotasFileSchema,
@@ -667,22 +668,8 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
 }
 
 /** Índice FTS5 de `busqueda`: nombre, marca, modelo (variantes) y alias de lo sembrado en `core`. */
-/**
- * Sinónimos de búsqueda de las plataformas más buscadas (revisión de diseño de C3, B3): lo que un jugador teclea
- * y el nombre del catálogo no dice tal cual. Son términos de búsqueda, no datos del producto.
- */
-export const ALIAS_BUSQUEDA: Readonly<Record<string, readonly string[]>> = {
-  m4a1: ['M4', 'M4A1', 'carabina M4'],
-  akm: ['AK47', 'AK-47', 'Kalashnikov'],
-  ak74: ['AK74', 'AK-74'],
-  'glock-17': ['Glock', 'Glock17'],
-  'hi-capa': ['Hicapa', 'Hi Capa'],
-};
-
-/** «Hi-Capa» también se busca como «hicapa»: las palabras con guion, unidas, van como alias del índice. */
-export function palabrasUnidas(name: string): string[] {
-  return (name.match(/\p{L}+(?:-\p{L}+)+/gu) ?? []).map((w) => w.replaceAll('-', ''));
-}
+// Sinónimos y palabras unidas del índice: viven en `busqueda-alias.ts` para que la Trastienda reindexe con las MISMAS reglas.
+export { ALIAS_BUSQUEDA, palabrasUnidas };
 
 export function buildSearchSeed(raw: RawCatalog): Seed {
   const src = parseAll(raw);

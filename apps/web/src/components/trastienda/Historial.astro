@@ -7,7 +7,7 @@
 import type { EntradaHistorial, Relacionado } from '@taller6mm/db/trastienda';
 import { HISTORIAL_MAX } from '@taller6mm/db/trastienda';
 import { etiquetaCota } from '@taller6mm/domain';
-import { accionLegible, diferencias, entidadDeCambio, valoresDeInstantanea } from '../../lib/trastienda-cambios';
+import { accionLegible, diferencias, entidadDeCambio, type Nombres, valoresDeInstantanea } from '../../lib/trastienda-cambios';
 import { horaLocal } from '../../lib/trastienda-lectura';
 
 interface Props {
@@ -16,14 +16,16 @@ interface Props {
   esAdmin: boolean;
   /** Tipo de ficha: si es la de una cota, no hace falta decir de qué cota habla cada fila. */
   entidad?: string;
+  /** Nombres de las familias, marcas e interfaces que los cambios guardan por identificador. */
+  nombres?: Nombres;
 }
-const { historial, usuarioId, esAdmin, entidad } = Astro.props;
+const { historial, usuarioId, esAdmin, entidad, nombres = {} } = Astro.props;
 
 const filas = historial.filas.map((h) => {
   const tipo = entidadDeCambio(h.entidad);
   const antes = tipo ? valoresDeInstantanea(tipo, h.antes_json) : null;
   const despues = tipo ? valoresDeInstantanea(tipo, h.despues_json) : null;
-  const cambios = tipo ? diferencias(tipo, antes, despues) : [];
+  const cambios = tipo ? diferencias(tipo, antes, despues, nombres) : [];
   let cota: string | null = null;
   if (h.entidad === 'cota' && entidad !== 'cotas') {
     try {

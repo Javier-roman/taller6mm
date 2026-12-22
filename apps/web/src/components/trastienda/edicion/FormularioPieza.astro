@@ -1,0 +1,95 @@
+---
+// Formulario de alta y edición de una pieza o accesorio (T3b). Mismo patrón que interfaces y plataformas. Solo se editan los datos
+// de catálogo (nombres, tipo, marca, familia, notas): el nivel de fidelidad, el generador paramétrico y los modelos son de la edición
+// de réplicas y modelos (T4) y aquí solo se leen, para que nadie crea que se pueden cambiar desde este formulario.
+import type { Errores } from '@taller6mm/db/trastienda-validacion';
+import { Boton, BotonEnlace, Campo, Selector } from '@taller6mm/ui/componentes';
+import type { AvisoFormulario as TipoAviso } from '../../../lib/trastienda-acciones';
+import { NOMBRE_NIVEL } from '../../../lib/trastienda-lectura';
+import AvisoFormulario from './AvisoFormulario.astro';
+import ResumenErrores from './ResumenErrores.astro';
+
+interface Props {
+  modo: 'crear' | 'editar';
+  action: string;
+  valores: Readonly<Record<string, string>>;
+  errores: Errores;
+  version: number | null;
+  csrf: string;
+  cancelar: string;
+  id?: string;
+  /** Nivel de fidelidad de la pieza (solo lectura). */
+  nivel?: string;
+  marcas: readonly { id: string; nombre: string }[];
+  familias: readonly { id: string; nombre: string }[];
+  aviso?: TipoAviso | undefined;
+  recargar?: string | undefined;
+}
+const { modo, action, valores, errores, version, csrf, cancelar, id, nivel, marcas, familias, aviso, recargar } = Astro.props;
+const reaplicando = aviso?.conflicto === true;
+const v = (c: string) => valores[c] ?? '';
+const ORDEN = ['id', 'name', 'display_name', 'kind', 'brand_id', 'part_family_id', 'notes'];
+const TIPOS = [
+  { valor: 'part', texto: 'Pieza' },
+  { valor: 'accessory', texto: 'Accesorio' },
+  { valor: 'consumable', texto: 'Consumible' },
+];
+const opciones = (l: readonly { id: string; nombre: string }[]) => l.map((o) => ({ valor: o.id, texto: o.nombre }));
+---
+
+<ResumenErrores errores={errores} orden={ORDEN} />
+{aviso && <AvisoFormulario aviso={aviso} fichaHref={cancelar} recargarHref={recargar} />}
+<form method="post" action={action} novalidate class="tt-form" aria-label={modo === 'crear' ? 'Nueva pieza' : 'Editar pieza'}>
+  <input type="hidden" name="csrf" value={csrf} />
+  {version !== null && <input type="hidden" name="version" value={String(version)} />}
+  <fieldset class="tt-grupo">
+    <legend>Identidad</legend>
+    <Campo etiqueta="Nombre" name="name" idControl="campo-name" required maxLength={120} defaultValue={v('name')} error={errores['name']} ayuda="Cómo se llama la pieza en la Trastienda." />
+    <Campo etiqueta="Nombre en la web (opcional)" name="display_name" idControl="campo-display_name" maxLength={120} defaultValue={v('display_name')} error={errores['display_name']} ayuda="Solo si en la web debe llamarse distinto. Si lo dejas vacío, la web usa el Nombre." />
+    {
+      modo === 'crear' ? (
+        <Campo
+          etiqueta="Identificador (opcional)"
+          name="id"
+          idControl="campo-id"
+          maxLength={80}
+          defaultValue={v('id')}
+          error={errores['id']}
+          ayuda="Se genera solo a partir del nombre. Escríbelo solo si quieres otro. No se podrá cambiar después."
+          autoComplete="off"
+          spellCheck={false}
+        />
+      ) : (
+        <details class="tt-tecnico">
+          <summary>Datos técnicos</summary>
+          <p class="tt-solo-lectura">
+            <span class="t6-campo__etiqueta">Identificador</span>
+            <span class="tt-dato">{id}</span>
+            <span class="tt-motivo tt-motivo--s">No se puede cambiar: las fichas públicas lo usan.</span>
+          </p>
+          {nivel && (
+            <p class="tt-solo-lectura">
+              <span class="t6-campo__etiqueta">Nivel de fidelidad</span>
+              <span>{NOMBRE_NIVEL[nivel] ?? nivel}</span>
+              <span class="tt-motivo tt-motivo--s">Se cambia al revisar sus modelos, no aquí.</span>
+            </p>
+          )}
+        </details>
+      )
+    }
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Clasificación</legend>
+    <Selector etiqueta="Tipo" name="kind" idControl="campo-kind" required opciones={TIPOS} defaultValue={v('kind') || 'part'} error={errores['kind']} />
+    <Selector etiqueta="Marca" name="brand_id" idControl="campo-brand_id" marcador="Sin marca" opciones={opciones(marcas)} defaultValue={v('brand_id')} error={errores['brand_id']} />
+    <Selector etiqueta="Familia" name="part_family_id" idControl="campo-part_family_id" marcador="Sin familia" opciones={opciones(familias)} defaultValue={v('part_family_id')} error={errores['part_family_id']} ayuda="El grupo de piezas al que pertenece (ópticas, cargadores…). Opcional." />
+  </fieldset>
+  <fieldset class="tt-grupo">
+    <legend>Notas</legend>
+    <Campo etiqueta="Notas internas" name="notes" idControl="campo-notes" multilinea rows={3} maxLength={1000} defaultValue={v('notes')} error={errores['notes']} ayuda="Hasta 1000 caracteres. Opcional." />
+  </fieldset>
+  <div class="tt-acciones">
+    <Boton variante="laton" type="submit">{modo === 'crear' ? 'Crear pieza' : reaplicando ? 'Guardar mi cambio sobre la versión actual' : 'Guardar cambios'}</Boton>
+    <BotonEnlace variante="fantasma" href={cancelar}>Cancelar</BotonEnlace>
+  </div>
+</form>

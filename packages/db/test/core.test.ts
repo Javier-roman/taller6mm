@@ -42,6 +42,8 @@ describe('0001_catalogo', () => {
       '0005_replica_assets_revision_no_vacia.sql',
       '0006_trastienda_auth.sql',
       '0007_catalogo_edicion.sql',
+      '0008_banco_compatibilidad.sql',
+      '0009_catalogo_plataformas_piezas.sql',
     ]);
     const tables = await db
       .prepare(
@@ -49,14 +51,17 @@ describe('0001_catalogo', () => {
       )
       .all<{ name: string }>();
     expect(tables.results.map((r) => r.name)).toEqual([
+      'adapters',
       'assets',
       'audit_log',
       'brands',
       'categories',
+      'compat_overrides',
       'd1_migrations',
       'dimensions',
       'interfaces',
       'meta',
+      'mounts',
       'part_families',
       'part_family_interfaces',
       'part_family_platform_families',
@@ -68,6 +73,7 @@ describe('0001_catalogo', () => {
       'platforms',
       'reindex_pending',
       'replicas',
+      'slots',
       'staff_sessions',
       'staff_users',
     ]);

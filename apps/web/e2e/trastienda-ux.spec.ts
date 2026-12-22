@@ -83,9 +83,9 @@ test.describe('inicio con tareas y búsqueda', () => {
     await entrar(page, 'ux1');
     await expect(page.getByRole('heading', { level: 1, name: 'Trastienda' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText('Aquí llegarán');
-    await expect(page.getByRole('link', { name: /Corregir una medida/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Corregir una cota/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Crear una interfaz/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Añadir una medida nueva/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Añadir una cota nueva/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Revisar interfaces sin fuente/ })).toBeVisible();
     await expect(page.locator('details', { hasText: 'Mi sesión' })).not.toHaveAttribute('open', '');
     expect((await axe(page)).violations).toEqual([]);
@@ -94,7 +94,7 @@ test.describe('inicio con tareas y búsqueda', () => {
     const id = await nuevaInterfaz(page, `Rosca de boca 14 mm ${x}`, 'rosca');
     expect(id).toBe(`rosca-de-boca-14-mm-${x}`); // identificador generado del nombre, sin escribirlo
     await page.goto('/trastienda');
-    await page.getByLabel('Busca una réplica, plataforma, pieza, interfaz o medida').fill(`rosca 14 ${x}`);
+    await page.getByLabel('Busca una réplica, plataforma, pieza, interfaz o cota').fill(`rosca 14 ${x}`);
     await page.getByRole('button', { name: 'Buscar' }).click();
     await expect(page.getByRole('heading', { name: /Resultados para/ })).toBeVisible();
     await page
@@ -122,7 +122,7 @@ test.describe('inicio con tareas y búsqueda', () => {
     await page.getByLabel('Correo').fill(cuenta('ux1'));
     await page.getByLabel('Contraseña').fill(CLAVE);
     await page.getByRole('button', { name: 'Entrar' }).click();
-    await page.getByLabel('Busca una réplica, plataforma, pieza, interfaz o medida').fill(`zzz-${hex()} qqq`);
+    await page.getByLabel('Busca una réplica, plataforma, pieza, interfaz o cota').fill(`zzz-${hex()} qqq`);
     await page.getByRole('button', { name: 'Buscar' }).click();
     await expect(page.getByText('No hay nada con todas esas palabras')).toBeVisible();
     await ctx.close();

@@ -10,8 +10,8 @@ import Filtros from '../../../components/trastienda/Filtros.astro';
 import Paginacion from '../../../components/trastienda/Paginacion.astro';
 import TablaLista from '../../../components/trastienda/TablaLista.astro';
 import Trastienda from '../../../layouts/Trastienda.astro';
-import { puedeEscribir, rutaNueva } from '../../../lib/trastienda-escritura';
-import { conRetorno, definicionesFiltros, ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, opcionesConCache, rotuloEdicion, urlLista } from '../../../lib/trastienda-lectura';
+import { esEditable, puedeEscribir, rutaNueva } from '../../../lib/trastienda-escritura';
+import { conRetorno, definicionesFiltros, ENTIDADES_INFO, exigirLectura, metodoNoPermitido, noEncontrada, opcionesConCache, rotuloEdicion, rutaFicha, urlLista } from '../../../lib/trastienda-lectura';
 
 export const prerender = false;
 
@@ -36,6 +36,20 @@ try {
   console.error('trastienda: no se pudo leer la lista', entidad, error instanceof Error ? error.name : typeof error);
   Astro.response.status = 500;
 }
+// Lista acotada a UN registro (llegas desde «Ver sus relaciones» de una baja bloqueada): se dice de cuál y se ofrece quitar el filtro.
+let acotada: { texto: string; ficha: string; todas: string } | null = null;
+if (resultado !== null) {
+  const f = consulta.filtros;
+  const de: { id: string | undefined; tabla: string; entidad: 'plataformas' | 'piezas'; texto: (n: string) => string } | null =
+    entidad === 'relaciones' && f['plataforma'] ? { id: f['plataforma'], tabla: 'platforms', entidad: 'plataformas', texto: (n) => `Relaciones de la plataforma «${n}»` }
+    : entidad === 'relaciones' && f['pieza'] ? { id: f['pieza'], tabla: 'parts', entidad: 'piezas', texto: (n) => `Relaciones de la pieza «${n}»` }
+    : entidad === 'piezas' && f['pose'] ? { id: f['pose'], tabla: 'parts', entidad: 'piezas', texto: (n) => `Poses de la pieza «${n}»` }
+    : null;
+  if (de?.id) {
+    const nombre = await entorno().CORE.prepare(`SELECT ${de.tabla === 'parts' ? 'COALESCE(display_name, name)' : 'name'} AS n FROM ${de.tabla} WHERE id = ?`).bind(de.id).first<{ n: string }>().catch(() => null);
+    if (nombre) acotada = { texto: de.texto(nombre.n), ficha: rutaFicha(de.entidad, de.id), todas: urlLista(entidad, consulta, { plataforma: null, pieza: null, pose: null }) };
+  }
+}
 const fueraDeRango = resultado !== null && resultado.filas.length === 0 && resultado.total > 0;
 ---
 
@@ -44,10 +58,15 @@ const fueraDeRango = resultado !== null && resultado.filas.length === 0 && resul
   <p class="tt-sub">{info.descripcion}</p>
   <p class="tt-sub">{puedeEscribir(acceso) ? rotuloEdicion(info) : 'Solo lectura.'}</p>
   {
-    puedeEscribir(acceso) && (entidad === 'interfaces' || entidad === 'cotas') && (
+    puedeEscribir(acceso) && esEditable(entidad) && (
       <p class="tt-acciones">
-        <BotonEnlace variante="laton" href={conRetorno(rutaNueva(entidad), { desde: urlLista(entidad, consulta).split('?')[1] ?? '', deSujeto: false })}>{entidad === 'interfaces' ? 'Nueva interfaz' : 'Nueva cota'}</BotonEnlace>
+        <BotonEnlace variante="laton" href={conRetorno(rutaNueva(entidad), { desde: urlLista(entidad, consulta).split('?')[1] ?? '', deSujeto: false })}>{{ interfaces: 'Nueva interfaz', cotas: 'Nueva cota', plataformas: 'Nueva plataforma', piezas: 'Nueva pieza' }[entidad]}</BotonEnlace>
       </p>
+    )
+  }
+  {
+    acotada && (
+      <p class="t6-mensaje t6-mensaje--desconocido"><span>{acotada.texto}. <a href={acotada.ficha}>Volver a su ficha</a> · <a href={acotada.todas}>Ver todas</a></span></p>
     )
   }
   {

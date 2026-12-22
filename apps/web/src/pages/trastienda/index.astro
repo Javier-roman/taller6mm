@@ -84,7 +84,7 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
 
   <search class="tt-buscador">
     <form method="get" action="/trastienda" aria-label="Buscar en todo el catálogo">
-      <label class="t6-campo__etiqueta" for="buscar-todo">Busca una réplica, plataforma, pieza, interfaz o medida</label>
+      <label class="t6-campo__etiqueta" for="buscar-todo">Busca una réplica, plataforma, pieza, interfaz o cota</label>
       <div class="tt-buscador__fila">
         <input class="t6-campo__control" id="buscar-todo" name="q" type="search" value={q} maxlength="80" placeholder="Por ejemplo: rosca 14, M4, Glock…" autocomplete="off" required />
         <button class="t6-boton t6-boton--laton" type="submit">Buscar</button>
@@ -116,20 +116,24 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
     ) : !fallo ? (
       <section class="tt-seccion" aria-labelledby="tareas">
         <h2 id="tareas">¿Qué quieres hacer?</h2>
+        <h3 class="tt-subgrupo">Corregir y completar</h3>
         <ul class="tt-tareas">
           <li>
             <a class="tt-tarea" href={rutaLista('cotas')}>
-              <strong>Corregir una medida</strong>
-              <span>Abre la lista de medidas con su fuente, y edita la que haga falta.</span>
+              <strong>Corregir una cota</strong>
+              <span>Abre la lista de cotas con su fuente, y edita la que haga falta.</span>
             </a>
           </li>
           <li>
             <a class="tt-tarea" href={`${rutaLista('cotas')}?verificacion=pending`}>
-              <strong>Completar medidas pendientes</strong>
+              <strong>Completar cotas pendientes</strong>
               {pendientes.cotas !== null && <b class="tt-tarea__cifra">{pendientes.cotas}</b>}
-              <span>{pendientes.cotas === null ? 'Medidas sin dato.' : `${pendientes.cotas === 1 ? 'medida sin dato' : 'medidas sin dato'} a la espera de una fuente.`}</span>
+              <span>{pendientes.cotas === null ? 'Cotas sin dato.' : `${pendientes.cotas === 1 ? 'cota sin dato' : 'cotas sin dato'} a la espera de una fuente.`}</span>
             </a>
           </li>
+        </ul>
+        <h3 class="tt-subgrupo">Revisar</h3>
+        <ul class="tt-tareas">
           <li>
             <a class="tt-tarea" href={`${rutaLista('interfaces')}?verificacion=pending&baja=no`}>
               <strong>Revisar interfaces sin fuente</strong>
@@ -137,8 +141,17 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
               <span>{pendientes.interfaces === null ? 'Interfaces pendientes.' : `${pendientes.interfaces === 1 ? 'interfaz pendiente' : 'interfaces pendientes'} de fuente.`}</span>
             </a>
           </li>
-          {escribe && (
-            <>
+          <li>
+            <a class="tt-tarea" href={`${rutaLista('plataformas')}?verificacion=pending&baja=no`}>
+              <strong>Revisar plataformas sin fuente</strong>
+              <span>Plataformas con la fuente pendiente de comprobar.</span>
+            </a>
+          </li>
+        </ul>
+        {escribe && (
+          <>
+            <h3 class="tt-subgrupo">Añadir</h3>
+            <ul class="tt-tareas">
               <li>
                 <a class="tt-tarea" href={rutaNueva('interfaces')}>
                   <strong>Crear una interfaz</strong>
@@ -146,14 +159,26 @@ const rutaBusqueda = (entidad: string) => `${rutaLista(entidad as keyof typeof E
                 </a>
               </li>
               <li>
+                <a class="tt-tarea" href={rutaNueva('plataformas')}>
+                  <strong>Crear una plataforma</strong>
+                  <span>Una base de réplica nueva (M4A1, AK-74, Glock 17…).</span>
+                </a>
+              </li>
+              <li>
+                <a class="tt-tarea" href={rutaNueva('piezas')}>
+                  <strong>Crear una pieza o accesorio</strong>
+                  <span>Una pieza del catálogo, con su tipo, marca y familia.</span>
+                </a>
+              </li>
+              <li>
                 <a class="tt-tarea" href={rutaNueva('cotas')}>
-                  <strong>Añadir una medida nueva</strong>
+                  <strong>Añadir una cota nueva</strong>
                   <span>Eligiendo a qué pertenece y qué se mide, de las listas.</span>
                 </a>
               </li>
-            </>
-          )}
-        </ul>
+            </ul>
+          </>
+        )}
       </section>
     ) : null
   }

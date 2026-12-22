@@ -12,6 +12,10 @@ import {
   validarInterfaz,
   validarInterfazAlta,
   validarMotivoPendiente,
+  validarPieza,
+  validarPiezaAlta,
+  validarPlataforma,
+  validarPlataformaAlta,
 } from '../src/trastienda-validacion.ts';
 
 const HOY = '2026-12-16';
@@ -243,5 +247,91 @@ describe('cota', () => {
   test('motivo de pendiente obligatorio', () => {
     expect(validarMotivoPendiente({ note: '' }).ok).toBe(false);
     expect(validarMotivoPendiente({ note: 'Falta la norma' }).ok).toBe(true);
+  });
+});
+
+describe('plataformas (T3b)', () => {
+  const ok = {
+    name: 'Colt M4A1',
+    family_id: 'ar15',
+    mechanisms: 'AEG\nGBBR\n aeg \n',
+    variants: 'Carabina\r\nCQB',
+    magazine_well_interface_id: '',
+    status: 'pending',
+    source_url: '',
+    source_checked_on: '',
+    confidence: '',
+    notes: '',
+  };
+  test('listas «una por línea»: sin vacíos ni repetidos, con tope', () => {
+    const r = validarPlataforma(ok, HOY);
+    expect(r.ok && r.valor).toMatchObject({
+      mechanisms: ['AEG', 'GBBR'],
+      variants: ['Carabina', 'CQB'],
+      magazine_well_interface_id: null,
+    });
+    expect(
+      validarPlataforma({ ...ok, mechanisms: Array.from({ length: 9 }, (_, i) => `m${i}`).join('\n') }, HOY).ok,
+    ).toBe(false);
+    expect(validarPlataforma({ ...ok, variants: 'x'.repeat(81) }, HOY).ok).toBe(false);
+    expect(validarPlataforma({ ...ok, variants: 'a\u202eb' }, HOY).ok).toBe(false);
+  });
+  test('el estado «propuesta» no existe en plataformas (el CHECK de la base solo admite verificada o pendiente)', () => {
+    expect(validarPlataforma({ ...ok, status: 'proposed' }, HOY).ok).toBe(false);
+  });
+  test('verificada exige fuente, fecha y confianza, cada error en su campo; una fecha sin fuente tampoco', () => {
+    const r = validarPlataforma({ ...ok, status: 'verified' }, HOY);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.errores).sort()).toEqual(['confidence', 'source_checked_on', 'source_url']);
+    expect(validarPlataforma({ ...ok, source_checked_on: '2026-12-01' }, HOY).ok).toBe(false);
+    expect(
+      validarPlataforma(
+        {
+          ...ok,
+          status: 'verified',
+          source_url: 'https://ejemplo.test/m4',
+          source_checked_on: '2026-12-01',
+          confidence: 'high',
+        },
+        HOY,
+      ).ok,
+    ).toBe(true);
+    expect(
+      validarPlataforma({ ...ok, source_checked_on: '2027-01-01', source_url: 'https://ejemplo.test/m4' }, HOY).ok,
+    ).toBe(false);
+  });
+  test('familia obligatoria y con forma de identificador; sin campos desconocidos', () => {
+    expect(validarPlataforma({ ...ok, family_id: '' }, HOY).ok).toBe(false);
+    expect(validarPlataforma({ ...ok, family_id: 'A B' }, HOY).ok).toBe(false);
+    expect(validarPlataforma({ ...ok, is_demo: '0' }, HOY).ok).toBe(false);
+    expect(validarPlataforma({ ...ok, deleted_at: 'x' }, HOY).ok).toBe(false);
+  });
+  test('alta: el identificador se genera del nombre y los reservados se rechazan', () => {
+    const r = validarPlataformaAlta({ ...ok, id: '' }, HOY);
+    expect(r.ok && r.valor.id).toBe('colt-m4a1');
+    expect(validarPlataformaAlta({ ...ok, id: 'nueva' }, HOY).ok).toBe(false);
+    expect(validarPlataformaAlta({ ...ok, id: 'X Y' }, HOY).ok).toBe(false);
+  });
+});
+
+describe('piezas (T3b)', () => {
+  const ok = { name: 'Mira de hierro', display_name: '', kind: 'part', brand_id: '', part_family_id: '', notes: '' };
+  test('campos editables y tipo cerrado; nivel, generador y parámetros no se aceptan', () => {
+    const r = validarPieza(ok);
+    expect(r.ok && r.valor).toMatchObject({ display_name: null, brand_id: null, part_family_id: null, kind: 'part' });
+    expect(validarPieza({ ...ok, kind: 'otra' }).ok).toBe(false);
+    for (const campo of ['level', 'generator_family', 'parameters', 'pose_of', 'is_demo'])
+      expect(validarPieza({ ...ok, [campo]: 'x' }).ok, campo).toBe(false);
+  });
+  test('texto hostil y límites', () => {
+    expect(validarPieza({ ...ok, name: '' }).ok).toBe(false);
+    expect(validarPieza({ ...ok, name: 'x'.repeat(121) }).ok).toBe(false);
+    expect(validarPieza({ ...ok, display_name: 'a\u202eb' }).ok).toBe(false);
+    expect(validarPieza({ ...ok, display_name: 'a\u2028b' }).ok).toBe(false);
+    expect(validarPieza({ ...ok, brand_id: "x' OR 1=1" }).ok).toBe(false);
+  });
+  test('alta: identificador generado', () => {
+    const r = validarPiezaAlta({ ...ok, id: '' });
+    expect(r.ok && r.valor.id).toBe('mira-de-hierro');
   });
 });

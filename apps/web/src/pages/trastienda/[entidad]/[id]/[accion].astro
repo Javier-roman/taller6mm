@@ -5,6 +5,7 @@
 // ficha y el aviso ofrece «Deshacer»; un GET a esas rutas solo devuelve a la ficha. Un registro inexistente o un id mal formado: 404.
 
 import { leerCotaEdicion, leerInterfazEdicion } from '@taller6mm/db/trastienda-edicion';
+import { leerPiezaEdicion, leerPlataformaEdicion } from '@taller6mm/db/trastienda-edicion-catalogo';
 import { leerIdCota, leerIdSlug } from '@taller6mm/db/trastienda-parametros';
 import type { Errores } from '@taller6mm/db/trastienda-validacion';
 import { cotaDesdeFila, etiquetaCota } from '@taller6mm/domain';
@@ -13,17 +14,26 @@ import { entorno } from '#entorno';
 import Confirmacion from '../../../../components/trastienda/edicion/Confirmacion.astro';
 import FormularioCota from '../../../../components/trastienda/edicion/FormularioCota.astro';
 import FormularioInterfaz from '../../../../components/trastienda/edicion/FormularioInterfaz.astro';
+import FormularioPieza from '../../../../components/trastienda/edicion/FormularioPieza.astro';
+import FormularioPlataforma from '../../../../components/trastienda/edicion/FormularioPlataforma.astro';
 import Trastienda from '../../../../layouts/Trastienda.astro';
 import {
   type AvisoFormulario,
   accionBajaInterfaz,
+  accionBajaPieza,
+  accionBajaPlataforma,
   accionEditarCota,
   accionEditarInterfaz,
+  accionEditarPieza,
+  accionEditarPlataforma,
   accionPendienteCota,
   accionRestaurarInterfaz,
+  accionRestaurarPieza,
+  accionRestaurarPlataforma,
+  frenarEscritura,
   type ResultadoAccion,
 } from '../../../../lib/trastienda-acciones';
-import { ACCIONES, esEditable, exigirEscritura, hoyUtc, rutaAccion, sujetoEditable, valoresDeCota, valoresDeInterfaz } from '../../../../lib/trastienda-escritura';
+import { ACCIONES, esEditable, exigirEscritura, hoyUtc, rutaAccion, sujetoEditable, valoresDeCota, valoresDeInterfaz, valoresDePieza, valoresDePlataforma } from '../../../../lib/trastienda-escritura';
 import { sujetoDeCota } from '../../../../lib/trastienda-formularios';
 import { conRetorno, ENTIDADES_INFO, fechaCorta, hrefLista, leerRetorno, noEncontrada, opcionesConCache, rutaDeSujeto, rutaFicha, textoSujeto } from '../../../../lib/trastienda-lectura';
 
@@ -42,17 +52,33 @@ const core = entorno().CORE;
 const hoy = hoyUtc(entorno().reloj.ahora());
 const csrf = Astro.locals.csrf ?? '';
 const idCrudo = Astro.params['id'];
-const idSlug = entidad === 'interfaces' ? leerIdSlug(idCrudo) : null;
+const idSlug = entidad !== 'cotas' ? leerIdSlug(idCrudo) : null;
 const idCota = entidad === 'cotas' ? leerIdCota(idCrudo) : null;
 if (idSlug === null && idCota === null) return noEncontrada();
 const id: string | number = idSlug ?? (idCota as number);
 const retorno = leerRetorno(entidad, Astro.url.searchParams);
 
-let fila: Awaited<ReturnType<typeof leerInterfazEdicion>> | Awaited<ReturnType<typeof leerCotaEdicion>> = null;
-let tipos: readonly string[] = [];
+if (metodo === 'POST') {
+  const freno = await frenarEscritura(Astro);
+  if (freno) return freno;
+}
+
+let fila:
+  | Awaited<ReturnType<typeof leerInterfazEdicion>>
+  | Awaited<ReturnType<typeof leerCotaEdicion>>
+  | Awaited<ReturnType<typeof leerPlataformaEdicion>>
+  | Awaited<ReturnType<typeof leerPiezaEdicion>> = null;
+let opciones: Awaited<ReturnType<typeof opcionesConCache>> | null = null;
 try {
-  fila = entidad === 'interfaces' ? await leerInterfazEdicion(core, idSlug as string) : await leerCotaEdicion(core, idCota as number);
-  if (entidad === 'interfaces' && accion === 'editar') tipos = (await opcionesConCache(core, entorno().reloj.ahora())).tiposInterfaz;
+  fila =
+    entidad === 'interfaces'
+      ? await leerInterfazEdicion(core, idSlug as string)
+      : entidad === 'plataformas'
+        ? await leerPlataformaEdicion(core, idSlug as string)
+        : entidad === 'piezas'
+          ? await leerPiezaEdicion(core, idSlug as string)
+          : await leerCotaEdicion(core, idCota as number);
+  if (accion === 'editar' && entidad !== 'cotas') opciones = await opcionesConCache(core, entorno().reloj.ahora());
 } catch (error) {
   console.error('trastienda: no se pudo leer el registro a editar', entidad, error instanceof Error ? error.name : typeof error);
   return new Response('Error interno. Inténtalo de nuevo en unos minutos.', { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -70,8 +96,13 @@ let version: number = registro.version;
 let publicado = false;
 if (metodo === 'POST') {
   let r: ResultadoAccion;
+  const sid = idSlug as string;
   if (entidad === 'interfaces')
-    r = await (accion === 'editar' ? accionEditarInterfaz(Astro, idSlug as string) : accion === 'baja' ? accionBajaInterfaz(Astro, idSlug as string) : accionRestaurarInterfaz(Astro, idSlug as string));
+    r = await (accion === 'editar' ? accionEditarInterfaz(Astro, sid) : accion === 'baja' ? accionBajaInterfaz(Astro, sid) : accionRestaurarInterfaz(Astro, sid));
+  else if (entidad === 'plataformas')
+    r = await (accion === 'editar' ? accionEditarPlataforma(Astro, sid) : accion === 'baja' ? accionBajaPlataforma(Astro, sid) : accionRestaurarPlataforma(Astro, sid));
+  else if (entidad === 'piezas')
+    r = await (accion === 'editar' ? accionEditarPieza(Astro, sid) : accion === 'baja' ? accionBajaPieza(Astro, sid) : accionRestaurarPieza(Astro, sid));
   else r = await (accion === 'editar' ? accionEditarCota(Astro, idCota as number) : accionPendienteCota(Astro, idCota as number));
   if (r.tipo === 'redirigir') return Astro.redirect(r.destino, 303);
   if (r.tipo === 'respuesta') return r.respuesta;
@@ -85,15 +116,19 @@ if (metodo === 'POST') {
 const info = ENTIDADES_INFO[entidad];
 const f = fila as NonNullable<typeof fila>;
 const interfaz = entidad === 'interfaces' ? (f as NonNullable<Awaited<ReturnType<typeof leerInterfazEdicion>>>) : null;
+const plataforma = entidad === 'plataformas' ? (f as NonNullable<Awaited<ReturnType<typeof leerPlataformaEdicion>>>) : null;
+const pieza = entidad === 'piezas' ? (f as NonNullable<Awaited<ReturnType<typeof leerPiezaEdicion>>>) : null;
+const sustantivo = { interfaces: 'interfaz', plataformas: 'plataforma', piezas: 'pieza', cotas: 'cota' }[entidad];
 const cota = entidad === 'cotas' ? (f as NonNullable<Awaited<ReturnType<typeof leerCotaEdicion>>>) : null;
 const sujetoCota = cota ? await sujetoDeCota(`${cota.subject_type}:${cota.subject_id}`) : null;
 const nombreSujeto = sujetoCota?.nombre ?? cota?.subject_id ?? '';
 const etiquetaMedida = cota ? etiquetaCota(cota.key) : '';
 const hrefSujeto = cota ? rutaDeSujeto(cota.subject_type, cota.subject_id) : null;
-const nombre = interfaz ? interfaz.name : `${etiquetaMedida} · ${nombreSujeto}`;
+const nombreRegistro = interfaz?.name ?? plataforma?.name ?? (pieza ? (pieza.display_name ?? pieza.name) : null);
+const nombre = nombreRegistro ?? `${etiquetaMedida} · ${nombreSujeto}`;
 const accionUrl = conRetorno(rutaAccion(entidad, id, accion), retorno);
-const inicial = publicado ? valores : interfaz ? valoresDeInterfaz(interfaz) : cota ? valoresDeCota(cota) : {};
-const deBaja = interfaz?.deleted_at != null;
+const inicial = publicado ? valores : interfaz ? valoresDeInterfaz(interfaz) : plataforma ? valoresDePlataforma(plataforma) : pieza ? valoresDePieza(pieza) : cota ? valoresDeCota(cota) : {};
+const deBaja = (interfaz ?? plataforma ?? pieza)?.deleted_at != null;
 const titulos: Record<string, string> = { editar: 'Editar', baja: 'Dar de baja', restaurar: 'Restaurar', pendiente: 'Marcar sin dato' };
 const titulo = `${titulos[accion]}: ${nombre}`;
 const editable = cota ? sujetoEditable(cota.subject_type) : true;
@@ -104,7 +139,7 @@ const vista = cota ? cotaDesdeFila(cota) : null;
   <nav class="tt-migas" aria-label="Ruta">
     <a href={hrefLista(entidad, retorno)}>{info.plural}</a> <span aria-hidden="true">/</span>
     {cota && hrefSujeto && <><a href={hrefSujeto}>{nombreSujeto}</a> <span aria-hidden="true">/</span></>}
-    <a href={ficha}>{interfaz ? interfaz.name : etiquetaMedida}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulos[accion]}</span>
+    <a href={ficha}>{nombreRegistro ?? etiquetaMedida}</a> <span aria-hidden="true">/</span> <span aria-current="page">{titulos[accion]}</span>
   </nav>
   <h1 class="tt-titulo">{titulo}</h1>
   {
@@ -127,18 +162,34 @@ const vista = cota ? cotaDesdeFila(cota) : null;
     )
   }
   {
-    accion === 'editar' && interfaz && deBaja && (
-      <Aviso tipo="aviso" titulo="Esta interfaz está dada de baja">
-        Una interfaz dada de baja no se edita. Restáurala primero desde su ficha.
+    accion === 'editar' && (interfaz ?? plataforma ?? pieza) && deBaja && (
+      <Aviso tipo="aviso" titulo={`Esta ${sustantivo} está dada de baja`}>
+        Una {sustantivo} dada de baja no se edita. Restáurala primero desde su ficha.
         <p class="tt-acciones"><BotonEnlace variante="laton" href={ficha}>Volver a la ficha</BotonEnlace></p>
       </Aviso>
     )
   }
   {
-    accion === 'editar' && interfaz && !deBaja && (
+    accion === 'editar' && interfaz && !deBaja && opciones && (
       <>
         <p class="tt-sub">Los cambios quedan en el historial con su antes y su después. Si otra persona edita a la vez, verás la diferencia en vez de pisar su trabajo.</p>
-        <FormularioInterfaz modo="editar" action={accionUrl} id={interfaz.id} tipos={tipos} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} />
+        <FormularioInterfaz modo="editar" action={accionUrl} id={interfaz.id} tipos={opciones?.tiposInterfaz ?? []} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} />
+      </>
+    )
+  }
+  {
+    accion === 'editar' && plataforma && !deBaja && opciones && (
+      <>
+        <p class="tt-sub">Los cambios quedan en el historial con su antes y su después. Su marca, sus interfaces y sus réplicas se ven en la ficha; las relaciones se editarán aparte.</p>
+        <FormularioPlataforma modo="editar" action={accionUrl} id={plataforma.id} familias={opciones.familiasPlataforma} interfaces={opciones.interfacesVivas} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} hoy={hoy} aviso={aviso} />
+      </>
+    )
+  }
+  {
+    accion === 'editar' && pieza && !deBaja && opciones && (
+      <>
+        <p class="tt-sub">Los cambios quedan en el historial con su antes y su después. El nivel de fidelidad y los modelos no se editan aquí.</p>
+        <FormularioPieza modo="editar" action={accionUrl} id={pieza.id} nivel={pieza.level} marcas={opciones.marcas} familias={opciones.familiasPieza} valores={inicial} errores={errores} version={version} csrf={csrf} cancelar={ficha} aviso={aviso} />
       </>
     )
   }
