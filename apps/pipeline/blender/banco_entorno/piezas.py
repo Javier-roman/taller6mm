@@ -976,7 +976,17 @@ def caja_pieza(m):
 
 
 def caja_replica(m):
-    return _caja_carton(m, "caja-replica", 790, 250, 64)
+    """La caja larga de una réplica: con dos flejes, como llega de una tienda. Sin marca ni texto."""
+    largo, ancho, alto = 780, 212, 58
+    o = [_caja_carton(m, "caja-replica", largo, ancho, alto)]
+    for x in (-largo * 0.3, largo * 0.3):
+        a, b = ancho / 2, 6.5
+        o.append(caja("fleje", x - b, x + b, -a - 0.7, a + 0.7, 2, alto + 0.9, m["polimero"], 0.3))
+        # Grapa metálica del fleje, a un lado.
+        o.append(
+            caja("grapa", x - b - 1.2, x + b + 1.2, a * 0.42, a * 0.42 + 26, alto - 2, alto + 1.9, m["acero"], 0.4)
+        )
+    return unir("caja-replica", o)
 
 
 PIEZAS = {

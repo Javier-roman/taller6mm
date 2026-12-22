@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Contraste real del texto impreso sobre la escena: axe no sabe medir sobre imágenes. Fotografía el fondo sin el texto y compara
-// el color de cada texto con el percentil 90 de luminosidad que tiene detrás (el peor caso realista para texto claro).
+// Contraste real del texto impreso sobre la escena: axe no sabe medir sobre imágenes. Fotografía la pantalla con y sin el texto (el
+// halo se queda) y compara el color de cada texto con los píxeles pegados a sus letras (a 2 px), en su percentil 90 más desfavorable.
 // Uso, con la web en marcha: node scripts/banco/contraste.mjs [estado,estado…]   (sale con 1 si algo baja de 4,5:1)
 import { chromium } from '@playwright/test';
 
@@ -41,6 +41,8 @@ for (const pedido of estados) {
     }
     return out;
   });
+  const sinBarra = await pagina.addStyleTag({ content: 'astro-dev-toolbar{display:none}' });
+  const conTexto = (await pagina.screenshot()).toString('base64');
   const estilo = await pagina.addStyleTag({
     content:
       '[data-banco] *{color:transparent!important;text-decoration-color:transparent!important}astro-dev-toolbar{display:none}',
@@ -48,12 +50,19 @@ for (const pedido of estados) {
   await pagina.waitForTimeout(300);
   const png = (await pagina.screenshot()).toString('base64');
   await estilo.evaluate((e) => e.remove());
+  await sinBarra.evaluate((e) => e.remove());
   const medidos = await pagina.evaluate(
-    async ([datos, lista]) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${datos}`;
-      await img.decode();
-      const c = new OffscreenCanvas(img.width, img.height).getContext('2d', { willReadFrequently: true });
+    async ([datos, datosTexto, lista]) => {
+      const lienzo = async (b64) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${b64}`;
+        await img.decode();
+        const x = new OffscreenCanvas(img.width, img.height).getContext('2d', { willReadFrequently: true });
+        x.drawImage(img, 0, 0);
+        return x;
+      };
+      const [fondo, frente] = [await lienzo(datos), await lienzo(datosTexto)];
+      const c = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
       const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
       const lum = (r, g, b) => 0.2126 * lin(r / 255) + 0.7152 * lin(g / 255) + 0.0722 * lin(b / 255);
       const color = (s) => {
@@ -63,16 +72,28 @@ for (const pedido of estados) {
       };
       return lista.map((q) => {
         const texto = color(q.color);
-        c.drawImage(img, 0, 0);
-        const d = c.getImageData(q.x, q.y, Math.ceil(q.w), Math.ceil(q.h)).data;
+        const [w, h] = [Math.ceil(q.w), Math.ceil(q.h)];
+        const d = fondo.getImageData(q.x, q.y, w, h).data;
+        const t = frente.getImageData(q.x, q.y, w, h).data;
+        const letra = (x, y) => {
+          if (x < 0 || y < 0 || x >= w || y >= h) return false;
+          const i = (y * w + x) * 4;
+          return Math.abs(t[i] - d[i]) + Math.abs(t[i + 1] - d[i + 1]) + Math.abs(t[i + 2] - d[i + 2]) > 90;
+        };
         const ls = [];
-        for (let i = 0; i < d.length; i += 4) ls.push(lum(d[i], d[i + 1], d[i + 2]));
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            let cerca = false;
+            for (let a = -2; a <= 2 && !cerca; a++) for (let b = -2; b <= 2 && !cerca; b++) cerca = letra(x + a, y + b);
+            const i = (y * w + x) * 4;
+            if (cerca) ls.push(lum(d[i], d[i + 1], d[i + 2]));
+          }
         ls.sort((a, b) => a - b);
         const k = (f) => (Math.max(texto, f) + 0.05) / (Math.min(texto, f) + 0.05);
         return { t: q.t, k: Math.min(k(ls[Math.floor(ls.length * 0.9)]), k(ls[Math.floor(ls.length * 0.1)])) };
       });
     },
-    [png, textos],
+    [png, conTexto, textos],
   );
   medidos.sort((a, b) => a.k - b.k);
   const malos = medidos.filter((m) => m.k < 4.5);

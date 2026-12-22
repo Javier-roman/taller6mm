@@ -230,9 +230,17 @@
   --bt-tinta: rgb(from var(--negro-pavonado) r g b / var(--bt-sombra));
   text-shadow:
     0 0 var(--espacio-1) var(--bt-tinta),
+    0 0 var(--espacio-1) var(--bt-tinta),
+    0 0 var(--espacio-2) var(--bt-tinta),
     0 0 var(--espacio-2) var(--bt-tinta),
     0 0 var(--espacio-3) var(--bt-tinta),
     0 0 var(--espacio-6) var(--bt-tinta);
+}
+/* El navegador quita la sombra de texto a los botones, y aquí casi todo el texto es un botón. */
+.bt-rotulo,
+.bt-boton,
+.bt-pieza-boton {
+  text-shadow: inherit;
 }
 .bt-ranura::before,
 .bt-bandeja::before,
@@ -338,8 +346,10 @@
   text-underline-offset: 0.2em;
   text-decoration-color: var(--bt-acento);
 }
+/* La activa se señala con la línea y un subrayado de acento; el texto sigue claro, que en rojo no se leería con «Más luz». */
 .bt-ranura[data-activa] .bt-rotulo-ranura {
-  color: var(--bt-acento);
+  color: var(--hueso);
+  box-shadow: 0 var(--trazo-foco) var(--bt-acento);
 }
 .bt-vacia {
   color: var(--niebla);
@@ -513,7 +523,7 @@
   line-height: var(--interlineado-compacto);
 }
 .bt-pieza-boton[aria-pressed="true"]:not([aria-disabled="true"]) .bt-pieza-nombre {
-  color: var(--bt-acento);
+  box-shadow: 0 var(--trazo-foco) var(--bt-acento);
 }
 .bt-pieza-nota {
   font-size: var(--texto-s);
@@ -582,7 +592,7 @@
 .bt-mensaje {
   position: absolute;
   left: 50%;
-  top: 60%;
+  top: 67%;
   translate: -50% 0;
   display: grid;
   justify-items: center;

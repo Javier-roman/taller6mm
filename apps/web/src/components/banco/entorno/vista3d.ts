@@ -42,6 +42,10 @@ export interface Vista3d {
   /** Dónde cae el ancla de una ranura en la lámina ahora mismo. */
   ancla(ranura: string): Punto | null;
   alMover(f: () => void): void;
+  /** La cámara ya no está donde se horneó la escena: los rótulos fijos dejarían de coincidir. */
+  movida(): boolean;
+  /** Dónde alumbra el flexo (fracciones de la lámina): el mismo haz que en 2D. */
+  foco(p: Punto): void;
 }
 
 // Cámara del horneado (apps/pipeline/blender/banco_entorno/escena.py): metros, z hacia arriba.
@@ -51,19 +55,20 @@ const ANCHO = 1.1;
 const SOBRA = { x: 0.2, y: 0.1 };
 const PROPORCION = 1.6;
 
-type Receta = { color: number; metal: number; aspereza: number; barniz?: number; grano?: number };
+type Receta = { color: number; metal: number; aspereza: number; barniz?: number; grano?: number; hueco?: number };
 // Los mismos acabados que los materiales procedurales de Cycles (color lineal en hexadecimal sRGB aproximado).
 const RECETAS: Record<string, Receta> = {
-  anodizado: { color: 0x26282a, metal: 0.55, aspereza: 0.5, grano: 1 },
+  anodizado: { color: 0x1d1f21, metal: 0.55, aspereza: 0.5, grano: 1 },
   anodizado2: { color: 0x313336, metal: 0.72, aspereza: 0.42, grano: 0.6 },
   pavon: { color: 0x2f3134, metal: 0.8, aspereza: 0.36, grano: 0.4 },
-  acero: { color: 0xa09e9a, metal: 1, aspereza: 0.28, grano: 0.3 },
+  // `hueco`: brillo mínimo dentro de un hueco. El cerrojo pulido se ve por la ventana aunque su oclusión sea casi total.
+  acero: { color: 0xa09e9a, metal: 1, aspereza: 0.28, grano: 0.3, hueco: 0.55 },
   laton: { color: 0xc6a36c, metal: 1, aspereza: 0.32 },
-  polimero: { color: 0x17191b, metal: 0, aspereza: 0.56, grano: 1.6 },
-  'polimero-grip': { color: 0x17191b, metal: 0, aspereza: 0.66, grano: 2.6 },
-  tierra: { color: 0x695e4e, metal: 0, aspereza: 0.62, grano: 1.6 },
-  'tierra-grip': { color: 0x645a4a, metal: 0, aspereza: 0.7, grano: 2.6 },
-  goma: { color: 0x1c1c1d, metal: 0, aspereza: 0.82, grano: 2 },
+  polimero: { color: 0x0f1113, metal: 0, aspereza: 0.56, grano: 1.6 },
+  'polimero-grip': { color: 0x0f1113, metal: 0, aspereza: 0.66, grano: 2.6 },
+  tierra: { color: 0x5a4d3b, metal: 0, aspereza: 0.62, grano: 1.6 },
+  'tierra-grip': { color: 0x564937, metal: 0, aspereza: 0.7, grano: 2.6 },
+  goma: { color: 0x131314, metal: 0, aspereza: 0.82, grano: 2 },
   negro: { color: 0x050505, metal: 0, aspereza: 0.9 },
   'lente-ambar': { color: 0x2a1206, metal: 0.4, aspereza: 0.06, barniz: 1 },
   'lente-verde': { color: 0x07201a, metal: 0.4, aspereza: 0.06, barniz: 1 },
@@ -82,9 +87,12 @@ function material(nombre: string): Material {
     vertexColors: true,
     clearcoat: r.barniz ?? 0,
     clearcoatRoughness: 0.05,
+    // El plástico mate apenas devuelve el techo: sin esto, el cargador se ve gris y de juguete.
+    specularIntensity: r.metal === 0 ? 0.45 : 1,
   });
   m.name = nombre;
   const grano = (r.grano ?? 0).toFixed(2);
+  const hueco = (r.hueco ?? 0).toFixed(2);
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSitio;')
@@ -101,6 +109,7 @@ float ruido(vec3 x) {
     mix(mix(azar(i + vec3(0,0,1)), azar(i + vec3(1,0,1)), f.x), mix(azar(i + vec3(0,1,1)), azar(i + vec3(1,1,1)), f.x), f.y), f.z);
 }`,
       )
+      .replace('#include <color_fragment>', `diffuseColor.rgb *= mix(vec3(${hueco}), vec3(1.0), vColor.rgb);`)
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
@@ -113,7 +122,7 @@ vec3 g = vec3(ruido(vSitio * 1700.0), ruido(vSitio * 1700.0 + 31.0), ruido(vSiti
 normal = normalize(normal + g * 0.055 * ${grano} * smoothstep(0.0012, 0.0003, fwidth(vSitio.x) + fwidth(vSitio.y)));`,
       );
   };
-  m.customProgramCacheKey = () => `banco-${grano}`;
+  m.customProgramCacheKey = () => `banco-${grano}-${hueco}`;
   return m;
 }
 
@@ -148,7 +157,9 @@ function entornoDeLuces(): Scene {
     m.lookAt(0, 0, 0);
     s.add(m);
   };
-  s.background = new Color(0x0a1016);
+  s.background = new Color(0x131a21);
+  // Techo blando: lo que ven los metales pulidos cuando se miran desde arriba.
+  panel(-0.4, -0.2, 5, 2.6, 2.2, 0xdfeaf5, 2.2);
   panel(0.3, 1.9, 4.6, 5.2, 0.34, 0xbfdcff, 26);
   panel(1.0, -1.7, 4.1, 4, 0.3, 0xbfdcff, 14);
   panel(3.2, 1.4, 1.2, 1.6, 0.9, 0xbfdcff, 9);
@@ -187,7 +198,13 @@ export async function crearVista3d(host: HTMLElement, reducido: boolean): Promis
 
   // --- Tapete: el fondo horneado, proyectado desde la cámara inicial ---------------------------------------------
   const proyecta = new Matrix4().multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse);
-  const uniforms = { a: { value: penumbra }, b: { value: clara }, mezcla: { value: 0 }, proyecta: { value: proyecta } };
+  const uniforms = {
+    a: { value: penumbra },
+    b: { value: clara },
+    mezcla: { value: 0 },
+    foco: { value: new Vector2(0.45, 0.4) },
+    proyecta: { value: proyecta },
+  };
   const tapete = new Mesh(
     new PlaneGeometry(6, 6),
     new ShaderMaterial({
@@ -195,12 +212,16 @@ export async function crearVista3d(host: HTMLElement, reducido: boolean): Promis
       toneMapped: false,
       vertexShader:
         'uniform mat4 proyecta; varying vec4 p; void main() { vec4 m = modelMatrix * vec4(position, 1.0); p = proyecta * m; gl_Position = projectionMatrix * viewMatrix * m; }',
-      fragmentShader: `uniform sampler2D a; uniform sampler2D b; uniform float mezcla; varying vec4 p;
+      fragmentShader: `uniform sampler2D a; uniform sampler2D b; uniform float mezcla; uniform vec2 foco; varying vec4 p;
 void main() {
   vec2 uv = p.xy / p.w * 0.5 + 0.5;
   vec2 d = max(abs(uv - 0.5) - 0.5, 0.0);
   vec2 q = clamp(uv, 0.001, 0.999);
-  vec3 c = mix(texture2D(a, q).rgb, texture2D(b, q).rgb, mezcla) * exp(-14.0 * (d.x + d.y));
+  // El haz: el mismo reparto que la máscara de la escena 2D (entorno.css).
+  vec2 l = vec2(uv.x, 1.0 - uv.y) * vec2(${(1 + 2 * SOBRA.x).toFixed(2)}, ${(1 + 2 * SOBRA.y).toFixed(2)}) - vec2(${SOBRA.x.toFixed(2)}, ${SOBRA.y.toFixed(2)});
+  float r = length((l - foco) / vec2(0.34, 0.40));
+  float haz = r < 0.52 ? mix(0.95, 0.5, smoothstep(0.12, 0.52, r)) : mix(0.5, 0.0, smoothstep(0.52, 1.0, r));
+  vec3 c = mix(texture2D(a, q).rgb, texture2D(b, q).rgb, max(haz, mezcla)) * exp(-14.0 * (d.x + d.y));
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`,
@@ -216,7 +237,7 @@ void main() {
   const pmrem = new PMREMGenerator(renderer);
   escena.environment = pmrem.fromScene(entornoDeLuces(), 0.012, 0.1, 20).texture;
   pmrem.dispose();
-  const flexo = new SpotLight(0xffdcb0, 1, 3, 0.86, 1, 2);
+  const flexo = new SpotLight(0xfff1e0, 1, 3, 0.86, 1, 2);
   flexo.position.set(-0.17, 0.42, 0.7);
   flexo.target.position.set(0.02, 0, 0);
   flexo.castShadow = true;
@@ -394,8 +415,8 @@ void main() {
         anima(700, (t) => {
           const v = de + (meta - de) * t;
           uniforms.mezcla.value = v;
-          flexo.intensity = 2.6 + 4.6 * v;
-          escena.environmentIntensity = 0.42 + 0.75 * v;
+          flexo.intensity = 1.9 + 2.4 * v;
+          escena.environmentIntensity = 0.62 + 0.5 * v;
           renderer.toneMappingExposure = 1.25;
         });
       }
@@ -416,6 +437,13 @@ void main() {
     },
     alMover(f) {
       avisa = f;
+    },
+    movida: () => camara.position.distanceTo(inicio) > 0.04,
+    foco([x, y]) {
+      const { value } = uniforms.foco;
+      const [x0, y0] = [value.x, value.y];
+      if (Math.hypot(x - x0, y - y0) < 0.001) return;
+      anima(700, (t) => value.set(x0 + (x - x0) * t, y0 + (y - y0) * t));
     },
   };
 }

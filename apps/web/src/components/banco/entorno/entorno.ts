@@ -100,6 +100,26 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const a = manifiesto.anclas[r];
     return [a?.[0] ?? 0.5, a?.[1] ?? 0.4];
   };
+  const girada = () => raiz.dataset['vista'] === '3d' && ranura === null && vista?.movida() === true;
+  const anclaViva = (r: string): Punto => (raiz.dataset['vista'] === '3d' && vista?.ancla(r)) || ancla(r);
+  let estabaGirada = false;
+  /** En cada fotograma del 3D: las marcas siguen a la réplica; al volver a su sitio, vuelven los rótulos. */
+  const seMueve = () => {
+    const ahora = girada();
+    if (ahora !== estabaGirada) {
+      estabaGirada = ahora;
+      pintar();
+      return;
+    }
+    if (ahora)
+      for (const li of zRanuras.children) {
+        const e = li as unknown as HTMLElement;
+        const [x, y] = anclaViva(e.dataset['ranura'] ?? '');
+        e.style.setProperty('--x', x.toFixed(4));
+        e.style.setProperty('--y', y.toFixed(4));
+      }
+    pintarGuias();
+  };
   const parte = (slug: string) => store.$snapshot.get()?.parts.find((p) => p.slug === slug);
   const nombre = (slug: string) => parte(slug)?.name ?? slug;
   const decir = (t: string) => {
@@ -210,10 +230,10 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         const li = el('li', 'bt-ranura');
         li.dataset['ranura'] = r;
         if (activa) li.dataset['activa'] = '';
-        // En reposo, todos los rótulos. Con una ranura abierta, las demás quedan como marcas sobre la réplica.
-        const enMarca = ranura !== null && !activa;
+        // En reposo, todos los rótulos. Con una ranura abierta (o con la réplica girada en 3D), marcas sobre la réplica.
+        const enMarca = girada() || (ranura !== null && !activa);
         li.toggleAttribute('data-marca', enMarca);
-        const [x, y] = (enMarca ? ancla(r) : activa ? sitio?.abierto.en : sitio?.en) ?? [0, 0];
+        const [x, y] = (enMarca ? anclaViva(r) : activa ? sitio?.abierto.en : sitio?.en) ?? [0, 0];
         li.style.setProperty('--x', String(x));
         li.style.setProperty('--y', String(y));
         if (activa) li.style.setProperty('--ancho', String(sitio?.abierto.ancho ?? 0.2));
@@ -376,9 +396,10 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   };
 
   const enfocar = () => {
-    if (!ranura) return escena.foco(null);
-    const [x, y] = ancla(ranura);
-    escena.foco([x + 0.02, y - 0.01]);
+    const [x, y] = ranura ? ancla(ranura) : [0.43, 0.41];
+    const p: Punto = [x + 0.02, y - 0.01];
+    escena.foco(p);
+    vista?.foco(p);
   };
 
   // --- Líneas guía ----------------------------------------------------------------------------------------------
@@ -401,7 +422,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       // Probando una pieza, la línea va a la pieza; si no, a su ranura.
       const a = cuerpo
         ? bordeHacia(cuerpo, sitioDePrueba(cuerpo, ancla(r), r), [e.offsetLeft / W, e.offsetTop / H])
-        : (raiz.dataset['vista'] === '3d' && vista?.ancla(r)) || ancla(r);
+        : anclaViva(r);
       // La línea sale del nombre de la ranura (lo primero que se lee), no del bloque entero.
       const texto = (e.firstElementChild ?? e) as unknown as HTMLElement;
       const caja = [e.offsetLeft / W, e.offsetTop / H, texto.offsetWidth / W, texto.offsetHeight / H] as const;
@@ -467,7 +488,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       try {
         const m = await o.cargar3d();
         vista = await m.crearVista3d(q('3d'), reducido.matches);
-        vista.alMover(pintarGuias);
+        vista.alMover(seMueve);
       } catch {
         vista = null;
         cargando3d = false;
