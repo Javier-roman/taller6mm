@@ -74,7 +74,11 @@ export function compile(snapshot: CatalogSnapshot): Compiled {
   }
 
   const exclusions = new Map<string, Equivalence>();
-  for (const e of snapshot.interfaceExclusions ?? []) exclusions.set(`${e.slotInterface}|${e.partInterface}`, e);
+  for (const e of snapshot.interfaceExclusions ?? []) {
+    const key = `${e.slotInterface}|${e.partInterface}`;
+    const prev = exclusions.get(key);
+    if (!prev || rankOf(e.confidence) < rankOf(prev.confidence)) exclusions.set(key, e);
+  }
 
   const overrides = new Map<string, Override[]>();
   for (const o of snapshot.overrides) push(overrides, o.partSlug, o);

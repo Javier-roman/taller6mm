@@ -107,7 +107,16 @@ interface Candidate {
   check: Check;
 }
 
-function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, slots: Slot[], mounts: Mount[]): Check {
+function interfaceCheck(
+  c: Compiled,
+  build: BuildTree,
+  part: Part,
+  hostRef: HostRef,
+  host: string,
+  slotKey: string,
+  slots: Slot[],
+  mounts: Mount[],
+): Check {
   const where = slotLabel(slotKey);
   const cands: Candidate[] = [];
   const allProposals = new Map<string, AdapterProposal>();
@@ -147,6 +156,23 @@ function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, 
       }
 
       const eq = c.equivalences.get(`${si.slug}|${pi.slug}`);
+      const ex = c.exclusions.get(`${si.slug}|${pi.slug}`);
+      if (eq && ex) {
+        // Una fuente dice que encaja y otra que no: ninguna de las dos se puede creer hasta aclararlo.
+        cands.push({
+          rank: 2,
+          check: {
+            rule: 'interfaz',
+            verdict: 'desconocido',
+            reason: `Hay datos que se contradicen sobre si ${q(pi.name)} encaja en una ranura ${q(si.name)}: hasta aclararlo no podemos asegurar nada.`,
+            evidence: [
+              ruleEvidence('equivalence', `${si.slug}>${pi.slug}`, eq),
+              ruleEvidence('exclusion', `${si.slug}>${pi.slug}`, ex),
+            ],
+          },
+        });
+        continue;
+      }
       if (eq) {
         cands.push({
           rank: 0,
@@ -160,7 +186,7 @@ function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, 
         continue;
       }
 
-      const paths = adapterPaths(c, si.slug, pi.slug);
+      const paths = adapterPaths(c, si.slug, pi.slug).filter((p) => !pathRuledOut(c, build, p, part, slotKey, hostRef));
       if (paths.length > 0) {
         const proposals = sortProposals(paths.map((p) => proposalOf(c, p, si.slug, pi.slug)));
         for (const p of proposals) allProposals.set(proposalKey(p), p);
@@ -180,7 +206,6 @@ function interfaceCheck(c: Compiled, part: Part, host: string, slotKey: string, 
 
       // Interfaces distintas, sin equivalencia ni adaptador. Que sean normas distintas NO prueba que no encajen (una
       // huella puede llamarse de dos maneras): solo una exclusión declarada con fuente da `incompatible`.
-      const ex = c.exclusions.get(`${si.slug}|${pi.slug}`);
       if (ex) {
         cands.push({
           rank: 3,
@@ -233,8 +258,15 @@ const specificity = (o: Override): number =>
 
 const POSITIVE = new Set<Verdict>(['compatible', 'requiere_modificacion']);
 
-function overrideCheck(c: Compiled, build: BuildTree, part: Part, slotKey: string, host: HostRef): Check | null {
-  const matching = (c.overrides.get(part.slug) ?? []).filter((o) => {
+/** Excepciones que mandan sobre una pieza en un anfitrión (el grupo más específico). `slotKey: null` = ranura no conocida aún. */
+function topOverrides(
+  c: Compiled,
+  build: BuildTree,
+  partSlug: string,
+  slotKey: string | null,
+  host: HostRef,
+): Override[] {
+  const matching = (c.overrides.get(partSlug) ?? []).filter((o) => {
     if (o.slotKey !== null && o.slotKey !== slotKey) return false;
     const ofRoot =
       (o.target.type === 'platform' && o.target.slug === build.root.platformSlug) ||
@@ -244,10 +276,39 @@ function overrideCheck(c: Compiled, build: BuildTree, part: Part, slotKey: strin
     // atajo, las exclusiones (`incompatible`) de la réplica o la plataforma.
     return (o.target.type === 'part' && o.target.slug === host.part.slug) || (ofRoot && o.verdict === 'incompatible');
   });
-  if (matching.length === 0) return null;
-
   const top = Math.max(...matching.map(specificity));
-  const group = matching.filter((o) => specificity(o) === top);
+  return matching.filter((o) => specificity(o) === top);
+}
+
+const NEGATIVE = new Set<Verdict>(['incompatible', 'requiere_modificacion']);
+
+/**
+ * ¿Algún eslabón del camino está descartado por una excepción con fuente? Proponer un adaptador que el propio catálogo dice que no
+ * va en esta réplica (o en el que la pieza no va) sería recomendar una compra que sabemos mala.
+ */
+function pathRuledOut(
+  c: Compiled,
+  build: BuildTree,
+  path: Adapter[],
+  part: Part,
+  slotKey: string,
+  host: HostRef,
+): boolean {
+  let at = host;
+  let key: string | null = slotKey;
+  for (const slug of [...path.map((a) => a.partSlug), part.slug]) {
+    if (topOverrides(c, build, slug, key, at).some((o) => NEGATIVE.has(o.verdict))) return true;
+    const next = c.parts.get(slug);
+    if (!next) return true;
+    at = { kind: 'part', part: next };
+    key = null;
+  }
+  return false;
+}
+
+function overrideCheck(c: Compiled, build: BuildTree, part: Part, slotKey: string, host: HostRef): Check | null {
+  const group = topOverrides(c, build, part.slug, slotKey, host);
+  if (group.length === 0) return null;
   const evidence = group.map((o) => ruleEvidence('override', `${o.partSlug}>${o.target.slug}`, o));
   const first = group[0] as Override;
   if (new Set(group.map((o) => o.verdict)).size > 1)
@@ -289,7 +350,9 @@ const MEASURE_LABELS: Readonly<Record<string, string>> = {
 function rangeOf(d: Dimension): [number, number] | null {
   const lo = d.min ?? d.value;
   const hi = d.max ?? d.value;
-  return lo === null || hi === null ? null : [lo, hi];
+  if (lo === null || hi === null || lo > hi) return null;
+  // El valor nominal fuera de su propio rango es un dato roto: no se usa (con un rango invertido salía `compatible`).
+  return d.value !== null && (d.value < lo || d.value > hi) ? null : [lo, hi];
 }
 
 function geometryCheck(c: Compiled, part: Part, host: HostRef, hostName: string, replicaSlug: string): Check | null {
@@ -299,7 +362,7 @@ function geometryCheck(c: Compiled, part: Part, host: HostRef, hostName: string,
   const checks: Check[] = [];
   for (const req of [...reqs].sort((a, b) => cmp(a.key, b.key))) {
     const key = req.key.slice(FITS.length);
-    const label = MEASURE_LABELS[key] ?? 'una medida';
+    const label = Object.hasOwn(MEASURE_LABELS, key) ? (MEASURE_LABELS[key] as string) : 'una medida';
     const reqRange = req.status === 'pending' ? null : rangeOf(req);
     const candidates = hostDims.filter((d) => d.key === key);
     const hostDim = candidates.length === 1 ? (candidates[0] as Dimension) : null;
@@ -380,6 +443,15 @@ function occupancyCheck(c: Compiled, node: BuildNode, part: Part, slots: Slot[],
       verdict: 'incompatible',
       reason: `${upperFirst(slotLabel(node.slotKey))} solo admite una pieza y ya hay otra montada.`,
       evidence: slots.map((s) => ruleEvidence('slot', `${s.owner.slug}:${s.slotKey}`, s)),
+    };
+
+  // Sin ranura descrita (la pieza entró por una excepción) o con filas que discrepan no se sabe cuántas piezas admite.
+  if (slots.length === 0 || slots.some((s) => s.cardinality === 'one'))
+    return {
+      rule: 'ranura',
+      verdict: 'desconocido',
+      reason: `No sabemos si ${slotLabel(node.slotKey)} admite más de una pieza a la vez.`,
+      evidence: [],
     };
 
   if (!isRailKey(node.slotKey)) return null;
@@ -553,7 +625,7 @@ export function evaluate(snapshot: CatalogSnapshot, build: BuildTree): Evaluatio
       // Una excepción positiva y vaga no puede tapar un descarte con fuente de la regla de interfaz.
       const regla =
         POSITIVE.has(override.verdict) && slots.length > 0 && mounts.length > 0
-          ? interfaceCheck(c, part, hostName, node.slotKey, slots, mounts)
+          ? interfaceCheck(c, build, part, host, hostName, node.slotKey, slots, mounts)
           : null;
       checks.push(
         regla?.verdict === 'incompatible'
@@ -580,7 +652,7 @@ export function evaluate(snapshot: CatalogSnapshot, build: BuildTree): Evaluatio
         evidence: [],
       });
     } else {
-      const k = interfaceCheck(c, part, hostName, node.slotKey, slots, mounts);
+      const k = interfaceCheck(c, build, part, host, hostName, node.slotKey, slots, mounts);
       checks.push(k);
       adapters = k.adapters ?? [];
     }
@@ -621,7 +693,7 @@ export function evaluate(snapshot: CatalogSnapshot, build: BuildTree): Evaluatio
     engineVersion: ENGINE_VERSION,
     catalogEpoch: snapshot.catalogEpoch,
     epochMatches: build.catalogEpoch === snapshot.catalogEpoch,
-    verdict: overallVerdict(nodes.map((n) => n.verdict)),
+    verdict: blocked ? 'desconocido' : overallVerdict(nodes.map((n) => n.verdict)),
     nodes,
     emptyRequiredSlots: empty,
   };

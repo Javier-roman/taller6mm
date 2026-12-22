@@ -465,7 +465,7 @@ describe('ranuras de réplica y estructura del informe', () => {
     const rep = evaluate(snap, makeBuild([], { platform: 'm4', replica: 'r1' }));
     expect(rep.emptyRequiredSlots).toEqual([{ ownerNodeId: 'root', slotKey: 'magazine', label: 'el cargador' }]);
     expect(rep.epochMatches).toBe(false);
-    expect(rep.engineVersion).toBe('1.0.0');
+    expect(rep.engineVersion).toBe('1.1.0');
     expect(rep.verdict).toBe('compatible');
   });
 
