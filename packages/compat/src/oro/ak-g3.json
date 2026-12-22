@@ -1,0 +1,53 @@
+{
+  "id": "ak-g3",
+  "casos": "AK-G3",
+  "titulo": "PK058 sobre LCT PP-19-01: hay que desmontar piezas metálicas",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk058-aims-lower-handguard",
+        "name": "LCT PK058 guardamanos inferior de madera"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "lct-pk058-aims-lower-handguard",
+        "target": "replica",
+        "slug": "lct-pp-19-01-aeg",
+        "verdict": "requiere_modificacion",
+        "reason": "Según la ficha, hay que desmontar las piezas metálicas del conjunto antes de montarlo.",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=279&cid=70&cid2=92",
+        "conf": "medium",
+        "slotKey": "handguard"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-pp-19-01-aeg",
+        "name": "LCT PP-19-01"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-pp-19-01-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "handguard",
+      "part": "lct-pk058-aims-lower-handguard"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "requiere_modificacion",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=279&cid=70&cid2=92"
+    }
+  ],
+  "evidencia": "La ficha de PK058 dice que para esa serie hay que desmontar las piezas metálicas (pid 279)."
+}

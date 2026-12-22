@@ -1,0 +1,44 @@
+{
+  "id": "m4-m5",
+  "casos": "M4-M5",
+  "titulo": "Tambor doble de Tokyo Marui sobre la MWS (gas): solo una lista de modelos",
+  "spec": {
+    "parts": [
+      {
+        "slug": "tokyo-marui-twin-drum-magazine",
+        "name": "Tokyo Marui Twin Drum Magazine"
+      }
+    ],
+    "overrides": [],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ],
+    "mounts": [],
+    "slots": []
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "magazine",
+      "part": "tokyo-marui-twin-drum-magazine"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "La ficha del tambor solo lista AEG Standard y High Cycle de la serie M4 (option/1/370). Hay lista explícita de réplicas válidas y la MWS queda fuera: confianza media.",
+  "nota": "El caso candidato proponía incompatible (media): la ficha solo lista AEG Standard y High Cycle. Una lista de modelos admitidos no es una exclusión nominal de la MWS: desconocido hasta leer la tabla oficial de opciones de Tokyo Marui."
+}
