@@ -1,7 +1,7 @@
 // Tipos del informe del motor v1 (docs/banco/motor.md). El informe es TS puro y serializable: sin funciones ni Map, para que
 // viaje por postMessage/JSON y para que «la ida y vuelta conserve el veredicto» sea una propiedad comprobable.
 import type { FactConfidence } from '../contract/common.ts';
-import type { Verdict } from '../verdict.ts';
+import type { BuildVerdict, Verdict } from '../verdict.ts';
 
 /** Versión del motor. Sube con cualquier cambio de reglas: invalida builds de oro y veredictos guardados (plan, riesgo 3). */
 export const ENGINE_VERSION = '1.1.0' as const;
@@ -91,7 +91,7 @@ export interface EvaluationReport {
    * Peor veredicto de los nodos. Un build vacío es `compatible` (no hay nada que objetar) SALVO que la réplica o la plataforma no
    * estén en el catálogo: entonces es `desconocido`.
    */
-  verdict: Verdict;
+  verdict: BuildVerdict;
   nodes: NodeReport[];
   emptyRequiredSlots: EmptyRequiredSlot[];
 }

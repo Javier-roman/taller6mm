@@ -84,7 +84,7 @@ Gravedad: **A** = lo veo fallar con la primera tienda; **B** = fallará en meses
 
 **Otros supuestos:**
 - **3D «todo o nada» (B).** Es honesto, pero a quien está en 3D y añade una pieza sin modelo se le cae la vista. La interfaz debe avisar **antes** de añadirla.
-- **Montaje vacío = `compatible` (C).** Con una réplica inexistente también salía; eso está corregido. Con réplica conocida y sin piezas sigue siendo así: la interfaz no debería pintarlo como un éxito, sino como «sin piezas todavía».
+- **Montaje vacío = `compatible` (C, corregido).** Ahora el estado global es `sin_piezas`, o `desconocido` si la réplica no está en el catálogo. La interfaz debe pintarlo como «sin piezas todavía», no como un acierto.
 - **Límite del raíl (B).** La base no guarda cuántas ranuras tiene un raíl, así que una mira en la posición 999 puede salir `compatible`. Hasta tener el dato, la interfaz no debe dejar elegir posiciones que no dibuja y debería decir que el largo no se ha comprobado.
 - **«Con fuente» no es «verdad» (B).** Un `compatible` en la web de una tienda acabará en una devolución. Hace falta una frase visible y una cláusula, y enseñar siempre la confianza.
 - **Activos `preview` ante tiendas (C).** La ADR los admite con atribución. Confirmar pieza a pieza que la licencia permite uso comercial: enseñar para vender puede contar como tal.
@@ -141,10 +141,12 @@ Nuevo e2e con **dos orígenes** (`apps/web/e2e/embed-dos-origenes.spec.ts`), que
 - L97: sin `data-plataforma` se rinde aunque la tienda vaya a mandar un montaje que ya la dice.
 - `embed/banco.astro` L27: `lang` en inglés con textos en español (§3.8). L62: quitar el panel de depuración antes de enseñarlo.
 - El color del texto secundario debe derivar del `text` del socio si no fija `textMuted`: el nuestro sobre su fondo puede no verse.
+- El estado global puede ser `sin_piezas`: falta su texto en `VEREDICTO` (L22; el archivo también lo modifica b6). Mientras no se añada, el panel enseña `sin_piezas` tal cual.
 - `reconcile` avisa ahora también con la misma huella: `retired` puede venir lleno con `epochChanged: false`.
 
 **`feat/b6-demo-socio`**
 - Su cambio en `loader.js` se fusiona sin conflicto, y `setTheme` gana el reenvío tras `setLocale`.
+- `demo-socio.ts`: `VEREDICTOS` no conoce `sin_piezas`, así que `resumirEvento` descarta el aviso de un montaje vacío. Hay que comprobar «cero piezas» **antes** de `if (!v) return null` (también en `feat/recorrido-tienda`, PR #119). Su e2e espera «Veredicto global» y puede fallar al fusionar si no se adapta.
 - Servir la demo desde un segundo origen (§3.9) y enseñar el evento `error` en el panel.
 - `docs/banco/demo-socio.md`: corregir lo de COEP en §6 (§3.2 de aquí) y el «Ninguno» de §7 (§3.6: recibimos la IP).
 

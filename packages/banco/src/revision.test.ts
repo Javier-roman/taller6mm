@@ -147,7 +147,7 @@ describe('URL', () => {
 describe('catálogo', () => {
   test('sin motor, una réplica que no está en el catálogo tampoco es «compatible» aunque no lleve piezas', () => {
     const s = makeSnapshot();
-    expect(unknownEvaluator(s, makeBuild()).verdict).toBe('compatible');
+    expect(unknownEvaluator(s, makeBuild()).verdict).toBe('sin_piezas');
     const ajena = { ...makeBuild(), root: { platformSlug: 'm4-ejemplo', replicaSlug: 'inventada' } };
     expect(unknownEvaluator(s, ajena).verdict).toBe('desconocido');
   });

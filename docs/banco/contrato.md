@@ -70,7 +70,7 @@ Todos llevan `{ "origen": "taller6mm-banco", "v": 1, "type": … }`. Quien recib
 | Sentido | `type` | Campos |
 |---|---|---|
 | Banco → socio | `ready` | `catalogEpoch`, `platformSlug` (o `null`) |
-| | `build-changed` | `build`, `verdict`, `nodeVerdicts[{nodeId, verdict, reason?, confidence?, sources?}]`, `engineVersion?` |
+| | `build-changed` | `build`, `verdict` (los cinco o `sin_piezas`), `nodeVerdicts[{nodeId, verdict, reason?, confidence?, sources?}]`, `engineVersion?` |
 | | `go-to-shop` / `add-to-cart` | `partSlug`, `sku`, `url` (https) |
 | | `resize` | `height` entero 0-20000 |
 | Socio → Banco | `hello` | — |

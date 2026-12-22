@@ -1,7 +1,7 @@
 // El Banco no depende del motor: recibe un `Evaluator` inyectado `(snapshot, build) => EvaluationReport`. Los tipos de aquí son
 // un SUBCONJUNTO ESTRUCTURAL del informe del motor v1 (`packages/compat/src/engine`, rebanada B2): el informe real es asignable
 // a `EvaluationReport` sin adaptadores. Cuando B2 esté fusionado, `evaluar` se pasa tal cual.
-import type { BuildTree, CatalogSnapshot, FactConfidence, Verdict } from '@taller6mm/compat';
+import type { BuildTree, BuildVerdict, CatalogSnapshot, FactConfidence, Verdict } from '@taller6mm/compat';
 
 export interface EvaluationSource {
   kind: string;
@@ -34,7 +34,8 @@ export interface EvaluationReport {
   catalogEpoch: string;
   /** `false` = el build se hizo con otro catálogo. */
   epochMatches: boolean;
-  verdict: Verdict;
+  /** Peor de los nodos; `sin_piezas` si no hay ninguno (nada que comprobar). */
+  verdict: BuildVerdict;
   nodes: readonly NodeEvaluation[];
   emptyRequiredSlots: readonly EmptyRequiredSlotInfo[];
 }
@@ -48,12 +49,12 @@ export type Evaluator = (snapshot: CatalogSnapshot, build: BuildTree) => Evaluat
 export const unknownEvaluator: Evaluator = (snapshot, build) => ({
   catalogEpoch: build.catalogEpoch,
   epochMatches: build.catalogEpoch === snapshot.catalogEpoch,
-  // Igual que el motor: vacío es `compatible` solo si la réplica está en el catálogo.
+  // Igual que el motor: vacío es `sin_piezas` solo si la réplica está en el catálogo.
   verdict:
     build.nodes.length === 0 &&
     build.root.platformSlug === snapshot.platform.slug &&
     snapshot.replicas.some((r) => r.slug === build.root.replicaSlug)
-      ? 'compatible'
+      ? 'sin_piezas'
       : 'desconocido',
   nodes: build.nodes.map((n) => ({
     nodeId: n.id,

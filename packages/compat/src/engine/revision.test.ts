@@ -41,8 +41,8 @@ describe('réplica o plataforma que el catálogo no conoce', () => {
     const snap = makeSnapshot(base());
     expect(evaluate(snap, makeBuild([], { replica: 'inventada' })).verdict).toBe('desconocido');
     expect(evaluate(snap, makeBuild([], { platform: 'otra-plataforma' })).verdict).toBe('desconocido');
-    // Con la réplica en el catálogo y sin piezas, sigue sin haber nada que objetar.
-    expect(evaluate(snap, makeBuild([])).verdict).toBe('compatible');
+    // Con la réplica en el catálogo y sin piezas no hay veredicto: es un estado propio, no un acierto.
+    expect(evaluate(snap, makeBuild([]))).toMatchObject({ verdict: 'sin_piezas', nodes: [] });
   });
 });
 

@@ -693,7 +693,7 @@ export function evaluate(snapshot: CatalogSnapshot, build: BuildTree): Evaluatio
     engineVersion: ENGINE_VERSION,
     catalogEpoch: snapshot.catalogEpoch,
     epochMatches: build.catalogEpoch === snapshot.catalogEpoch,
-    verdict: blocked ? 'desconocido' : overallVerdict(nodes.map((n) => n.verdict)),
+    verdict: blocked ? 'desconocido' : nodes.length === 0 ? 'sin_piezas' : overallVerdict(nodes.map((n) => n.verdict)),
     nodes,
     emptyRequiredSlots: empty,
   };

@@ -466,7 +466,7 @@ describe('ranuras de réplica y estructura del informe', () => {
     expect(rep.emptyRequiredSlots).toEqual([{ ownerNodeId: 'root', slotKey: 'magazine', label: 'el cargador' }]);
     expect(rep.epochMatches).toBe(false);
     expect(rep.engineVersion).toBe('1.1.0');
-    expect(rep.verdict).toBe('compatible');
+    expect(rep.verdict).toBe('sin_piezas');
   });
 
   test('los motivos son texto plano aunque el nombre del catálogo lleve marcas', () => {
