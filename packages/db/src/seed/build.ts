@@ -28,7 +28,9 @@ import {
   PiezasFileSchema,
   PlataformasFileSchema,
   type RawCatalog,
+  SemillaBancoSchema,
   SemillaM4Tanda1Schema,
+  SemillaM4Tanda2Schema,
 } from './sources.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
@@ -160,7 +162,10 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
   });
 
 /** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
-type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number];
+type CotaSemilla = Omit<z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number], 'estado'> & {
+  /** `verified` si la fuente es el dominio oficial de la marca; cualquier otra cota con valor se siembra como citada. */
+  estado?: 'verified' | 'cited' | 'pending' | null;
+};
 export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
   const unit = c.unidad === 'count' ? 'count' : 'mm';
   if (c.valor === null) return { ...pending(subjectType, subjectId, c.clave, c.nota), unit } as const;
@@ -173,7 +178,7 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
     min: null,
     max: null,
     unit,
-    status: c.estado ?? 'cited',
+    status: c.estado === 'verified' ? 'verified' : 'cited',
     sources: [c.fuente ?? ''],
     confidence: confidence(c.confianza),
     checkedOn: c.fecha_consulta as IsoDate,
@@ -184,6 +189,13 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
 // --- Construcción ---------------------------------------------------------------------------------
 
 const DEMO_CLEANUP = [
+  // Las reglas del Banco apuntan a piezas, réplicas e interfaces: se borran antes que ellas.
+  'DELETE FROM `compat_overrides` WHERE `is_demo` = 1',
+  'DELETE FROM `interface_exclusions` WHERE `is_demo` = 1',
+  'DELETE FROM `adapters` WHERE `is_demo` = 1',
+  'DELETE FROM `mounts` WHERE `is_demo` = 1',
+  'DELETE FROM `slots` WHERE `is_demo` = 1',
+  'DELETE FROM `replica_slots` WHERE `is_demo` = 1',
   'DELETE FROM `assets` WHERE `is_demo` = 1',
   'DELETE FROM `dimensions` WHERE `is_demo` = 1',
   'DELETE FROM `part_interfaces` WHERE `part_id` IN (SELECT `id` FROM `parts` WHERE `is_demo` = 1)',
@@ -202,6 +214,26 @@ const DEMO_CLEANUP = [
   'DELETE FROM `brands` WHERE `is_demo` = 1',
 ];
 
+/**
+ * Tanda 1 y tanda 2 de la semilla de fichas citadas, fundidas en una sola: las réplicas son las de la tanda 1 y los
+ * accesorios suman los de ambas. La tanda 2 es opcional para que un catálogo antiguo siga sembrándose.
+ */
+function parseSemillas(raw: RawCatalog) {
+  const t1 = SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1);
+  if (raw.semillaM4Tanda2 === undefined) return { semilla: t1, interfacesPropuestas: [], banco: null };
+  const t2 = SemillaM4Tanda2Schema.parse(raw.semillaM4Tanda2);
+  const banco = raw.semillaBanco === undefined ? null : SemillaBancoSchema.parse(raw.semillaBanco);
+  return {
+    semilla: {
+      ...t1,
+      marcas: [...new Set([...t1.marcas, ...t2.marcas])],
+      accesorios: [...t1.accesorios, ...t2.accesorios, ...(banco?.accesorios ?? [])],
+    },
+    interfacesPropuestas: [...t2.interfaces_propuestas, ...(banco?.interfaces_propuestas ?? [])],
+    banco,
+  };
+}
+
 function parseAll(raw: RawCatalog) {
   return {
     interfaces: InterfacesFileSchema.parse(raw.interfaces).interfaces,
@@ -210,7 +242,7 @@ function parseAll(raw: RawCatalog) {
     cotas: CotasFileSchema.parse(raw.cotas).cotas,
     nombres: NombresPiezasFileSchema.parse(raw.nombresPiezas).piezas,
     replicasWeb: ReplicaWebAssetsManifestSchema.parse(raw.replicasWeb).replicas,
-    semilla: SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1),
+    ...parseSemillas(raw),
     piezas: Object.entries(raw.piezas).map(([set, data]) => [set, PiezasFileSchema.parse(data)] as const),
   };
 }
@@ -309,6 +341,22 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
             isDemo: true,
           });
         }
+  // Interfaces que propone la tanda 2 (sin norma en el catálogo): `pending`, con su fuente y su confianza.
+  for (const n of src.interfacesPropuestas)
+    if (!interfaceRows.has(n.id))
+      interfaceRows.set(n.id, {
+        id: n.id,
+        name: n.nombre,
+        kind: n.tipo,
+        description: n.descripcion,
+        // `pending`, no `proposed`: tiene fuente y confianza, pero ninguna norma primaria que la verifique.
+        status: 'pending',
+        sourceUrl: n.fuente.url,
+        sourceCheckedOn: n.fuente.fecha_consulta,
+        confidence: confidence(n.confianza),
+        notes: n.notas,
+        isDemo: true,
+      });
   report.proposedInterfaces = [...new Set(report.proposedInterfaces)].sort();
   add(core.interfaces, [...interfaceRows.values()]);
 
@@ -581,6 +629,64 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
   );
   add(core.partInterfaces, partInterfaceRows);
   add(core.assets, [...assetRows, ...replicaAssetRows]);
+
+  // Banco: ranuras de la réplica, monturas, adaptadores y exclusiones. La base rechaza una referencia que no exista (FK).
+  if (src.banco) {
+    const b = src.banco;
+    const regla = (r: { fuentes: string[]; fecha_consulta: string; confianza: 'alta' | 'media' | 'baja' }) => ({
+      sourceKind: 'fabricante' as const,
+      sourceUrls: JSON.stringify(r.fuentes),
+      sourceCheckedOn: r.fecha_consulta,
+      confidence: CONFIDENCE_MAP[r.confianza],
+      isDemo: true,
+    });
+    const ranura = (r: (typeof b.ranuras)[number]) => ({
+      slotKey: r.clave,
+      acceptsInterfaceId: r.interfaz,
+      cardinality: r.cardinalidad,
+      required: r.obligatoria,
+      ...regla(r),
+    });
+    add(
+      core.replicaSlots,
+      b.ranuras.map((r) => ({ id: `${b.replica}--${r.clave}`, replicaId: b.replica, ...ranura(r) })),
+    );
+    add(
+      core.slots,
+      b.ranuras_pieza.map((r) => ({ id: `${r.pieza}--${r.clave}`, partId: r.pieza, ...ranura(r) })),
+    );
+    add(
+      core.mounts,
+      b.monturas.map((m) => ({
+        id: `${m.pieza}--${m.clase}--${m.interfaz}`,
+        partId: m.pieza,
+        slotClass: m.clase,
+        requiredInterfaceId: m.interfaz,
+        railFootprintSlots: m.huella_ranuras,
+        footprintStatus: m.huella_ranuras === null ? ('pending' as const) : ('cited' as const),
+        ...regla(m),
+      })),
+    );
+    add(
+      core.adapters,
+      b.adaptadores.map((a) => ({
+        id: `${a.pieza}--${a.desde}--${a.hacia}`,
+        partId: a.pieza,
+        fromInterfaceId: a.desde,
+        toInterfaceId: a.hacia,
+        ...regla(a),
+      })),
+    );
+    add(
+      core.interfaceExclusions,
+      b.exclusiones.map((x) => ({
+        id: `${x.ranura}--${x.pieza}`,
+        slotInterfaceId: x.ranura,
+        partInterfaceId: x.pieza,
+        ...regla(x),
+      })),
+    );
+  }
 
   // Cotas de interfaces estándar (de pulgadas a mm sin perder la cifra original en la nota).
   for (const i of src.interfaces)

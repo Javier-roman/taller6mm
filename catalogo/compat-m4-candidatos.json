@@ -1,0 +1,247 @@
+{
+  "esquema": "compat-m4-candidatos/v1",
+  "generado": "2026-12-21",
+  "nota": "Datos CANDIDATOS para que la rebanada B1 defina ranuras, monturas y adaptadores. No es un esquema final ni se siembra. Todo con fuente https oficial y fecha; lo que la fuente no dice es null con motivo. Los hechos de réplica son los que dice la ficha oficial del fabricante, sin interpretar más allá del texto. Sin precios. Sentido de un adaptador: `de` = lo que ofrece el anfitrión (raíl, ranura), `a` = lo que ofrece el adaptador a la pieza. `requiere` de la semilla no distingue «una u otra» de «las dos»: B1 debe definirlo.",
+  "fuentes_leidas": [
+    "https://www.tokyo-marui.co.jp (fichas de réplicas y de opciones; sin robots.txt, 404)",
+    "https://www.aps-concept.com (fichas; sin robots.txt útil: devuelve la portada)",
+    "https://www.holosun.com (fichas y sitemap; robots.txt sin Disallow ni Content-Signal)"
+  ],
+  "hechos_replica": [
+    {
+      "id": "H1",
+      "replica": "tokyo-marui-m4a1-carbine-next-gen",
+      "hecho": "Con el compensador de la boca retirado admite opciones de boca de 14 mm inversa (14mm逆ネジ).",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/202",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H2",
+      "replica": "tokyo-marui-sopmod-m4-next-gen",
+      "hecho": "Misma frase que H1 (compensador fuera, bocas de 14 mm inversa). Lleva R.A.S. con raíl en cuatro caras; la ficha no nombra el estándar del raíl.",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H3",
+      "replica": "tokyo-marui-m4a1-carbine-standard",
+      "hecho": "Misma frase que H1 (compensador fuera, 14 mm inversa). Tiene raíl en la parte superior del cuerpo: con el asa de transporte quitada admite ópticas para raíl de 20 mm de ancho.",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H4",
+      "replica": "tokyo-marui-m4a1-mws",
+      "hecho": "GBBR. Con el compensador retirado admite opciones de boca de 14 mm inversa. R.A.S. metálico con raíl en cuatro caras, «compatible con opciones del estándar Picatinny (20 mm de ancho)». Cargador de 35 BB.",
+      "fuente": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H5",
+      "replica": "tokyo-marui-m4a1-evolt",
+      "hecho": "Con el apagallamas retirado admite bocas de 14 mm inversa. Cañón de 14,5 in intercambiable por la extensión de 11,5 in. Incluye adaptador de cargador (sin decir para qué cargador).",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/evolt/527",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H6",
+      "replica": "tokyo-marui-m4a1-carbine-next-gen / tokyo-marui-sopmod-m4-next-gen / tokyo-marui-m4a1-carbine-standard",
+      "hecho": "Los cargadores de la serie Next Gen (82 BB) y los de la serie Standard (68 BB) NO son intercambiables (la ficha lo avisa en las tres).",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    }
+  ],
+  "ranuras_candidatas": [
+    {
+      "id": "boca",
+      "acepta": ["rosca-m14x1-ccw", "rosca-m14x1-cw", "rosca-m16-cw"],
+      "nota": "Las réplicas de Tokyo Marui leídas (H1-H5) citan solo 14 mm inversa; el silenciador táctico de Tokyo Marui exige 16 mm CW y avisa de que no entra en 14 mm inversa. Ocupada de serie por compensador o apagallamas."
+    },
+    {
+      "id": "raíl-superior",
+      "acepta": ["picatinny-mil-std-1913"],
+      "nota": "Solo la Standard (H3) lo describe en el cuerpo, y con el asa de transporte quitada. La ficha dice «20 mm de ancho», no «MIL-STD-1913»."
+    },
+    {
+      "id": "guardamanos-raíles",
+      "acepta": ["picatinny-mil-std-1913", "mlok", "kmod"],
+      "nota": "MWS (H4): raíl en cuatro caras, Picatinny (20 mm). Para M-LOK y KeyMod no hay hecho de réplica: son interfaces del guardamanos que se monte."
+    },
+    {
+      "id": "fijación-guardamanos",
+      "acepta": ["montaje-guardamanos-m4-aeg"],
+      "nota": "Interfaz propuesta (confianza baja): las fichas de APS solo dan compatibilidad por familia (ASR/M4 y «APS / TM / EMG AEG»)."
+    },
+    {
+      "id": "pistolete",
+      "acepta": ["montaje-pistolete-m4-aeg"],
+      "nota": "Interfaz propuesta (confianza baja); aloja el motor en las AEG. Ninguna ficha de Tokyo Marui leída da la compatibilidad de pistoletes ajenos."
+    },
+    {
+      "id": "tubo-culata",
+      "acepta": ["tubo-culata-airsoft-m4-ligero", "tubo-culata-mil-spec", "tubo-culata-comercial"],
+      "nota": "Ninguna ficha leída da el diámetro del tubo (mil-spec o comercial). Las GBBR de APS/EMG usan un tubo «GBB thread» distinto del de las AEG."
+    },
+    {
+      "id": "pozo-cargador",
+      "acepta": ["pozo-stanag-m4"],
+      "nota": "Los cargadores no son intercambiables entre series de Tokyo Marui (H6)."
+    },
+    {
+      "id": "anclaje-correa",
+      "acepta": ["anclaje-correa-qd-socket", "anclaje-correa-qd-picatinny"],
+      "nota": "La ficha de la MWS (H4) recomienda un cabestrillo QD de Tokyo Marui, sin decir qué zócalo trae la réplica."
+    }
+  ],
+  "adaptadores": [
+    {
+      "id": "ad-holosun-507c-pic",
+      "accesorio_id": "holosun-507c-pic-mount",
+      "nombre": "Holosun 507C PIC Mount",
+      "de": "picatinny-mil-std-1913",
+      "a": "huella-rmr",
+      "altura": null,
+      "compatible_con": ["Holosun 407C", "Holosun 507C", "Holosun 407COMP", "Holosun 507COMP", "Holosun 508T"],
+      "fuente": "https://www.holosun.com/products/507c-pic-mount",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "notas": "La ficha no publica la altura del montaje: la alineación con un magnificador queda desconocida."
+    },
+    {
+      "id": "ad-holosun-509-pic-082",
+      "accesorio_id": "holosun-509mnt-0-82-pic",
+      "nombre": "Holosun 509MNT-0.82-PIC",
+      "de": "picatinny-mil-std-1913",
+      "a": "huella-holosun-509",
+      "altura": {
+        "valor": 0.82,
+        "unidad": "in",
+        "nota": "«Low Mount Height (0.82 in)»"
+      },
+      "compatible_con": ["Holosun serie 509", "Holosun AEMS-MACRO"],
+      "fuente": "https://www.holosun.com/products/509mnt-0-82-pic",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "notas": "No sirve a ópticas de huella RMR (la ficha la limita a la serie 509 y AEMS-MACRO)."
+    },
+    {
+      "id": "ad-holosun-509-pic-163",
+      "accesorio_id": "holosun-509mnt-1-63-pic",
+      "nombre": "Holosun 509MNT-1.63-PIC",
+      "de": "picatinny-mil-std-1913",
+      "a": "huella-holosun-509",
+      "altura": {
+        "valor": 1.63,
+        "unidad": "in",
+        "nota": "«1.63 in Mount Height», altura de co-testigo inferior 1/3"
+      },
+      "compatible_con": ["Holosun serie 509", "Holosun AEMS-MACRO"],
+      "fuente": "https://www.holosun.com/products/509mnt-1-63-pic",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "notas": "Misma limitación que la versión baja."
+    },
+    {
+      "id": "ad-holosun-510c-spacer",
+      "accesorio_id": null,
+      "nombre": "Holosun 510C Spacer Plate",
+      "de": null,
+      "a": null,
+      "altura": null,
+      "compatible_con": ["Holosun HS510C"],
+      "fuente": "https://www.holosun.com/products/510c-spacer",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "notas": "Espaciador entre la óptica y su montura de fábrica: sube la HS510C a la altura de co-testigo inferior 1/3 «para alinear con magnificadores». La ficha no da la altura que añade. No está en la semilla como accesorio."
+    },
+    {
+      "id": "ad-aps-mlok-picatinny",
+      "accesorio_id": "aps-mlok-7-slots-rail-adapter",
+      "nombre": "APS M-LOK 7 Slots Rail Adapter",
+      "de": "mlok",
+      "a": "picatinny-mil-std-1913",
+      "altura": null,
+      "compatible_con": [],
+      "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1177",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "notas": "La ficha dice «Designed for M-LOK use» y «MIL-STD 1913 Rail»; no da la altura ni el número de ranuras M-LOK que ocupa."
+    },
+    {
+      "id": "ad-aps-keymod-picatinny",
+      "accesorio_id": "aps-keymod-rail-4-5-with-qd-plate",
+      "nombre": "APS 4.5\" KeyMod Rail con placa QD",
+      "de": "kmod",
+      "a": "picatinny-mil-std-1913",
+      "altura": null,
+      "compatible_con": [],
+      "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1146",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "notas": "«Mounted on aftermarket KeyMod RIS or APS KeyMod hand guard». Añade un orificio QD para correa."
+    },
+    {
+      "id": "ad-aps-offset",
+      "accesorio_id": "aps-offset-2-slot-mount",
+      "nombre": "APS Offset 2 Slot Mount",
+      "de": "picatinny-mil-std-1913",
+      "a": "picatinny-mil-std-1913",
+      "altura": null,
+      "compatible_con": [],
+      "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1153",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "notas": "Desplaza lateralmente un accesorio; la ficha no da el desplazamiento."
+    },
+    {
+      "id": "ad-aps-culata-plegable-aeg",
+      "accesorio_id": "aps-folding-stock-adapter-ar-m4-aeg",
+      "nombre": "APS Folding Stock Adapter (AR / M4 AEG)",
+      "de": "tubo-culata-airsoft-m4-ligero",
+      "a": null,
+      "altura": null,
+      "compatible_con": ["APS / TM AEG Rifle (texto de la ficha)"],
+      "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1954",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "baja",
+      "notas": "Incluye una placa final de tubo: sustituye el extremo del tubo de serie. Interfaz de salida (la culata plegable que admite) no publicada: null."
+    },
+    {
+      "id": "ad-aps-culata-plegable-gbb",
+      "accesorio_id": "aps-folding-stock-adapter-per-m4-gbb",
+      "nombre": "APS Folding Stock Adapter (PER / M4 GBB)",
+      "de": null,
+      "a": null,
+      "altura": null,
+      "compatible_con": ["APS PER Series", "EMG Series", "APS GBox GBB Series"],
+      "fuente": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1956",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "baja",
+      "notas": "Dice «compatible with aftermarket GBB M4 rifle» sin nombrar Tokyo Marui."
+    },
+    {
+      "id": "ad-tm-reductor-velocidad",
+      "accesorio_id": null,
+      "nombre": "Tokyo Marui 減速アダプター (adaptador reductor de velocidad)",
+      "de": "rosca-m14x1-ccw",
+      "a": null,
+      "altura": null,
+      "compatible_con": [],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/2",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "notas": "Solo consta en el listado de opciones («boca de 14 mm inversa; reduce la velocidad de la BB»), sin ficha propia. No es un adaptador de rosca. No está en la semilla."
+    }
+  ],
+  "buscados_sin_resultado": [
+    "Adaptador de rosca de boca 14 mm CW↔CCW, o 14 mm CCW→16 mm CW: no apareció en ninguna ficha oficial leída (APS, Tokyo Marui). Sin él, el silenciador táctico de Tokyo Marui (16 mm CW) queda sin vía de adaptación documentada.",
+    "Adaptador de huella K de Holosun a Picatinny: la ficha de la HS507K-X2 no cita ninguno.",
+    "Tabla oficial de compatibilidad de opciones de Tokyo Marui (https://www.tokyo-marui.co.jp/pdf/p_pdf2.pdf): descargada, pero sus símbolos no se extraen como texto. Pendiente de lectura humana; sería la mejor fuente de veredictos «compatible» para sus opciones."
+  ]
+}

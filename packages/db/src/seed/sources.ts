@@ -146,6 +146,32 @@ export const NombresPiezasFileSchema = z.object({
  * `catalogo/semilla-m4-tanda1.json` (Fase 2): réplicas y accesorios con ficha citada de fabricante.
  * Una cota con valor trae fuente https, confianza y fecha; sin esas tres cosas el archivo no valida.
  */
+const CotaSemillaBase = z.object({
+  clave: z.string().min(1),
+  valor: z.number().nonnegative().nullable(),
+  unidad: z.enum(['mm', 'in', 'count']),
+  fuente: z.string().url().startsWith('https://').nullable(),
+  fecha_consulta: Fecha.nullable(),
+  confianza: SpanishConfidence.nullable(),
+  nota: z.string().nullable(),
+});
+type CotaSemillaBaseT = z.infer<typeof CotaSemillaBase>;
+function validarCota(c: CotaSemillaBaseT, ctx: z.RefinementCtx) {
+  const conocida = c.valor !== null;
+  if (conocida && (!c.fuente || !c.fecha_consulta || !c.confianza))
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota con valor necesita fuente, fecha y confianza` });
+  if (!conocida && (c.fuente || c.fecha_consulta || c.confianza))
+    ctx.addIssue({
+      code: 'custom',
+      message: `«${c.clave}»: una cota desconocida no lleva fuente, fecha ni confianza`,
+    });
+}
+/** Tanda 2: cada cota dice si su fuente es el dominio oficial de la marca (`verified`) o está sin valor (`pending`). */
+const CotaSemillaT2 = CotaSemillaBase.extend({ estado: z.enum(['verified', 'pending']) }).superRefine((c, ctx) => {
+  validarCota(c, ctx);
+  if (c.valor === null && c.estado !== 'pending')
+    ctx.addIssue({ code: 'custom', message: `«${c.clave}»: una cota sin valor es pending` });
+});
 const CotaSemilla = z
   .object({
     clave: z.string().min(1),
@@ -194,7 +220,6 @@ export const DOMINIOS_OFICIALES: Readonly<Record<string, readonly string[]>> = {
   'Vector Optics': ['vectoroptics.com'],
   'Vortex Optics': ['vortexoptics.com'],
   Streamlight: ['streamlight.com'],
-  SureFire: ['surefire.com'],
 };
 
 /** ¿La URL pertenece al dominio oficial de la marca (o a un subdominio suyo)? */
@@ -248,6 +273,92 @@ export const SemillaM4Tanda1Schema = z
   });
 export type SemillaM4Tanda1 = z.infer<typeof SemillaM4Tanda1Schema>;
 
+/**
+ * `catalogo/semilla-m4-tanda2.json` (B5 del plan del MVP): solo accesorios (las réplicas son las de la tanda 1), cada
+ * cota con su `estado`, y las interfaces que la tanda propone porque no existían en el catálogo (se siembran como
+ * `proposed`, con su fuente y confianza, nunca como verificadas).
+ */
+export const SemillaM4Tanda2Schema = z.object({
+  esquema: z.literal('semilla-m4-tanda2/v1'),
+  titulo: z.string(),
+  nota: z.string(),
+  generado: Fecha,
+  fuentes_descartadas: z.array(z.object({ fuente: z.string(), motivo: z.string() })),
+  marcas: z.array(z.string()),
+  interfaces_propuestas: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      tipo: z.string(),
+      descripcion: z.string(),
+      fuente: FuenteSemilla,
+      confianza: SpanishConfidence,
+      notas: z.string(),
+    }),
+  ),
+  accesorios: z.array(
+    z.object({
+      id: z.string(),
+      nombre: z.string(),
+      familia: z.string(),
+      marca: z.string(),
+      modelo: z.string(),
+      tipo: z.enum(['accessory', 'consumable', 'part']),
+      requiere: z.array(z.string()),
+      ofrece: z.array(z.string()),
+      fuente: FuenteSemilla,
+      notas: z.string(),
+      cotas: z.array(CotaSemillaT2),
+    }),
+  ),
+});
+export type SemillaM4Tanda2 = z.infer<typeof SemillaM4Tanda2Schema>;
+
+const ClaveRanura = z.string().regex(/^[a-z0-9._]{1,64}$/);
+/** Lo que respalda una regla del Banco: sin fuente oficial, fecha y confianza no hay regla. `evidencia` es para quien revisa. */
+const reglaCitada = {
+  fuentes: z.array(z.string().url().startsWith('https://')).min(1).max(8),
+  fecha_consulta: Fecha,
+  confianza: SpanishConfidence,
+  evidencia: z.string().min(1),
+};
+const ranuraCitada = {
+  clave: ClaveRanura,
+  interfaz: z.string(),
+  cardinalidad: z.enum(['one', 'many']),
+  obligatoria: z.boolean(),
+  ...reglaCitada,
+};
+/**
+ * `catalogo/banco-m4-sopmod.json`: lo que hace montable a UNA réplica en el Banco. Las ranuras cuelgan de la réplica (tabla
+ * `replica_slots`), nunca de su plataforma, que agrupa otras a las que estas fichas no se refieren.
+ */
+export const SemillaBancoSchema = z.strictObject({
+  esquema: z.literal('semilla-banco/v1'),
+  titulo: z.string(),
+  nota: z.string(),
+  generado: Fecha,
+  replica: z.string(),
+  interfaces_propuestas: SemillaM4Tanda2Schema.shape.interfaces_propuestas,
+  accesorios: SemillaM4Tanda2Schema.shape.accesorios,
+  ranuras: z.array(z.strictObject(ranuraCitada)).min(1),
+  ranuras_pieza: z.array(z.strictObject({ pieza: z.string(), ...ranuraCitada })),
+  monturas: z.array(
+    z.strictObject({
+      pieza: z.string(),
+      clase: ClaveRanura,
+      interfaz: z.string(),
+      /** Ranuras de raíl que ocupa; null = la ficha no lo dice. */
+      huella_ranuras: z.int().min(1).nullable(),
+      ...reglaCitada,
+    }),
+  ),
+  adaptadores: z.array(z.strictObject({ pieza: z.string(), desde: z.string(), hacia: z.string(), ...reglaCitada })),
+  /** `ranura` y `pieza` son interfaces: la que ofrece la ranura no admite la que exige la pieza. */
+  exclusiones: z.array(z.strictObject({ ranura: z.string(), pieza: z.string(), ...reglaCitada })),
+});
+export type SemillaBanco = z.infer<typeof SemillaBancoSchema>;
+
 export type InterfacesFile = z.infer<typeof InterfacesFileSchema>;
 export type PlataformasFile = z.infer<typeof PlataformasFileSchema>;
 export type FamiliasFile = z.infer<typeof FamiliasFileSchema>;
@@ -267,4 +378,8 @@ export interface RawCatalog {
   piezas: Record<string, unknown>;
   /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
   semillaM4Tanda1: unknown;
+  /** `catalogo/semilla-m4-tanda2.json`: accesorios de la tanda 2 (B5). Opcional: los tests antiguos no la traen. */
+  semillaM4Tanda2?: unknown;
+  /** `catalogo/banco-m4-sopmod.json`: ranuras y monturas de la primera réplica montable. Cita piezas de la tanda 2. */
+  semillaBanco?: unknown;
 }

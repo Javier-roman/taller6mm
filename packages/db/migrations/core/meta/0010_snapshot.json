@@ -1,0 +1,3057 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "0678c0a7-4fa8-45c9-ba19-0c207b54aa5b",
+  "prevId": "cfa31e03-09f0-4f1e-8e97-9102e3d60e2c",
+  "tables": {
+    "adapters": {
+      "name": "adapters",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "from_interface_id": {
+          "name": "from_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "to_interface_id": {
+          "name": "to_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "part_id": {
+          "name": "part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_kind": {
+          "name": "source_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_urls": {
+          "name": "source_urls",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "adapters_from_to_part_uq": {
+          "name": "adapters_from_to_part_uq",
+          "columns": [
+            "from_interface_id",
+            "to_interface_id",
+            "part_id"
+          ],
+          "isUnique": true,
+          "where": "\"adapters\".\"deleted_at\" IS NULL"
+        },
+        "adapters_from_idx": {
+          "name": "adapters_from_idx",
+          "columns": [
+            "from_interface_id"
+          ],
+          "isUnique": false
+        },
+        "adapters_to_idx": {
+          "name": "adapters_to_idx",
+          "columns": [
+            "to_interface_id"
+          ],
+          "isUnique": false
+        },
+        "adapters_part_idx": {
+          "name": "adapters_part_idx",
+          "columns": [
+            "part_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "adapters_from_interface_id_interfaces_id_fk": {
+          "name": "adapters_from_interface_id_interfaces_id_fk",
+          "tableFrom": "adapters",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "from_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "adapters_to_interface_id_interfaces_id_fk": {
+          "name": "adapters_to_interface_id_interfaces_id_fk",
+          "tableFrom": "adapters",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "to_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "adapters_part_id_parts_id_fk": {
+          "name": "adapters_part_id_parts_id_fk",
+          "tableFrom": "adapters",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "adapters_distinct_ck": {
+          "name": "adapters_distinct_ck",
+          "value": "\"adapters\".\"from_interface_id\" <> \"adapters\".\"to_interface_id\""
+        },
+        "adapters_source_kind_ck": {
+          "name": "adapters_source_kind_ck",
+          "value": "\"adapters\".\"source_kind\" IN ('estandar','fabricante','manual')"
+        },
+        "adapters_confidence_ck": {
+          "name": "adapters_confidence_ck",
+          "value": "\"adapters\".\"confidence\" IN ('high','medium','low')"
+        },
+        "adapters_sourced_ck": {
+          "name": "adapters_sourced_ck",
+          "value": "json_valid(\"adapters\".\"source_urls\") AND json_array_length(\"adapters\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"adapters\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"adapters\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        }
+      }
+    },
+    "assets": {
+      "name": "assets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "part_id": {
+          "name": "part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "replica_id": {
+          "name": "replica_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "view": {
+          "name": "view",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "level": {
+          "name": "level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "license_status": {
+          "name": "license_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "license_text": {
+          "name": "license_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "r2_key": {
+          "name": "r2_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "publishable": {
+          "name": "publishable",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "publication_state": {
+          "name": "publication_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'interno'"
+        },
+        "attribution": {
+          "name": "attribution",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "derivation": {
+          "name": "derivation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provenance_reviewed_by": {
+          "name": "provenance_reviewed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provenance_reviewed_on": {
+          "name": "provenance_reviewed_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "assets_part_idx": {
+          "name": "assets_part_idx",
+          "columns": [
+            "part_id"
+          ],
+          "isUnique": false
+        },
+        "assets_replica_idx": {
+          "name": "assets_replica_idx",
+          "columns": [
+            "replica_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "assets_part_id_parts_id_fk": {
+          "name": "assets_part_id_parts_id_fk",
+          "tableFrom": "assets",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "assets_replica_id_replicas_id_fk": {
+          "name": "assets_replica_id_replicas_id_fk",
+          "tableFrom": "assets",
+          "tableTo": "replicas",
+          "columnsFrom": [
+            "replica_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "assets_view_ck": {
+          "name": "assets_view_ck",
+          "value": "\"assets\".\"view\" IN ('2d','3d')"
+        },
+        "assets_level_ck": {
+          "name": "assets_level_ck",
+          "value": "\"assets\".\"level\" IN ('T0','T1','T2','T3')"
+        },
+        "assets_license_ck": {
+          "name": "assets_license_ck",
+          "value": "\"assets\".\"license_status\" IN ('own','ceded','cc0','cc-by','third-party-reference')"
+        },
+        "assets_one_owner_ck": {
+          "name": "assets_one_owner_ck",
+          "value": "(\"assets\".\"part_id\" IS NULL) <> (\"assets\".\"replica_id\" IS NULL)"
+        },
+        "assets_publishable_ck": {
+          "name": "assets_publishable_ck",
+          "value": "\"assets\".\"publishable\" = 0 OR (\"assets\".\"license_status\" <> 'third-party-reference' AND \"assets\".\"is_demo\" = 0)"
+        }
+      }
+    },
+    "audit_log": {
+      "name": "audit_log",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "accion": {
+          "name": "accion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entidad": {
+          "name": "entidad",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entidad_id": {
+          "name": "entidad_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "antes_json": {
+          "name": "antes_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "despues_json": {
+          "name": "despues_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cuando": {
+          "name": "cuando",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ip_hash": {
+          "name": "ip_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "audit_log_cuando_idx": {
+          "name": "audit_log_cuando_idx",
+          "columns": [
+            "cuando"
+          ],
+          "isUnique": false
+        },
+        "audit_log_actor_idx": {
+          "name": "audit_log_actor_idx",
+          "columns": [
+            "actor_id"
+          ],
+          "isUnique": false
+        },
+        "audit_log_entidad_idx": {
+          "name": "audit_log_entidad_idx",
+          "columns": [
+            "entidad",
+            "entidad_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "brands": {
+      "name": "brands",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "brands_name_unique": {
+          "name": "brands_name_unique",
+          "columns": [
+            "name"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "categories": {
+      "name": "categories",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "categories_parent_idx": {
+          "name": "categories_parent_idx",
+          "columns": [
+            "parent_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "categories_parent_id_categories_id_fk": {
+          "name": "categories_parent_id_categories_id_fk",
+          "tableFrom": "categories",
+          "tableTo": "categories",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "compat_overrides": {
+      "name": "compat_overrides",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "part_id": {
+          "name": "part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target_platform_id": {
+          "name": "target_platform_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "target_replica_id": {
+          "name": "target_replica_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "target_part_id": {
+          "name": "target_part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "slot_key": {
+          "name": "slot_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "verdict": {
+          "name": "verdict",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_kind": {
+          "name": "source_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_urls": {
+          "name": "source_urls",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "compat_overrides_part_idx": {
+          "name": "compat_overrides_part_idx",
+          "columns": [
+            "part_id"
+          ],
+          "isUnique": false
+        },
+        "compat_overrides_platform_idx": {
+          "name": "compat_overrides_platform_idx",
+          "columns": [
+            "target_platform_id"
+          ],
+          "isUnique": false
+        },
+        "compat_overrides_replica_idx": {
+          "name": "compat_overrides_replica_idx",
+          "columns": [
+            "target_replica_id"
+          ],
+          "isUnique": false
+        },
+        "compat_overrides_target_part_idx": {
+          "name": "compat_overrides_target_part_idx",
+          "columns": [
+            "target_part_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "compat_overrides_part_id_parts_id_fk": {
+          "name": "compat_overrides_part_id_parts_id_fk",
+          "tableFrom": "compat_overrides",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "compat_overrides_target_platform_id_platforms_id_fk": {
+          "name": "compat_overrides_target_platform_id_platforms_id_fk",
+          "tableFrom": "compat_overrides",
+          "tableTo": "platforms",
+          "columnsFrom": [
+            "target_platform_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "compat_overrides_target_replica_id_replicas_id_fk": {
+          "name": "compat_overrides_target_replica_id_replicas_id_fk",
+          "tableFrom": "compat_overrides",
+          "tableTo": "replicas",
+          "columnsFrom": [
+            "target_replica_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "compat_overrides_target_part_id_parts_id_fk": {
+          "name": "compat_overrides_target_part_id_parts_id_fk",
+          "tableFrom": "compat_overrides",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "target_part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "compat_overrides_one_target_ck": {
+          "name": "compat_overrides_one_target_ck",
+          "value": "(\"compat_overrides\".\"target_platform_id\" IS NOT NULL) + (\"compat_overrides\".\"target_replica_id\" IS NOT NULL) + (\"compat_overrides\".\"target_part_id\" IS NOT NULL) = 1"
+        },
+        "compat_overrides_verdict_ck": {
+          "name": "compat_overrides_verdict_ck",
+          "value": "\"compat_overrides\".\"verdict\" IN ('compatible','compatible_con_adaptador','requiere_modificacion','incompatible','desconocido')"
+        },
+        "compat_overrides_reason_ck": {
+          "name": "compat_overrides_reason_ck",
+          "value": "length(trim(\"compat_overrides\".\"reason\")) BETWEEN 1 AND 500"
+        },
+        "compat_overrides_slot_key_ck": {
+          "name": "compat_overrides_slot_key_ck",
+          "value": "\"compat_overrides\".\"slot_key\" IS NULL OR (length(\"compat_overrides\".\"slot_key\") BETWEEN 1 AND 64 AND \"compat_overrides\".\"slot_key\" NOT GLOB '*[^a-z0-9._]*')"
+        },
+        "compat_overrides_source_kind_ck": {
+          "name": "compat_overrides_source_kind_ck",
+          "value": "\"compat_overrides\".\"source_kind\" IN ('estandar','fabricante','manual')"
+        },
+        "compat_overrides_confidence_ck": {
+          "name": "compat_overrides_confidence_ck",
+          "value": "\"compat_overrides\".\"confidence\" IN ('high','medium','low')"
+        },
+        "compat_overrides_sourced_ck": {
+          "name": "compat_overrides_sourced_ck",
+          "value": "json_valid(\"compat_overrides\".\"source_urls\") AND json_array_length(\"compat_overrides\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"compat_overrides\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"compat_overrides\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        }
+      }
+    },
+    "dimensions": {
+      "name": "dimensions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "subject_type": {
+          "name": "subject_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "value_min": {
+          "name": "value_min",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "value_max": {
+          "name": "value_max",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sources": {
+          "name": "sources",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "checked_on": {
+          "name": "checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "dimensions_subject_key_uq": {
+          "name": "dimensions_subject_key_uq",
+          "columns": [
+            "subject_type",
+            "subject_id",
+            "key"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "dimensions_subject_type_ck": {
+          "name": "dimensions_subject_type_ck",
+          "value": "\"dimensions\".\"subject_type\" IN ('interface','platform','part_family','part','replica')"
+        },
+        "dimensions_unit_ck": {
+          "name": "dimensions_unit_ck",
+          "value": "\"dimensions\".\"unit\" IN ('mm','count')"
+        },
+        "dimensions_status_ck": {
+          "name": "dimensions_status_ck",
+          "value": "\"dimensions\".\"status\" IN ('verified','cited','pending')"
+        },
+        "dimensions_confidence_ck": {
+          "name": "dimensions_confidence_ck",
+          "value": "\"dimensions\".\"confidence\" IS NULL OR \"dimensions\".\"confidence\" IN ('high','medium','low')"
+        },
+        "dimensions_nonnegative_ck": {
+          "name": "dimensions_nonnegative_ck",
+          "value": "(\"dimensions\".\"value\" IS NULL OR \"dimensions\".\"value\" >= 0) AND (\"dimensions\".\"value_min\" IS NULL OR \"dimensions\".\"value_min\" >= 0) AND (\"dimensions\".\"value_max\" IS NULL OR \"dimensions\".\"value_max\" >= 0)"
+        },
+        "dimensions_honest_ck": {
+          "name": "dimensions_honest_ck",
+          "value": "(\"dimensions\".\"status\" = 'pending' AND \"dimensions\".\"value\" IS NULL AND \"dimensions\".\"value_min\" IS NULL AND \"dimensions\".\"value_max\" IS NULL AND \"dimensions\".\"confidence\" IS NULL AND \"dimensions\".\"checked_on\" IS NULL AND json_array_length(\"dimensions\".\"sources\") = 0)\n        OR (\"dimensions\".\"status\" <> 'pending' AND (\"dimensions\".\"value\" IS NOT NULL OR \"dimensions\".\"value_min\" IS NOT NULL OR \"dimensions\".\"value_max\" IS NOT NULL) AND \"dimensions\".\"confidence\" IS NOT NULL AND \"dimensions\".\"checked_on\" IS NOT NULL AND json_array_length(\"dimensions\".\"sources\") > 0)"
+        },
+        "dimensions_range_ck": {
+          "name": "dimensions_range_ck",
+          "value": "\"dimensions\".\"value_min\" IS NULL OR \"dimensions\".\"value_max\" IS NULL OR \"dimensions\".\"value_min\" <= \"dimensions\".\"value_max\""
+        }
+      }
+    },
+    "interface_exclusions": {
+      "name": "interface_exclusions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slot_interface_id": {
+          "name": "slot_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "part_interface_id": {
+          "name": "part_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_kind": {
+          "name": "source_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_urls": {
+          "name": "source_urls",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "interface_exclusions_pair_uq": {
+          "name": "interface_exclusions_pair_uq",
+          "columns": [
+            "slot_interface_id",
+            "part_interface_id"
+          ],
+          "isUnique": true,
+          "where": "\"interface_exclusions\".\"deleted_at\" IS NULL"
+        },
+        "interface_exclusions_part_idx": {
+          "name": "interface_exclusions_part_idx",
+          "columns": [
+            "part_interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "interface_exclusions_slot_interface_id_interfaces_id_fk": {
+          "name": "interface_exclusions_slot_interface_id_interfaces_id_fk",
+          "tableFrom": "interface_exclusions",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "slot_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "interface_exclusions_part_interface_id_interfaces_id_fk": {
+          "name": "interface_exclusions_part_interface_id_interfaces_id_fk",
+          "tableFrom": "interface_exclusions",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "part_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "interface_exclusions_distinct_ck": {
+          "name": "interface_exclusions_distinct_ck",
+          "value": "\"interface_exclusions\".\"slot_interface_id\" <> \"interface_exclusions\".\"part_interface_id\""
+        },
+        "interface_exclusions_source_kind_ck": {
+          "name": "interface_exclusions_source_kind_ck",
+          "value": "\"interface_exclusions\".\"source_kind\" IN ('estandar','fabricante','manual')"
+        },
+        "interface_exclusions_confidence_ck": {
+          "name": "interface_exclusions_confidence_ck",
+          "value": "\"interface_exclusions\".\"confidence\" IN ('high','medium','low')"
+        },
+        "interface_exclusions_sourced_ck": {
+          "name": "interface_exclusions_sourced_ck",
+          "value": "json_valid(\"interface_exclusions\".\"source_urls\") AND json_array_length(\"interface_exclusions\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"interface_exclusions\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"interface_exclusions\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        }
+      }
+    },
+    "interfaces": {
+      "name": "interfaces",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "interfaces_status_ck": {
+          "name": "interfaces_status_ck",
+          "value": "\"interfaces\".\"status\" IN ('verified','pending','proposed')"
+        },
+        "interfaces_confidence_ck": {
+          "name": "interfaces_confidence_ck",
+          "value": "\"interfaces\".\"confidence\" IS NULL OR \"interfaces\".\"confidence\" IN ('high','medium','low')"
+        },
+        "interfaces_verified_has_source_ck": {
+          "name": "interfaces_verified_has_source_ck",
+          "value": "\"interfaces\".\"status\" <> 'verified' OR (\"interfaces\".\"source_url\" IS NOT NULL AND \"interfaces\".\"source_checked_on\" IS NOT NULL AND \"interfaces\".\"confidence\" IS NOT NULL)"
+        }
+      }
+    },
+    "meta": {
+      "name": "meta",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "mounts": {
+      "name": "mounts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "part_id": {
+          "name": "part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slot_class": {
+          "name": "slot_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "required_interface_id": {
+          "name": "required_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rail_footprint_slots": {
+          "name": "rail_footprint_slots",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "footprint_status": {
+          "name": "footprint_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "source_kind": {
+          "name": "source_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_urls": {
+          "name": "source_urls",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "mounts_part_class_iface_uq": {
+          "name": "mounts_part_class_iface_uq",
+          "columns": [
+            "part_id",
+            "slot_class",
+            "required_interface_id"
+          ],
+          "isUnique": true,
+          "where": "\"mounts\".\"deleted_at\" IS NULL"
+        },
+        "mounts_interface_idx": {
+          "name": "mounts_interface_idx",
+          "columns": [
+            "required_interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "mounts_part_id_parts_id_fk": {
+          "name": "mounts_part_id_parts_id_fk",
+          "tableFrom": "mounts",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "mounts_required_interface_id_interfaces_id_fk": {
+          "name": "mounts_required_interface_id_interfaces_id_fk",
+          "tableFrom": "mounts",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "required_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "mounts_class_ck": {
+          "name": "mounts_class_ck",
+          "value": "length(\"mounts\".\"slot_class\") BETWEEN 1 AND 64 AND \"mounts\".\"slot_class\" NOT GLOB '*[^a-z0-9._]*'"
+        },
+        "mounts_footprint_status_ck": {
+          "name": "mounts_footprint_status_ck",
+          "value": "\"mounts\".\"footprint_status\" IN ('cited','pending')"
+        },
+        "mounts_footprint_honest_ck": {
+          "name": "mounts_footprint_honest_ck",
+          "value": "(\"mounts\".\"footprint_status\" = 'pending' AND \"mounts\".\"rail_footprint_slots\" IS NULL) OR (\"mounts\".\"footprint_status\" = 'cited' AND \"mounts\".\"rail_footprint_slots\" IS NOT NULL AND \"mounts\".\"rail_footprint_slots\" >= 1)"
+        },
+        "mounts_source_kind_ck": {
+          "name": "mounts_source_kind_ck",
+          "value": "\"mounts\".\"source_kind\" IN ('estandar','fabricante','manual')"
+        },
+        "mounts_confidence_ck": {
+          "name": "mounts_confidence_ck",
+          "value": "\"mounts\".\"confidence\" IN ('high','medium','low')"
+        },
+        "mounts_sourced_ck": {
+          "name": "mounts_sourced_ck",
+          "value": "json_valid(\"mounts\".\"source_urls\") AND json_array_length(\"mounts\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"mounts\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"mounts\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        }
+      }
+    },
+    "part_families": {
+      "name": "part_families",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expected_level": {
+          "name": "expected_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "applies_to_all": {
+          "name": "applies_to_all",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parameters": {
+          "name": "parameters",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "example_brands": {
+          "name": "example_brands",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "part_families_category_idx": {
+          "name": "part_families_category_idx",
+          "columns": [
+            "category_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "part_families_category_id_categories_id_fk": {
+          "name": "part_families_category_id_categories_id_fk",
+          "tableFrom": "part_families",
+          "tableTo": "categories",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "part_families_level_ck": {
+          "name": "part_families_level_ck",
+          "value": "\"part_families\".\"expected_level\" IN ('T0','T1','T2','T3')"
+        },
+        "part_families_status_ck": {
+          "name": "part_families_status_ck",
+          "value": "\"part_families\".\"status\" IN ('verified','pending')"
+        },
+        "part_families_confidence_ck": {
+          "name": "part_families_confidence_ck",
+          "value": "\"part_families\".\"confidence\" IS NULL OR \"part_families\".\"confidence\" IN ('high','medium','low')"
+        },
+        "part_families_verified_has_source_ck": {
+          "name": "part_families_verified_has_source_ck",
+          "value": "\"part_families\".\"status\" <> 'verified' OR (\"part_families\".\"source_url\" IS NOT NULL AND \"part_families\".\"source_checked_on\" IS NOT NULL AND \"part_families\".\"confidence\" IS NOT NULL)"
+        }
+      }
+    },
+    "part_family_interfaces": {
+      "name": "part_family_interfaces",
+      "columns": {
+        "part_family_id": {
+          "name": "part_family_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "interface_id": {
+          "name": "interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "part_family_interfaces_iface_idx": {
+          "name": "part_family_interfaces_iface_idx",
+          "columns": [
+            "interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "part_family_interfaces_part_family_id_part_families_id_fk": {
+          "name": "part_family_interfaces_part_family_id_part_families_id_fk",
+          "tableFrom": "part_family_interfaces",
+          "tableTo": "part_families",
+          "columnsFrom": [
+            "part_family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "part_family_interfaces_interface_id_interfaces_id_fk": {
+          "name": "part_family_interfaces_interface_id_interfaces_id_fk",
+          "tableFrom": "part_family_interfaces",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "part_family_interfaces_part_family_id_interface_id_role_pk": {
+          "columns": [
+            "part_family_id",
+            "interface_id",
+            "role"
+          ],
+          "name": "part_family_interfaces_part_family_id_interface_id_role_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "part_family_interfaces_role_ck": {
+          "name": "part_family_interfaces_role_ck",
+          "value": "\"part_family_interfaces\".\"role\" IN ('offers','requires','unspecified')"
+        }
+      }
+    },
+    "part_family_platform_families": {
+      "name": "part_family_platform_families",
+      "columns": {
+        "part_family_id": {
+          "name": "part_family_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "platform_family_id": {
+          "name": "platform_family_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "part_family_platform_families_part_family_id_part_families_id_fk": {
+          "name": "part_family_platform_families_part_family_id_part_families_id_fk",
+          "tableFrom": "part_family_platform_families",
+          "tableTo": "part_families",
+          "columnsFrom": [
+            "part_family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "part_family_platform_families_platform_family_id_platform_families_id_fk": {
+          "name": "part_family_platform_families_platform_family_id_platform_families_id_fk",
+          "tableFrom": "part_family_platform_families",
+          "tableTo": "platform_families",
+          "columnsFrom": [
+            "platform_family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "part_family_platform_families_part_family_id_platform_family_id_pk": {
+          "columns": [
+            "part_family_id",
+            "platform_family_id"
+          ],
+          "name": "part_family_platform_families_part_family_id_platform_family_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "part_interfaces": {
+      "name": "part_interfaces",
+      "columns": {
+        "part_id": {
+          "name": "part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "interface_id": {
+          "name": "interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "part_interfaces_iface_idx": {
+          "name": "part_interfaces_iface_idx",
+          "columns": [
+            "interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "part_interfaces_part_id_parts_id_fk": {
+          "name": "part_interfaces_part_id_parts_id_fk",
+          "tableFrom": "part_interfaces",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "part_interfaces_interface_id_interfaces_id_fk": {
+          "name": "part_interfaces_interface_id_interfaces_id_fk",
+          "tableFrom": "part_interfaces",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "part_interfaces_part_id_interface_id_role_pk": {
+          "columns": [
+            "part_id",
+            "interface_id",
+            "role"
+          ],
+          "name": "part_interfaces_part_id_interface_id_role_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "part_interfaces_role_ck": {
+          "name": "part_interfaces_role_ck",
+          "value": "\"part_interfaces\".\"role\" IN ('offers','requires')"
+        }
+      }
+    },
+    "parts": {
+      "name": "parts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "part_family_id": {
+          "name": "part_family_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "generator_family": {
+          "name": "generator_family",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "pose_of": {
+          "name": "pose_of",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "pose_label": {
+          "name": "pose_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "brand_id": {
+          "name": "brand_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "level": {
+          "name": "level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'T0'"
+        },
+        "parameters": {
+          "name": "parameters",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "parts_family_idx": {
+          "name": "parts_family_idx",
+          "columns": [
+            "part_family_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "parts_part_family_id_part_families_id_fk": {
+          "name": "parts_part_family_id_part_families_id_fk",
+          "tableFrom": "parts",
+          "tableTo": "part_families",
+          "columnsFrom": [
+            "part_family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "parts_pose_of_parts_id_fk": {
+          "name": "parts_pose_of_parts_id_fk",
+          "tableFrom": "parts",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "pose_of"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "parts_brand_id_brands_id_fk": {
+          "name": "parts_brand_id_brands_id_fk",
+          "tableFrom": "parts",
+          "tableTo": "brands",
+          "columnsFrom": [
+            "brand_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "parts_kind_ck": {
+          "name": "parts_kind_ck",
+          "value": "\"parts\".\"kind\" IN ('part','accessory','consumable')"
+        },
+        "parts_level_ck": {
+          "name": "parts_level_ck",
+          "value": "\"parts\".\"level\" IN ('T0','T1','T2','T3')"
+        }
+      }
+    },
+    "platform_brands": {
+      "name": "platform_brands",
+      "columns": {
+        "platform_id": {
+          "name": "platform_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "brand_id": {
+          "name": "brand_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "platform_brands_platform_id_platforms_id_fk": {
+          "name": "platform_brands_platform_id_platforms_id_fk",
+          "tableFrom": "platform_brands",
+          "tableTo": "platforms",
+          "columnsFrom": [
+            "platform_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "platform_brands_brand_id_brands_id_fk": {
+          "name": "platform_brands_brand_id_brands_id_fk",
+          "tableFrom": "platform_brands",
+          "tableTo": "brands",
+          "columnsFrom": [
+            "brand_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "platform_brands_platform_id_brand_id_pk": {
+          "columns": [
+            "platform_id",
+            "brand_id"
+          ],
+          "name": "platform_brands_platform_id_brand_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "platform_families": {
+      "name": "platform_families",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "platform_interfaces": {
+      "name": "platform_interfaces",
+      "columns": {
+        "platform_id": {
+          "name": "platform_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "interface_id": {
+          "name": "interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "platform_interfaces_iface_idx": {
+          "name": "platform_interfaces_iface_idx",
+          "columns": [
+            "interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "platform_interfaces_platform_id_platforms_id_fk": {
+          "name": "platform_interfaces_platform_id_platforms_id_fk",
+          "tableFrom": "platform_interfaces",
+          "tableTo": "platforms",
+          "columnsFrom": [
+            "platform_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "platform_interfaces_interface_id_interfaces_id_fk": {
+          "name": "platform_interfaces_interface_id_interfaces_id_fk",
+          "tableFrom": "platform_interfaces",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "platform_interfaces_platform_id_interface_id_pk": {
+          "columns": [
+            "platform_id",
+            "interface_id"
+          ],
+          "name": "platform_interfaces_platform_id_interface_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "platforms": {
+      "name": "platforms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "family_id": {
+          "name": "family_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mechanisms": {
+          "name": "mechanisms",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "variants": {
+          "name": "variants",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "magazine_well_interface_id": {
+          "name": "magazine_well_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "platforms_family_idx": {
+          "name": "platforms_family_idx",
+          "columns": [
+            "family_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "platforms_family_id_platform_families_id_fk": {
+          "name": "platforms_family_id_platform_families_id_fk",
+          "tableFrom": "platforms",
+          "tableTo": "platform_families",
+          "columnsFrom": [
+            "family_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "platforms_magazine_well_interface_id_interfaces_id_fk": {
+          "name": "platforms_magazine_well_interface_id_interfaces_id_fk",
+          "tableFrom": "platforms",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "magazine_well_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "platforms_status_ck": {
+          "name": "platforms_status_ck",
+          "value": "\"platforms\".\"status\" IN ('verified','pending')"
+        },
+        "platforms_confidence_ck": {
+          "name": "platforms_confidence_ck",
+          "value": "\"platforms\".\"confidence\" IS NULL OR \"platforms\".\"confidence\" IN ('high','medium','low')"
+        },
+        "platforms_verified_has_source_ck": {
+          "name": "platforms_verified_has_source_ck",
+          "value": "\"platforms\".\"status\" <> 'verified' OR (\"platforms\".\"source_url\" IS NOT NULL AND \"platforms\".\"source_checked_on\" IS NOT NULL AND \"platforms\".\"confidence\" IS NOT NULL)"
+        }
+      }
+    },
+    "reindex_pending": {
+      "name": "reindex_pending",
+      "columns": {
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requested_at": {
+          "name": "requested_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "reindex_pending_kind_entity_id_pk": {
+          "columns": [
+            "kind",
+            "entity_id"
+          ],
+          "name": "reindex_pending_kind_entity_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "replica_slots": {
+      "name": "replica_slots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "replica_id": {
+          "name": "replica_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slot_key": {
+          "name": "slot_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accepts_interface_id": {
+          "name": "accepts_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cardinality": {
+          "name": "cardinality",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "required": {
+          "name": "required",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position_x": {
+          "name": "position_x",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position_y": {
+          "name": "position_y",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position_status": {
+          "name": "position_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ilustrativa'"
+        },
+        "source_kind": {
+          "name": "source_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_urls": {
+          "name": "source_urls",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "replica_slots_key_uq": {
+          "name": "replica_slots_key_uq",
+          "columns": [
+            "replica_id",
+            "slot_key"
+          ],
+          "isUnique": true,
+          "where": "\"replica_slots\".\"deleted_at\" IS NULL"
+        },
+        "replica_slots_accepts_idx": {
+          "name": "replica_slots_accepts_idx",
+          "columns": [
+            "accepts_interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "replica_slots_replica_id_replicas_id_fk": {
+          "name": "replica_slots_replica_id_replicas_id_fk",
+          "tableFrom": "replica_slots",
+          "tableTo": "replicas",
+          "columnsFrom": [
+            "replica_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "replica_slots_accepts_interface_id_interfaces_id_fk": {
+          "name": "replica_slots_accepts_interface_id_interfaces_id_fk",
+          "tableFrom": "replica_slots",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "accepts_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "replica_slots_key_ck": {
+          "name": "replica_slots_key_ck",
+          "value": "length(\"replica_slots\".\"slot_key\") BETWEEN 1 AND 64 AND \"replica_slots\".\"slot_key\" NOT GLOB '*[^a-z0-9._]*'"
+        },
+        "replica_slots_cardinality_ck": {
+          "name": "replica_slots_cardinality_ck",
+          "value": "\"replica_slots\".\"cardinality\" IN ('one','many')"
+        },
+        "replica_slots_position_status_ck": {
+          "name": "replica_slots_position_status_ck",
+          "value": "\"replica_slots\".\"position_status\" IN ('ilustrativa','citada')"
+        },
+        "replica_slots_position_ck": {
+          "name": "replica_slots_position_ck",
+          "value": "(\"replica_slots\".\"position_x\" IS NULL AND \"replica_slots\".\"position_y\" IS NULL) OR (\"replica_slots\".\"position_x\" IS NOT NULL AND \"replica_slots\".\"position_y\" IS NOT NULL AND \"replica_slots\".\"position_x\" BETWEEN 0 AND 1 AND \"replica_slots\".\"position_y\" BETWEEN 0 AND 1)"
+        },
+        "replica_slots_source_kind_ck": {
+          "name": "replica_slots_source_kind_ck",
+          "value": "\"replica_slots\".\"source_kind\" IN ('estandar','fabricante','manual')"
+        },
+        "replica_slots_confidence_ck": {
+          "name": "replica_slots_confidence_ck",
+          "value": "\"replica_slots\".\"confidence\" IN ('high','medium','low')"
+        },
+        "replica_slots_sourced_ck": {
+          "name": "replica_slots_sourced_ck",
+          "value": "json_valid(\"replica_slots\".\"source_urls\") AND json_array_length(\"replica_slots\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"replica_slots\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"replica_slots\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        }
+      }
+    },
+    "replicas": {
+      "name": "replicas",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "platform_id": {
+          "name": "platform_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "brand_id": {
+          "name": "brand_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mechanism": {
+          "name": "mechanism",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "level": {
+          "name": "level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'T0'"
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "replicas_brand_model_uq": {
+          "name": "replicas_brand_model_uq",
+          "columns": [
+            "brand_id",
+            "model"
+          ],
+          "isUnique": true
+        },
+        "replicas_platform_idx": {
+          "name": "replicas_platform_idx",
+          "columns": [
+            "platform_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "replicas_platform_id_platforms_id_fk": {
+          "name": "replicas_platform_id_platforms_id_fk",
+          "tableFrom": "replicas",
+          "tableTo": "platforms",
+          "columnsFrom": [
+            "platform_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "replicas_brand_id_brands_id_fk": {
+          "name": "replicas_brand_id_brands_id_fk",
+          "tableFrom": "replicas",
+          "tableTo": "brands",
+          "columnsFrom": [
+            "brand_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "replicas_level_ck": {
+          "name": "replicas_level_ck",
+          "value": "\"replicas\".\"level\" IN ('T0','T1','T2','T3')"
+        }
+      }
+    },
+    "slots": {
+      "name": "slots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "platform_id": {
+          "name": "platform_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "part_id": {
+          "name": "part_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "slot_key": {
+          "name": "slot_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accepts_interface_id": {
+          "name": "accepts_interface_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cardinality": {
+          "name": "cardinality",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "required": {
+          "name": "required",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position_x": {
+          "name": "position_x",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position_y": {
+          "name": "position_y",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position_status": {
+          "name": "position_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ilustrativa'"
+        },
+        "source_kind": {
+          "name": "source_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_urls": {
+          "name": "source_urls",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source_checked_on": {
+          "name": "source_checked_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "slots_platform_key_uq": {
+          "name": "slots_platform_key_uq",
+          "columns": [
+            "platform_id",
+            "slot_key"
+          ],
+          "isUnique": true,
+          "where": "\"slots\".\"platform_id\" IS NOT NULL AND \"slots\".\"deleted_at\" IS NULL"
+        },
+        "slots_part_key_uq": {
+          "name": "slots_part_key_uq",
+          "columns": [
+            "part_id",
+            "slot_key"
+          ],
+          "isUnique": true,
+          "where": "\"slots\".\"part_id\" IS NOT NULL AND \"slots\".\"deleted_at\" IS NULL"
+        },
+        "slots_accepts_idx": {
+          "name": "slots_accepts_idx",
+          "columns": [
+            "accepts_interface_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "slots_platform_id_platforms_id_fk": {
+          "name": "slots_platform_id_platforms_id_fk",
+          "tableFrom": "slots",
+          "tableTo": "platforms",
+          "columnsFrom": [
+            "platform_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "slots_part_id_parts_id_fk": {
+          "name": "slots_part_id_parts_id_fk",
+          "tableFrom": "slots",
+          "tableTo": "parts",
+          "columnsFrom": [
+            "part_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "slots_accepts_interface_id_interfaces_id_fk": {
+          "name": "slots_accepts_interface_id_interfaces_id_fk",
+          "tableFrom": "slots",
+          "tableTo": "interfaces",
+          "columnsFrom": [
+            "accepts_interface_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "slots_one_owner_ck": {
+          "name": "slots_one_owner_ck",
+          "value": "(\"slots\".\"platform_id\" IS NULL) <> (\"slots\".\"part_id\" IS NULL)"
+        },
+        "slots_key_ck": {
+          "name": "slots_key_ck",
+          "value": "length(\"slots\".\"slot_key\") BETWEEN 1 AND 64 AND \"slots\".\"slot_key\" NOT GLOB '*[^a-z0-9._]*'"
+        },
+        "slots_cardinality_ck": {
+          "name": "slots_cardinality_ck",
+          "value": "\"slots\".\"cardinality\" IN ('one','many')"
+        },
+        "slots_position_status_ck": {
+          "name": "slots_position_status_ck",
+          "value": "\"slots\".\"position_status\" IN ('ilustrativa','citada')"
+        },
+        "slots_position_ck": {
+          "name": "slots_position_ck",
+          "value": "(\"slots\".\"position_x\" IS NULL AND \"slots\".\"position_y\" IS NULL) OR (\"slots\".\"position_x\" IS NOT NULL AND \"slots\".\"position_y\" IS NOT NULL AND \"slots\".\"position_x\" BETWEEN 0 AND 1 AND \"slots\".\"position_y\" BETWEEN 0 AND 1)"
+        },
+        "slots_source_kind_ck": {
+          "name": "slots_source_kind_ck",
+          "value": "\"slots\".\"source_kind\" IN ('estandar','fabricante','manual')"
+        },
+        "slots_confidence_ck": {
+          "name": "slots_confidence_ck",
+          "value": "\"slots\".\"confidence\" IN ('high','medium','low')"
+        },
+        "slots_sourced_ck": {
+          "name": "slots_sourced_ck",
+          "value": "json_valid(\"slots\".\"source_urls\") AND json_array_length(\"slots\".\"source_urls\") BETWEEN 1 AND 8 AND json_extract(\"slots\".\"source_urls\", '$[0]') LIKE 'https://%' AND \"slots\".\"source_checked_on\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'"
+        }
+      }
+    },
+    "staff_sessions": {
+      "name": "staff_sessions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "staff_sessions_user_idx": {
+          "name": "staff_sessions_user_idx",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false
+        },
+        "staff_sessions_expires_idx": {
+          "name": "staff_sessions_expires_idx",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "staff_sessions_user_id_staff_users_id_fk": {
+          "name": "staff_sessions_user_id_staff_users_id_fk",
+          "tableFrom": "staff_sessions",
+          "tableTo": "staff_users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "staff_users": {
+      "name": "staff_users",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "password_changed_at": {
+          "name": "password_changed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "failed_logins": {
+          "name": "failed_logins",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "locked_until": {
+          "name": "locked_until",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "staff_users_email_unique": {
+          "name": "staff_users_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "staff_users_role_ck": {
+          "name": "staff_users_role_ck",
+          "value": "\"staff_users\".\"role\" IN ('staff','admin')"
+        },
+        "staff_users_email_ck": {
+          "name": "staff_users_email_ck",
+          "value": "\"staff_users\".\"email\" = lower(trim(\"staff_users\".\"email\")) AND instr(\"staff_users\".\"email\", '@') > 1"
+        },
+        "staff_users_failed_ck": {
+          "name": "staff_users_failed_ck",
+          "value": "\"staff_users\".\"failed_logins\" >= 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

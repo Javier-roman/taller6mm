@@ -38,8 +38,9 @@ describe('0008_banco_compatibilidad', () => {
       )
       .all<{ name: string }>();
     expect(t.results.map((r) => r.name)).toEqual(['adapters', 'compat_overrides', 'mounts', 'slots']);
-    const n = await db.prepare('SELECT count(*) AS n FROM slots').first<number>('n');
-    expect(n).toBe(0); // la semilla no inventa ranuras: sin fuente no hay regla
+    // La semilla no atribuye ranuras a ninguna plataforma: las citadas son de una réplica o de una pieza.
+    const n = await db.prepare('SELECT count(*) AS n FROM slots WHERE platform_id IS NOT NULL').first<number>('n');
+    expect(n).toBe(0);
   });
 
   test('los veredictos de las excepciones son los del motor', () => {
@@ -152,6 +153,32 @@ describe('0008_banco_compatibilidad', () => {
   });
 });
 
+describe('0010_banco_ranuras_replica', () => {
+  test('dos réplicas de la misma plataforma pueden tener la misma ranura; la misma réplica, no', async () => {
+    const r = (id: string, replica: string, extra = FUENTE) =>
+      `INSERT INTO replica_slots (id, replica_id, slot_key, accepts_interface_id, cardinality, required, ${COLS}) SELECT '${id}', id, 'grip', 'i-b1', 'one', 0, ${extra} FROM replicas WHERE id = '${replica}'`;
+    const reps = await db
+      .prepare("SELECT id FROM replicas WHERE platform_id = 'm4a1' ORDER BY id LIMIT 2")
+      .all<{ id: string }>();
+    const [a, b] = reps.results.map((x) => x.id) as [string, string];
+    expect(await rejects(r('rs1', a))).toBe(false);
+    expect(await rejects(r('rs2', b))).toBe(false);
+    expect(await rejects(r('rs3', a))).toBe(true);
+    expect(await rejects(r('rs4', a, "'fabricante', '[]', '2026-12-20', 'medium', 1"))).toBe(true); // sin fuente
+    await run("DELETE FROM replica_slots WHERE id IN ('rs1', 'rs2')");
+  });
+
+  test('una exclusión relaciona dos interfaces distintas, con fuente y sin repetirse', async () => {
+    const e = (id: string, a: string, b: string, extra = FUENTE) =>
+      `INSERT INTO interface_exclusions (id, slot_interface_id, part_interface_id, ${COLS}) VALUES ('${id}', '${a}', '${b}', ${extra})`;
+    expect(await rejects(e('e1', 'i-b1', 'i-b1'))).toBe(true);
+    expect(await rejects(e('e2', 'i-b1', 'i-b2', "'fabricante', '[]', '2026-12-20', 'medium', 1"))).toBe(true);
+    expect(await rejects(e('e3', 'i-b1', 'i-b2'))).toBe(false);
+    expect(await rejects(e('e4', 'i-b1', 'i-b2'))).toBe(true);
+    await run("DELETE FROM interface_exclusions WHERE id = 'e3'");
+  });
+});
+
 describe('construirSnapshot', () => {
   test('una plataforma desconocida da null', async () => {
     expect(await construirSnapshot(db, 'no-existe', 'local')).toBeNull();
@@ -186,13 +213,13 @@ describe('construirSnapshot', () => {
     expect(durante?.parts.some((p) => p.slug === 'p-b1')).toBe(true);
     expect(durante?.slots.some((x) => x.slotKey === 'rail.top' && x.owner.slug === 'm4a1')).toBe(true);
     expect(durante?.mounts.some((m) => m.partSlug === 'p-b1' && m.railFootprintSlots === null)).toBe(true);
-    expect(durante?.adapters).toHaveLength(1);
+    expect(durante?.adapters).toHaveLength((antes?.adapters.length ?? 0) + 1);
     expect(durante?.overrides).toHaveLength(1);
     expect(CatalogSnapshotSchema.safeParse(durante).success).toBe(true);
     expect(durante?.catalogEpoch).not.toBe(antes?.catalogEpoch);
     await run("UPDATE slots SET deleted_at = '2026-12-21T00:00:00Z' WHERE id = 'ok1'");
     const despues = await construirSnapshot(db, 'm4a1', 'local');
-    expect(despues?.slots.some((x) => x.owner.slug === 'm4a1')).toBe(false);
+    expect(despues?.slots.some((x) => x.owner.slug === 'm4a1' && x.replicaSlug === undefined)).toBe(false);
   });
 
   test('un activo sin binario o con licencia CC sin atribución no cuenta como vista', async () => {
@@ -232,6 +259,8 @@ describe('construirSnapshot', () => {
     expect(prod?.replicas).toEqual([]); // la semilla no trae modelos publicados
     expect(prod?.mounts).toEqual([]);
     expect(prod?.overrides).toEqual([]);
+    expect(prod?.slots).toEqual([]);
+    expect(prod?.interfaceExclusions).toBeUndefined();
   });
 
   test('una regla que no cumple el contrato se omite sin tumbar el snapshot', async () => {

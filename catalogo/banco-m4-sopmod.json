@@ -1,0 +1,611 @@
+{
+  "esquema": "semilla-banco/v1",
+  "titulo": "Primera réplica montable del Banco: Tokyo Marui SOPMOD M4 (Next Generation)",
+  "nota": "Ranuras, monturas, adaptadores y exclusiones con fuente oficial. Todo se siembra como is_demo. Una interfaz de Tokyo Marui no se equipara a una norma que la ficha no nombra: por eso una pieza Picatinny de otra marca da «no sé».",
+  "generado": "2026-12-22",
+  "replica": "tokyo-marui-sopmod-m4-next-gen",
+  "interfaces_propuestas": [
+    {
+      "id": "rail-20mm-tokyo-marui",
+      "nombre": "Raíl de 20 mm (Tokyo Marui)",
+      "tipo": "raíl",
+      "descripcion": "Raíl de accesorios que Tokyo Marui describe solo por su anchura, 20 mm. No dice que cumpla MIL-STD-1913 ni da el paso de sus ranuras.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/223",
+        "fecha_consulta": "2026-12-22"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. No se equipara a Picatinny: hace falta una fuente que lo diga."
+    },
+    {
+      "id": "pozo-tm-next-gen-m4",
+      "nombre": "Pozo de cargador M4 Next Generation (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Alojamiento del cargador de las AEG M4 Next Generation de Tokyo Marui.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "fecha_consulta": "2026-12-22"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha avisa de que no comparte cargador con la serie Standard. Sin cotas."
+    },
+    {
+      "id": "pozo-tm-standard-m4",
+      "nombre": "Pozo de cargador M4 Standard (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Alojamiento del cargador de las AEG M4 y M16 Standard de Tokyo Marui.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/standard/40",
+        "fecha_consulta": "2026-12-22"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha avisa de que no comparte cargador con la serie Next Generation. Sin cotas."
+    },
+    {
+      "id": "tubo-culata-tm-m4",
+      "nombre": "Tubo de culata M4 de AEG (Tokyo Marui)",
+      "tipo": "tubo-culata",
+      "descripcion": "Tubo de culata de las AEG M4 de Tokyo Marui sobre el que corre una culata deslizante.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/221",
+        "fecha_consulta": "2026-12-22"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha de la culata exige «tubo de tipo M4» sin dar medidas."
+    },
+    {
+      "id": "boca-tambor-doble-tm",
+      "nombre": "Boca intercambiable del tambor doble (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Parte de inserción del tambor doble de Tokyo Marui, que se cambia con un adaptador para cada serie.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/380",
+        "fecha_consulta": "2026-12-22"
+      },
+      "confianza": "media",
+      "notas": "Propuesta y exclusiva de ese tambor: el adaptador no sirve para otros cargadores Standard."
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "tokyo-marui-pro-silencer-short",
+      "nombre": "Silenciador Pro corto (Tokyo Marui)",
+      "familia": "silenciador",
+      "marca": "Tokyo Marui",
+      "modelo": "Pro Silencer Short Type",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Silenciador de airsoft para boca de 14 mm inversa. Leído en el listado oficial de opciones; medidas sin consultar.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-new-pro-sight",
+      "nombre": "Visor de punto rojo NEW Pro Sight (Tokyo Marui)",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "NEW Pro Sight",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tokyo-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Punto rojo para raíl de 20 mm. El fabricante lo da por descatalogado.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-short-foregrip",
+      "nombre": "Empuñadura delantera corta (Tokyo Marui)",
+      "familia": "empunadura-vertical",
+      "marca": "Tokyo Marui",
+      "modelo": "Short Foregrip",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tokyo-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/223",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Empuñadura vertical desmontable para el raíl inferior de 20 mm. Se vende en negro y tierra.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-accuracy-bipod",
+      "nombre": "Bípode Accuracy (Tokyo Marui)",
+      "familia": "bipode",
+      "marca": "Tokyo Marui",
+      "modelo": "Accuracy Bipod",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tokyo-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/390",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Con el adaptador que trae en la caja se fija a un raíl inferior de 20 mm. Peso publicado: 389 g, más 56 g del adaptador.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-cq-flash",
+      "nombre": "Linterna CQ-Flash (Tokyo Marui)",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "CQ-FLASH",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tokyo-marui"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Linterna para raíl de 20 mm. Se enciende mientras se pulsa.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-vltor-emod-stock",
+      "nombre": "Culata VLTOR EMOD (Tokyo Marui)",
+      "familia": "culata-telescopica",
+      "marca": "Tokyo Marui",
+      "modelo": "VLTOR EMOD Stock",
+      "tipo": "accessory",
+      "requiere": ["tubo-culata-tm-m4"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/221",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Culata de seis posiciones para AEG M4 de Tokyo Marui con tubo de tipo M4. Descatalogada. La batería de serie de la SOPMOD va dentro de su culata original: las fichas no dicen dónde queda al cambiarla.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-next-gen-m4-magazine-82",
+      "nombre": "Cargador M4 Next Generation de 82 bolas (Tokyo Marui)",
+      "familia": "cargador-ar-midcap",
+      "marca": "Tokyo Marui",
+      "modelo": "Next Generation M4 82",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-next-gen-m4"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Cargador de la serie M4 Next Generation. No sirve para la serie Standard.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 82,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+          "fecha_consulta": "2026-12-22",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-next-gen-m4-magazine-430",
+      "nombre": "Cargador M4 Next Generation de 430 bolas (Tokyo Marui)",
+      "familia": "cargador-ar-hicap",
+      "marca": "Tokyo Marui",
+      "modelo": "Next Generation M4 430",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-next-gen-m4"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Cargador de cuerda de la serie M4 Next Generation. No sirve para la serie Standard.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 430,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+          "fecha_consulta": "2026-12-22",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-standard-m16-magazine-68",
+      "nombre": "Cargador M16/M4 Standard de 68 bolas (Tokyo Marui)",
+      "familia": "cargador-ar-midcap",
+      "marca": "Tokyo Marui",
+      "modelo": "M16 Spare Magazine 68 (Standard)",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-standard-m4"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=40",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Cargador de las AEG M16 y M4 Standard. No sirve para la serie Next Generation.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 68,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=40",
+          "fecha_consulta": "2026-12-22",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-twin-drum-adapter-next-gen-m4",
+      "nombre": "Adaptador del tambor doble para M4 Next Generation (Tokyo Marui)",
+      "familia": "cargador-ar-hicap",
+      "marca": "Tokyo Marui",
+      "modelo": "Twin Drum Magazine Adapter, Next Generation M4",
+      "tipo": "part",
+      "requiere": ["pozo-tm-next-gen-m4"],
+      "ofrece": ["boca-tambor-doble-tm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/1/380",
+        "fecha_consulta": "2026-12-22"
+      },
+      "notas": "Sustituye la boca del tambor doble para usarlo en la serie M4 Next Generation. Exclusivo de ese tambor. No hay familia propia de adaptadores de cargador en el catálogo: se agrupa con los cargadores.",
+      "cotas": []
+    }
+  ],
+  "ranuras": [
+    {
+      "clave": "muzzle",
+      "interfaz": "rosca-m14x1-ccw",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "media",
+      "evidencia": "Al quitar el compensador de serie admite accesorios de boca de 14 mm inversa. La ficha no da el paso de la rosca."
+    },
+    {
+      "clave": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "media",
+      "evidencia": "La ficha de la réplica dice que el guardamanos lleva raíl en sus cuatro caras y el listado oficial de opciones de esta réplica incluye accesorios para raíl de 20 mm. Ninguna de las dos nombra la norma Picatinny."
+    },
+    {
+      "clave": "rail.bottom",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "media",
+      "evidencia": "La ficha de la réplica dice que el guardamanos lleva raíl en sus cuatro caras y el listado oficial de opciones de esta réplica incluye accesorios para raíl de 20 mm. Ninguna de las dos nombra la norma Picatinny."
+    },
+    {
+      "clave": "rail.side.l",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "media",
+      "evidencia": "La ficha de la réplica dice que el guardamanos lleva raíl en sus cuatro caras y el listado oficial de opciones de esta réplica incluye accesorios para raíl de 20 mm. Ninguna de las dos nombra la norma Picatinny."
+    },
+    {
+      "clave": "rail.side.r",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "media",
+      "evidencia": "La ficha de la réplica dice que el guardamanos lleva raíl en sus cuatro caras y el listado oficial de opciones de esta réplica incluye accesorios para raíl de 20 mm. Ninguna de las dos nombra la norma Picatinny."
+    },
+    {
+      "clave": "stock",
+      "interfaz": "tubo-culata-tm-m4",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "media",
+      "evidencia": "La ficha describe tubo metálico y culata de seis posiciones, y el listado de opciones de esta réplica incluye una culata para tubo de tipo M4."
+    },
+    {
+      "clave": "magazine",
+      "interfaz": "pozo-tm-next-gen-m4",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha y el listado de opciones de esta réplica nombran el cargador de la serie M4 Next Generation."
+    }
+  ],
+  "ranuras_pieza": [
+    {
+      "pieza": "tokyo-marui-twin-drum-adapter-next-gen-m4",
+      "clave": "magazine",
+      "interfaz": "boca-tambor-doble-tm",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/1/380"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El adaptador es exclusivo del tambor doble y sustituye su parte de inserción."
+    }
+  ],
+  "monturas": [
+    {
+      "pieza": "tokyo-marui-full-auto-tracer",
+      "clase": "muzzle",
+      "interfaz": "rosca-m14x1-ccw",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201",
+        "https://www.tokyo-marui.co.jp/products/option/2/086"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica la incluye como accesorio para boca de 14 mm inversa."
+    },
+    {
+      "pieza": "tokyo-marui-pro-silencer-short",
+      "clase": "muzzle",
+      "interfaz": "rosca-m14x1-ccw",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica lo incluye como accesorio para boca de 14 mm inversa."
+    },
+    {
+      "pieza": "aps-three-prong-flash-hider",
+      "clase": "muzzle",
+      "interfaz": "rosca-m14x1-ccw",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1742"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "evidencia": "La ficha de APS indica rosca de 14 mm inversa. No nombra réplicas de Tokyo Marui."
+    },
+    {
+      "pieza": "tokyo-marui-tactical-silencer-black",
+      "clase": "muzzle",
+      "interfaz": "rosca-m16-cw",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/2/422"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha pide boca de 16 mm a derechas."
+    },
+    {
+      "pieza": "tokyo-marui-mtd-dot-sight",
+      "clase": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/3/456",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "Trae dos monturas para raíl de 20 mm y figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-new-pro-sight",
+      "clase": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica lo incluye para raíl de 20 mm."
+    },
+    {
+      "pieza": "holosun-hs515cm",
+      "clase": "rail.top",
+      "interfaz": "picatinny-mil-std-1913",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.holosun.com/products/hs515cm"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "evidencia": "La ficha indica montaje directo a raíl Picatinny."
+    },
+    {
+      "pieza": "tokyo-marui-short-foregrip",
+      "clase": "rail.bottom",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/223",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm bajo el cañón y figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-accuracy-bipod",
+      "clase": "rail.bottom",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/390",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "Con el adaptador incluido va en un raíl inferior de 20 mm y figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "aps-flip-up-tactical-grip",
+      "clase": "rail.bottom",
+      "interfaz": "picatinny-mil-std-1913",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=116"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "evidencia": "La ficha indica raíl Picatinny MIL-STD-1913."
+    },
+    {
+      "pieza": "tokyo-marui-cq-flash",
+      "clase": "rail",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm y figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-vltor-emod-stock",
+      "clase": "stock",
+      "interfaz": "tubo-culata-tm-m4",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/221",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?pno=2&productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha pide tubo de tipo M4 y figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "aps-crs-collapsible-rifle-stock",
+      "clase": "stock",
+      "interfaz": "tubo-culata-airsoft-m4-ligero",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1280"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "evidencia": "La ficha dice que sirve para la M4 AEG de Tokyo Marui sin aclarar si Standard o Next Generation."
+    },
+    {
+      "pieza": "tokyo-marui-next-gen-m4-magazine-82",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-next-gen-m4",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica lo incluye."
+    },
+    {
+      "pieza": "tokyo-marui-next-gen-m4-magazine-430",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-next-gen-m4",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica lo incluye."
+    },
+    {
+      "pieza": "tokyo-marui-standard-m16-magazine-68",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-standard-m4",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=40"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de la M4A1 Standard lo incluye para la serie Standard."
+    },
+    {
+      "pieza": "tokyo-marui-twin-drum-magazine",
+      "clase": "magazine",
+      "interfaz": "boca-tambor-doble-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/1/370",
+        "https://www.tokyo-marui.co.jp/products/option/1/380"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha avisa de que algunos modelos necesitan un adaptador, y el adaptador sustituye su parte de inserción."
+    },
+    {
+      "pieza": "tokyo-marui-twin-drum-adapter-next-gen-m4",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-next-gen-m4",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/1/380",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "Adaptador para la serie M4 Next Generation, incluido en el listado de opciones de esta réplica."
+    }
+  ],
+  "adaptadores": [
+    {
+      "pieza": "tokyo-marui-twin-drum-adapter-next-gen-m4",
+      "desde": "pozo-tm-next-gen-m4",
+      "hacia": "boca-tambor-doble-tm",
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/1/380",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=201"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "Cambia la parte de inserción del tambor doble por la de la serie M4 Next Generation."
+    }
+  ],
+  "exclusiones": [
+    {
+      "ranura": "rosca-m14x1-ccw",
+      "pieza": "rosca-m16-cw",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/2/422"],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "La ficha del silenciador de 16 mm a derechas dice que no se puede montar en bocas de 14 mm inversa."
+    },
+    {
+      "ranura": "pozo-tm-next-gen-m4",
+      "pieza": "pozo-tm-standard-m4",
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/201",
+        "https://www.tokyo-marui.co.jp/products/electric/standard/40"
+      ],
+      "fecha_consulta": "2026-12-22",
+      "confianza": "alta",
+      "evidencia": "Las fichas de las dos series dicen que sus cargadores no son intercambiables."
+    }
+  ]
+}
