@@ -267,4 +267,6 @@ export interface RawCatalog {
   piezas: Record<string, unknown>;
   /** `catalogo/semilla-m4-tanda1.json`: réplicas y accesorios con ficha citada (Fase 2). */
   semillaM4Tanda1: unknown;
+  /** `catalogo/semilla-pistolas-tanda4.json`: pistolas de gas Hi-Capa, Glock y P226 (B5, tanda 4). Opcional. */
+  semillaPistolasTanda4?: unknown;
 }
