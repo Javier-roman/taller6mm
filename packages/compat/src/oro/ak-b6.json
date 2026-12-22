@@ -1,0 +1,56 @@
+{
+  "id": "ak-b6",
+  "casos": "AK-B6",
+  "titulo": "PK438 sobre LCT LCK-74M: la ficha no aclara la rosca de serie",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk438-kfh-style-flash-hider",
+        "name": "LCT PK438 apagallamas tipo KFH"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "lct-pk438-kfh-style-flash-hider",
+        "cls": "muzzle",
+        "requires": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2247&cid=70&cid2=96",
+        "conf": "high"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lck-74m-aeg",
+        "name": "LCT LCK-74M"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lck-74m-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-pk438-kfh-style-flash-hider"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "La ficha de LCK-74M publica «14mm CCW / 24mm CW» sin decir cuál es de serie (pid 196): no hay hecho de ranura, así que el motor no afirma nada."
+}

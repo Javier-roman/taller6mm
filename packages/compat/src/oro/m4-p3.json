@@ -1,0 +1,40 @@
+{
+  "id": "m4-p3",
+  "casos": "M4-P3",
+  "titulo": "Pistolete con disipador de AEG sobre la GBBR MWS",
+  "spec": {
+    "parts": [
+      {
+        "slug": "aps-416-pistol-grip-with-heat-sink",
+        "name": "APS 416 Pistol Grip con disipador"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "grip",
+      "part": "aps-416-pistol-grip-with-heat-sink"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "Pistolete de AEG (disipador de motor) frente a una GBBR sin motor: ninguna ficha lo resuelve. Probablemente incompatible, pero no afirmado: sin regla con fuente no se descarta."
+}

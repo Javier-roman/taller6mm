@@ -1,0 +1,54 @@
+{
+  "id": "m4-p1",
+  "casos": "M4-P1",
+  "titulo": "Pistolete Loading Perfect Angle de APS sobre la M4A1 Standard",
+  "spec": {
+    "parts": [
+      {
+        "slug": "aps-loading-perfect-angle-grip",
+        "name": "APS Loading Perfect Angle Grip (M4 / AR-15)"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "aps-loading-perfect-angle-grip",
+        "target": "replica",
+        "slug": "tokyo-marui-m4a1-carbine-standard",
+        "verdict": "requiere_modificacion",
+        "reason": "La ficha incluye un disipador de altura de motor ajustable y tornillos: el montaje exige ajustar el motor.",
+        "url": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1528",
+        "conf": "low",
+        "slotKey": "grip"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-carbine-standard",
+        "name": "Tokyo Marui M4A1 Carbine Standard"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-carbine-standard"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "grip",
+      "part": "aps-loading-perfect-angle-grip"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "requiere_modificacion",
+      "confidence": "low",
+      "sourceIncludes": "https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1528"
+    }
+  ],
+  "evidencia": "Trae disipador de «altura de motor ajustable» y tornillos (APS 1528): el montaje exige ajustar el motor.",
+  "nota": "APS no cita Tokyo Marui: confianza baja."
+}

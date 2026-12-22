@@ -1,0 +1,86 @@
+{
+  "id": "ak-o3",
+  "casos": "AK-O3",
+  "titulo": "Visor corto de Tokyo Marui sobre AKS74N con el riel lateral de 20 mm",
+  "spec": {
+    "parts": [
+      {
+        "slug": "tokyo-marui-illuminated-short-zoom-3-9x",
+        "name": "Tokyo Marui NEW Illuminated Short Zoom 3-9x"
+      },
+      {
+        "slug": "tokyo-marui-ak74-side-rail",
+        "name": "Tokyo Marui riel lateral AK74"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "base-lateral-ak",
+        "name": "Base lateral de la AK74 (Tokyo Marui)",
+        "kind": "base"
+      },
+      {
+        "slug": "rail-20mm",
+        "name": "Raíl de 20 mm de ancho (Tokyo Marui)",
+        "kind": "base"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ak",
+        "key": "optic",
+        "accepts": "base-lateral-ak",
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+        "conf": "medium",
+        "card": "many",
+        "replica": "tokyo-marui-aks74n-next-gen"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "tokyo-marui-illuminated-short-zoom-3-9x",
+        "cls": "optic",
+        "requires": "rail-20mm",
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/283",
+        "conf": "medium"
+      }
+    ],
+    "adapters": [
+      {
+        "part": "tokyo-marui-ak74-side-rail",
+        "from": "base-lateral-ak",
+        "to": "rail-20mm",
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220",
+        "conf": "medium"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-aks74n-next-gen",
+        "name": "Tokyo Marui AKS74N"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "tokyo-marui-aks74n-next-gen"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "optic",
+      "part": "tokyo-marui-illuminated-short-zoom-3-9x"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible_con_adaptador",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/220"
+    }
+  ],
+  "evidencia": "La óptica trae anillos para raíl de 20 mm y la AKS74N exige el riel lateral de 20 mm, vendido aparte (option/3/283 y nextgeneration/220). Ninguna ficha afirma que sea Picatinny: no se asume."
+}

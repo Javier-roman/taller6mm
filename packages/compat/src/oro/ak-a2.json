@@ -1,0 +1,73 @@
+{
+  "id": "ak-a2",
+  "casos": "AK-A2",
+  "titulo": "PK437 sobre LCT LCKM: roscas distintas, sin exclusión declarada",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk437-24cw-to-14ccw-adapter",
+        "name": "LCT PK437 adaptador de rosca 24 CW a 14 CCW"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca"
+      },
+      {
+        "slug": "rosca-24x1-5-cw",
+        "name": "Rosca de boca 24 mm a derechas (CW)",
+        "kind": "rosca"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ak",
+        "key": "muzzle",
+        "accepts": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+        "conf": "high",
+        "card": "many",
+        "replica": "lct-lckm-aeg"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "lct-pk437-24cw-to-14ccw-adapter",
+        "cls": "muzzle",
+        "requires": "rosca-24x1-5-cw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+        "conf": "high"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lckm-aeg",
+        "name": "LCT LCKM"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lckm-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-pk437-24cw-to-14ccw-adapter"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "PK437 entra en 24 mm CW; LCKM tiene 14 mm CCW (pid 2244, 200) y no figura en la lista de PK437. Ninguna ficha dice expresamente que no encajen.",
+  "nota": "El caso candidato proponía incompatible (media) por no figurar en la lista y ser roscas distintas. La política del motor exige una exclusión declarada con fuente (interfaceExclusions) para dar incompatible: no figurar en una lista no es ser incompatible. Queda desconocido."
+}

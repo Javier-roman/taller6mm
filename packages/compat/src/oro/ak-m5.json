@@ -1,0 +1,53 @@
+{
+  "id": "ak-m5",
+  "casos": "AK-M5",
+  "titulo": "PK121 (70 bolas) sobre LCT RPD: excluida por la ficha",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk121-lck47-70rds-metal-magazine",
+        "name": "LCT PK121 cargador de 70 LCK47 (metal)"
+      }
+    ],
+    "overrides": [
+      {
+        "part": "lct-pk121-lck47-70rds-metal-magazine",
+        "target": "replica",
+        "slug": "lct-rpd-aeg",
+        "verdict": "incompatible",
+        "reason": "La ficha excluye la RPD.",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=281&cid=70&cid2=90",
+        "conf": "high",
+        "slotKey": null
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-rpd-aeg",
+        "name": "LCT RPD"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-rpd-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "magazine",
+      "part": "lct-pk121-lck47-70rds-metal-magazine"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "incompatible",
+      "confidence": "high",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=281&cid=70&cid2=90"
+    }
+  ],
+  "evidencia": "RPD está excluido en la ficha de PK121 (pid 281)."
+}
