@@ -166,7 +166,7 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
 /** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
 type CotaSemilla = Omit<z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number], 'estado'> & {
   /** `verified` solo si la fuente es el dominio oficial de la marca; cualquier otro caso con valor entra como citada. */
-  estado?: 'verified' | 'cited' | 'pending' | null;
+  estado?: 'verified' | 'cited' | 'pending' | null | undefined;
 };
 export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
   const unit = c.unidad === 'count' ? 'count' : 'mm';
