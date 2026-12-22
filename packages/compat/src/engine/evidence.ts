@@ -69,14 +69,21 @@ export function weakest(evidence: readonly Evidence[]): Evidence | null {
 }
 
 export function dedupe(evidence: readonly Evidence[]): Evidence[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   const out: Evidence[] = [];
   for (const e of evidence) {
     const key = `${e.fact}|${e.subject}|${e.sources.join(',')}`;
-    if (!seen.has(key)) {
-      seen.add(key);
+    const at = seen.get(key);
+    if (at === undefined) {
+      seen.set(key, out.length);
       out.push(e);
+      continue;
     }
+    // Dos hechos de la misma fuente (una pieza con dos montajes en su ficha): se queda el MÁS DÉBIL y la marca de ejemplo de
+    // cualquiera; quedarse con el primero subía la confianza según el orden.
+    const prev = out[at] as Evidence;
+    const weak = RANK[e.confidence] < RANK[prev.confidence] ? e : prev;
+    out[at] = { ...weak, isDemo: prev.isDemo || e.isDemo };
   }
   return out;
 }

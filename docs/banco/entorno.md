@@ -10,7 +10,7 @@ La interfaz del configurador: una mesa de taller vista en primera persona, en pe
 - **Modo foco.** Con una ranura abierta, las demás se quedan en un anillo sobre la réplica; el nombre sale al pasar el ratón o al llegar con el tabulador.
 
 ## Honestidad
-- El veredicto sale siempre del motor (`evaluate`), con motivo, fuente, confianza y fecha. Aquí no se decide nada. **Con 0 piezas no se enseña veredicto**, aunque el motor devuelva `compatible`.
+- El veredicto sale siempre del motor (`evaluate`), con motivo, fuente, confianza y fecha. Aquí no se decide nada. **Con 0 piezas no hay veredicto** (el motor 1.1.0 devuelve `sin_piezas`).
 - El nivel (T0…T3) acompaña al nombre de cada pieza y de la réplica. Toda la escena de hoy es **T0**: modelado propio y genérico, sin marca, sin cotas y sin copiar un producto.
 - Una pieza sin ilustración es una **caja de cartón cerrada** con «Sin ilustrar todavía»; nunca la forma de otra pieza. Una réplica sin lámina se enseña como lista.
 - Los datos de ejemplo se avisan bajo el título y en la línea de fuente de cada veredicto.
@@ -64,5 +64,4 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 - **Ningún catálogo real tiene hoy ranuras, montajes ni adaptadores.** Con datos reales el Banco abre, pero no puede ofrecer piezas. Todo lo que se ve montar usa el catálogo de ejemplo (`demo.ts`, `is_demo`).
 - Solo la carabina de ejemplo tiene lámina. Cada réplica nueva necesita su horneado y sus anclas, y los rótulos (`ROTULOS`) están colocados a mano para esa silueta.
 - Los binarios viven en git porque son propios, pesan poco y así la escena y el código cambian juntos. Cuando haya más de una réplica deben ir a R2 como el resto de assets.
-- El mensaje `build-changed` del embebido sigue llevando el veredicto global del motor también con 0 piezas, porque el contrato v1 lo exige. La tienda no debe enseñarlo si `nodes` está vacío.
 - Sin revisar en móvil (aparcado): por debajo de 1088 px se ve la lista.

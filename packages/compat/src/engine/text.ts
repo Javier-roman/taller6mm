@@ -59,8 +59,8 @@ const SLOT_LABELS: Readonly<Record<string, string>> = {
 };
 
 export function slotLabel(slotKey: string): string {
-  const exact = SLOT_LABELS[slotKey];
-  if (exact !== undefined) return exact;
+  // `hasOwn`: la clave puede venir de un enlace ajeno y `constructor` cumple el contrato de ranura.
+  if (Object.hasOwn(SLOT_LABELS, slotKey)) return SLOT_LABELS[slotKey] as string;
   if (slotKey === 'rail' || slotKey.startsWith('rail.')) return 'un raíl';
   return 'esa posición';
 }

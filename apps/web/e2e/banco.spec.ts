@@ -41,7 +41,7 @@ test.describe('Banco: estados y accesibilidad', () => {
 test('la réplica desnuda no tiene veredicto; vacío y vuelta a empezar', async ({ page }) => {
   await abrir(page, 'vacio');
   await page.getByRole('button', { name: 'Sacarla de la caja' }).click();
-  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · 0 piezas');
+  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · sin piezas, nada que comprobar');
   await expect(page.getByText('todo encaja')).toHaveCount(0);
 });
 

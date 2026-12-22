@@ -16,6 +16,12 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 ### B7 · Vista 2D con profundidad del Banco (2026-12-22)
 - Paquete `@taller6mm/banco-2d`: `renderVista2D(snapshot, build, resolverActivo)` → SVG + piezas con nivel + avisos. Capas por plano, sombras de contacto y proyectadas (luz arriba-izquierda), luz de borde y neblina atmosférica con tokens de `packages/ui`; marcador honesto «sin ilustración todavía» (T0) cuando no hay ilustración; sin cotas; saneado de fragmentos SVG con lista blanca y re-serializado; accesible (`role="img"`, título y descripción por pieza). Diseño y límites en `docs/banco/vista-2d.md`; demo en `scripts/vista2d-demo.mjs`.
 
+### Fase 2 · Segunda revisión del embebido y del motor (2026-12-22)
+- Motor 1.1.0: fuentes contradictorias, adaptadores descartados, ranuras de cardinalidad desconocida, cotas rotas y réplicas inexistentes ya no dan un veredicto positivo.
+- Enlaces: todo build válido se puede volver a abrir (tope de 32 768 caracteres) y las piezas se comprueban siempre contra el catálogo.
+- Embebido: `setBuild` antes de `ready`, aviso `taller6mm:error`, eco del socio sin bucle, contraste del tema resultante, `build-changed` con motivo y fuentes, y CORS para `integrity`. E2E con dos orígenes.
+- Informe: `docs/informes/revision-adr-0015-0016.md`. Fechas de ADR-0015, ADR-0016 y del plan del MVP corregidas (21-12-2026).
+
 ### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
 - Alta, edición, baja lógica y restauración de interfaces; alta, edición y «marcar sin dato» de cotas (de interfaces y plataformas). Una cota se guarda con fuente `https`, confianza y fecha de comprobación no futura, o queda sin dato con su motivo. Formularios que funcionan sin JavaScript (POST + redirección con aviso), errores atados a su campo con resumen enlazado, pantalla propia de confirmación para la baja, 0 KB de JS de cliente.
 - Escritura segura reutilizable: `exigirEscritura`, CSRF y origen, freno de 30 escrituras por minuto y cuenta (falla cerrado), Zod estricto (NFC, límites, campos desconocidos rechazados), concurrencia optimista por `version` y errores sin detalles internos. `CUERPO_MAX` de la Trastienda sube de 8 a 32 KB.

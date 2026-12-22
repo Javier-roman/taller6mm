@@ -61,6 +61,7 @@ async function main(): Promise<void> {
   if (!config || !socio)
     return entorno.error('El configurador no está bien instalado', 'La configuración de la tienda no es válida.');
 
+  const { ejemplo } = config;
   const tema = (t: PartnerConfig['theme']) => {
     for (const [k, v] of Object.entries(themeToCssVars(t))) document.documentElement.style.setProperty(k, v);
     aplicarTema(raiz, t);
@@ -72,11 +73,14 @@ async function main(): Promise<void> {
   const bridge = createEmbedBridge({
     allowedOrigins: config.origenes,
     skus: socio.skus,
+    baseTheme: socio.theme,
     post: (m, to) => window.parent.postMessage(m, to),
     onSetBuild: (b) => {
       if (!permitida(b.root.platformSlug)) return;
       store.load(b);
-      store.reconcile({ undoable: false });
+      // Puede llegar antes que el catálogo o ser de otra plataforma: entonces primero se carga el suyo.
+      if (store.$snapshot.get()?.platform.slug === b.root.platformSlug) entorno.listo(alinear(store));
+      else void cargar(b.root.platformSlug);
     },
     onSetTheme: tema,
     catalogEpoch: () => store.$snapshot.get()?.catalogEpoch ?? '0000000000000000',
@@ -92,25 +96,33 @@ async function main(): Promise<void> {
     if (bridge.receive({ origin: ev.origin, data: ev.data, fromParent: true }) === 'handled') avisarAlto();
   });
 
-  const plataforma = SlugSchema.safeParse(store.$build.get()?.root.platformSlug ?? config.plataforma);
-  if (!plataforma.success)
-    return entorno.error('Falta elegir la plataforma', 'La tienda no ha indicado qué réplicas enseñar.');
-  if (!permitida(plataforma.data))
-    return entorno.error('Plataforma no disponible', 'Esta tienda no trabaja con la plataforma de este montaje.');
-
-  const cargar = async (): Promise<void> => {
+  // Si llegan dos peticiones seguidas (la de la página y un montaje de la tienda), solo pinta la última.
+  let turno = 0;
+  async function cargar(plataforma: string): Promise<void> {
+    const mio = ++turno;
+    let catalogo: CatalogSnapshot;
     try {
-      store.setSnapshot(await cargarCatalogo(plataforma.data, config.ejemplo && plataforma.data === 'm4-ejemplo'));
+      catalogo = await cargarCatalogo(plataforma, ejemplo && plataforma === 'm4-ejemplo');
     } catch {
-      return entorno.error(
-        'No se ha podido cargar el catálogo',
-        'Inténtalo de nuevo en unos minutos.',
-        () => void cargar(),
-      );
+      if (mio === turno)
+        entorno.error(
+          'No se ha podido cargar el catálogo',
+          'Inténtalo de nuevo en unos minutos.',
+          () => void cargar(plataforma),
+        );
+      return;
     }
-    entorno.listo([...avisos, ...alinear(store)]);
-  };
-  await cargar();
+    if (mio !== turno) return;
+    store.setSnapshot(catalogo);
+    entorno.listo([...avisos.splice(0), ...alinear(store)]);
+  }
+
+  const inicial = SlugSchema.safeParse(store.$build.get()?.root.platformSlug ?? config.plataforma);
+  if (!inicial.success)
+    return entorno.error('Falta elegir la plataforma', 'La tienda no ha indicado qué réplicas enseñar.');
+  if (!permitida(inicial.data))
+    return entorno.error('Plataforma no disponible', 'Esta tienda no trabaja con la plataforma de este montaje.');
+  await cargar(inicial.data);
 }
 
 void main();

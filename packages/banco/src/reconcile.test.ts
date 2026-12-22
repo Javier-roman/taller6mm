@@ -13,8 +13,8 @@ const build = (epoch = OTHER_EPOCH) => ({
 });
 
 describe('reconciliar con el catálogo', () => {
-  test('mismo epoch: no toca nada', () => {
-    const b = { ...build(), catalogEpoch: EPOCH };
+  test('mismo epoch y todas las piezas en el catálogo: no toca nada', () => {
+    const b = makeBuild([{ id: nid(1), parentId: 'root', slotKey: 'handguard', partSlug: 'guardamanos-ejemplo' }]);
     const r = reconcileWithCatalog(b, makeSnapshot());
     expect(r).toEqual({ build: b, epochChanged: false, retired: [], rootRetired: false });
     expect(r.build).toBe(b);

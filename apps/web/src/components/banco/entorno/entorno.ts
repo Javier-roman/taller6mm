@@ -525,6 +525,15 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       .sort((a, b) => puesto(a.slotKey) - puesto(b.slotKey));
     zLista.replaceChildren(
       el('h2', null, 'El montaje, ranura a ranura'),
+      ...(ranuras.length > 0
+        ? []
+        : [
+            el(
+              'p',
+              'bt-motivo',
+              'Todavía no tenemos datos de las ranuras de esta réplica, así que no podemos proponerte piezas.',
+            ),
+          ]),
       el(
         'ol',
         'bt-lista-ranuras',
@@ -638,8 +647,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const n = build.nodes.length;
     q('nivel').textContent = [
       v?.level && v.label ? `${FIDELIDAD[v.label]} (${v.level})` : 'Fidelidad sin dato',
-      n === 1 ? '1 pieza' : `${n} piezas`,
-      // Sin piezas no hay veredicto: una réplica desnuda no «encaja» con nada.
+      // El motor llama a esto `sin_piezas`: una réplica desnuda no «encaja» con nada.
+      n === 0 ? 'sin piezas, nada que comprobar' : n === 1 ? '1 pieza' : `${n} piezas`,
+
       n > 0 && informe?.verdict === 'compatible' ? 'todo encaja' : null,
     ]
       .filter(Boolean)

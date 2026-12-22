@@ -3,6 +3,8 @@
 export * from './contract/index.ts';
 export * from './engine/index.ts';
 export {
+  type BuildVerdict,
+  BuildVerdictSchema,
   type Confidence,
   type ConfidenceLabel,
   ConfidenceSchema,

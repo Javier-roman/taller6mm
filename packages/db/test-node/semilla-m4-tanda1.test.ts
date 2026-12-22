@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { buildCoreSeed, buildSearchSeed, cotaSemilla, slugify } from '../src/seed/build.ts';
 import { loadCatalog } from '../src/seed/load.ts';
-import { SemillaM4Tanda1Schema } from '../src/seed/sources.ts';
+import { esDominioOficial, SemillaM4Tanda1Schema } from '../src/seed/sources.ts';
 
 const catalog = loadCatalog(path.join(import.meta.dirname, '..', '..', '..', 'catalogo'));
 const semilla = SemillaM4Tanda1Schema.parse(catalog.semillaM4Tanda1);
@@ -85,6 +85,7 @@ describe('semilla M4 tanda 1', () => {
       clave: 'largo',
       valor: 1.6,
       unidad: 'in',
+      estado: 'cited',
       fuente: 'https://example.com/ficha',
       fecha_consulta: '2026-12-15',
       confianza: 'alta',
@@ -93,6 +94,41 @@ describe('semilla M4 tanda 1', () => {
     expect(fila.value).toBe(40.64);
     expect(fila.unit).toBe('mm');
     expect(fila.note).toBe('Publicado como 1.6 in.');
+  });
+
+  test('cada cota conocida declara su estado; verified solo con dominio oficial de la marca y confianza alta (principio 2)', () => {
+    for (const s of sujetos)
+      for (const c of s.cotas) {
+        if (c.valor === null) {
+          expect(c.estado, `${s.id} · ${c.clave}`).toBeNull();
+          continue;
+        }
+        expect(['verified', 'cited'], `${s.id} · ${c.clave}`).toContain(c.estado);
+        if (c.estado === 'verified') {
+          expect(esDominioOficial(s.marca, c.fuente ?? ''), `${s.id} · ${c.clave}: ${c.fuente}`).toBe(true);
+          expect(c.confianza).toBe('alta');
+        }
+      }
+  });
+
+  test('una cota verified con fuente de otro dominio se rechaza', () => {
+    const copia = structuredClone(catalog.semillaM4Tanda1) as {
+      accesorios: { cotas: { estado: string | null; fuente: string | null }[] }[];
+    };
+    const cota = copia.accesorios.flatMap((a) => a.cotas).find((c) => c.estado === 'verified');
+    if (!cota) throw new Error('la semilla debería tener alguna cota verified');
+    cota.fuente = 'https://www.evike.com/products/1';
+    expect(() => SemillaM4Tanda1Schema.parse(copia)).toThrow(/dominio oficial/);
+  });
+
+  test('los ejes sin etiquetar de Holosun quedan desconocidos y el resto no pasa de citada/media', () => {
+    const holosun = semilla.accesorios.filter((a) => a.marca === 'Holosun');
+    expect(holosun.length).toBe(5);
+    for (const a of holosun)
+      for (const c of a.cotas) {
+        if (/del cuerpo$|^ventana · (alto|ancho)$/.test(c.clave)) expect(c.valor, `${a.id} · ${c.clave}`).toBeNull();
+        else if (c.valor !== null && c.estado === 'cited') expect(c.confianza).toBe('media');
+      }
   });
 
   test('construye la semilla: todo is_demo, cotas en la tabla y búsqueda indexada', () => {

@@ -3,7 +3,7 @@
 // `event.source`; lo que no encaja se IGNORA (sin respuesta, sin error). El `targetOrigin` de quien envía nunca es `*`.
 // El socio solo recibe el JSON del build (slugs y veredictos): nada personal.
 import { z } from 'zod';
-import { VerdictSchema } from '../verdict.ts';
+import { BuildVerdictSchema, VerdictSchema } from '../verdict.ts';
 import { BuildTreeSchema, CatalogEpochSchema, MAX_BUILD_NODES } from './build-tree.ts';
 import { FactConfidenceSchema, HttpsUrlSchema, type ParseResult, parseWith, SlugSchema, UlidSchema } from './common.ts';
 import { ThemeSchema } from './partner-config.ts';
@@ -45,7 +45,7 @@ export const BuildChangedMessageSchema = z.strictObject({
   ...envelope,
   type: z.literal('build-changed'),
   build: BuildTreeSchema,
-  verdict: VerdictSchema,
+  verdict: BuildVerdictSchema,
   engineVersion: z
     .string()
     .regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, 'Versión no válida')
