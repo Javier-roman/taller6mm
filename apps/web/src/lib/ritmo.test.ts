@@ -123,6 +123,8 @@ describe('límite de ritmo detrás de la interfaz (M3a)', () => {
   test('cada ruta tiene un nombre y una ventana', () => {
     expect(nombreLimiteDeRuta('/api/buscar')).toBe('busqueda');
     expect(nombreLimiteDeRuta('/sitemap.xml')).toBe('sitemap');
+    expect(nombreLimiteDeRuta('/api/v1/banco/catalogo')).toBe('banco-catalogo');
+    expect(nombreLimiteDeRuta('/api/v1/banco/otra')).toBeNull();
     expect(nombreLimiteDeRuta('/replicas/algo')).toBe('fichas');
     expect(nombreLimiteDeRuta('/')).toBeNull();
     expect(VENTANAS.sitemap.limite).toBe(10);

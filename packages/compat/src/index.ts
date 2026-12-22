@@ -1,4 +1,6 @@
 // Motor de compatibilidad de Taller6mm (docs/03 §5). TS puro, sin E/S y determinista.
+
+export * from './contract/index.ts';
 export {
   type Confidence,
   type ConfidenceLabel,

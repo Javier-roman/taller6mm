@@ -29,3 +29,6 @@ Rebanada C2 de la Fase 2 (`docs/10-roadmap.md`). Sin compatibilidad, sin endpoin
 
 ## Fuera de alcance
 `mercado`, comunidad, auditoría, endpoints, fichas SSR, trastienda y motor de compatibilidad.
+
+## B1 (Banco v1): compatibilidad
+La migración `0008_banco_compatibilidad` añade `slots`, `mounts`, `adapters` y `compat_overrides` (docs/07 §3.1.1). Quedan **vacías**: ninguna ficha de la semilla actual cita una ranura, una montura o un adaptador, y no se inventan. Las rellenan la Trastienda y las tandas de contenido (B5), siempre con fuente. `construirSnapshot` (`packages/db/src/banco.ts`) lee el catálogo de una plataforma en un contrato validado (docs/banco/contrato.md). Solo entran piezas con familia que sirva a la plataforma (o a todas) y sin poses; cuando T3b fusione la baja lógica de piezas habrá que filtrar `parts.deleted_at`.
