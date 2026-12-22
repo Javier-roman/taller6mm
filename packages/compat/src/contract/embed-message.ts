@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { VerdictSchema } from '../verdict.ts';
 import { BuildTreeSchema, CatalogEpochSchema, MAX_BUILD_NODES } from './build-tree.ts';
-import { HttpsUrlSchema, type ParseResult, parseWith, SlugSchema, UlidSchema } from './common.ts';
+import { FactConfidenceSchema, HttpsUrlSchema, type ParseResult, parseWith, SlugSchema, UlidSchema } from './common.ts';
 import { ThemeSchema } from './partner-config.ts';
 
 export const EMBED_ORIGIN_TAG = 'taller6mm-banco' as const;
@@ -29,12 +29,38 @@ export const ReadyMessageSchema = z.strictObject({
   catalogEpoch: CatalogEpochSchema,
   platformSlug: SlugSchema.nullable(),
 });
+/** Texto de motivo: una línea, sin caracteres de control ni `<`/`>` (el socio lo pinta como texto, nunca como HTML). */
+const Motivo = z
+  .string()
+  .trim()
+  .min(1)
+  .max(300)
+  .refine((s) => !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>]/u.test(s), 'Texto no admitido');
+
+/**
+ * `reason`, `confidence`, `sources` y `engineVersion` son opcionales (B2): un socio con el v1 original sigue siendo válido.
+ * Principio 3: el veredicto sin motivo ni fuente no se explica. Solo viajan datos del catálogo público, nada personal.
+ */
 export const BuildChangedMessageSchema = z.strictObject({
   ...envelope,
   type: z.literal('build-changed'),
   build: BuildTreeSchema,
   verdict: VerdictSchema,
-  nodeVerdicts: z.array(z.strictObject({ nodeId: UlidSchema, verdict: VerdictSchema })).max(MAX_BUILD_NODES),
+  engineVersion: z
+    .string()
+    .regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, 'Versión no válida')
+    .optional(),
+  nodeVerdicts: z
+    .array(
+      z.strictObject({
+        nodeId: UlidSchema,
+        verdict: VerdictSchema,
+        reason: Motivo.optional(),
+        confidence: FactConfidenceSchema.optional(),
+        sources: z.array(HttpsUrlSchema).max(8).optional(),
+      }),
+    )
+    .max(MAX_BUILD_NODES),
 });
 export const GoToShopMessageSchema = z.strictObject({
   ...envelope,

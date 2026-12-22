@@ -57,6 +57,9 @@ const SEVERITY: Record<Verdict, number> = {
   incompatible: 4,
 };
 
+/** Gravedad de un veredicto (0 = el mejor). `desconocido` pesa más que cualquier forma de «encaja». */
+export const verdictSeverity = (v: Verdict): number => SEVERITY[v];
+
 /**
  * Estado global de un conjunto de veredictos. Un build vacío es `compatible`. Un valor fuera del enum
  * (datos sin validar en tiempo de ejecución) cuenta como `desconocido`: nunca suma como compatible.

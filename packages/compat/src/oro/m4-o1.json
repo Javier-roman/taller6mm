@@ -1,0 +1,68 @@
+{
+  "id": "m4-o1",
+  "casos": "M4-O1",
+  "titulo": "Holosun HS515CM sobre el raíl de la MWS",
+  "spec": {
+    "parts": [
+      {
+        "slug": "holosun-hs515cm",
+        "name": "Holosun HS515CM"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "picatinny-mil-std-1913",
+        "name": "Picatinny (MIL-STD-1913)",
+        "kind": "raíl"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ar15",
+        "key": "rail.top",
+        "accepts": "picatinny-mil-std-1913",
+        "url": "https://www.tokyo-marui.co.jp/products/gas/machinegun/409",
+        "conf": "high",
+        "card": "many",
+        "replica": "tokyo-marui-m4a1-mws"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "holosun-hs515cm",
+        "cls": "rail",
+        "requires": "picatinny-mil-std-1913",
+        "url": "https://www.holosun.com/products/hs515cm",
+        "conf": "medium"
+      }
+    ],
+    "platform": "ar15",
+    "replicas": [
+      {
+        "slug": "tokyo-marui-m4a1-mws",
+        "name": "Tokyo Marui M4A1 MWS"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ar15",
+    "replica": "tokyo-marui-m4a1-mws"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "rail.top",
+      "part": "holosun-hs515cm"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.holosun.com/products/hs515cm"
+    }
+  ],
+  "evidencia": "Montaje directo a Picatinny (Holosun) y raíl Picatinny en el R.A.S. de la MWS (H4). Óptica de arma real usada como accesorio de réplica."
+}

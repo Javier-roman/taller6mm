@@ -1,0 +1,96 @@
+{
+  "id": "ak-b5",
+  "casos": "AK-B5",
+  "titulo": "Silenciador de Tokyo Marui sobre PK437 en LCT LCK-104: cruce de marcas",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk437-24cw-to-14ccw-adapter",
+        "name": "LCT PK437 adaptador de rosca 24 CW a 14 CCW"
+      },
+      {
+        "slug": "tokyo-marui-pro-silencer-short",
+        "name": "Tokyo Marui Pro Silenciador (tipo corto)"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca"
+      },
+      {
+        "slug": "rosca-24x1-5-cw",
+        "name": "Rosca de boca 24 mm a derechas (CW)",
+        "kind": "rosca"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ak",
+        "key": "muzzle",
+        "accepts": "rosca-24x1-5-cw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=184&cid=69&cid2=81&cid3=13",
+        "conf": "high",
+        "card": "many",
+        "replica": "lct-lck-104-aeg"
+      },
+      {
+        "owner": "lct-pk437-24cw-to-14ccw-adapter",
+        "key": "muzzle",
+        "accepts": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+        "conf": "high",
+        "card": "many"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "lct-pk437-24cw-to-14ccw-adapter",
+        "cls": "muzzle",
+        "requires": "rosca-24x1-5-cw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96",
+        "conf": "high"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lck-104-aeg",
+        "name": "LCT LCK-104"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lck-104-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-pk437-24cw-to-14ccw-adapter"
+    },
+    {
+      "n": 2,
+      "parent": 1,
+      "slot": "muzzle",
+      "part": "tokyo-marui-pro-silencer-short"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=2244&cid=70&cid2=96"
+    },
+    {
+      "n": 2,
+      "verdict": "desconocido",
+      "confidence": null
+    }
+  ],
+  "evidencia": "PK437 lista LCK-104 (pid 2244). LCT no asegura piezas ajenas y Tokyo Marui solo lo declara para sus réplicas (listado de opciones productid=198): el silenciador no tiene hecho de montaje."
+}

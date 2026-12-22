@@ -1,0 +1,68 @@
+{
+  "id": "ak-b1",
+  "casos": "AK-B1",
+  "titulo": "PK438 (14 mm CCW) sobre LCT LCKM",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-pk438-kfh-style-flash-hider",
+        "name": "LCT PK438 apagallamas tipo KFH"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ak",
+        "key": "muzzle",
+        "accepts": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+        "conf": "high",
+        "card": "many",
+        "replica": "lct-lckm-aeg"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "lct-pk438-kfh-style-flash-hider",
+        "cls": "muzzle",
+        "requires": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=2247&cid=70&cid2=96",
+        "conf": "medium"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lckm-aeg",
+        "name": "LCT LCKM"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lckm-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-pk438-kfh-style-flash-hider"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible",
+      "confidence": "medium",
+      "sourceIncludes": "https://www.lctairsoft.com/en/html/product/show.php?pid=2247&cid=70&cid2=96"
+    }
+  ],
+  "evidencia": "La ficha de la LCKM dice «Muzzle thread: 14mm CCW» (pid 200); PK438 es de 14 mm CCW y su lista cita la serie LCK sin exigir adaptador (pid 2247). La lista no nombra el modelo: confianza media."
+}
