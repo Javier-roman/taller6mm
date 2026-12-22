@@ -51,6 +51,9 @@ function leerConfig(): ConfigEmbebido | null {
   }
 }
 
+// Alto del contenido real (no del documento, que nunca baja del alto de la ventana del iframe).
+const altoContenido = (): number => Math.ceil($('contenido').getBoundingClientRect().height);
+
 async function main(): Promise<void> {
   const estado = $('banco-estado');
   const config = leerConfig();
@@ -236,12 +239,12 @@ async function main(): Promise<void> {
     );
     history.replaceState(null, '', buildToFragment(build));
     if (report) bridge.notifyBuildChanged(build, report);
-    requestAnimationFrame(() => bridge.notifyResize(document.documentElement.scrollHeight));
+    requestAnimationFrame(() => bridge.notifyResize(altoContenido()));
   };
 
   for (const a of [store.$build, store.$report, store.$activeView, store.$canUndo, store.$canRedo]) a.listen(pintar);
   pintar();
-  new ResizeObserver(() => bridge.notifyResize(document.documentElement.scrollHeight)).observe(document.body);
+  new ResizeObserver(() => bridge.notifyResize(altoContenido())).observe($('contenido'));
 }
 
 void main();
