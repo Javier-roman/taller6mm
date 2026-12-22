@@ -47,14 +47,14 @@ for (const tipo of TIPOS) {
       second: '2-digit',
       hour12: false,
     });
-    const etiqueta = document.createElement('code');
-    etiqueta.textContent = linea.tipo;
     const texto = document.createElement('span');
     texto.textContent = linea.resumen;
-    for (const nodo of [hora, etiqueta, texto]) li.appendChild(nodo);
+    const etiqueta = document.createElement('code');
+    etiqueta.textContent = linea.tipo;
+    for (const nodo of [hora, texto, etiqueta]) li.appendChild(nodo);
     lista.insertBefore(li, lista.firstChild);
     while (lista.children.length > MAX_LINEAS) lista.lastElementChild?.remove();
-    estado.textContent = `${total} ${total === 1 ? 'evento recibido' : 'eventos recibidos'}.`;
+    estado.textContent = `${total} ${total === 1 ? 'aviso recibido' : 'avisos recibidos'}, el más reciente arriba.`;
     // JSON acotado: solo el tipo y el resumen ya saneados, no el mensaje entero (no se vuelca nada sin validar).
     crudo.textContent = JSON.stringify(
       { origen: 'taller6mm-banco', v: 1, type: linea.tipo, resumen: linea.resumen },

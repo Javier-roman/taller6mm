@@ -28,10 +28,6 @@
   --tienda-sobre-acento: #0a1a2e;
 }
 
-.demo-aviso p {
-  margin: 0;
-}
-
 .demo-aviso {
   margin: 0;
   padding: var(--espacio-2) var(--espacio-4);
@@ -138,8 +134,8 @@
 
 .ficha {
   display: grid;
-  gap: 2rem;
-  padding: 1.5rem;
+  gap: 1.5rem;
+  padding: 1rem;
   background: var(--tienda-superficie);
   border: 1px solid var(--tienda-borde);
   border-radius: 8px;
@@ -147,29 +143,29 @@
 
 @media (min-width: 52rem) {
   .ficha {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
 
 .ficha-foto {
   display: grid;
   gap: 0.5rem;
-  align-content: center;
-  padding: 1.5rem;
+  place-content: center;
+  min-block-size: 11rem;
+  padding: 1rem;
   background: var(--tienda-fondo);
+  border: 1px dashed var(--tienda-borde);
   border-radius: 6px;
-}
-
-.ficha-foto svg {
-  inline-size: 100%;
-  block-size: auto;
-  fill: var(--tienda-suave);
 }
 
 .ficha-foto-pie {
   color: var(--tienda-suave);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   text-align: center;
+}
+
+.ficha-datos {
+  align-self: center;
 }
 
 .ficha-etiqueta {
@@ -192,31 +188,16 @@
   line-height: 1.55;
 }
 
-.ficha-lista {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1.25rem 0;
-}
-
-.ficha-lista div {
+.ficha-acciones {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block-end: 0.5rem;
-  border-block-end: 1px solid var(--tienda-borde);
-  font-size: 0.9375rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
 }
 
-.ficha-lista dt {
-  color: var(--tienda-suave);
-}
-
-.ficha-lista dd {
-  margin: 0;
-  text-align: end;
-}
-
-.tienda-boton {
+.tienda .tienda-boton {
+  display: inline-flex;
+  align-items: center;
   min-block-size: 2.75rem;
   padding: 0 1.25rem;
   border: 0;
@@ -225,6 +206,14 @@
   color: var(--tienda-sobre-acento);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tienda .tienda-boton--segundo {
+  border: 1px solid var(--tienda-borde);
+  background: transparent;
+  color: var(--tienda-texto);
 }
 
 .ficha .ficha-precio {
@@ -235,13 +224,21 @@
 }
 
 .ficha-aviso {
-  min-block-size: 1.5em;
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
 }
 
 .config {
-  margin-block-start: 2rem;
+  margin-block-start: 1.5rem;
+}
+
+.config > .config-estado {
+  padding: 0.625rem 0.875rem;
+  background: var(--tienda-superficie);
+  border: 1px solid var(--tienda-borde);
+  border-inline-start: 4px solid var(--tienda-acento);
+  color: var(--tienda-texto);
+  font-size: 0.9375rem;
 }
 
 .config h2 {
@@ -415,20 +412,42 @@
   font-size: var(--texto-s);
 }
 
-.dev-cab {
+.dev-lista {
   display: grid;
-  gap: var(--espacio-1);
-}
-
-.dev-cab .dev-nota {
-  margin-block-start: 0;
-}
-
-.dev-marca {
+  gap: var(--espacio-2);
   margin: 0;
+  padding: 0;
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-cuerpo);
+  list-style: none;
+}
+
+/* El signo acompaña al título de cada lista (el texto ya dice «funciona» o «todavía no»): no es el único portador. */
+.dev-lista li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+}
+
+.dev-lista li::before {
+  content: "·" / "";
   color: var(--cota);
-  font-size: var(--texto-xs);
-  letter-spacing: var(--interletra-rotulo);
+  font-weight: var(--peso-semi);
+}
+
+.dev-lista[data-lista="hoy"] li::before {
+  content: "✓" / "";
+}
+
+.dev-lista[data-lista="todavia-no"] li::before {
+  content: "–" / "";
+}
+
+.dev h3.dev-subtitulo {
+  margin-block-start: var(--espacio-4);
+}
+
+.dev-tecnico .dev-controles {
+  margin-block: var(--espacio-3) 0;
 }
 
 .dev summary {

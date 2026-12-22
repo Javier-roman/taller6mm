@@ -66,9 +66,32 @@ function CeldaValor({ c }: { c: CotaVista }) {
   return (
     <span data-cota="conocida" className="font-datos text-hueso">
       {c.texto}
-      {c.estado === 'cited' ? <span className="t6-sr"> (citada, no oficial)</span> : null}
+      {c.estado === 'cited' ? <span className="t6-sr"> (citada, sin comprobar sobre la pieza)</span> : null}
       {c.nota ? <span className="mt-1 block font-interfaz text-xs text-niebla">{c.nota}</span> : null}
     </span>
+  );
+}
+
+/** Nota que `conCotasEsperadas` pone a las cotas que nadie ha registrado: no añade nada, así que se resumen en una línea. */
+const SIN_DATO = 'Sin dato con fuente en el catálogo.';
+
+/**
+ * Lo que se sabe va en la tabla; también lo pendiente con una explicación propia. Lo que falta sin más se nombra en una sola
+ * línea: ni se esconde ni ocupa media ficha con filas de «Desconocida».
+ */
+function Cotas({ cotas, vacio }: { cotas: CotaVista[]; vacio: string }) {
+  const faltan = cotas.filter((c) => !c.conocida && c.nota === SIN_DATO);
+  const resto = cotas.filter((c) => !faltan.includes(c)).sort((a, b) => Number(b.conocida) - Number(a.conocida));
+  return (
+    <>
+      {resto.length > 0 || faltan.length === 0 ? <TablaCotas cotas={resto} vacio={vacio} /> : null}
+      {faltan.length > 0 ? (
+        <p className="t6-mensaje t6-mensaje--desconocido" data-cotas-sin-dato={faltan.length}>
+          {resto.length > 0 ? 'Todavía desconocidas' : 'Todas desconocidas por ahora'}, sin ninguna fuente que citar:{' '}
+          {faltan.map((c) => c.etiqueta.toLowerCase()).join(', ')}.
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -200,13 +223,16 @@ function Interfaces({ lista }: { lista: InterfazVista[] }) {
     <div className="flex flex-col gap-6">
       {/* Una afirmación solo es un hecho si tiene fuente: la relación pieza/plataforma–interfaz no la tiene todavía. */}
       <Aviso tipo="provisional" titulo="Relaciones sin fuente">
-        El catálogo todavía no cita ninguna fuente para decir qué interfaz lleva cada plataforma o pieza: puede haber
-        errores hasta que se verifique una a una. La fuente que ves en cada norma es la de la norma, no la de la
-        relación.
+        Una interfaz es un punto de unión: un raíl, una rosca, un tubo de culata. Qué interfaz lleva cada plataforma o
+        pieza es, de momento, conocimiento general sin fuente citada: puede haber errores. La fuente que ves en cada
+        norma es la de la norma, no la de la relación.
       </Aviso>
       {[...grupos].map(([grupo, items]) => (
         <section key={grupo} aria-label={grupo} data-grupo-interfaz={grupo}>
-          <h3 className="mb-2 font-rotulo text-s uppercase tracking-rotulo text-fde">{grupo}</h3>
+          <div className="mb-2 flex flex-wrap items-center gap-3">
+            <h3 className="font-rotulo text-s uppercase tracking-rotulo text-fde">{grupo}</h3>
+            <Chip tono="desconocido">{items.length === 1 ? 'Relación sin fuente' : 'Relaciones sin fuente'}</Chip>
+          </div>
           <ul className="flex flex-col">
             {items.map((i) => (
               <li key={`${i.id}-${i.rol}`} className="border-b border-acero py-3">
@@ -227,7 +253,6 @@ function Interfaces({ lista }: { lista: InterfazVista[] }) {
                       {i.nombre}
                     </span>
                   )}
-                  <Chip tono="desconocido">Relación sin fuente</Chip>
                   {i.nota ? <span className="text-s text-niebla">{i.nota}</span> : null}
                 </div>
                 <CotasDeNorma interfaz={i} />
@@ -402,7 +427,7 @@ function Visor({ ficha }: { ficha: Ficha }) {
         <p className="max-w-entradilla text-s text-niebla">
           {activo
             ? `Hay un modelo ${activo.vista.toUpperCase()} interno en preparación. Todavía no se publica.`
-            : 'Todavía no hay un modelo de esta pieza. No mostramos una forma genérica haciéndola pasar por la real.'}
+            : `Todavía no hay imagen ni modelo de esta ${ficha.tipo === 'part' ? 'pieza' : ficha.tipo === 'replica' ? 'réplica' : 'plataforma'}. No mostramos una forma genérica haciéndola pasar por la real.`}
         </p>
       </div>
       <div className="flex flex-col items-start gap-3">
@@ -410,7 +435,9 @@ function Visor({ ficha }: { ficha: Ficha }) {
         {nivel ? (
           // Un solo vocabulario (ADR-0011): código + etiqueta de `fidelityLabel`; la descripción larga va en la insignia.
           <p className="text-s text-niebla" data-etiqueta-nivel={fidelityLabel(nivel)}>
-            Representación {fidelityLabel(nivel)}.
+            {activo
+              ? `Representación ${fidelityLabel(nivel)}.`
+              : `Nivel ${nivel}: cuando haya imagen, será ${fidelityLabel(nivel)}.`}
           </p>
         ) : (
           <p className="text-s text-niebla">Sin representación verificada de esta plataforma.</p>
@@ -511,6 +538,7 @@ function DatosGenerales({ ficha }: { ficha: Ficha }) {
           ) : null}
         </>
       ) : null}
+      {ficha.nombreOriginal ? <Dato etiqueta="Nombre del fabricante">{ficha.nombreOriginal}</Dato> : null}
       {ficha.tipo !== 'part' && ficha.fuente ? (
         <Dato etiqueta="Fuente de la ficha">
           <a href={ficha.fuente.url} rel="noopener noreferrer nofollow" target="_blank">
@@ -529,12 +557,17 @@ function DatosGenerales({ ficha }: { ficha: Ficha }) {
   );
 }
 
-const AVISO_DEMO = (
-  <Aviso tipo="provisional" titulo="Datos de ejemplo">
-    Esta ficha sale del catálogo de demostración. Las cotas llevan su fuente, pero ninguna se ha verificado a calibre
-    sobre la pieza real.
-  </Aviso>
-);
+/** Qué es de ejemplo y qué no: con datos citados se dice de dónde salen; sin ellos, que la ficha está por completar. */
+function AvisoDemo({ ficha }: { ficha: Ficha }) {
+  const citadas = ficha.cotas.filter((c) => c.conocida).length;
+  return (
+    <Aviso tipo="provisional" titulo="Datos de ejemplo">
+      {citadas > 0
+        ? `Catálogo de demostración. ${citadas === 1 ? 'El dato de esta ficha está copiado de la fuente que cita' : `Los ${citadas} datos con valor de esta ficha están copiados de la fuente que cita cada uno`}; nadie los ha comprobado todavía a calibre sobre la pieza real.`
+        : 'Catálogo de demostración. Esta ficha está por completar: aún no tiene ninguna medida propia con fuente.'}
+    </Aviso>
+  );
+}
 
 export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: ReactNode }) {
   const interfaces = ficha.tipo === 'replica' ? null : ficha.interfaces;
@@ -544,7 +577,7 @@ export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: Re
     <div className="mx-auto flex max-w-pagina flex-col gap-8 px-4 py-8 tablet:px-8">
       <Cabecera ficha={ficha} />
 
-      {ficha.isDemo && !conModelo ? AVISO_DEMO : null}
+      {ficha.isDemo && !conModelo ? <AvisoDemo ficha={ficha} /> : null}
 
       {conModelo && ficha.tipo === 'replica' && ficha.activo ? (
         <div className="grid items-start gap-6 escritorio:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -566,20 +599,6 @@ export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: Re
       )}
 
       {conModelo && ficha.tipo === 'replica' && ficha.activo ? <SeccionModelo activo={ficha.activo} /> : null}
-
-      <section aria-labelledby="cotas" className="flex flex-col gap-4">
-        <h2 id="cotas" className="font-grabado text-2xl tracking-grabado text-hueso">
-          Cotas
-        </h2>
-        <p className="max-w-lectura text-niebla">
-          Solo mostramos una medida si tiene fuente, confianza y fecha de comprobación. Lo que no sabemos aparece como
-          desconocido: nunca lo rellenamos.
-        </p>
-        <TablaCotas
-          cotas={ficha.cotas}
-          vacio="Esta ficha todavía no tiene cotas registradas: todas sus medidas son desconocidas."
-        />
-      </section>
 
       {ficha.tipo === 'platform' ? (
         <section aria-labelledby="replicas" className="flex flex-col gap-4">
@@ -604,6 +623,20 @@ export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: Re
         </section>
       ) : null}
 
+      <section aria-labelledby="cotas" className="flex flex-col gap-4">
+        <h2 id="cotas" className="font-grabado text-2xl tracking-grabado text-hueso">
+          Cotas
+        </h2>
+        <p className="max-w-lectura text-niebla">
+          Solo mostramos una medida si tiene fuente, confianza y fecha de comprobación. Lo que no sabemos aparece como
+          desconocido: nunca lo rellenamos.
+        </p>
+        <Cotas
+          cotas={ficha.cotas}
+          vacio="Esta ficha todavía no tiene cotas registradas: todas sus medidas son desconocidas."
+        />
+      </section>
+
       {interfaces ? (
         <section aria-labelledby="interfaces" className="flex flex-col gap-4">
           <h2 id="interfaces" className="font-grabado text-2xl tracking-grabado text-hueso">
@@ -619,13 +652,13 @@ export function FichaCatalogo({ ficha, children }: { ficha: Ficha; children?: Re
         </h2>
         <InsigniaCompatibilidad
           veredicto="desconocido"
-          motivo="El motor de compatibilidad aún no está activo: no afirmamos que encaje ni que no encaje."
+          motivo="Las fichas todavía no calculan la compatibilidad: no afirmamos que encaje ni que no encaje."
           fuente={{ nombre: 'Taller6mm, motor pendiente' }}
           confianza="baja"
         />
       </section>
 
-      {ficha.isDemo && conModelo ? AVISO_DEMO : null}
+      {ficha.isDemo && conModelo ? <AvisoDemo ficha={ficha} /> : null}
 
       {ficha.notas && ficha.tipo !== 'part' && ficha.tipo !== 'replica' ? (
         <section aria-labelledby="notas" className="flex flex-col gap-3">
