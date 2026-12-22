@@ -210,6 +210,17 @@ export function applyAction(state: BuildState, input: unknown, options: ReduceOp
   }
 }
 
+/** Aplica una lista de acciones en orden, todo o nada: si una falla, devuelve su error y el estado de partida no cambia. */
+export function applyActions(state: BuildState, inputs: readonly unknown[], options: ReduceOptions = {}): ReduceResult {
+  let actual = state;
+  for (const input of inputs) {
+    const r = applyAction(actual, input, options);
+    if (!r.ok) return r;
+    actual = r.state;
+  }
+  return done(actual);
+}
+
 /** Build vacío de una réplica (primer estado de una sesión). */
 export function emptyBuild(catalogEpoch: string, platformSlug: string, replicaSlug: string): BuildState {
   return { schemaVersion: 1, catalogEpoch, root: { platformSlug, replicaSlug }, nodes: [] };

@@ -2,7 +2,14 @@
 // paquete: la generación de ids (reloj y `crypto`), que se puede inyectar para los tests. Toda la lógica está en el núcleo.
 import type { BuildTree, CatalogSnapshot } from '@taller6mm/compat';
 import { atom, computed, type ReadableAtom } from 'nanostores';
-import { applyAction, type BuildAction, type BuildState, emptyBuild, type ReduceResult } from './actions.ts';
+import {
+  applyAction,
+  applyActions,
+  type BuildAction,
+  type BuildState,
+  emptyBuild,
+  type ReduceResult,
+} from './actions.ts';
 import type { EvaluationReport, Evaluator } from './evaluator.ts';
 import { canRedo, canUndo, commit, createHistory, type History, redo, replacePresent, undo } from './history.ts';
 import { type Reconciliation, reconcileWithCatalog } from './reconcile.ts';
@@ -45,6 +52,8 @@ export interface BancoStore {
   /** Carga un build (URL, socio, almacenamiento) y REINICIA el historial. */
   load(build: BuildTree): void;
   dispatch(action: BuildAction): ReduceResult;
+  /** Varias acciones como UN paso de historial (cambiar una pieza por otra, montar con su adaptador). O todas o ninguna. */
+  transact(actions: readonly BuildAction[]): ReduceResult;
   undo(): void;
   redo(): void;
   setSnapshot(snapshot: CatalogSnapshot): void;
@@ -115,6 +124,14 @@ export function createBancoStore(options: BancoStoreOptions): BancoStore {
       if (!h) return { ok: false, error: 'nodo-inexistente' };
       const known = knownParts();
       const r = applyAction(h.present, action, known ? { knownParts: known } : {});
+      if (r.ok) $history.set(commit(h, r.state));
+      return r;
+    },
+    transact(actions) {
+      const h = $history.get();
+      if (!h) return { ok: false, error: 'nodo-inexistente' };
+      const known = knownParts();
+      const r = applyActions(h.present, actions, known ? { knownParts: known } : {});
       if (r.ok) $history.set(commit(h, r.state));
       return r;
     },
