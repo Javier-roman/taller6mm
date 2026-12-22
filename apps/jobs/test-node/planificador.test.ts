@@ -1,7 +1,7 @@
 import { relojManual } from '@taller6mm/platform';
 import { describe, expect, test } from 'vitest';
 import { crearPlanificador, type Programacion } from '../src/nucleo/planificador.ts';
-import { baseDePrueba, registroMudo } from './ayudas.ts';
+import { baseDePrueba, esperarHasta, registroMudo } from './ayudas.ts';
 
 const MIN = 60_000;
 const inicio = Date.UTC(2026, 2, 1, 10, 0, 0);
@@ -60,7 +60,7 @@ describe('planificador de cron', () => {
     await plan.tick(); // punto de partida
     reloj.avanzar(MIN);
     const primera = plan.tick(); // lanza y queda esperando
-    await new Promise((r) => setTimeout(r, 20));
+    await esperarHasta(() => plan.enCurso().length === 1);
     expect(plan.enCurso()).toEqual(['lento']);
     reloj.avanzar(MIN);
     await plan.tick(); // toca otra vez, pero sigue en curso
