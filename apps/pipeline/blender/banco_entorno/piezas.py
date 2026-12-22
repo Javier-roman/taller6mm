@@ -1,6 +1,7 @@
 # Réplica tipo AR y accesorios del entorno del Banco: modelado propio, paramétrico y SIN marcajes. Nivel T0
-# («ilustrativa», ADR-0011): forma genérica de la plataforma, no la de un producto. Solo el raíl usa una medida de norma.
+# («ilustrativa», ADR-0011): forma genérica de la plataforma, no la de un producto. Solo el raíl usa medidas de norma.
 # Origen: eje del cañón en y=0 y unión de cajón y guardamanos en x=0. Milímetros.
+import itertools
 import math
 
 from formas import caja, cortar, curva, extruir, girar, loft, mover, rail, superelipse, tira, torno, unir
@@ -234,7 +235,9 @@ def pistolete(m):
     for j in range(13):
         t = 0.24 + 0.05 * j
         x, y = -163 - 36 * t, -49 - 90 * t
-        estrias.append(girar(caja("es", x - 13.5, x + 13.5, y - 0.75, y + 0.75, 14.0, 20, None, 0), eje, "Z", (x, y, 0)))
+        estrias.append(
+            girar(caja("es", x - 13.5, x + 13.5, y - 0.75, y + 0.75, 14.0, 20, None, 0), eje, "Z", (x, y, 0))
+        )
     cortar(pan, *estrias)
     o.append(pan)
     o.append(
@@ -349,7 +352,7 @@ def _cargador(m, mat, largo, nervios, nombre):
     """Curva suave hacia la boca, sección con espina delantera y trasera, nervios y base ensanchada."""
     camino = curva([(-41.6, -60), (-40.6, -95), (-36.6, -140), (-27.5, -190), (-14, -236)], 8)
     pts, acum = [camino[0]], 0.0
-    for a, b in zip(camino, camino[1:], strict=False):
+    for a, b in itertools.pairwise(camino):
         d = math.dist(a, b)
         if acum + d > largo:
             f = (largo - acum) / d
@@ -380,7 +383,7 @@ def _cargador(m, mat, largo, nervios, nombre):
             )
         o.append(loft(f"{nombre}-e{s}", ban, mat, 0.6))
     # Nervios horizontales en la mitad inferior.
-    tot = sum(math.dist(a, b) for a, b in zip(pts, pts[1:], strict=False))
+    tot = sum(math.dist(a, b) for a, b in itertools.pairwise(pts))
     for j in range(nervios):
         s_ = tot * (0.30 + 0.60 * j / max(1, nervios - 1))
         ac = 0.0
@@ -962,7 +965,9 @@ def _caja_carton(m, nombre, largo, ancho, alto):
     o = [cuerpo]
     o.append(caja("cinta", -a - 0.25, a + 0.25, -b * 0.2, b * 0.2, c - b * 0.7, c + 0.22, m["cinta"], 0.15))
     e = min(largo * 0.34, 96)
-    o.append(caja("etiqueta", a - e - 6, a - 6, -b + 5, -b + 5 + min(ancho * 0.24, 34), c - 1, c + 0.3, m["etiqueta"], 0.1))
+    o.append(
+        caja("etiqueta", a - e - 6, a - 6, -b + 5, -b + 5 + min(ancho * 0.24, 34), c - 1, c + 0.3, m["etiqueta"], 0.1)
+    )
     return unir(nombre, o)
 
 

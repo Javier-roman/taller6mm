@@ -1,6 +1,7 @@
 # Taller de formas del entorno del Banco: polígonos con esquinas redondeadas, extrusiones, tornos, «lofts» y booleanas,
 # en milímetros y con biselado. Todo es geometría propia y paramétrica: no se importa ninguna malla (docs/05).
-# Ejes de la réplica: +X boca, +Y arriba, +Z hacia el lado derecho (el que mira a la cámara: la réplica descansa en el banco).
+# Ejes de la réplica: +X boca, +Y arriba, +Z hacia el lado derecho (el que mira a la cámara: la réplica va tumbada).
+import itertools
 import math
 
 import bmesh
@@ -98,7 +99,7 @@ def torno(nombre, perfil, material, centro=(0, 0, 0), eje="x", lados=64, bisel=0
                 p = (cx + a, cy + b, cz + h)
             anillo.append(bm.verts.new(Vector(p) * MM))
         anillos.append(anillo)
-    for a, b in zip(anillos, anillos[1:]):
+    for a, b in itertools.pairwise(anillos):
         for k in range(lados):
             j = (k + 1) % lados
             bm.faces.new((a[k], a[j], b[j], b[k]))
@@ -121,7 +122,7 @@ def loft(nombre, secciones, material, bisel=0.5, segmentos=2, angulo=40):
     bm = bmesh.new()
     anillos = [[bm.verts.new(Vector(p) * MM) for p in s] for s in secciones]
     n = len(anillos[0])
-    for a, b in zip(anillos, anillos[1:]):
+    for a, b in itertools.pairwise(anillos):
         for k in range(n):
             j = (k + 1) % n
             bm.faces.new((a[k], a[j], b[j], b[k]))
@@ -201,7 +202,7 @@ def mover(ob, x=0, y=0, z=0):
 
 
 def rail(nombre, x0, x1, material, base=22.4, lado="arriba"):
-    """Raíl Picatinny (perfil MIL-STD-1913: 21,2 de ancho, ranura de 5,23 y paso de 10,01) pegado a una cara a `base` mm."""
+    """Raíl Picatinny (perfil MIL-STD-1913: 21,2 de ancho, ranura 5,23, paso 10,01) pegado a una cara a `base` mm."""
     paso, ranura = 10.01, 5.23
     n = max(1, int((x1 - x0 + ranura) // paso))
     largo = n * paso - ranura
@@ -231,7 +232,7 @@ def rail(nombre, x0, x1, material, base=22.4, lado="arriba"):
 
 
 def terminar(ob):
-    """Bisel, normales ponderadas y sombreado suave por ángulo: lo que separa una pieza mecanizada de un prisma de juguete."""
+    """Bisel, normales ponderadas y sombreado suave por ángulo: lo que separa una pieza de un prisma de juguete."""
     if ob.get("terminado"):
         return ob
     if ob.get("bisel", 0) > 0:

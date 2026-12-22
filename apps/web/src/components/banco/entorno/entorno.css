@@ -33,6 +33,8 @@
   --sobra-y: 0.1;
   --haz: 0;
   --mesa: 0;
+  /* Cuánto se oscurece el tapete detrás del texto. */
+  --bt-sombra: 0.7;
   position: relative;
   display: grid;
   place-items: center;
@@ -61,6 +63,7 @@
   --mesa: 0.9;
 }
 .bt[data-luz="plena"] {
+  --bt-sombra: 0.9;
   --haz: 3;
   --mesa: 1;
 }
@@ -98,6 +101,8 @@
   transition: opacity var(--duracion-escena) var(--curva-mecanica);
 }
 .bt-luz {
+  /* Cada juego de luz es una imagen cerrada: las capas de la penumbra no pueden asomar por encima de la plena. */
+  isolation: isolate;
   inset: calc(var(--sobra-y) * -100%) calc(var(--sobra-x) * -100%);
 }
 /* La lámina 16:10 dentro del fondo ampliado. */
@@ -203,7 +208,6 @@
   left: 2.6%;
   top: 1.6%;
   max-width: 31%;
-  text-shadow: 0 0 var(--espacio-3) var(--negro-pavonado);
 }
 .bt-cabecera h1 {
   font-size: var(--texto-xl);
@@ -218,7 +222,18 @@
   color: var(--laton-claro);
 }
 
-/* Sombra sin borde: oscurece el tapete donde se lee, nada más. */
+/*
+ * Sin cajas: el contraste lo da un halo oscuro pegado a cada letra (tinta corrida en el tapete) y, debajo, una penumbra redonda muy
+ * suave. La opacidad sale de medir sobre la imagen (scripts/banco/contraste.mjs), no a ojo.
+ */
+.bt-lamina {
+  --bt-tinta: rgb(from var(--negro-pavonado) r g b / var(--bt-sombra));
+  text-shadow:
+    0 0 var(--espacio-1) var(--bt-tinta),
+    0 0 var(--espacio-2) var(--bt-tinta),
+    0 0 var(--espacio-3) var(--bt-tinta),
+    0 0 var(--espacio-6) var(--bt-tinta);
+}
 .bt-ranura::before,
 .bt-bandeja::before,
 .bt-cabecera::before,
@@ -228,10 +243,13 @@
   position: absolute;
   z-index: -1;
   inset: calc(var(--espacio-8) * -1) calc(var(--espacio-12) * -1);
+  --bt-s: from var(--negro-pavonado) r g b;
   background: radial-gradient(
     closest-side,
-    rgb(from var(--negro-pavonado) r g b / 0.72),
-    rgb(from var(--negro-pavonado) r g b / 0.5) 55%,
+    rgb(var(--bt-s) / 0.6),
+    rgb(var(--bt-s) / 0.48) 35%,
+    rgb(var(--bt-s) / 0.25) 62%,
+    rgb(var(--bt-s) / 0.08) 82%,
     transparent
   );
   pointer-events: none;
@@ -247,10 +265,6 @@
 .bt-ranura[data-activa] {
   width: calc(var(--ancho) * 100%);
   z-index: 3;
-}
-.bt-ranura:not([data-activa])::before {
-  opacity: 0.6;
-  inset: calc(var(--espacio-6) * -1) calc(var(--espacio-8) * -1);
 }
 /* Con una ranura abierta, las demás: un anillo sobre la réplica; el nombre sale al pasar o al llegar con el tabulador. */
 .bt-marca {
@@ -292,9 +306,6 @@
 .bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) > .bt-rotulo-ranura {
   opacity: 1;
   color: var(--hueso);
-  text-shadow:
-    0 0 var(--espacio-2) var(--negro-pavonado),
-    0 0 var(--espacio-1) var(--negro-pavonado);
 }
 .bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) .bt-marca {
   border-color: var(--bt-acento);
@@ -431,6 +442,7 @@
   background: var(--bt-accion);
   color: var(--bt-sobre-accion);
   text-decoration: none;
+  text-shadow: none;
   box-shadow: var(--sombra-boton);
 }
 .bt-boton:hover {

@@ -1,9 +1,9 @@
-# Separa la escena en capas que se recomponen EXACTAMENTE en el navegador. Para cada pieza se rinden A (sin ella) y B (con
-# ella) y su máscara m; la capa lleva la pieza y también la sombra y el rebote de luz que deja sobre la réplica y el tapete:
+# Separa la escena en capas que se recomponen EXACTAMENTE en el navegador. Para cada pieza se rinden A (sin ella) y
+# B (con ella) y su máscara m; la capa lleva la pieza y también la sombra y el rebote de luz que deja sobre la réplica
+# y el tapete:
 #   a = 1 - (1 - m)·s   (s = cuánta luz queda donde solo hay sombra)      color = (B - (1 - a)·A) / a
 # Así `capa sobre A` = B, y la pieza suelta se puede mover por el banco llevándose su sombra.
 import json
-from pathlib import Path
 
 import bpy
 import numpy as np
@@ -102,7 +102,6 @@ def hornear(escena, m, salida, o):
     solo = {x for x in o["solo"].split(",") if x}
     manifiesto = salida / "capas.json"
     datos = json.loads(manifiesto.read_text("utf8")) if manifiesto.exists() else {"ancho": W, "alto": H, "piezas": {}}
-    atrezo = [ob for ob in escena.objects if ob.type == "MESH"]
     muestras = escena.cycles.samples
 
     def recorta(r):
@@ -202,5 +201,4 @@ def hornear(escena, m, salida, o):
         for x in rep:
             x.hide_render = False
         manifiesto.write_text(json.dumps(datos, indent=1, ensure_ascii=False) + "\n", "utf8")
-    assert atrezo
     manifiesto.write_text(json.dumps(datos, indent=1, ensure_ascii=False) + "\n", "utf8")

@@ -128,7 +128,7 @@ def polimero(nombre, color, rugosidad=0.56, relieve=0.16, moleteado=False):
     tono = r.rampa(
         grande,
         "Fac",
-        [(0.3, tuple(c * 0.82 for c in color[:3]) + (1,)), (0.72, tuple(c * 1.14 for c in color[:3]) + (1,))],
+        [(0.3, (*tuple(c * 0.82 for c in color[:3]), 1)), (0.72, (*tuple(c * 1.14 for c in color[:3]), 1))],
     )
     r.une(tono, "Color", b, "Base Color")
     rr = r.rampa(grande, "Fac", [(0.25, _gris(rugosidad - 0.07)), (0.75, _gris(rugosidad + 0.08))])
@@ -154,7 +154,7 @@ def polimero(nombre, color, rugosidad=0.56, relieve=0.16, moleteado=False):
 
 
 def lente(nombre, tinte):
-    """Lente con tratamiento: cuerpo oscuro, reflejo de color y capa pulida. No simula transparencia (se ve de canto)."""
+    """Lente con tratamiento: cuerpo oscuro, reflejo de color y capa pulida. Sin transparencia (se ve de canto)."""
     r = Red(nombre)
     b = r.bsdf
     b.inputs["Base Color"].default_value = (0.004, 0.006, 0.009, 1)
@@ -182,8 +182,8 @@ def tapete():
     base = lineal("#2B3F4A")
     grande = r.ruido(7, 8, 0.62)
     fino = r.ruido(420, 4, 0.7)
-    oscuro = tuple(c * 0.62 for c in base[:3]) + (1,)
-    claro = tuple(c * 1.25 for c in base[:3]) + (1,)
+    oscuro = (*tuple(c * 0.62 for c in base[:3]), 1)
+    claro = (*tuple(c * 1.25 for c in base[:3]), 1)
     fondo = r.rampa(grande, "Fac", [(0.28, oscuro), (0.74, claro)])
     sep = r.nodo("ShaderNodeSeparateXYZ")
     r.une(r.coord, "Object", sep, "Vector")

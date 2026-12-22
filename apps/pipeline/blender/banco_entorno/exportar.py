@@ -1,6 +1,7 @@
-# GLB único de la vista 3D del Banco: las mismas mallas que se hornean en 2D, ligeras y cuantizadas (KHR_mesh_quantization), con
-# la oclusión ambiental en el color de vértice. Se escribe a mano (JSON + binario) para no depender de otro compresor, y se
-# guarda con gzip: el navegador lo descomprime con `DecompressionStream`, sin WASM (la CSP del embebido no lo permite).
+# GLB único de la vista 3D del Banco: las mismas mallas que se hornean en 2D, ligeras y cuantizadas
+# (KHR_mesh_quantization), con la oclusión ambiental en el color de vértice. Se escribe a mano (JSON + binario) para no
+# depender de otro compresor, y se guarda con gzip: el navegador lo descomprime con `DecompressionStream`, sin WASM (la
+# CSP del embebido no lo permite).
 # Unidades: metros, ejes de la escena (z hacia arriba, boca en +x), con la réplica ya colocada sobre el tapete.
 import gzip
 import json

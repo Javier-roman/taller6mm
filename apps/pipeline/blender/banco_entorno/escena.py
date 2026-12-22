@@ -1,8 +1,9 @@
-# Entorno del Banco: tapete en penumbra visto desde arriba, con flexo cálido y tubos fríos. Hornea con Cycles la lámina de
-# fondo y una capa por pieza (montada y suelta en el banco), y exporta los GLB de la vista 3D con las mismas mallas.
+# Entorno del Banco: tapete en penumbra visto desde arriba, con flexo cálido y tubos fríos. Hornea con Cycles la lámina
+# de fondo y una capa por pieza (montada y suelta en el banco), y exporta los GLB de la vista 3D con las mismas mallas.
 # Uso (desde cualquier carpeta):
 #   blender --background --factory-startup --python escena.py -- --modo prueba|capas|fondo|glb --salida <carpeta>
-#       [--ancho 2400] [--muestras 160] [--luz penumbra|plena] [--solo slug,slug] [--con slug,slug] [--recorte x0,y0,x1,y1]
+#       [--ancho 2400] [--muestras 160] [--luz penumbra|plena] [--solo slug,slug] [--con slug,slug]
+#       [--recorte x0,y0,x1,y1]
 import json
 import math
 import sys
@@ -12,9 +13,9 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import materiales  # noqa: E402
-import piezas  # noqa: E402
-from formas import caja, cortar, extruir, girar, terminar, torno  # noqa: E402
+import materiales
+import piezas
+from formas import caja, cortar, extruir, girar, terminar, torno
 
 # Marco del escenario (mm en el plano del banco): 1100 x 687,5 (16:10).
 ANCHO_MM = 1100.0
@@ -113,7 +114,9 @@ def _destornillador(m, mango, x, y, giro, largo=1.0):
     p = [(0, 6), (4, 11), (30, 12.4), (62, 11), (84, 12.6), (96, 10), (102, 7)]
     cuerpo = torno("mango", p, mango, lados=48, bisel=0.8)
     cortar(cuerpo, *[girar(caja("k", 14, 82, 10.6, 16, -1.6, 1.6, None, 0), i * 60, "X", (0, 0, 0)) for i in range(6)])
-    vast = torno("vast", [(100, 3.1), (100 + 92 * largo, 3.1), (104 + 92 * largo, 1.6)], m["acero"], lados=24, bisel=0.2)
+    vast = torno(
+        "vast", [(100, 3.1), (100 + 92 * largo, 3.1), (104 + 92 * largo, 1.6)], m["acero"], lados=24, bisel=0.2
+    )
     return _pon(unir("destornillador", [cuerpo, vast]), x, y, giro)
 
 
@@ -123,18 +126,33 @@ def atrezo(m, mat_madera):
 
     mesa = caja("mesa", -1400, 1400, -900, 900, -40, -3.2, mat_madera, 2)
     terminar(mesa)
-    tap = extruir("tapete", [(-690, -420, 14), (690, -420, 14), (690, 286, 14), (-690, 286, 14)], -3.2, 0, materiales.tapete(), 0.9)
+    tap = extruir(
+        "tapete",
+        [(-690, -420, 14), (690, -420, 14), (690, 286, 14), (-690, 286, 14)],
+        -3.2,
+        0,
+        materiales.tapete(),
+        0.9,
+    )
     terminar(tap)
     obs = [mesa, tap]
     # Lata de bolas de 6 mm (blancas): lo que dice «airsoft» sin decir nada más.
     cx, cy = 487, 252
-    lata = torno("lata", [(0, 37), (1, 39), (15, 39), (16.5, 40.5), (18, 40.5), (18.4, 39)], m["acero"], (cx, cy, 0), "z", 96, 0.4)
+    lata = torno(
+        "lata",
+        [(0, 37), (1, 39), (15, 39), (16.5, 40.5), (18, 40.5), (18.4, 39)],
+        m["acero"],
+        (cx, cy, 0),
+        "z",
+        96,
+        0.4,
+    )
     cortar(lata, torno("h", [(1.4, 37.6), (40, 37.6)], None, (cx, cy, 0), "z", 96, 0))
     obs.append(terminar(lata))
     bola = materiales.polimero("bola", (0.72, 0.72, 0.69, 1), 0.22, 0.0)
     import random
 
-    rnd = random.Random(6)
+    rnd = random.Random(6)  # noqa: S311 (reparto fijo de las bolas, no es criptografía)
     puntos = []
     for capa, z in ((0, 4.6), (1, 9.6), (2, 14.2)):
         intentos = 0
@@ -146,7 +164,13 @@ def atrezo(m, mat_madera):
                 continue
             if all(math.dist(p, q) > 5.9 for q in puntos):
                 puntos.append(p)
-    puntos += [(cx - 52, cy - 22, 3), (cx - 66, cy - 9, 3), (cx - 44, cy - 47, 3), (cx + 21, cy - 58, 3), (cx - 81, cy - 41, 3)]
+    puntos += [
+        (cx - 52, cy - 22, 3),
+        (cx - 66, cy - 9, 3),
+        (cx - 44, cy - 47, 3),
+        (cx + 21, cy - 58, 3),
+        (cx - 81, cy - 41, 3),
+    ]
     malla = bpy.data.meshes.new("bola")
     import bmesh
 
@@ -163,8 +187,8 @@ def atrezo(m, mat_madera):
         obs.append(o)
     mango = materiales.polimero("mango", (0.36, 0.085, 0.030, 1), 0.34, 0.03)
     mango2 = materiales.polimero("mango2", (0.030, 0.034, 0.038, 1), 0.4, 0.05)
-    obs.append(_destornillador(m, mango, -20, 316, 2, 0.8))
-    obs.append(_destornillador(m, mango2, -186, 324, -2, 0.55))
+    obs.append(_destornillador(m, mango, -165, 316, 2, 0.8))
+    obs.append(_destornillador(m, mango2, -325, 324, -2, 0.55))
     # Llaves Allen y tornillos sueltos.
     for i, (x, y, g, L) in enumerate(((196, 330, 3, 84), (200, 318, 1, 68), (204, 308, -2, 54))):
         r = 2.6 - i * 0.5
@@ -172,7 +196,10 @@ def atrezo(m, mat_madera):
         b = torno("lc", [(0, r), (24, r)], m["pavon"], (L - r, 0, 0), "y", 6, 0.2)
         obs.append(_pon(unir("allen", [a, b]), x, y, g))
     for x, y, g in ((-452, -58, 30), (-470, -84, 110), (404, 178, 200)):
-        t = [torno("cab", [(0, 3.4), (3.4, 3.4)], m["acero"], lados=32, bisel=0.4), torno("cu", [(3.4, 1.9), (15, 1.9)], m["acero"], lados=20, bisel=0.2)]
+        t = [
+            torno("cab", [(0, 3.4), (3.4, 3.4)], m["acero"], lados=32, bisel=0.4),
+            torno("cu", [(3.4, 1.9), (15, 1.9)], m["acero"], lados=20, bisel=0.2),
+        ]
         cortar(t[0], torno("hx", [(-1, 1.6), (2, 1.6)], None, lados=6, bisel=0))
         obs.append(_pon(unir("tornillo", t), x, y, g))
     return obs
@@ -257,7 +284,7 @@ def main():
         rinde(escena, salida / f"prueba-{o['luz']}.png")
         return
     if o["modo"] == "fondo":
-        # Mismo punto de vista y misma escala, con más campo: el fondo sobresale de la lámina en pantallas anchas o altas.
+        # Mismo punto de vista y misma escala, con más campo: el fondo sobresale en pantallas anchas o altas.
         cam = escena.camera.data
         cam.lens /= SOBRA[0]
         cam.dof.aperture_fstop /= SOBRA[0]
