@@ -353,4 +353,6 @@ export interface RawCatalog {
   semillaAkTanda1?: unknown;
   /** `catalogo/semilla-m4-tanda2.json`: accesorios de la tanda 2 (B5). Opcional: los tests antiguos no la traen. */
   semillaM4Tanda2?: unknown;
+  /** `catalogo/semilla-tanda3-mp5-g36-scar.json`: réplicas y accesorios de MP5, G36 y SCAR (B5, tanda 3). Opcional. */
+  semillaTanda3?: unknown;
 }

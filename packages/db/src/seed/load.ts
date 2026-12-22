@@ -25,6 +25,7 @@ export function loadCatalog(catalogDir: string): RawCatalog {
     semillaM4Tanda1: read('semilla-m4-tanda1'),
     semillaAkTanda1: read('semilla-ak-tanda1'),
     semillaM4Tanda2: read('semilla-m4-tanda2'),
+    semillaTanda3: read('semilla-tanda3-mp5-g36-scar'),
     piezas: Object.fromEntries(PIECE_FILES.map((name) => [name, read(name)])),
   };
 }

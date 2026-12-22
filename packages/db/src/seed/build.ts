@@ -32,6 +32,7 @@ import {
   SemillaM4Tanda1Schema,
   SemillaM4Tanda2Schema,
 } from './sources.ts';
+import { SemillaTanda3Schema } from './tanda3.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
 type IsoDate = typeof IsoDateSchema._output;
@@ -215,16 +216,17 @@ function parseSemillas(raw: RawCatalog) {
   const m4 = SemillaM4Tanda1Schema.parse(raw.semillaM4Tanda1);
   const ak = raw.semillaAkTanda1 === undefined ? null : SemillaAkTanda1Schema.parse(raw.semillaAkTanda1);
   const m4t2 = raw.semillaM4Tanda2 === undefined ? null : SemillaM4Tanda2Schema.parse(raw.semillaM4Tanda2);
+  const t3 = raw.semillaTanda3 === undefined ? null : SemillaTanda3Schema.parse(raw.semillaTanda3);
   return {
     semilla: {
       ...m4,
-      marcas: [...new Set([...m4.marcas, ...(ak?.marcas ?? []), ...(m4t2?.marcas ?? [])])],
-      replicas: [...m4.replicas, ...(ak?.replicas ?? [])],
-      accesorios: [...m4.accesorios, ...(ak?.accesorios ?? []), ...(m4t2?.accesorios ?? [])],
+      marcas: [...new Set([...m4.marcas, ...(ak?.marcas ?? []), ...(m4t2?.marcas ?? []), ...(t3?.marcas ?? [])])],
+      replicas: [...m4.replicas, ...(ak?.replicas ?? []), ...(t3?.replicas ?? [])],
+      accesorios: [...m4.accesorios, ...(ak?.accesorios ?? []), ...(m4t2?.accesorios ?? []), ...(t3?.accesorios ?? [])],
     },
     interfacesNuevas: ak?.interfaces_nuevas ?? [],
-    interfacesPropuestas: m4t2?.interfaces_propuestas ?? [],
-    familiasNuevas: ak?.familias_nuevas ?? [],
+    interfacesPropuestas: [...(m4t2?.interfaces_propuestas ?? []), ...(t3?.interfaces_propuestas ?? [])],
+    familiasNuevas: [...(ak?.familias_nuevas ?? []), ...(t3?.familias_nuevas ?? [])],
   };
 }
 
@@ -337,7 +339,7 @@ export function buildCoreSeed(raw: RawCatalog): Seed {
             isDemo: true,
           });
         }
-  // Interfaces que propone la tanda 2 (sin norma en el catálogo): `pending`, con su fuente y su confianza.
+  // Interfaces que proponen las tandas (sin norma en el catálogo): `pending`, con su fuente y su confianza.
   for (const n of src.interfacesPropuestas)
     if (!interfaceRows.has(n.id))
       interfaceRows.set(n.id, {

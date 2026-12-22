@@ -111,11 +111,11 @@ describe('buscar', () => {
 
   test('filtra por tipo, pagina y acota', async () => {
     const todo = await buscar(bases(), params('tipo=part'), 'local');
-    expect(todo.total).toBe(258); // 263 piezas menos 5 poses (una sola ficha por pieza)
+    expect(todo.total).toBe(273); // 278 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
-    expect(todo.paginas).toBe(13);
-    const p7 = await buscar(bases(), params('tipo=part&pagina=13'), 'local');
-    expect(p7.resultados).toHaveLength(18);
+    expect(todo.paginas).toBe(14);
+    const p7 = await buscar(bases(), params('tipo=part&pagina=14'), 'local');
+    expect(p7.resultados).toHaveLength(13);
     const fuera = await buscar(bases(), params('tipo=part&pagina=25'), 'local');
     expect(fuera.resultados).toEqual([]);
   });
@@ -129,7 +129,7 @@ describe('buscar', () => {
     expect(fam.resultados.every((x) => x.tipo === 'platform')).toBe(true);
     // Las piezas no declaran plataforma: salen las de familias que sirven a cualquiera (ópticas, linternas, monturas…) y
     // las propias de AK de todas las semillas de fichas citadas, no las específicas de AR.
-    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(97);
+    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(110);
     expect((await buscar(bases(), params('marca=no-existe'), 'local')).total).toBe(0);
   });
 
@@ -259,7 +259,7 @@ describe('nombres editoriales y poses (B4)', () => {
       id: string;
       display_name: string | null;
     }>();
-    expect(results).toHaveLength(263);
+    expect(results).toHaveLength(278);
     for (const p of results) {
       expect(p.display_name, p.id).toBeTruthy();
       const nombre = p.display_name ?? '';
@@ -450,7 +450,7 @@ describe('filtros y sitemap', () => {
   test('rutas del sitemap cubren plataformas y piezas', async () => {
     const rutas = await rutasDeFichas(env.CORE, 'local');
     expect(rutas.filter((r) => r.startsWith('/plataformas/'))).toHaveLength(101);
-    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(258);
+    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(273);
   });
 });
 

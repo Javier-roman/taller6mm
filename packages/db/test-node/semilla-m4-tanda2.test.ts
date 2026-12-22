@@ -14,7 +14,7 @@ const grupoDe = new Map(familias.map((f) => [f.id, f.grupo]));
 const interfaces = new Set((catalog.interfaces as { interfaces: { id: string }[] }).interfaces.map((i) => i.id));
 const propuestas = new Set(t2.interfaces_propuestas.map((i) => i.id));
 const hoy = new Date().toISOString().slice(0, 10);
-/** Dominios oficiales por marca: una cota solo es `verified` si su fuente cuelga de uno de ellos. */
+/** Dominios oficiales por marca: una cota solo es `verified` si su fuente cuelga de uno de ellos y su confianza es alta. */
 const OFICIALES: Record<string, string[]> = {
   APS: ['aps-concept.com', 'www.aps-concept.com'],
   Holosun: ['www.holosun.com'],
@@ -60,7 +60,7 @@ describe('semilla M4 tanda 2', () => {
     }
   });
 
-  test('cada cota: con valor lleva fuente https, fecha y confianza; sin valor, nada y `pending`; `verified` solo en dominio oficial', () => {
+  test('cada cota: con valor lleva fuente https, fecha y confianza; sin valor, nada y `pending`; `verified` solo en dominio oficial y con confianza alta', () => {
     for (const a of t2.accesorios) {
       expect(a.fuente.fecha_consulta <= hoy, a.id).toBe(true);
       expect(a.cotas.length, a.id).toBeGreaterThan(0);
@@ -76,7 +76,9 @@ describe('semilla M4 tanda 2', () => {
         } else {
           expect(c.fuente, `${a.id} · ${c.clave}`).toMatch(/^https:\/\//);
           const host = new URL(c.fuente ?? '').host;
-          expect(c.estado, `${a.id} · ${c.clave}`).toBe(dominios.includes(host) ? 'verified' : 'pending');
+          expect(c.estado, `${a.id} · ${c.clave}`).toBe(
+            dominios.includes(host) && c.confianza === 'alta' ? 'verified' : 'cited',
+          );
         }
       }
     }

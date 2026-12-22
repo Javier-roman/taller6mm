@@ -172,7 +172,7 @@ test.describe('búsqueda', () => {
 
   test('filtros por tipo y marca, paginación y noindex', async ({ page }) => {
     await page.goto('/buscar?tipo=part');
-    await expect(page.getByRole('status')).toContainText('258 resultados');
+    await expect(page.getByRole('status')).toContainText('273 resultados');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     await page.getByRole('link', { name: 'Siguiente' }).click();
     await expect(page).toHaveURL(/pagina=2/);
