@@ -1,11 +1,11 @@
 # ADR-0015 — El configurador se ofrece a las tiendas como iframe con un cargador ligero
 
-- **Estado**: Propuesta (23-12-2026). Pendiente del OK de Javi para pasar a Aceptada. Javi eligió el iframe el 23-12-2026.
-- **Fecha**: 2026-12-23
+- **Estado**: Propuesta (21-12-2026). Pendiente del OK de Javi para pasar a Aceptada. Javi eligió el iframe el 21-12-2026.
+- **Fecha**: 2026-12-21
 - **Decisores**: Javi (+ Claude Code)
 
 ## Contexto
-- Prioridad de producto (Javi, 23-12-2026): «sobre todo para las tiendas, que se pueda traspasar a su marketplace, y el configurador perfecto». Las tiendas querrán ver un MVP antes de dar feeds o permisos (memoria `producto-mvp-y-configurador-embebible`).
+- Prioridad de producto (Javi, 21-12-2026): «sobre todo para las tiendas, que se pueda traspasar a su marketplace, y el configurador perfecto». Las tiendas querrán ver un MVP antes de dar feeds o permisos (memoria `producto-mvp-y-configurador-embebible`).
 - Hoy `apps/web/src/lib/security-headers.ts` pone `frame-ancestors 'none'` en todo el sitio y `connect-src 'self' blob:`: el configurador no se puede incrustar en ningún sitio.
 - El configurador no existe todavía (el motor `packages/compat` solo tiene tipos de veredicto). Es el momento de diseñarlo desacoplado, no de adaptarlo después.
 - Principios que condicionan: sin cookies de terceros ni trackers (RGPD, principio 8), tokens de `packages/ui` como único tema, coste ~0 €, nada de multi-inquilino real todavía.
