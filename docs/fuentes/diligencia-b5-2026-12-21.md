@@ -19,7 +19,7 @@ Lecturas puntuales de fichas de fabricante para la semilla M4/AR (`catalogo/semi
 | streamlight.com y vortexoptics.com (fichas nuevas) | Permitido para `*`, pero no hacen falta más para el umbral. Vortex pide `Crawl-delay: 10` y bloquea URL con parámetros. |
 | armorerworks.com y matrixairsoft.com | Son tiendas con catálogo propio; no se leyó ninguna ficha. |
 | cyma.com.hk, king-arms.com.tw, gg-armament.com, element-airsoft.com, lancer-tactical.com, ptsairsoft.com | El dominio probado no resuelve. |
-| tokyo-marui.co.jp/pdf/p_pdf2.pdf | Tabla de compatibilidad: sus símbolos no se extraen como texto. Pendiente de lectura humana. |
+| tokyo-marui.co.jp/pdf/p_pdf2.pdf | Tabla de compatibilidad: prohíbe expresamente reutilizar su contenido. No se usa. |
 | holosun.com/products/hs403b | 404 (ya constaba; fue una petición extra, sin datos). |
 | aps-concept.com `product_id=3` | Petición extra a una ficha que no se usó. |
 | angrygun.com (sitemap) | Una sola petición al sitemap de una tienda: no se usó ningún dato y no se repetirá. Regla: ni tiendas ni sus sitemaps. |
@@ -27,5 +27,5 @@ Lecturas puntuales de fichas de fabricante para la semilla M4/AR (`catalogo/semi
 Peticiones sobrantes, sin consecuencia: `holosun.com/products/hs403b` (404 ya conocido), una ficha de APS de prueba (`product_id=3`) y el `sitemap.xml` de angrygun.com (una sola petición, sin usar sus datos).
 
 ## Pendiente
-- Leer las condiciones de uso de Tokyo Marui, APS y Holosun antes de producción (siguen sin leerse).
+- Leer las condiciones de uso de APS y Holosun antes de producción. Las de Tokyo Marui se leyeron el 22-12-2026 (ver `docs/catalogo/banco-m4-sopmod.md`).
 - Documentar el opt-out cuando exista la página `/bot`.
