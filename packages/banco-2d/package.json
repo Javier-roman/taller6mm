@@ -1,0 +1,25 @@
+{
+  "name": "@taller6mm/banco-2d",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Renderizador 2D con profundidad de una build del Banco: SVG puro y determinista, con niveles honestos.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@taller6mm/compat": "workspace:*",
+    "@taller6mm/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@taller6mm/config": "workspace:*",
+    "@types/node": "catalog:",
+    "fast-check": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

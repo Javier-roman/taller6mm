@@ -1,0 +1,9 @@
+{
+  "extends": "@taller6mm/config/tsconfig.base.json",
+  "compilerOptions": {
+    // Sin DOM: el paquete es puro (cadenas dentro, cadena fuera). No parsea con el navegador.
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "include": ["src", "test"]
+}
