@@ -205,4 +205,5 @@ const ILUSTRACIONES: Readonly<Record<string, string>> = {
 };
 
 /** Resolutor de ejemplo: ilustraciones propias solo para algunas piezas; el resto, `null` (el renderizador pone marcador). */
-export const resolverEjemplo: ResolverActivo = (slug) => ILUSTRACIONES[slug] ?? null;
+export const resolverEjemplo: ResolverActivo = (slug) =>
+  Object.hasOwn(ILUSTRACIONES, slug) ? (ILUSTRACIONES[slug] ?? null) : null;

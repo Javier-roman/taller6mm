@@ -19,7 +19,7 @@ import {
   REGIONES_SUSTITUIDAS,
   tamanoPorRanura,
 } from './perfiles.ts';
-import { sanitizeSvgFragment } from './sanitize.ts';
+import { esCaracterPeligroso, sanitizeSvgFragment } from './sanitize.ts';
 import { TEMAS, type Tema } from './temas.ts';
 
 export type Nivel = 'T0' | 'T1' | 'T2' | 'T3';
@@ -46,6 +46,7 @@ export interface Aviso {
     | 'plataforma-distinta'
     | 'catalogo-distinto'
     | 'pieza-desconocida'
+    | 'sin-ilustracion'
     | 'padre-desconocido'
     | 'ranura-sin-ancla'
     | 'indice-fuera-de-rail'
@@ -90,6 +91,7 @@ const ALTO_ESCENA = 470;
 const ALTO_FILA = 24;
 const MAX_NODOS = 128;
 const MAX_TEXTO = 64;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Sombras por elevación: [desplazamiento x, y, desfoque, opacidad]. La luz viene de arriba a la izquierda. */
 const SOMBRAS: readonly (readonly [number, number, number, number])[] = [
   [2, 3, 2, 0.5],
@@ -138,13 +140,7 @@ function limpia(s: string, max = MAX_TEXTO): string {
   let n = 0;
   for (const ch of s) {
     const c = ch.codePointAt(0) ?? 0;
-    const raro =
-      c < 0x20 ||
-      c === 0x7f ||
-      (c >= 0x80 && c < 0xa0) ||
-      (c >= 0x2028 && c <= 0x202e) ||
-      (c >= 0x200b && c <= 0x200f) ||
-      c === 0xfeff;
+    const raro = esCaracterPeligroso(c) || c < 0x20;
     out += raro ? ' ' : ch;
     n++;
     if (n >= max) {
@@ -185,12 +181,18 @@ function nivelDeVista(vista: { kind: string; level?: string } | undefined): Nive
     : 'T0';
 }
 
-function ancla(perfil: Perfil, clave: string): Caja | null {
-  const directa = perfil.anclas[clave];
-  if (directa) return directa;
-  const base = clave.split('.')[0] ?? clave;
-  return perfil.anclas[base] ?? null;
+/** Lectura por clave propia: `__proto__`, `constructor` y compañía no son ranuras aunque el objeto las «tenga». */
+function propia<T>(tabla: Readonly<Record<string, T>>, clave: string): T | undefined {
+  return Object.hasOwn(tabla, clave) ? tabla[clave] : undefined;
 }
+
+function ancla(perfil: Perfil, clave: string): Caja | null {
+  const base = clave.split('.')[0] ?? clave;
+  return propia(perfil.anclas, clave) ?? propia(perfil.anclas, base) ?? null;
+}
+
+/** Slug tal cual solo si tiene forma de slug (contrato `SlugSchema`); si no, `pieza-no-valida`. */
+const dataPieza = (slug: string): string => (SLUG.test(slug) && slug.length <= 80 ? slug : 'pieza-no-valida');
 
 interface Colocacion {
   readonly caja: Caja;
@@ -381,7 +383,10 @@ export function renderVista2D(
     slug: string,
     nodoId: string,
     clave: string,
+    vista: { kind: string } | undefined,
   ): { markup: string; viewBox: readonly [number, number, number, number] } | null => {
+    // El catálogo manda: sin una vista `render` declarada no se pregunta siquiera al resolutor (ADR-0011/0016).
+    if (vista?.kind !== 'render') return null;
     let crudo: string | null;
     try {
       crudo = resolverActivo(slug);
@@ -400,7 +405,7 @@ export function renderVista2D(
 
   const piezas: Pieza[] = [];
   // Capa base: la réplica.
-  const baseIlus = resuelve(build.root.replicaSlug, 'root', '0');
+  const baseIlus = resuelve(build.root.replicaSlug, 'root', '0', replica?.view2d);
   const nivelBase = baseIlus && replica ? nivelDeVista(replica.view2d) : 'T0';
   piezas.push({
     i: 0,
@@ -453,9 +458,15 @@ export function renderVista2D(
             : 'El índice de raíl cae fuera del raíl: se acota.',
         nodoId: n.id,
       });
-    const base = PLANO_RANURA[n.slotKey] ?? PLANO_POR_DEFECTO;
+    const base = propia(PLANO_RANURA, n.slotKey) ?? PLANO_POR_DEFECTO;
     const capa = Math.min(PLANO_MAX, Math.max(base, padre ? padre.capa + 1 : 0));
-    const ilus = part ? resuelve(n.partSlug, n.id, String(piezas.length)) : null;
+    const ilus = part ? resuelve(n.partSlug, n.id, String(piezas.length), part.view2d) : null;
+    if (part && !ilus)
+      avisos.push({
+        codigo: 'sin-ilustracion',
+        mensaje: 'La pieza no tiene ilustración publicada: se dibuja un marcador.',
+        nodoId: n.id,
+      });
     // Nivel: el de la vista del snapshot, y solo si de verdad se dibuja una ilustración aceptada.
     const nivel: Nivel = ilus && part ? nivelDeVista(part.view2d) : 'T0';
     const pz: Pieza = {
@@ -533,7 +544,7 @@ export function renderVista2D(
       texto(bb.x + 2, bb.y + 6.2, 12, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"');
     const desc = `${etiquetaNivel}${pz.markup === null ? ', sin ilustración todavía' : ''}${pz.slotKey ? `, ranura ${limpia(pz.slotKey, 40)}` : ''}`;
     return (
-      `<g id="${idp}pz${pz.i}" data-pieza="${escapa(pz.slug)}" data-nivel="${pz.nivel}" data-capa="${pz.capa}"${grupo ? ' role="img"' : ''}${lejano ? ' opacity="0.6"' : ''}>` +
+      `<g id="${idp}pz${pz.i}" data-pieza="${dataPieza(pz.slug)}" data-nivel="${pz.nivel}" data-capa="${pz.capa}"${grupo ? ' role="img"' : ''}${lejano ? ' opacity="0.6"' : ''}>` +
       `<title>${pz.i}. ${escapa(pz.titulo)}</title><desc>${escapa(desc)}</desc>` +
       contacto +
       `<use href="#${idp}g${pz.i}" filter="url(#${idp}sombra-${elev})"/>` +
@@ -569,7 +580,7 @@ export function renderVista2D(
     ? `<g id="${idp}suelo">${ilustracion(piezas[0] as Pieza)}</g>`
     : `<g id="${idp}suelo">${perfil.regiones.map((r) => `<path d="${r.d}" fill="${C['negro-pavonado']}"/>`).join('')}</g>`;
   const baseGrupo =
-    `<g id="${idp}pz0" data-pieza="${escapa(build.root.replicaSlug)}" data-nivel="${piezas[0]?.nivel ?? 'T0'}" data-capa="1"${grupo ? ' role="img"' : ''}>` +
+    `<g id="${idp}pz0" data-pieza="${dataPieza(build.root.replicaSlug)}" data-nivel="${piezas[0]?.nivel ?? 'T0'}" data-capa="1"${grupo ? ' role="img"' : ''}>` +
     `<title>${escapa(piezas[0]?.titulo ?? '')}</title><desc>${escapa(`${ETIQUETAS[piezas[0]?.nivel ?? 'T0']}${ilusBase ? '' : ', silueta esquemática propia, sin ilustración de la réplica todavía'}`)}</desc>` +
     `<use href="#${idp}suelo" filter="url(#${idp}sombra-suelo)"/>` +
     (ilusBase ? `<use href="#${idp}suelo"/>` : silueta) +

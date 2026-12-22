@@ -327,9 +327,9 @@ export function perfilDeSlug(slug: string): PerfilId {
 
 /** Tamaño por defecto de una pieza según su ranura cuando el perfil no fija caja. */
 export function tamanoPorRanura(clave: string): { w: number; h: number } {
-  const a = AR_ANCLAS[clave];
+  const lee = (k: string) => (Object.hasOwn(AR_ANCLAS, k) ? AR_ANCLAS[k] : undefined);
+  const a = lee(clave);
   if (a) return { w: a.w, h: a.h };
-  const base = clave.split('.')[0] ?? clave;
-  const b = AR_ANCLAS[base];
+  const b = lee(clave.split('.')[0] ?? clave);
   return b ? { w: b.w, h: b.h } : { w: 72, h: 34 };
 }

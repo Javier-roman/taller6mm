@@ -9,6 +9,8 @@
 export const MAX_FRAGMENT_LENGTH = 40_000;
 export const MAX_FRAGMENT_ELEMENTS = 300;
 export const MAX_FRAGMENT_DEPTH = 10;
+/** Magnitud máxima de cualquier número: más allá solo sirve para desbordar el rasterizador. */
+export const MAX_FRAGMENT_NUMBER = 100_000;
 
 export interface SanitizeOptions {
   /** Prefijo de los `id` del fragmento (evita colisiones entre dos SVG o entre piezas de la misma página). */
@@ -186,47 +188,70 @@ export function isSvgNumber(s: string): boolean {
     }
     if (exp === 0) return false;
   }
+  const finNumero = i;
   if (t[i] === '%') i++;
-  return i === t.length;
+  return i === t.length && Math.abs(Number(t.slice(0, finNumero))) <= MAX_FRAGMENT_NUMBER;
+}
+
+/** Fin del número que empieza en `i` (signo, dígitos, punto y exponente), o -1 si ahí no hay ninguno. */
+function finDeNumero(s: string, i: number): number {
+  let j = i;
+  if (s[j] === '+' || s[j] === '-') j++;
+  const ini = j;
+  while (isDigit(s[j] ?? '')) j++;
+  let digitos = j - ini;
+  if (s[j] === '.') {
+    j++;
+    const dec = j;
+    while (isDigit(s[j] ?? '')) j++;
+    digitos += j - dec;
+  }
+  if (digitos === 0) return -1;
+  if (s[j] === 'e' || s[j] === 'E') {
+    let k = j + 1;
+    if (s[k] === '+' || s[k] === '-') k++;
+    const exp = k;
+    while (isDigit(s[k] ?? '')) k++;
+    if (k === exp) return -1;
+    j = k;
+  }
+  return j;
 }
 
 /** Lista de números (separados por espacio o coma). Con `letras`, admite además los comandos de trazo de `d`. */
 function validNumberList(s: string, letras: string): boolean {
   if (s.length > 20_000) return false;
-  for (let i = 0; i < s.length; i++) {
+  let i = 0;
+  while (i < s.length) {
     const c = s[i] ?? '';
-    if (isDigit(c) || isWs(c) || c === '.' || c === ',' || c === '+' || c === '-') continue;
-    if ((c === 'e' || c === 'E') && i > 0 && (isDigit(s[i - 1] ?? '') || s[i - 1] === '.')) continue;
-    if (letras.includes(c)) continue;
-    return false;
+    if (isWs(c) || c === ',' || letras.includes(c)) {
+      i++;
+      continue;
+    }
+    const fin = finDeNumero(s, i);
+    if (fin < 0 || Math.abs(Number(s.slice(i, fin))) > MAX_FRAGMENT_NUMBER) return false;
+    i = fin;
   }
   return true;
 }
 
 const TRANSFORM_FUNCTIONS = new Set(['translate', 'scale', 'rotate', 'matrix', 'skewX', 'skewY']);
 
+/** Solo `funcion(números)`, una detrás de otra. */
 function validTransform(s: string): boolean {
   if (s.length > 400) return false;
   let i = 0;
   while (i < s.length) {
-    const c = s[i] ?? '';
-    if (isAlpha(c)) {
-      const prev = s[i - 1] ?? '';
-      if ((c === 'e' || c === 'E') && (isDigit(prev) || prev === '.')) {
-        i++;
-        continue;
-      }
-      let j = i;
-      while (j < s.length && isAlpha(s[j] ?? '')) j++;
-      if (!TRANSFORM_FUNCTIONS.has(s.slice(i, j))) return false;
-      i = j;
-      continue;
-    }
-    if (isDigit(c) || isWs(c) || c === '.' || c === ',' || c === '+' || c === '-' || c === '(' || c === ')') {
+    if (isWs(s[i] ?? '') || s[i] === ',') {
       i++;
       continue;
     }
-    return false;
+    const abre = s.indexOf('(', i);
+    const cierra = s.indexOf(')', abre);
+    if (abre < 0 || cierra < 0) return false;
+    if (!TRANSFORM_FUNCTIONS.has(s.slice(i, abre).trim())) return false;
+    if (!validNumberList(s.slice(abre + 1, cierra), '')) return false;
+    i = cierra + 1;
   }
   return true;
 }
@@ -264,6 +289,14 @@ const escAttr = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const escText = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+const ENTIDADES: ReadonlyMap<string, string> = new Map([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+]);
+
 function decodeText(raw: string): string {
   if (!raw.includes('&')) return raw;
   let out = '';
@@ -276,8 +309,7 @@ function decodeText(raw: string): string {
     const fin = raw.indexOf(';', i);
     if (fin < 0 || fin - i > 6) return rechaza('entidad no admitida');
     const nombre = raw.slice(i + 1, fin);
-    const map: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-    const v = map[nombre];
+    const v = ENTIDADES.get(nombre);
     if (v === undefined) return rechaza('entidad no admitida');
     out += v;
     i = fin;
@@ -285,11 +317,26 @@ function decodeText(raw: string): string {
   return out;
 }
 
-function hayControl(s: string): boolean {
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    if ((c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d) || c === 0x7f) return true;
-  }
+/**
+ * Caracteres que no pintan nada pero cambian lo que se lee o rompen el texto: controles C0/C1, marcas bidi (U+061C,
+ * U+200E/F, U+202A-202E, U+2066-2069), invisibles (U+200B-200D, U+2060, U+FEFF), separadores de línea y sustitutos sueltos.
+ */
+export function esCaracterPeligroso(c: number): boolean {
+  return (
+    (c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d) ||
+    (c >= 0x7f && c < 0xa0) ||
+    c === 0x061c ||
+    (c >= 0x200b && c <= 0x200f) ||
+    (c >= 0x2028 && c <= 0x202e) ||
+    (c >= 0x2060 && c <= 0x206f) ||
+    c === 0xfeff ||
+    (c >= 0xd800 && c <= 0xdfff)
+  );
+}
+
+function hayPeligrosos(s: string): boolean {
+  // El iterador de cadenas une los pares sustitutos: un código D800-DFFF aquí es siempre un sustituto suelto.
+  for (const ch of s) if (esCaracterPeligroso(ch.codePointAt(0) ?? 0)) return true;
   return false;
 }
 
@@ -333,6 +380,8 @@ function parse(src: string): XNode[] {
     if (FORBIDDEN.has(nombre)) rechaza(`elemento prohibido <${nombre}>`);
     const canonico = ELEMENTS.get(nombre);
     if (canonico === undefined) rechaza(`elemento no admitido <${nombre}>`);
+    if (actual.tag === 'title' || actual.tag === 'desc') rechaza('elemento dentro de title/desc');
+    if (canonico === 'svg' && pila.length > 1) rechaza('<svg> anidado');
     elementos++;
     if (elementos > MAX_FRAGMENT_ELEMENTS) rechaza('demasiados elementos');
     const attrs = new Map<string, string>();
@@ -378,9 +427,35 @@ function parse(src: string): XNode[] {
 
 interface Contexto {
   readonly prefijo: string;
-  readonly ids: Set<string>;
-  readonly refs: Set<string>;
+  /** `id` → elemento que lo lleva (para comprobar que una referencia apunta al tipo que toca). */
+  readonly ids: Map<string, string>;
+  /** Referencias en orden: desde qué `id` contenedores salen, a cuál van y de qué tipo son. */
+  readonly refs: { readonly desde: readonly string[]; readonly a: string; readonly uso: 'pintura' | 'recorte' }[];
+  /** `id` de los antecesores (y del propio nodo) mientras se recorre el árbol. */
+  readonly abiertos: string[];
   descartados: number;
+}
+
+/** Toda referencia existe, apunta al tipo que toca y no forma un ciclo (un ciclo de `href` cuelga a algún motor). */
+function compruebaReferencias(ctx: Contexto): void {
+  const salidas = new Map<string, string[]>();
+  for (const { desde, a, uso } of ctx.refs) {
+    const destino = ctx.ids.get(a);
+    if (destino === undefined) rechaza('referencia a un id que no existe en el fragmento');
+    const valido =
+      uso === 'recorte' ? destino === 'clipPath' : destino === 'linearGradient' || destino === 'radialGradient';
+    if (!valido) rechaza('referencia a un elemento de otro tipo');
+    for (const d of desde) salidas.set(d, [...(salidas.get(d) ?? []), a]);
+  }
+  const estado = new Map<string, 'abierto' | 'cerrado'>();
+  const visita = (id: string): void => {
+    if (estado.get(id) === 'cerrado') return;
+    if (estado.get(id) === 'abierto') rechaza('referencias en ciclo');
+    estado.set(id, 'abierto');
+    for (const sig of salidas.get(id) ?? []) visita(sig);
+    estado.set(id, 'cerrado');
+  };
+  for (const id of salidas.keys()) visita(id);
 }
 
 /** Rechazos duros comunes a cualquier atributo, también los del `<svg>` raíz que luego se descartan. */
@@ -444,7 +519,7 @@ function serializaAtributos(nodo: XNode, ctx: Contexto): string {
         } else {
           const id = localUrlId(v);
           if (id === null) return rechaza(`pintura no válida en ${nombre}`);
-          ctx.refs.add(id);
+          ctx.refs.push({ desde: [...ctx.abiertos], a: id, uso: 'pintura' });
           salida = `url(#${ctx.prefijo}${id})`;
         }
         break;
@@ -452,13 +527,14 @@ function serializaAtributos(nodo: XNode, ctx: Contexto): string {
       case 'url': {
         const id = localUrlId(valor);
         if (id === null) return rechaza('clip-path no válido');
-        ctx.refs.add(id);
+        ctx.refs.push({ desde: [...ctx.abiertos], a: id, uso: 'recorte' });
         salida = `url(#${ctx.prefijo}${id})`;
         break;
       }
       case 'id':
         if (!validId(valor)) return rechaza('id no válido');
-        ctx.ids.add(valor);
+        if (ctx.ids.has(valor)) return rechaza('id duplicado');
+        ctx.ids.set(valor, nodo.tag);
         salida = `${ctx.prefijo}${valor}`;
         break;
       case 'ref': {
@@ -466,7 +542,7 @@ function serializaAtributos(nodo: XNode, ctx: Contexto): string {
         if (nodo.tag !== 'linearGradient' && nodo.tag !== 'radialGradient') return rechaza('href no admitido');
         const v = valor.trim();
         if (v[0] !== '#' || !validId(v.slice(1))) return rechaza('href no local');
-        ctx.refs.add(v.slice(1));
+        ctx.refs.push({ desde: [...ctx.abiertos], a: v.slice(1), uso: 'pintura' });
         salida = `#${ctx.prefijo}${v.slice(1)}`;
         break;
       }
@@ -481,8 +557,11 @@ function serializaAtributos(nodo: XNode, ctx: Contexto): string {
 }
 
 function serializa(nodo: XNode, ctx: Contexto): string {
+  const propio = nodo.attrs.get('id');
+  if (propio !== undefined) ctx.abiertos.push(propio);
   const attrs = serializaAtributos(nodo, ctx);
   const interior = nodo.children.map((h) => serializa(h, ctx)).join('');
+  if (propio !== undefined) ctx.abiertos.pop();
   const texto = escText(nodo.text.trim());
   if (interior === '' && texto === '') return `<${nodo.tag}${attrs}/>`;
   return `<${nodo.tag}${attrs}>${texto}${interior}</${nodo.tag}>`;
@@ -513,11 +592,11 @@ export function sanitizeSvgFragment(src: unknown, options: SanitizeOptions): San
   const max = options.maxLength ?? MAX_FRAGMENT_LENGTH;
   if (src.length === 0) return { ok: false, motivo: 'fragmento vacío' };
   if (src.length > max) return { ok: false, motivo: 'fragmento demasiado grande' };
-  if (hayControl(src)) return { ok: false, motivo: 'caracteres de control' };
+  if (hayPeligrosos(src)) return { ok: false, motivo: 'caracteres de control, bidireccionales o invisibles' };
   try {
     const raices = parse(src);
     if (raices.length === 0) return rechaza('fragmento sin elementos');
-    const ctx: Contexto = { prefijo: options.idPrefix, ids: new Set(), refs: new Set(), descartados: 0 };
+    const ctx: Contexto = { prefijo: options.idPrefix, ids: new Map(), refs: [], abiertos: [], descartados: 0 };
     let viewBox: readonly [number, number, number, number] = [0, 0, 100, 100];
     let nodos = raices;
     const primero = raices[0] as XNode;
@@ -534,7 +613,7 @@ export function sanitizeSvgFragment(src: unknown, options: SanitizeOptions): San
     }
     for (const n of nodos) if (n.tag === 'svg') return rechaza('<svg> anidado');
     const markup = nodos.map((n) => serializa(n, ctx)).join('');
-    for (const r of ctx.refs) if (!ctx.ids.has(r)) return rechaza('referencia a un id que no existe en el fragmento');
+    compruebaReferencias(ctx);
     if (markup === '') return rechaza('fragmento sin contenido');
     return { ok: true, viewBox, markup, descartados: ctx.descartados };
   } catch (e) {
