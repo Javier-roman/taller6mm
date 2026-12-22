@@ -70,7 +70,8 @@ export function baseHeaders(environment: Environment, embed = false): Record<str
     headers['permissions-policy'] =
       'accelerometer=(), gyroscope=(), magnetometer=(), camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()';
     headers['cache-control'] = 'no-store';
-    // Un socio con COEP `require-corp` no podría cargar el iframe con `same-origin`; es un documento sin datos privados.
+    // Documento sin datos privados. OJO: un socio con COEP `require-corp` necesita además que ESTA página envíe su propio COEP;
+    // hoy no lo hace (docs/informes/revision-adr-0015-0016.md), así que en esas páginas el iframe no carga.
     headers['cross-origin-resource-policy'] = 'cross-origin';
   }
   return headers;
@@ -85,10 +86,12 @@ export function staticHeaders(environment: Environment): Record<string, string> 
  * Bloque de `_headers` del cargador del socio (`/embed/loader.js`): es un script que OTRO origen carga con `<script src>`, así que
  * `Cross-Origin-Resource-Policy: same-origin` (la de `/*`) lo bloquearía. En Cloudflare las cabeceras de varias reglas se SUMAN:
  * por eso se retira primero (`!`) y se vuelve a fijar. Es el único estático público entre orígenes.
+ * `Access-Control-Allow-Origin: *`: es código público sin credenciales, y sin CORS el socio no puede usar `integrity` (SRI).
  */
 export const LOADER_PATH = '/embed/loader.js';
 export const LOADER_HEADERS: Record<string, string> = {
   'cross-origin-resource-policy': 'cross-origin',
+  'access-control-allow-origin': '*',
   'cache-control': 'public, max-age=3600, stale-while-revalidate=86400',
 };
 

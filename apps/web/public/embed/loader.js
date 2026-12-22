@@ -5,6 +5,8 @@
   const script = document.currentScript;
   let base;
   try {
+    // Un `<img name="currentScript">` en el HTML de la página suplantaría a `document.currentScript` (DOM clobbering).
+    if (!(script instanceof HTMLScriptElement)) return;
     base = new URL(script.src);
   } catch {
     return;
@@ -37,16 +39,22 @@
     f.style.cssText = 'width:100%;height:640px;border:0;display:block';
     el.appendChild(f);
 
-    let last = null;
     let ready = false;
+    // Último mensaje de cada tipo: lo enviado antes de `ready`, o antes de recargar el iframe, sale al estar listo.
+    const pending = {};
     const listeners = [];
-    const send = (m) => f.contentWindow?.postMessage({ origen: TAG, v: 1, ...m }, base.origin);
+    const post = (m) => f.contentWindow?.postMessage({ origen: TAG, v: 1, ...m }, base.origin);
+    const send = (m) => {
+      pending[m.type] = m;
+      if (ready) post(m);
+    };
     const emit = (type, d) => el.dispatchEvent(new CustomEvent(`taller6mm:${type}`, { detail: d }));
-    const hello = () => send({ type: 'hello' });
+    const hello = () => post({ type: 'hello' });
     f.addEventListener('load', () => {
       ready = false;
       hello();
       setTimeout(() => ready || hello(), 1500);
+      setTimeout(() => ready || !f.isConnected || emit('error', { reason: 'no-ready' }), 10000);
     });
 
     const onMessage = (ev) => {
@@ -56,15 +64,15 @@
       switch (d.type) {
         case 'ready':
           ready = true;
-          if (last) send({ type: 'set-build', build: last });
+          for (const m of Object.values(pending)) post(m);
           emit('ready', d);
           break;
         case 'resize':
           if (Number.isInteger(d.height) && d.height >= 0 && d.height <= 20000) f.style.height = `${d.height}px`;
           break;
         case 'build-changed':
-          last = d.build;
-          for (const cb of listeners) {
+          pending['set-build'] = { type: 'set-build', build: d.build };
+          for (const cb of [...listeners]) {
             try {
               cb(d);
             } catch (e) {
