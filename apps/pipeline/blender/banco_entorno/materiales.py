@@ -123,7 +123,7 @@ def metal(nombre, color, rugosidad=0.38, metalico=1.0, desgaste=0.5, color_filo=
 def polimero(nombre, color, rugosidad=0.56, relieve=0.16, moleteado=False):
     r = Red(nombre)
     b = r.bsdf
-    b.inputs["Specular IOR Level"].default_value = 0.36
+    b.inputs["Specular IOR Level"].default_value = 0.28
     grande = r.ruido(26, 5)
     tono = r.rampa(
         grande,
@@ -254,10 +254,10 @@ def crear():
         "anodizado2": metal("anodizado2", (0.032, 0.034, 0.037, 1), 0.38, 0.75, 0.55),
         "pavon": metal("pavon", (0.030, 0.032, 0.036, 1), 0.34, 0.8, 0.45),
         "acero": metal("acero", (0.36, 0.35, 0.33, 1), 0.27, 1.0, 0.3, (0.6, 0.6, 0.58, 1)),
-        "polimero": polimero("polimero", (0.0115, 0.0122, 0.0135, 1)),
-        "polimero-grip": polimero("polimero-grip", (0.0115, 0.0122, 0.0135, 1), 0.62, 0.2, True),
-        "tierra": polimero("tierra", (0.200, 0.142, 0.088, 1), 0.6),
-        "tierra-grip": polimero("tierra-grip", (0.190, 0.134, 0.083, 1), 0.66, 0.2, True),
+        "polimero": polimero("polimero", (0.0072, 0.0082, 0.0098, 1), 0.5),
+        "polimero-grip": polimero("polimero-grip", (0.0072, 0.0082, 0.0098, 1), 0.6, 0.2, True),
+        "tierra": polimero("tierra", (0.138, 0.110, 0.074, 1), 0.58),
+        "tierra-grip": polimero("tierra-grip", (0.126, 0.100, 0.067, 1), 0.64, 0.2, True),
         "goma": polimero("goma", (0.012, 0.012, 0.013, 1), 0.78, 0.35),
         "negro": polimero("negro", (0.002, 0.002, 0.002, 1), 0.9),
         "lente-ambar": lente("lente-ambar", (1.0, 0.45, 0.16, 1)),

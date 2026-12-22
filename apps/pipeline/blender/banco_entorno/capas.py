@@ -14,7 +14,7 @@ from escena import ANCHO_MM, ASPECTO, REPLICA, _pon, coloca_replica, rinde
 from mathutils import Vector
 
 # Punto del banco (mm) donde se rinde cada pieza suelta; en pantalla se coloca donde toque.
-SUELTA = (0.0, -232.0)
+SUELTA = (0.0, -176.0)
 MARGEN = {"izq": 60, "der": 105, "arr": 60, "aba": 120}
 
 
@@ -48,12 +48,28 @@ def desenfoca(a, n=2):
     return a
 
 
-def capa(A, B, m):
+def ventana(h, w, px, W, H, n):
+    # La sombra se apaga antes del borde del recorte (salvo donde el recorte es el borde de la imagen): sin costuras.
+    x, y = np.arange(w), np.arange(h)
+    fx, fy = np.ones(w), np.ones(h)
+    if px[0] > 0:
+        fx = np.minimum(fx, x / n)
+    if px[2] < W:
+        fx = np.minimum(fx, (w - 1 - x) / n)
+    if px[1] > 0:
+        fy = np.minimum(fy, y / n)
+    if px[3] < H:
+        fy = np.minimum(fy, (h - 1 - y) / n)
+    f = np.outer(fy, fx).astype(np.float32)
+    return f * f * (3 - 2 * f)
+
+
+def capa(A, B, m, v):
     razon = np.clip((B.mean(2) + 0.004) / (A.mean(2) + 0.004), 0, 1)
     s = desenfoca(np.where(m > 0.02, 1.0, razon), 2)
     # Fuera de la máscara y pegado a ella, el desenfoque no debe aclarar la sombra de contacto.
     s = np.where(m > 0.02, np.minimum(razon, 1), np.minimum(s, razon + 0.06))
-    s = np.where(s > 0.985, 1.0, s)
+    s = 1 - (1 - np.where(s > 0.985, 1.0, s)) * v
     a = 1 - (1 - m) * s
     a[a < 0.012] = 0
     seguro = np.maximum(a, 1e-3)[..., None]
@@ -94,8 +110,9 @@ def hornear(escena, m, salida, o):
         px = [int(r[0] * W), int(r[1] * H), int(np.ceil(r[2] * W)), int(np.ceil(r[3] * H))]
         escena.render.use_border = True
         escena.render.use_crop_to_border = True
-        escena.render.border_min_x, escena.render.border_max_x = px[0] / W, px[2] / W
-        escena.render.border_min_y, escena.render.border_max_y = 1 - px[3] / H, 1 - px[1] / H
+        # Un cuarto de píxel de holgura: Blender trunca a entero y el redondeo en coma flotante quitaba una columna.
+        escena.render.border_min_x, escena.render.border_max_x = (px[0] + 0.25) / W, (px[2] + 0.25) / W
+        escena.render.border_min_y, escena.render.border_max_y = (H - px[3] + 0.25) / H, (H - px[1] + 0.25) / H
         return px
 
     def entero():
@@ -120,7 +137,8 @@ def hornear(escena, m, salida, o):
         return lee(ruta)[..., 3]
 
     def guarda(nombre, A, B, mk, px):
-        L = capa(A, B, mk)
+        marco_px = px if len(px) == 4 else [0, 0, W, H]
+        L = capa(A, B, mk, ventana(*mk.shape, marco_px, W, H, W * 0.022))
         ys, xs = np.where(L[..., 3] > 0.012)
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         my, mx = np.where(mk > 0.4)

@@ -228,6 +228,14 @@ def pistolete(m):
         m["tierra-grip"],
         1.0,
     )
+    # Estrías de agarre, transversales al eje del pistolete.
+    eje = math.degrees(math.atan2(-90, -36)) + 90
+    estrias = []
+    for j in range(13):
+        t = 0.24 + 0.05 * j
+        x, y = -163 - 36 * t, -49 - 90 * t
+        estrias.append(girar(caja("es", x - 13.5, x + 13.5, y - 0.75, y + 0.75, 14.0, 20, None, 0), eje, "Z", (x, y, 0)))
+    cortar(pan, *estrias)
     o.append(pan)
     o.append(
         extruir("espolon", [(-184, -46, 2), (-150, -46, 2), (-152, -53, 3), (-181, -56, 6)], -12, 12, m["tierra"], 1.6)
@@ -385,7 +393,7 @@ def _cargador(m, mat, largo, nervios, nombre):
                 cy = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f
                 tx, ty = -nn[1] * -1, nn[0] * -1
                 ani = []
-                for h, g in ((-3.4, -0.4), (-2.4, 1.3), (2.4, 1.3), (3.4, -0.4)):
+                for h, g in ((-2.1, -0.4), (-1.3, 0.75), (1.3, 0.75), (2.1, -0.4)):
                     ani.append(
                         [
                             (cx + nn[0] * a + tx * h, cy + nn[1] * a + ty * h, b)
@@ -408,11 +416,11 @@ def _cargador(m, mat, largo, nervios, nombre):
 
 
 def cargador_polimero(m):
-    return _cargador(m, m["polimero"], 158, 9, "cargador-polimero")
+    return _cargador(m, m["polimero"], 158, 13, "cargador-polimero")
 
 
 def cargador_corto(m):
-    return _cargador(m, m["tierra"], 104, 5, "cargador-corto")
+    return _cargador(m, m["tierra"], 104, 8, "cargador-corto")
 
 
 def apagallamas(m):
