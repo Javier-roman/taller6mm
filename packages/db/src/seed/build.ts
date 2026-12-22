@@ -30,6 +30,7 @@ import {
   type RawCatalog,
   SemillaM4Tanda1Schema,
 } from './sources.ts';
+import { conTanda4 } from './tanda4.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
 type IsoDate = typeof IsoDateSchema._output;
@@ -160,7 +161,10 @@ const pending = (subjectType: Dimension['subjectType'], subjectId: string, key: 
   });
 
 /** Cota de la semilla de fichas citadas → fila. Pulgadas a mm conservando la cifra publicada en la nota. */
-type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number];
+type CotaSemilla = z.infer<typeof SemillaM4Tanda1Schema>['replicas'][number]['cotas'][number] & {
+  /** Solo la tanda 3: `verified` si la fuente es el dominio oficial de la marca. */
+  estado?: 'verified' | 'pending';
+};
 export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, c: CotaSemilla) {
   const unit = c.unidad === 'count' ? 'count' : 'mm';
   if (c.valor === null) return { ...pending(subjectType, subjectId, c.clave, c.nota), unit } as const;
@@ -173,7 +177,7 @@ export function cotaSemilla(subjectType: 'replica' | 'part', subjectId: string, 
     min: null,
     max: null,
     unit,
-    status: 'cited',
+    status: c.estado === 'verified' ? 'verified' : 'cited',
     sources: [c.fuente ?? ''],
     confidence: confidence(c.confianza),
     checkedOn: c.fecha_consulta as IsoDate,
@@ -216,7 +220,7 @@ function parseAll(raw: RawCatalog) {
 }
 
 export function buildCoreSeed(raw: RawCatalog): Seed {
-  const src = parseAll(raw);
+  const src = conTanda4(parseAll(raw), raw);
   const report: SeedReport = {
     rows: {},
     droppedUnsourcedPartDimensions: 0,
@@ -667,7 +671,7 @@ export function palabrasUnidas(name: string): string[] {
 }
 
 export function buildSearchSeed(raw: RawCatalog): Seed {
-  const src = parseAll(raw);
+  const src = conTanda4(parseAll(raw), raw);
   const rows: string[][] = [];
   const row = (kind: string, id: string, name: string, brand: string, model: string, aliases: string) =>
     rows.push([kind, id, '1', name, brand, model, aliases].map((v) => sqlLiteral(v)));

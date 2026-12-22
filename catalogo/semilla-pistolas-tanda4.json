@@ -1,0 +1,2300 @@
+{
+  "esquema": "semilla-pistolas-tanda4/v1",
+  "titulo": "Semilla B5, tanda 4: pistolas de gas (Hi-Capa, Glock 17/19 y P226)",
+  "nota": "Réplicas y accesorios con ficha oficial del fabricante (Tokyo Marui) y cuatro réplicas de Umarex citadas desde su página de producto. Todo is_demo. Lo desconocido es null con bandera; ninguna cota inventada. Las compatibilidades por modelo salen de las tablas oficiales de Tokyo Marui (compat-pistolas-casos.md). Sin precios ni logos.",
+  "generado": "2026-12-21",
+  "fuentes_descartadas": [
+    {
+      "fuente": "Tiendas de airsoft y sus sitemaps",
+      "motivo": "Son tiendas, no fabricantes: no se leyó ninguna ni sus sitemaps. Cualquier petición real a tiendas exige permiso de Javi."
+    },
+    {
+      "fuente": "Otro fabricante del grupo A con ficha de P226 (dominio de su tienda oficial)",
+      "motivo": "Respondió con una página de comprobación del navegador (reto anti-bot de JavaScript) en lugar de robots.txt. No se evade ni se resuelve: queda fuera."
+    },
+    {
+      "fuente": "Otros fabricantes de Hi-Capa, Glock y P226 del grupo A",
+      "motivo": "Sin robots.txt legible (redirección sin contenido o dominio no localizado) no hay diligencia posible: no se leyeron. Quedan para una tanda con comprobación dominio a dominio."
+    },
+    {
+      "fuente": "Tokyo Marui: series Warrior (Desert, Night, Foliage, Strike)",
+      "motivo": "La ficha las describe como basadas en el M.E.U. Pistol (1911), no en el Hi-Capa: son otra plataforma y no se siembran aquí."
+    },
+    {
+      "fuente": "Umarex USA: G42, Tactical Force 2011 y revólveres",
+      "motivo": "El G42 y la 2011 no pertenecen a las plataformas glock-17 y hi-capa de esta tanda; no se siembran."
+    },
+    {
+      "fuente": "Tokyo Marui: cargadores de pistola eléctrica (AEG) y tablas de opciones de esas pistolas",
+      "motivo": "No se leyeron: esta tanda cubre solo la pistola de gas. La regla cruzada GBB frente a AEG se documenta con lo que sí publica la tabla de gas."
+    }
+  ],
+  "marcas": ["Tokyo Marui", "Umarex"],
+  "interfaces_nuevas": [
+    {
+      "id": "rail-20mm-tm",
+      "nombre": "Raíl de 20 mm de ancho (según Tokyo Marui)",
+      "tipo": "raíl",
+      "descripcion": "Raíl de 20 mm de ancho tal como lo nombra Tokyo Marui («幅20mmのレイル»). La ficha de la P226 Rail lo llama «ピカティニー規格（20mm幅）», pero en las demás fichas no afirma la norma Picatinny, por eso no se asimila a picatinny-mil-std-1913.",
+      "cotas": [
+        {
+          "nombre": "ancho",
+          "valor": 20,
+          "unidad": "mm",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/225",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«幅20mm» en la ficha de la CQ-FLASH."
+        }
+      ],
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Interfaz propuesta por la tanda 4. Pendiente de norma primaria: la cifra es la del fabricante de la réplica."
+    }
+  ],
+  "familias_nuevas": [
+    {
+      "id": "gas-gbb",
+      "nombre": "Gas propelente para pistolas y fusiles GBB",
+      "grupo": "accesorios",
+      "parametros": [],
+      "interfaces": [],
+      "aplica_a": ["*"],
+      "marcas_ejemplo": ["Tokyo Marui"],
+      "nivel_esperado": "T0",
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Consumible. Propuesta de la tanda 4: Tokyo Marui lo lista como suministro por modelo en su tabla de suministros."
+    },
+    {
+      "id": "bb-6mm",
+      "nombre": "Bolas BB de 6 mm",
+      "grupo": "accesorios",
+      "parametros": [],
+      "interfaces": ["municion-bb-6mm"],
+      "aplica_a": ["*"],
+      "marcas_ejemplo": ["Tokyo Marui"],
+      "nivel_esperado": "T0",
+      "estado": "pendiente",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/supply/7/462",
+        "fecha_consulta": "2026-12-21"
+      },
+      "confianza": "media",
+      "notas": "Consumible. Propuesta de la tanda 4."
+    }
+  ],
+  "replicas": [
+    {
+      "id": "tokyo-marui-hi-capa-5-1-gold-match",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa 5.1 Gold Match (ハイキャパ5.1 ゴールドマッチ)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/405). Peso publicado: 850 g con el cargador vacío. Tipo: «Hi-CAPA5.1 GOLD MATCH».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 222,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 112,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «31 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-4-3-dor",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa 4.3 D.O.R (ハイキャパ4.3 D.O.R)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/528). Peso publicado: 801 g con el cargador vacío. Tipo: «Hi-CAPA4.3 D.O.R». Trae montaje bajo y alto para una mira («ローマウント» y «ハイマウント»); el fabricante dice que admite el Micro Pro Sight.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 199,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 86,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «28 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-white-dor",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa White D.O.R (ハイキャパ ホワイト D.O.R)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/513",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/513). Peso publicado: 839 g con el cargador vacío. Tipo: «Hi-CAPA WHITE D.O.R». Trae un raíl de montaje con plantilla de taladrado («取付穴加工治具»): montarlo exige hacer agujeros en el armazón.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 220,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/513",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 112,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/513",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/513",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «31 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-dor",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa D.O.R (ハイキャパ D.O.R)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/464",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/464). Peso publicado: 839 g con el cargador vacío. Tipo: «Hi-CAPA D.O.R». Trae un raíl de montaje con plantilla de taladrado («取付穴加工治具»): montarlo exige hacer agujeros en el armazón.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 220,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/464",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 112,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/464",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/464",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «31 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-5-1-stainless",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa 5.1 Stainless Model (ハイキャパ5.1 ステンレスモデル)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/214",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/214). Peso publicado: 894 g con el cargador vacío. Tipo: «Hi-CAPA5.1 Stainless Model». Trae un subraíl con plantilla de taladrado («取付穴加工治具»): montarlo exige hacer agujeros en el armazón.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 222,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/214",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 112,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/214",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/214",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «31 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-custom-dual-stainless",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa Custom Dual Stainless (ハイキャパカスタム デュアル・ステンレス)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/63",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/63). Peso publicado: 865 g con el cargador vacío. Tipo: «Hi-CAPA Custom Dual Stainless».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 202,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/63",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/63",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/63",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «28 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-4-3-tactical-custom",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa 4.3 Tactical Custom (ハイキャパ4.3 タクティカルカスタム)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/57",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/57). Peso publicado: 850 g con el cargador vacío. Tipo: «Hi-CAPA4.3 Tactical Custom».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 199,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/57",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/57",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/57",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «28 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-5-1-government",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa 5.1 Government Model (ハイキャパ5.1 ガバメントモデル)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/55",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/55). Peso publicado: 894 g con el cargador vacío. Tipo: «Hi-CAPA5.1 Government Model». Trae un subraíl con plantilla de taladrado («取付穴加工治具»): montarlo exige hacer agujeros en el armazón.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 222,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/55",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 112,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/55",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/55",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «31 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-xtreme",
+      "plataforma": "hi-capa",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa Xtreme, solo ráfaga (ハイキャパ エクストリーム)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/66",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowbackauto/66). Peso publicado: 862 g con el cargador vacío. Tipo: «Hi-CAPA Xtreme». Solo ráfaga («フルオートのみ»). El fabricante lo basa en el Hi-Capa 4.3.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 200,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/66",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/66",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/66",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «31 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g19-gen5-mos",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 19 Gen5 MOS (G19 Gen5 MOS)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/526). Peso publicado: 623 g (la ficha no aclara si es con cargador). Tipo: «G19 Gen.5». Corte de corredera MOS («Modular Optic System») según el fabricante.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 185,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 87,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 22,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «22 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-gen5-mos",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 17 Gen5 MOS (G17 Gen5 MOS)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/508",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/508). Peso publicado: 676 g con el cargador vacío. Tipo: «G17 Gen.5». Corte de corredera MOS («Modular Optic System») según el fabricante.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 202,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/508",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/508",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/508",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g19-gen4",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 19 Gen4 (グロック19 Gen.4)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/488",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/488). Peso publicado: 640 g con el cargador vacío. Tipo: «GLOCK 19 Gen.4». Trae backstraps cortos y largos (M/L) y utillaje.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 185,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/488",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada. «バックストラップ未装着» (sin backstrap puesto)."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 87,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/488",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 22,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/488",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «22 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-gen4",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 17 Gen4 (グロック17 Gen.4)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/477). Peso publicado: 709 g con el cargador vacío. Tipo: «GLOCK 17 Gen.4».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 202,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g19-gen3",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 19 Gen3 (グロック19 サードジェネレーション)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/456",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/456). Peso publicado: 640 g con el cargador vacío. Tipo: «GLOCK 19».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 187,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 87,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 22,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/456",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «22 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g22",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 22 (グロック22)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/418",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/418). Peso publicado: 705 g con el cargador vacío. Tipo: «GLOCK 22».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 202,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/418",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/418",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/418",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g34",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 34 (グロック34)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/410",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/410). Peso publicado: 710 g con el cargador vacío. Tipo: «GLOCK 34».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 222,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/410",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 102,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/410",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/410",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-gen3",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 17 3rd Generation (グロック17 3rdジェネレーション)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/60",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/60). Peso publicado: 703 g con el cargador vacío. Tipo: «GLOCK 17». Armazón con raíl integrado («レイルド») según el fabricante.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 201,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/60",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/60",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/60",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g26-advance",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 26 Advance (グロック26 アドバンス)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/50",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/50). Peso publicado: 653 g con el cargador vacío. Tipo: «GLOCK 26 Advance».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 212,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/50",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 107,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/50",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/50",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g26",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 26 (グロック26)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/49",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/49). Peso publicado: 570 g con el cargador vacío. Tipo: «GLOCK 26».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 165,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/49",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 73,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/49",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 15,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/49",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «15 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-custom-fg-fde",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "G17 Custom, Foliage Green y Flat Dark Earth (G17カスタム)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/221",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/221). Peso publicado: 735 g con el cargador vacío. Tipo: «G17 Custom». Una sola ficha para dos acabados: Foliage Green y Flat Dark Earth.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 205,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/221",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/221",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/221",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g18c",
+      "plataforma": "glock-17",
+      "marca": "Tokyo Marui",
+      "modelo": "Glock 18C, semiautomática y ráfaga (グロック18C)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/244",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowbackauto/244). Peso publicado: 698 g con el cargador vacío. Tipo: «GLOCK 18C». Semiautomática y ráfaga («切替式»). Existe otra Glock 18C eléctrica (AEG) de la misma marca, que no es esta réplica.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 186,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/244",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/244",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowbackauto/244",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-p226-rail",
+      "plataforma": "p226",
+      "marca": "Tokyo Marui",
+      "modelo": "SIG P226 Rail (シグ ザウエル P226レイル)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/56",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/56). Peso publicado: 797 g con el cargador vacío. Tipo: «SIG SAUER P226 Rail». Subraíl integrado «ピカティニー規格（20mm幅）» según el fabricante.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 196,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/56",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/56",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/56",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1 発»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-p226-e2",
+      "plataforma": "p226",
+      "marca": "Tokyo Marui",
+      "modelo": "SIG P226 E2 (シグ ザウエル P226 E2)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/262",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/262). Peso publicado: 741 g con el cargador vacío. Tipo: «SIG SAUER P226 E2».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 196,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-p226-e2-stainless",
+      "plataforma": "p226",
+      "marca": "Tokyo Marui",
+      "modelo": "SIG P226 E2 Stainless (シグ ザウエル P226 E2 ステンレスモデル)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/431",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Ficha oficial del fabricante (gas/blowback/431). Peso publicado: 742 g con el cargador vacío. Tipo: «SIG SAUER P226 E2».",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 196,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/431",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "longitud del cañón (publicada)",
+          "valor": 97,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/431",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "銃身長 de la ficha; no aclara si es cañón interno o exterior."
+        },
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/431",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "装弾数 «25 + 1»: la cifra es la del cargador que se entrega; el «+1» es la bola en la recámara."
+        }
+      ]
+    },
+    {
+      "id": "umarex-g17-gen5-mos-co2",
+      "plataforma": "glock-17",
+      "marca": "Umarex",
+      "modelo": "Glock 17 Gen5 MOS, CO2 (Umarex)",
+      "mecanismo": "CO2",
+      "fuente": {
+        "url": "https://www.umarexusa.com/glock-17-gen5-mos-2276361",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Página de producto de Umarex USA (SKU 2276361). Retroceso completo y 12 g de CO2; 4 placas MOS incluidas; cañón roscado 14 mm CCW. No publica longitud ni peso. Es una página de tienda del propio fabricante: se cita, no se marca como verificada.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 17,
+          "unidad": "count",
+          "fuente": "https://www.umarexusa.com/glock-17-gen5-mos-2276361",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«17 Round Drop Free Magazine» en la lista de características de la página."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.umarexusa.com/glock-17-gen5-mos-2276361",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«14mm CCW Threaded Barrel» en la lista de características; el sentido (antihorario) va en el texto."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica esta medida; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "umarex-g19-gen5-mos-co2",
+      "plataforma": "glock-17",
+      "marca": "Umarex",
+      "modelo": "Glock 19 Gen5 MOS, CO2 (Umarex)",
+      "mecanismo": "CO2",
+      "fuente": {
+        "url": "https://www.umarexusa.com/glock-g19-gen-5-mos-co2-airsoft-pistol-2276366",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Página de producto de Umarex USA (SKU 2276366). Retroceso completo y CO2; 4 placas MOS incluidas; boca roscada 14 mm CCW según el texto. No publica longitud ni peso.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 18,
+          "unidad": "count",
+          "fuente": "https://www.umarexusa.com/glock-g19-gen-5-mos-co2-airsoft-pistol-2276366",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«full-size drop-free 18-round magazine» en la descripción."
+        },
+        {
+          "clave": "rosca de boca: diámetro (publicado)",
+          "valor": 14,
+          "unidad": "mm",
+          "fuente": "https://www.umarexusa.com/glock-g19-gen-5-mos-co2-airsoft-pistol-2276366",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«14mm CCW (counter clockwise) threaded muzzle» en la descripción."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica esta medida; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "umarex-g34-gen4-gbb",
+      "plataforma": "glock-17",
+      "marca": "Umarex",
+      "modelo": "Glock 34 Gen4, gas (Umarex)",
+      "mecanismo": "GBB",
+      "fuente": {
+        "url": "https://www.umarexusa.com/2276373",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Página de producto de Umarex USA (SKU 2276373). Gas, retroceso completo, corredera metálica, hop-up regulable y raíl tipo Glock. Trae backstraps M y L. No publica longitud ni peso.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 23,
+          "unidad": "count",
+          "fuente": "https://www.umarexusa.com/2276373",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«23-round BB capacity» en la descripción."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica esta medida; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "umarex-g19-gen3-co2-sb199",
+      "plataforma": "glock-17",
+      "marca": "Umarex",
+      "modelo": "Glock 19 Gen3, CO2 sin retroceso (Umarex)",
+      "mecanismo": "CO2",
+      "fuente": {
+        "url": "https://www.umarexusa.com/glock-g19-gen-3-co26mmsb199advanced-2280118",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Página de producto de Umarex USA (SKU 2280118). Sin retroceso («non-blowback»), solo doble acción, 12 g de CO2. La página dice «officially licensed GLOCK replica». No publica longitud ni peso.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 11,
+          "unidad": "count",
+          "fuente": "https://www.umarexusa.com/glock-g19-gen-3-co26mmsb199advanced-2280118",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«11 Rounds Stored In Drop Free Magazine» en la lista de características."
+        },
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica esta medida; se deja desconocida."
+        }
+      ]
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "tokyo-marui-hi-capa-5-1-spare-magazine",
+      "nombre": "Tokyo Marui cargador Hi-Capa 5.1",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "ハイキャパ5.1用 スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-hi-capa"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数31発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-4-3-spare-magazine",
+      "nombre": "Tokyo Marui cargador Hi-Capa 4.3",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "ハイキャパ4.3用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-hi-capa"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数28発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-dual-stainless-magazine",
+      "nombre": "Tokyo Marui cargador Hi-Capa Dual Stainless",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "ハイキャパ デュアル・ステンレス用マガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-hi-capa"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 28,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数28発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-50-round-long-magazine",
+      "nombre": "Tokyo Marui cargador largo Hi-Capa de 50",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "ハイキャパ50連ロングマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-hi-capa"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "50 sale del nombre («50連»); el listado no publica «装弾数»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-hi-capa-5-1-stainless-magazine",
+      "nombre": "Tokyo Marui cargador Hi-Capa 5.1 Stainless",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "ハイキャパ5.1用 ステンレスマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-hi-capa"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 31,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数31発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-spare-magazine",
+      "nombre": "Tokyo Marui cargador Glock 17",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "グロック17用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数25発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-gen5-type-magazine-v2",
+      "nombre": "Tokyo Marui cargador G17 versión 2.0 (tipo Gen5)",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "G17用スペアマガジン・バージョン2.0",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数25発» en el listado oficial de opciones; «G17 Gen5タイプマガジン»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g17-custom-spare-magazine",
+      "nombre": "Tokyo Marui cargador G17 Custom",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "G17カスタム用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数25発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-glock-50-round-long-magazine",
+      "nombre": "Tokyo Marui cargador largo Glock de 50",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "グロック用50連ロングマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 50,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "50 sale del nombre («50連»); el listado no publica «装弾数»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g22-spare-magazine",
+      "nombre": "Tokyo Marui cargador Glock 22",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "グロック22用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数25発» en el listado oficial; incluye base plana («フラットマグプレート»)."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g19-spare-magazine",
+      "nombre": "Tokyo Marui cargador Glock 19",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "グロック19用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 22,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数22発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g19-magazine-v2",
+      "nombre": "Tokyo Marui cargador G19 versión 2.0",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "G19用スペアマガジン・バージョン2.0",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 22,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=526",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数22発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-g26-spare-magazine",
+      "nombre": "Tokyo Marui cargador Glock 26",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "グロック26用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-glock-gbb"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=49",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 15,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=49",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数15発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-p226-e2-spare-magazine",
+      "nombre": "Tokyo Marui cargador SIG P226 E2",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "SIG P226E2用スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-p226"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数25発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-p226-e2-stainless-magazine",
+      "nombre": "Tokyo Marui cargador SIG P226 E2 Stainless",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "P226シリーズ用E2タイプ ステンレス スペアマガジン",
+      "tipo": "accessory",
+      "requiere": ["pozo-p226"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 25,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数25発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-sig-long-magazine-black",
+      "nombre": "Tokyo Marui cargador largo SIG, negro",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "シグシリーズ用ロングマガジン ブラック",
+      "tipo": "accessory",
+      "requiere": ["pozo-p226"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 37,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数37発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-sig-long-magazine-stainless",
+      "nombre": "Tokyo Marui cargador largo SIG, stainless",
+      "familia": "cargador-pistola-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "シグシリーズ用ロングマガジン ステンレス",
+      "tipo": "accessory",
+      "requiere": ["pozo-p226"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Cargador de gas de Tokyo Marui. Qué modelos lo admiten lo fija la tabla oficial de cargadores de gas (https://www.tokyo-marui.co.jp/products/option_supply/table3/index.html, actualizada en abril de 2026); ver compat-pistolas-casos.md.",
+      "cotas": [
+        {
+          "clave": "capacidad (publicada)",
+          "valor": 37,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=262",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«装弾数37発» en el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-cq-flash-black",
+      "nombre": "Tokyo Marui CQ-FLASH negra",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "CQ-FLASH ブラック",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Linterna para raíl de 20 mm, 15 m de alcance según el fabricante, 3 pilas LR44 (no incluidas). Una sola ficha para negro y FDE. No publica dimensiones ni peso.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica dimensiones; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-cq-flash-fde",
+      "nombre": "Tokyo Marui CQ-FLASH Flat Dark Earth",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "CQ-FLASH フラット・ダークアース",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Mismo producto que la CQ-FLASH negra en color FDE (una sola ficha oficial para los dos).",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica dimensiones; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-light-cqx-black",
+      "nombre": "Tokyo Marui Micro Light CQX negra",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロライトCQX ブラック",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/434",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Linterna compacta para raíl de 20 mm: unos 200 lúmenes, 3 modos, 1 pila AAA. Peso publicado: 25 g sin pila. Una sola ficha para negro y FDE.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 63,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/434",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-light-cqx-fde",
+      "nombre": "Tokyo Marui Micro Light CQX Flat Dark Earth",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロライトCQX フラット・ダークアース",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/434",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Mismo producto que la CQX negra en color FDE (una sola ficha oficial). Peso publicado: 25 g sin pila.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 63,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/434",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada (ficha compartida con la versión negra)."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-led-pro-light",
+      "nombre": "Tokyo Marui LED Pro Light",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "LEDプロライト",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/361",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Linterna recargable para raíl de 20 mm, hasta 200 lúmenes. Su batería sirve de fuente externa solo para pistolas eléctricas (AEG), no para las de gas (nota 2 de la tabla oficial). No publica dimensiones.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica dimensiones; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-led-pro-light-remote-switch",
+      "nombre": "Tokyo Marui interruptor remoto para LED Pro Light",
+      "familia": "linterna",
+      "marca": "Tokyo Marui",
+      "modelo": "LEDプロライト用リモートスイッチキット",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/363",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Interruptor con cable de unos 180 mm; solo sirve con la LED Pro Light, que se vende aparte.",
+      "cotas": [
+        {
+          "clave": "longitud del cable (publicada)",
+          "valor": 180,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/5/363",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "«約180mm»: la ficha dice «aprox.»."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-pro-sight-black",
+      "nombre": "Tokyo Marui Micro Pro Sight negro",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロプロサイト ブラック",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Punto rojo de 16 g con base propia para raíl de 20 mm; pila CR2032 (no incluida). Una sola ficha para los tres colores. El montaje en cada modelo lo fija la tabla oficial de opciones.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 48,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/396",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-pro-sight-fde",
+      "nombre": "Tokyo Marui Micro Pro Sight Flat Dark Earth",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロプロサイト FDE",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Punto rojo de 16 g con base propia para raíl de 20 mm; pila CR2032 (no incluida). Una sola ficha para los tres colores. El montaje en cada modelo lo fija la tabla oficial de opciones.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 48,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/396",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-pro-sight-white",
+      "nombre": "Tokyo Marui Micro Pro Sight blanco",
+      "familia": "red-dot",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロプロサイト ホワイト",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Punto rojo de 16 g con base propia para raíl de 20 mm; pila CR2032 (no incluida). Una sola ficha para los tres colores. El montaje en cada modelo lo fija la tabla oficial de opciones.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 48,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/3/396",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-pro-sight-glock-mount",
+      "nombre": "Tokyo Marui montura Micro Pro Sight para Glock",
+      "familia": "adaptador-red-dot-pistola",
+      "marca": "Tokyo Marui",
+      "modelo": "グロックシリーズ用 マイクロプロサイト マウント",
+      "tipo": "accessory",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/397",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Juego de dos monturas (tipo A sin mira de respaldo y tipo B con ella) para la Glock de gas, salvo la 18C. La ficha no dice cómo se fija a la corredera, por eso no declara interfaz.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": null,
+          "unidad": "mm",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "La ficha no publica dimensiones; se deja desconocida."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-micro-pro-sight-mid-high-mount",
+      "nombre": "Tokyo Marui montura media y alta para Micro Pro Sight",
+      "familia": "montura-optica",
+      "marca": "Tokyo Marui",
+      "modelo": "マイクロプロサイト用 ミドル/ハイマウント",
+      "tipo": "accessory",
+      "requiere": ["rail-20mm-tm"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/405",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Dos monturas de resina para raíl de 20 mm: media (altura de la silla 20 mm) y alta (28 mm). Peso publicado: 22 g y 24 g.",
+      "cotas": [
+        {
+          "clave": "longitud total",
+          "valor": 48,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "全長 publicada."
+        },
+        {
+          "clave": "altura de la silla: montura media",
+          "valor": 20,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 del ミドルマウント."
+        },
+        {
+          "clave": "altura de la silla: montura alta",
+          "valor": 28,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "サドル高 del ハイマウント."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-gun-power-hfc134a-400g",
+      "nombre": "Tokyo Marui Gun Power HFC134a 400 g",
+      "familia": "gas-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "NEWガンパワーHFC134aガス（400g）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Gas con flúor HFC134a para pistolas de gas. Sin ficha propia: se cita la tabla oficial de suministros.",
+      "cotas": [
+        {
+          "clave": "contenido de la lata (publicado)",
+          "valor": 400,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "Gramos, tal como figura en el nombre; el catálogo no tiene unidad de masa."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-gun-power-hfc134a-250g",
+      "nombre": "Tokyo Marui Gun Power HFC134a 250 g",
+      "familia": "gas-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "NEWガンパワーHFC134aガス（250g）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Gas con flúor HFC134a. Sin ficha propia: se cita la tabla oficial de suministros.",
+      "cotas": [
+        {
+          "clave": "contenido de la lata (publicado)",
+          "valor": 250,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "media",
+          "nota": "Gramos, tal como figura en el nombre; el catálogo no tiene unidad de masa."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-non-fluorocarbon-gun-power-300g",
+      "nombre": "Tokyo Marui Non-Flon Gun Power 300 g",
+      "familia": "gas-gbb",
+      "marca": "Tokyo Marui",
+      "modelo": "ノンフロン・ガンパワー（300g）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/supply/6/431",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Gas sin flúor (HFO1234ze + LPG) para pistolas de gas; lata de 300 g.",
+      "cotas": [
+        {
+          "clave": "contenido de la lata (publicado)",
+          "valor": 300,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/6/431",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Gramos, tal como figura en el nombre; el catálogo no tiene unidad de masa."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-finest-bb-0-2g-1600",
+      "nombre": "Tokyo Marui Finest BB 0,2 g (1.600)",
+      "familia": "bb-6mm",
+      "marca": "Tokyo Marui",
+      "modelo": "ファイネストBB 0.2g弾（1,600発）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": ["municion-bb-6mm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/supply/7/464",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bola de 6 mm de 0,2 g con PLA (ácido poliláctico) y sulfato de bario según el fabricante.",
+      "cotas": [
+        {
+          "clave": "diámetro de la bola (publicado)",
+          "valor": 5.95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/7/464",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«直径5.95mm（誤差プラスマイナス10ミクロン以内）»: tolerancia de ±0,01 mm."
+        },
+        {
+          "clave": "bolas por envase (publicado)",
+          "valor": 1600,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/7/464",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Cifra del nombre del producto."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-finest-bb-0-2g-1kg",
+      "nombre": "Tokyo Marui Finest BB 0,2 g (1 kg)",
+      "familia": "bb-6mm",
+      "marca": "Tokyo Marui",
+      "modelo": "ファイネストBB 0.2g弾（1kg）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": ["municion-bb-6mm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/supply/7/462",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bola de 6 mm de 0,2 g con PLA (ácido poliláctico) y sulfato de bario según el fabricante.",
+      "cotas": [
+        {
+          "clave": "diámetro de la bola (publicado)",
+          "valor": 5.95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/7/462",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«直径5.95mm（誤差プラスマイナス10ミクロン以内）»: tolerancia de ±0,01 mm."
+        },
+        {
+          "clave": "bolas por envase (publicado)",
+          "valor": null,
+          "unidad": "count",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "Se vende por peso (1 kg); la ficha no da el número de bolas."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-finest-bb-0-25g-1300",
+      "nombre": "Tokyo Marui Finest BB 0,25 g (1.300)",
+      "familia": "bb-6mm",
+      "marca": "Tokyo Marui",
+      "modelo": "ファイネストBB 0.25g弾（1,300発）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": ["municion-bb-6mm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/supply/7/465",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bola de 6 mm de 0,25 g con PLA (ácido poliláctico) y sulfato de bario según el fabricante.",
+      "cotas": [
+        {
+          "clave": "diámetro de la bola (publicado)",
+          "valor": 5.95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/7/465",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«直径5.95mm（誤差プラスマイナス10ミクロン以内）»: tolerancia de ±0,01 mm."
+        },
+        {
+          "clave": "bolas por envase (publicado)",
+          "valor": 1300,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/7/465",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "Cifra del nombre del producto."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-finest-bb-0-25g-1kg",
+      "nombre": "Tokyo Marui Finest BB 0,25 g (1 kg)",
+      "familia": "bb-6mm",
+      "marca": "Tokyo Marui",
+      "modelo": "ファイネストBB 0.25g弾（1kg）",
+      "tipo": "consumable",
+      "requiere": [],
+      "ofrece": ["municion-bb-6mm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/supply/7/463",
+        "fecha_consulta": "2026-12-21"
+      },
+      "notas": "Bola de 6 mm de 0,25 g con PLA (ácido poliláctico) y sulfato de bario según el fabricante.",
+      "cotas": [
+        {
+          "clave": "diámetro de la bola (publicado)",
+          "valor": 5.95,
+          "unidad": "mm",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/supply/7/463",
+          "fecha_consulta": "2026-12-21",
+          "confianza": "alta",
+          "nota": "«直径5.95mm（誤差プラスマイナス10ミクロン以内）»: tolerancia de ±0,01 mm."
+        },
+        {
+          "clave": "bolas por envase (publicado)",
+          "valor": null,
+          "unidad": "count",
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "Se vende por peso (1 kg); la ficha no da el número de bolas."
+        }
+      ]
+    }
+  ]
+}
