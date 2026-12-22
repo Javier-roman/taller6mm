@@ -5,6 +5,7 @@ Página para **enseñar a una tienda real** cómo se integra el configurador: un
 ## 1. Dónde está y quién la ve
 - Ruta `/demo/socio` (SSR). **Solo existe en local y en preview**: en producción responde 404, igual que los socios de `socios/demo/`. Siempre `noindex` y sin caché.
 - La preview donde se enseña irá tras Cloudflare Access (lo configura Javi; nada de eso vive en el repositorio). Hasta entonces es pública, aunque ficticia y `noindex`.
+- **Falla cerrado**: la demo solo se sirve si `ENVIRONMENT` es exactamente `local` o `preview`; ausente, `production` o cualquier otro valor da 404. En `infra/servidor-web/compose.yaml`, `WEB_ENVIRONMENT` es obligatorio (sin él, `docker compose` no arranca con un mensaje claro): ya no hay valor por defecto `preview`.
 - Al desplegar, comprobar que `/demo/socio` da 404 en producción (el entorno debe ser `production` de forma explícita).
 - El socio de la demo es `tienda-demo` (`apps/web/src/socios/demo/tienda-demo.json`): orígenes **solo locales** (`localhost` y `127.0.0.1`, puerto 4400). Como la tienda ficticia y el configurador salen de la misma web, `/embed/banco` añade **un único origen exacto**, el de la propia petición, y solo para socios de demostración y si cumple el contrato (`conOrigenPropio`, `lib/demo-socio.ts`). Sin comodines. La lista real de socios en producción está **vacía**.
 

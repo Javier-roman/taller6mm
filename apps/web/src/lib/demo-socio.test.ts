@@ -7,7 +7,8 @@ describe('demo de integración para tiendas', () => {
   test('solo existe en local y preview; todo lo demás cuenta como producción', () => {
     expect(demoDisponible('local')).toBe(true);
     expect(demoDisponible('preview')).toBe(true);
-    for (const e of ['production', 'prod', '', undefined, 'Preview']) expect(demoDisponible(e)).toBe(false);
+    for (const e of ['production', 'prod', '', undefined, 'Preview', 'preview ', 'LOCAL', 'staging'])
+      expect(demoDisponible(e)).toBe(false);
   });
 
   test('producción: la lista de socios queda vacía (la demo no se carga)', () => {
