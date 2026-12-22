@@ -33,6 +33,7 @@ import {
   SemillaM4Tanda2Schema,
 } from './sources.ts';
 import { SemillaTanda3Schema } from './tanda3.ts';
+import { SemillaPistolasTanda4Schema } from './tanda4.ts';
 
 type Insert<T extends SQLiteTable> = T['$inferInsert'];
 type IsoDate = typeof IsoDateSchema._output;
@@ -217,16 +218,32 @@ function parseSemillas(raw: RawCatalog) {
   const ak = raw.semillaAkTanda1 === undefined ? null : SemillaAkTanda1Schema.parse(raw.semillaAkTanda1);
   const m4t2 = raw.semillaM4Tanda2 === undefined ? null : SemillaM4Tanda2Schema.parse(raw.semillaM4Tanda2);
   const t3 = raw.semillaTanda3 === undefined ? null : SemillaTanda3Schema.parse(raw.semillaTanda3);
+  const t4 =
+    raw.semillaPistolasTanda4 === undefined ? null : SemillaPistolasTanda4Schema.parse(raw.semillaPistolasTanda4);
   return {
     semilla: {
       ...m4,
-      marcas: [...new Set([...m4.marcas, ...(ak?.marcas ?? []), ...(m4t2?.marcas ?? []), ...(t3?.marcas ?? [])])],
-      replicas: [...m4.replicas, ...(ak?.replicas ?? []), ...(t3?.replicas ?? [])],
-      accesorios: [...m4.accesorios, ...(ak?.accesorios ?? []), ...(m4t2?.accesorios ?? []), ...(t3?.accesorios ?? [])],
+      marcas: [
+        ...new Set([
+          ...m4.marcas,
+          ...(ak?.marcas ?? []),
+          ...(m4t2?.marcas ?? []),
+          ...(t3?.marcas ?? []),
+          ...(t4?.marcas ?? []),
+        ]),
+      ],
+      replicas: [...m4.replicas, ...(ak?.replicas ?? []), ...(t3?.replicas ?? []), ...(t4?.replicas ?? [])],
+      accesorios: [
+        ...m4.accesorios,
+        ...(ak?.accesorios ?? []),
+        ...(m4t2?.accesorios ?? []),
+        ...(t3?.accesorios ?? []),
+        ...(t4?.accesorios ?? []),
+      ],
     },
-    interfacesNuevas: ak?.interfaces_nuevas ?? [],
+    interfacesNuevas: [...(ak?.interfaces_nuevas ?? []), ...(t4?.interfaces_nuevas ?? [])],
     interfacesPropuestas: [...(m4t2?.interfaces_propuestas ?? []), ...(t3?.interfaces_propuestas ?? [])],
-    familiasNuevas: [...(ak?.familias_nuevas ?? []), ...(t3?.familias_nuevas ?? [])],
+    familiasNuevas: [...(ak?.familias_nuevas ?? []), ...(t3?.familias_nuevas ?? []), ...(t4?.familias_nuevas ?? [])],
   };
 }
 

@@ -355,4 +355,6 @@ export interface RawCatalog {
   semillaM4Tanda2?: unknown;
   /** `catalogo/semilla-tanda3-mp5-g36-scar.json`: réplicas y accesorios de MP5, G36 y SCAR (B5, tanda 3). Opcional. */
   semillaTanda3?: unknown;
+  /** `catalogo/semilla-pistolas-tanda4.json`: pistolas de gas Hi-Capa, Glock y P226 (B5, tanda 4). Opcional. */
+  semillaPistolasTanda4?: unknown;
 }

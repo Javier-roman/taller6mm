@@ -50,11 +50,11 @@ describe('core sembrado', () => {
   test('importa el catálogo completo', async () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM platforms')).toBe(101);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM platform_families')).toBeGreaterThanOrEqual(20);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(86);
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(88);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM interfaces')).toBeGreaterThanOrEqual(89);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(278);
-    // Cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida), ocho de la semilla M4, once de la AK y 19 de la tanda 3 (MP5, G36, SCAR).
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(43);
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(313);
+    // Cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida), ocho de la semilla M4, once de la AK, 19 de la tanda 3 y 28 de la tanda 4 (pistolas).
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(71);
     expect(await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id = 'sin-marca'")).toBe(5);
     expect(await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE level <> 'T0'")).toBe(0);
   });
@@ -176,13 +176,13 @@ describe('core sembrado', () => {
         'SELECT count(*) AS n FROM parts p WHERE generator_family IS NOT NULL AND NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
     ).toBe(0);
-    // Los 138 accesorios de las semillas de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
+    // Los 173 accesorios de las semillas de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
     expect(
       await count(
         env.CORE,
         'SELECT count(*) AS n FROM parts p WHERE NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
-    ).toBe(138);
+    ).toBe(173);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM assets WHERE publishable = 1 OR r2_key IS NOT NULL')).toBe(
       0,
     );
