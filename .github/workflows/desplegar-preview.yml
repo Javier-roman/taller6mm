@@ -70,7 +70,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler deploy --env preview --message "main (${GITHUB_SHA::7})"
-      - name: Humo del entorno preview
+      - name: Humo del entorno preview (tres bases en /estado, inicio y /sistema)
         env:
           URL: ${{ vars.ZAP_TARGET_URL }}
         run: |
@@ -79,6 +79,11 @@ jobs:
             exit 0
           fi
           URL="${URL%/}"
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors -o inicio.html "$URL/"
-          test "$(grep -o 'data-state="ok"' inicio.html | wc -l)" -ge 3
+          # El estado de las bases vive en /estado; el inicio es La Armería (prerenderizada, no toca D1).
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors -o estado.html "$URL/estado"
+          for base in core mercado busqueda; do
+            grep -q "data-base=\"$base\" data-state=\"ok\"" estado.html || { echo "::error::La base $base no está correcta en /estado."; exit 1; }
+          done
+          curl --fail --silent --show-error -o inicio.html "$URL/"
+          grep -q 'class="armeria"' inicio.html || { echo "::error::El inicio no sirve La Armería."; exit 1; }
           curl --fail --silent --show-error -o /dev/null "$URL/sistema"
