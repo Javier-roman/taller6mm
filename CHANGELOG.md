@@ -6,7 +6,7 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 ## [Sin publicar]
 
 ### Fase 2 · Primera réplica montable del Banco (2026-12-22)
-- Tokyo Marui SOPMOD M4 (Next Generation): siete ranuras, 18 piezas probadas y un adaptador, con fuente oficial, fecha y confianza en cada regla (`catalogo/banco-m4-sopmod.json`). El motor real da compatible, con adaptador, incompatible y «no sé»; hay un test por cada caso.
+- Tokyo Marui SOPMOD M4 (Next Generation): siete ranuras, 17 piezas probadas y un adaptador, con fuente oficial, fecha y confianza en cada regla (`catalogo/banco-m4-sopmod.json`). El motor real da compatible, con adaptador, incompatible y «no sé»; hay un test por cada caso.
 - Migración `core` 0010 (aditiva): `replica_slots` (ranuras de una sola réplica) e `interface_exclusions`. `construirSnapshot` emite las dos.
 - Detalle y límites en `docs/catalogo/banco-m4-sopmod.md`.
 
