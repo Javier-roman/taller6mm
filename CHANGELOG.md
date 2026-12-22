@@ -13,6 +13,7 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 - Vista 2D (`banco-2d`): materiales oscuros, textos de 14 px como mínimo, globos sin solape, resolutor solo para vistas `render` y saneado SVG más estricto.
 - Contratos en `zod/mini`: el Banco sin 3D baja de 55 a 38 KB gz y su tope vuelve a 45.
 - Con una sola réplica, el Banco arranca con ella sobre el tapete; las ranuras vacías se señalan en el raíl, la rosca o el brocal.
+- Tras las revisiones de diseño, fidelidad y seguridad: cada veredicto nombra su fuente, los adaptadores montados se nombran, una réplica sin ilustrar no hereda la imagen de otra, y la ranura se cierra con un botón o pulsando el tapete. Procedencia de las láminas en `assets-src/banco-entorno/manifiesto.json`.
 - Guía en `docs/banco/entorno.md`.
 
 ### B7 · Vista 2D con profundidad del Banco (2026-12-22)

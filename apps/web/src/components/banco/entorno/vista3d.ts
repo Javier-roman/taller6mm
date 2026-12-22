@@ -75,6 +75,9 @@ const RECETAS: Record<string, Receta> = {
   carton: { color: 0x80633f, metal: 0, aspereza: 0.85, grano: 2 },
   cinta: { color: 0x886b46, metal: 0, aspereza: 0.35 },
   etiqueta: { color: 0xaeaaa1, metal: 0, aspereza: 0.7 },
+  bola: { color: 0xdcdcd7, metal: 0, aspereza: 0.24 },
+  mango: { color: 0xa2522f, metal: 0, aspereza: 0.36 },
+  mango2: { color: 0x303336, metal: 0, aspereza: 0.42 },
 };
 
 /** Grano fino sin texturas ni UV: ruido en el espacio de la pieza que mueve la aspereza y, un poco, la normal. */
@@ -109,7 +112,10 @@ float ruido(vec3 x) {
     mix(mix(azar(i + vec3(0,0,1)), azar(i + vec3(1,0,1)), f.x), mix(azar(i + vec3(0,1,1)), azar(i + vec3(1,1,1)), f.x), f.y), f.z);
 }`,
       )
-      .replace('#include <color_fragment>', `diffuseColor.rgb *= mix(vec3(${hueco}), vec3(1.0), vColor.rgb);`)
+      .replace(
+        '#include <color_fragment>',
+        `diffuseColor.rgb *= mix(vec3(${hueco}), vec3(1.0), pow(vColor.rgb, vec3(0.7)));`,
+      )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
@@ -137,7 +143,7 @@ async function malla(url: string): Promise<ArrayBuffer> {
 
 async function fondo(luz: 'penumbra' | 'plena'): Promise<Texture> {
   const img = new Image();
-  img.src = urlFondo(luz);
+  img.src = urlFondo(luz, true);
   await img.decode();
   const t = new Texture(img);
   t.colorSpace = SRGBColorSpace;
@@ -241,10 +247,10 @@ void main() {
   flexo.position.set(-0.17, 0.42, 0.7);
   flexo.target.position.set(0.02, 0, 0);
   flexo.castShadow = true;
-  flexo.shadow.mapSize.set(2048, 2048);
+  flexo.shadow.mapSize.set(4096, 4096);
   flexo.shadow.camera.near = 0.2;
   flexo.shadow.camera.far = 2;
-  flexo.shadow.radius = 5;
+  flexo.shadow.radius = 2.5;
   flexo.shadow.bias = -0.0004;
   flexo.shadow.normalBias = 0.0008;
   escena.add(flexo, flexo.target);
@@ -270,8 +276,10 @@ void main() {
   }
   const piezas = new Group();
   escena.add(piezas);
-  const replica = modelos.get('replica');
-  if (replica) escena.add(replica);
+  for (const fijo of ['replica', 'atrezo']) {
+    const ob = modelos.get(fijo);
+    if (ob) escena.add(ob);
+  }
   const vivas = new Map<string, Object3D>();
 
   /** Copia de una pieza suelta apoyada en el tapete; si no tiene forma propia, la montada, llevada al origen. */
@@ -415,8 +423,8 @@ void main() {
         anima(700, (t) => {
           const v = de + (meta - de) * t;
           uniforms.mezcla.value = v;
-          flexo.intensity = 1.9 + 2.4 * v;
-          escena.environmentIntensity = 0.62 + 0.5 * v;
+          flexo.intensity = 1.5 + 2.4 * v;
+          escena.environmentIntensity = 0.42 + 0.5 * v;
           renderer.toneMappingExposure = 1.25;
         });
       }

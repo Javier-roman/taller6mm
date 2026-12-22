@@ -10,7 +10,9 @@ export const MANIFIESTO = datos as unknown as Manifiesto;
 export function urlLamina(archivo: string): string | null {
   return archivos[`./laminas/${archivo}`] ?? null;
 }
-export const urlFondo = (luz: Luz): string => urlLamina(`fondo-${luz}.webp`) ?? '';
+/** El fondo; en la vista 3D, el mismo banco pero vacío (`fondo3d-*`) en cuanto esté horneado: allí los objetos son mallas. */
+export const urlFondo = (luz: Luz, en3d = false): string =>
+  (en3d ? urlLamina(`fondo3d-${luz}.webp`) : null) ?? urlLamina(`fondo-${luz}.webp`) ?? '';
 
 /** Réplicas que hoy tienen lámina base. El resto se enseña como lista (nunca con la lámina de otra). */
 export const REPLICAS_ILUSTRADAS: ReadonlySet<string> = new Set(['carabina-ar-ejemplo']);

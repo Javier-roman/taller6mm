@@ -35,6 +35,8 @@
   --mesa: 0;
   /* Cuánto se oscurece el tapete detrás del texto. */
   --bt-sombra: 0.7;
+  /* Y cuánto pesa la penumbra redonda de cada bloque: con «Más luz», casi nada, o parecen manchas. */
+  --bt-penumbra: 1;
   position: relative;
   display: grid;
   place-items: center;
@@ -64,6 +66,7 @@
 }
 .bt[data-luz="plena"] {
   --bt-sombra: 0.7;
+  --bt-penumbra: 0.375;
   --haz: 3;
   --mesa: 1;
 }
@@ -119,6 +122,8 @@
 .bt-capas {
   position: absolute;
   inset: calc(var(--sobra-y) / (1 + 2 * var(--sobra-y)) * 100%) calc(var(--sobra-x) / (1 + 2 * var(--sobra-x)) * 100%);
+  /* Levanta los negros: el guardamanos se empastaba. */
+  filter: contrast(0.92) brightness(1.1);
 }
 .bt-fondo {
   position: absolute;
@@ -170,6 +175,7 @@
 .bt-suelta[data-estado="hueco"] {
   opacity: 0.22;
   filter: brightness(0);
+  clip-path: var(--huella);
   transition: opacity var(--duracion-panel) var(--curva-mecanica);
 }
 .bt-suelta.bt-entra,
@@ -247,8 +253,7 @@
   text-shadow:
     0 0 var(--trazo-foco) var(--bt-tinta),
     0 0 var(--espacio-1) var(--bt-tinta),
-    0 0 var(--espacio-2) var(--bt-tinta),
-    0 0 var(--espacio-6) var(--bt-tinta);
+    0 0 var(--espacio-2) var(--bt-tinta);
 }
 /* El navegador quita la sombra de texto a los botones, y aquí casi todo el texto es un botón. */
 .bt-rotulo,
@@ -268,10 +273,10 @@
   --bt-s: from var(--negro-pavonado) r g b;
   background: radial-gradient(
     closest-side,
-    rgb(var(--bt-s) / 0.4),
-    rgb(var(--bt-s) / 0.32) 35%,
-    rgb(var(--bt-s) / 0.16) 62%,
-    rgb(var(--bt-s) / 0.05) 82%,
+    rgb(var(--bt-s) / calc(0.4 * var(--bt-penumbra))),
+    rgb(var(--bt-s) / calc(0.32 * var(--bt-penumbra))) 35%,
+    rgb(var(--bt-s) / calc(0.16 * var(--bt-penumbra))) 62%,
+    rgb(var(--bt-s) / calc(0.05 * var(--bt-penumbra))) 82%,
     transparent
   );
   pointer-events: none;
@@ -312,44 +317,51 @@
   border-radius: var(--radio-avatar);
   background: rgb(from var(--negro-pavonado) r g b / 0.6);
 }
-.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca) {
-  position: absolute;
-  bottom: 85%;
-  left: 50%;
-  translate: -50% 0;
-  opacity: 0;
-  white-space: nowrap;
-  pointer-events: none;
-  transition: opacity var(--duracion-micro) var(--curva-mecanica);
+/* Ranura libre: el anillo es un «+». */
+.bt-ranura[data-marca] .bt-marca-libre {
+  width: var(--espacio-4);
+  height: var(--espacio-4);
+  border-color: var(--laton-claro);
 }
-.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca, .bt-rotulo-ranura, .bt-marca-nivel) {
+.bt-mas,
+.bt-marca-libre {
+  --bt-cruz:
+    linear-gradient(currentColor, currentColor) center / 60% var(--trazo-foco) no-repeat,
+    linear-gradient(currentColor, currentColor) center / var(--trazo-foco) 60% no-repeat;
+  color: var(--laton-claro);
+}
+.bt-ranura[data-marca] .bt-marca-libre {
+  background: var(--bt-cruz), rgb(from var(--negro-pavonado) r g b / 0.6);
+}
+.bt-mas {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: var(--espacio-1);
+  vertical-align: -0.1em;
+  background: var(--bt-cruz);
+}
+.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca, .bt-marca-nivel) {
   display: none;
 }
-.bt-ranura[data-marca] .bt-rotulo > .bt-marca-nivel {
+/* El nombre, apartado de la réplica y unido a su anillo por la línea guía. */
+.bt-marca-nivel {
+  position: absolute;
+  left: calc(50% + var(--ox));
+  top: calc(50% + var(--oy));
+  translate: var(--espacio-1) -50%;
   display: inline-flex;
   align-items: center;
   gap: var(--espacio-1);
-  bottom: auto;
-  left: calc(50% + var(--espacio-3));
-  translate: 0 0;
-  opacity: 1;
   font-size: var(--texto-s);
   color: var(--hueso);
+  white-space: nowrap;
+}
+.bt-marca-nivel[data-lado="izquierda"] {
+  translate: calc(-100% - var(--espacio-1)) -50%;
 }
 .bt-marca-nivel .bt-t {
   color: inherit;
-}
-.bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) > .bt-rotulo-ranura {
-  opacity: 1;
-  color: var(--hueso);
-}
-/* Réplica girada: el nombre va siempre con el anillo; las de la izquierda lo llevan a su izquierda para no pisar a la vecina. */
-.bt-ranura[data-nombre] .bt-rotulo:is(:hover, :focus-visible, *) > .bt-rotulo-ranura {
-  display: none;
-}
-.bt-ranura[data-nombre]:is([data-ranura="stock"], [data-ranura="magnifier"]) .bt-rotulo > .bt-marca-nivel {
-  left: auto;
-  right: calc(50% + var(--espacio-3));
 }
 .bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) .bt-marca {
   border-color: var(--bt-acento);
@@ -378,7 +390,7 @@
   line-height: var(--interlineado-compacto);
 }
 /* Con «Más luz» el tapete se aclara y la tinta azul se pierde. */
-.bt[data-luz="plena"] .bt-rotulo-ranura {
+.bt[data-luz="plena"] :is(.bt-rotulo-ranura, .bt-vacia, .bt-t, .bt-nota, .bt-pieza-nota, .bt-fuente, .bt-pista) {
   color: var(--hueso);
 }
 .bt-rotulo:hover .bt-rotulo-pieza {
@@ -387,11 +399,25 @@
   text-decoration-color: var(--bt-acento);
 }
 /* La activa se señala con la línea y un subrayado de acento; el texto sigue claro, que en rojo no se leería con «Más luz». */
-.bt-ranura[data-activa] .bt-rotulo-ranura {
-  color: var(--hueso);
+.bt-ranura[data-activa] .bt-rotulo {
+  align-content: start;
+}
+/* El botón mide lo que un dedo; el veredicto sube al hueco que le sobra para leerse junto al nombre. */
+.bt-ranura[data-activa] .bt-detalle {
+  margin-top: calc(var(--espacio-3) * -1);
+}
+.bt-ranura[data-activa] .bt-rotulo-pieza {
   box-shadow: 0 var(--trazo-foco) var(--bt-acento);
 }
+/* El nombre de la ranura abierta ya encabeza la bandeja: aquí se queda solo para el lector de pantalla. */
+.bt-ranura[data-activa] .bt-rotulo-ranura {
+  position: absolute;
+  clip-path: inset(50%);
+}
 .bt-vacia {
+  color: var(--laton-claro);
+}
+.bt-lista .bt-vacia {
   color: var(--niebla);
   font-weight: var(--peso-regular);
 }
@@ -444,7 +470,7 @@
 }
 .bt-motivo {
   margin-top: var(--espacio-1);
-  font-size: var(--texto-s);
+  font-size: var(--texto-m);
   line-height: var(--interlineado-compacto);
   text-wrap: pretty;
 }
@@ -528,7 +554,10 @@
   left: 2.6%;
   bottom: 0;
   width: 15%;
-  height: 4.9rem;
+}
+.bt-bandeja-cabecera .bt-boton {
+  position: relative;
+  z-index: 1;
 }
 .bt-bandeja-cabecera h2 {
   font-size: var(--texto-l);
@@ -600,8 +629,14 @@
   padding-inline: 2.6cqw;
 }
 .bt-margen::before {
-  inset: calc(var(--espacio-3) * -1) -50cqw 0;
-  background: linear-gradient(transparent, rgb(from var(--negro-pavonado) r g b / 0.8) 40%);
+  inset: calc(var(--espacio-24) * -1) -50cqw 0;
+  background: linear-gradient(
+    transparent,
+    rgb(var(--bt-s) / 0.08) 25%,
+    rgb(var(--bt-s) / 0.28) 50%,
+    rgb(var(--bt-s) / 0.5) 75%,
+    rgb(var(--bt-s) / 0.6)
+  );
 }
 .bt-accion {
   display: inline-flex;
@@ -663,11 +698,14 @@
 .bt-select {
   min-height: var(--objetivo-tactil);
   padding-inline: var(--espacio-3);
-  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border: 0;
   border-radius: var(--radio-m);
-  background: var(--negro-pavonado);
+  background: rgb(from var(--negro-pavonado) r g b / 0.7);
   color: var(--hueso);
   font: inherit;
+}
+.bt-select + .bt-boton-principal {
+  min-height: var(--objetivo-tactil);
 }
 .bt[data-estado="error"] .bt-escena {
   opacity: 0.45;

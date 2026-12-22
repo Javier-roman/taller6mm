@@ -90,6 +90,11 @@ export function crearEscena(
       if (!par) {
         const nuevo = crea(laminas, 'bt-capa bt-suelta bt-entra');
         if (!nuevo) return null;
+        // El hueco es la huella de la pieza, no la de su sombra: se recorta al cuerpo.
+        const [x, y, w, h] = capa.caja;
+        const [a, b, c, d] = capa.cuerpo;
+        const huella = [(b - y) / h, (x + w - a - c) / w, (y + h - b - d) / h, (a - x) / w].map(pct).join(' ');
+        cada(nuevo, (img) => img.style.setProperty('--huella', `inset(${huella})`));
         par = nuevo;
         sueltas.set(clave, par);
         cada(par, (img, luz) => {

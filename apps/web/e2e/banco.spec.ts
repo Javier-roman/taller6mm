@@ -41,8 +41,17 @@ test.describe('Banco: estados y accesibilidad', () => {
 test('la réplica desnuda no tiene veredicto; vacío y vuelta a empezar', async ({ page }) => {
   await abrir(page, 'vacio');
   await page.getByRole('button', { name: 'Sacarla de la caja' }).click();
-  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · sin piezas, nada que comprobar');
+  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · sin piezas');
   await expect(page.getByText('todo encaja')).toHaveCount(0);
+});
+
+test('una réplica sin ilustrar se enseña como lista, sin la imagen de otra', async ({ page }) => {
+  await abrir(page, 'vacio');
+  await page.getByLabel('Réplica', { exact: true }).selectOption('carabina-corta-ejemplo');
+  await page.getByRole('button', { name: 'Sacarla de la caja' }).click();
+  await expect(page.locator('[data-nivel]').first()).toContainText('Sin ilustrar todavía');
+  await expect(page.locator('[data-lista]')).toBeVisible();
+  await expect(page.locator('[data-capas] img')).toHaveCount(0);
 });
 
 test('solo teclado: abrir ranura, ver por qué no encaja, dejarla, montar otra y deshacer', async ({ page }) => {
@@ -63,6 +72,8 @@ test('solo teclado: abrir ranura, ver por qué no encaja, dejarla, montar otra y
   await expect(detalle).toContainText('cola de milano de 11 mm');
   await expect(detalle.getByRole('button', { name: /Montar/ })).toHaveCount(0);
   await expect(page.locator('[data-vivo]')).toContainText('No encaja');
+  await expect(page.locator('[data-nivel]').first()).toContainText('probando: ');
+  await expect(page.locator('[data-nivel]').first()).not.toContainText('todo encaja');
   await page.keyboard.press('Escape');
   await expect(detalle).toContainText('Encaja');
 
@@ -75,11 +86,25 @@ test('solo teclado: abrir ranura, ver por qué no encaja, dejarla, montar otra y
   await expect(optica).toContainText('Punto rojo tubular');
 });
 
+test('una ranura abierta se cierra con su botón o pulsando el tapete vacío', async ({ page }) => {
+  test.skip(!escritorio(page), 'la escena solo está en ancho');
+  await abrir(page);
+  const optica = page.locator('[data-foco="ranura:optic"]');
+  await optica.click();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(optica).toHaveAttribute('aria-expanded', 'false');
+  await expect(optica).toBeFocused();
+  await optica.click();
+  await expect(optica).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('.bt-lamina').click({ position: { x: 20, y: 300 } });
+  await expect(optica).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('ver como lista: todo se puede montar y quitar sin la escena', async ({ page }) => {
   await abrir(page, 'lista');
   const lista = page.locator('[data-lista]');
   await expect(lista.getByRole('heading', { name: 'Óptica' })).toBeVisible();
-  await lista.getByRole('button', { name: 'Montar Réflex abierto en óptica' }).click();
+  await lista.getByRole('button', { name: 'Montar: Réflex abierto en óptica' }).click();
   await expect(
     lista.locator('li', { has: page.getByRole('heading', { name: 'Óptica' }) }).locator('.bt-lista-puesta'),
   ).toContainText('Réflex abierto');
@@ -88,7 +113,7 @@ test('ver como lista: todo se puede montar y quitar sin la escena', async ({ pag
 
 test('el montaje va en la dirección: al recargar sigue igual', async ({ page }) => {
   await abrir(page, 'lista');
-  await page.getByRole('button', { name: 'Montar Réflex abierto en óptica' }).click();
+  await page.getByRole('button', { name: 'Montar: Réflex abierto en óptica' }).click();
   await expect.poll(() => page.url()).toContain('#b=');
   await page.goto('about:blank');
   await page.goBack();
@@ -116,11 +141,11 @@ test('incrustado: hereda el botón de la tienda, no se enmarca desde otros sitio
     'frame-ancestors http://localhost:4400 http://127.0.0.1:4400',
   );
   // Una sola réplica: ya está sobre el tapete, sin pasar por la caja.
-  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · sin piezas, nada que comprobar');
+  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · sin piezas');
   if (escritorio(page)) {
     await page.locator('[data-foco="ranura:optic"]').click();
-    await page.locator('[data-foco="pieza:prisma-compacto"]').click();
-    const montar = page.getByRole('button', { name: 'Montar sin confirmar' });
+    await page.locator('[data-foco="pieza:mini-reflex"]').click();
+    const montar = page.getByRole('button', { name: 'Montar con el adaptador' });
     await expect(montar).toHaveCSS('background-color', 'rgb(11, 92, 173)');
     await expect(montar).toHaveCSS('color', 'rgb(255, 255, 255)');
   }

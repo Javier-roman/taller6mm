@@ -3,7 +3,7 @@
 # Uso (desde cualquier carpeta):
 #   blender --background --factory-startup --python escena.py -- --modo prueba|capas|fondo|glb --salida <carpeta>
 #       [--ancho 2400] [--muestras 160] [--luz penumbra|plena] [--solo slug,slug] [--con slug,slug]
-#       [--recorte x0,y0,x1,y1]
+#       [--recorte x0,y0,x1,y1] [--gpu 1] [--atrezo 0]
 import json
 import math
 import sys
@@ -13,6 +13,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import formas
 import materiales
 import piezas
 from formas import caja, cortar, extruir, girar, terminar, torno
@@ -37,6 +38,8 @@ def argumentos():
         "solo": "",
         "con": "",
         "recorte": "",
+        "gpu": 0,
+        "atrezo": 1,
     }
     for k, v in zip(a[::2], a[1::2], strict=True):
         o[k.lstrip("-")] = type(o[k.lstrip("-")])(v)
@@ -120,12 +123,10 @@ def _destornillador(m, mango, x, y, giro, largo=1.0):
     return _pon(unir("destornillador", [cuerpo, vast]), x, y, giro)
 
 
-def atrezo(m, mat_madera):
-    """Banco: madera, tapete, y unos pocos objetos de airsoft en los bordes. Nada con marca ni texto."""
-    from formas import unir
-
-    mesa = caja("mesa", -1400, 1400, -900, 900, -40, -3.2, mat_madera, 2)
-    terminar(mesa)
+def mesa(mat_madera):
+    """Banco vacío: madera y tapete."""
+    tablero = caja("mesa", -1400, 1400, -900, 900, -40, -3.2, mat_madera, 2)
+    terminar(tablero)
     tap = extruir(
         "tapete",
         [(-690, -420, 14), (690, -420, 14), (690, 286, 14), (-690, 286, 14)],
@@ -135,7 +136,13 @@ def atrezo(m, mat_madera):
         0.9,
     )
     terminar(tap)
-    obs = [mesa, tap]
+
+
+def atrezo(m):
+    """Unos pocos objetos de airsoft en los bordes. Nada con marca ni texto."""
+    from formas import unir
+
+    obs = []
     # Lata de bolas de 6 mm (blancas): lo que dice «airsoft» sin decir nada más.
     cx, cy = 487, 252
     lata = torno(
@@ -175,7 +182,9 @@ def atrezo(m, mat_madera):
     import bmesh
 
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=0.003)
+    # En el GLB van más de cien: con pocas caras y normales suaves no se nota.
+    u, v = (10, 6) if formas.LIGERO else (20, 12)
+    bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=0.003)
     bm.to_mesh(malla)
     bm.free()
     malla.materials.append(bola)
@@ -208,7 +217,13 @@ def atrezo(m, mat_madera):
 def ajustes(escena, o):
     escena.render.engine = "CYCLES"
     c = escena.cycles
-    c.device = "CPU"
+    c.device = "GPU" if o["gpu"] else "CPU"
+    if o["gpu"]:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "OPTIX"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == "OPTIX"
     c.samples = o["muestras"]
     c.use_adaptive_sampling = True
     c.adaptive_threshold = 0.01
@@ -260,7 +275,9 @@ def main():
     camara(escena)
     luces(escena, o["luz"])
     ajustes(escena, o)
-    atrezo(m, materiales.madera())
+    mesa(materiales.madera())
+    if o["atrezo"]:
+        atrezo(m)
     if o["modo"] == "prueba":
         coloca_replica(piezas.base(m))
         coloca_replica(piezas.pistolete(m))
@@ -290,11 +307,13 @@ def main():
         cam.dof.aperture_fstop /= SOBRA[0]
         escena.render.resolution_x = round(o["ancho"] * SOBRA[0])
         escena.render.resolution_y = round(o["ancho"] / ASPECTO * SOBRA[1])
-        ruta = salida / "_png" / f"fondo-ancho-{o['luz']}.png"
+        # Sin atrezo es el fondo de la vista 3D: allí los objetos son mallas, no una foto pintada en el tapete (ADR-0009).
+        nombre = "fondo" if o["atrezo"] else "fondo3d"
+        ruta = salida / "_png" / f"{nombre}-ancho-{o['luz']}.png"
         rinde(escena, ruta)
         import capas
 
-        capas.escribe_webp(salida / f"fondo-{o['luz']}.webp", capas.lee(ruta)[..., :3], 80)
+        capas.escribe_webp(salida / f"{nombre}-{o['luz']}.webp", capas.lee(ruta)[..., :3], 80)
         return
     import capas
 

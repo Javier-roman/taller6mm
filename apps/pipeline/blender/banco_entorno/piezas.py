@@ -6,10 +6,12 @@ import math
 
 from formas import caja, cortar, curva, extruir, girar, loft, mover, rail, superelipse, tira, torno, unir
 
+# Las ópticas van adelantadas: detrás tiene que caber el magnificador sin atravesar la mira trasera abatida.
+OPTICA_X = -46
 # Dónde va cada accesorio (mm). Lo usa también el manifiesto para anclar etiquetas y líneas guía.
 ANCLAS = {
-    "optic": (-78, 62, 6),
-    "magnifier": (-163, 60, 6),
+    "optic": (-46, 62, 6),
+    "magnifier": (-130, 60, 6),
     "muzzle": (330, 0, 6),
     "light": (168, 0, 44),
     "foregrip": (110, -24, 6),
@@ -223,7 +225,7 @@ def pistolete(m):
     o = [loft("puno", sec, m["tierra"], 1.4, 3)]
     pan = extruir(
         "panel",
-        [(-176, -62, 4), (-152, -62, 5), (-150, -76, 6), (-170, -126, 5), (-200, -128, 5)],
+        [(-180.5, -62, 5), (-155.5, -62, 5), (-182, -128, 5), (-207, -128, 5)],
         12.6,
         14.9,
         m["tierra-grip"],
@@ -233,10 +235,10 @@ def pistolete(m):
     eje = math.degrees(math.atan2(-90, -36)) + 90
     estrias = []
     for j in range(13):
-        t = 0.24 + 0.05 * j
+        t = 0.22 + 0.048 * j
         x, y = -163 - 36 * t, -49 - 90 * t
         estrias.append(
-            girar(caja("es", x - 13.5, x + 13.5, y - 0.75, y + 0.75, 14.0, 20, None, 0), eje, "Z", (x, y, 0))
+            girar(caja("es", x - 9, x + 9, y - 0.75, y + 0.75, 14.0, 20, None, 0), eje, "Z", (x, y, 0))
         )
     cortar(pan, *estrias)
     o.append(pan)
@@ -514,7 +516,7 @@ def _garra(m, x0, x1, y=31.0, alto=6.0):
 def punto_rojo(m):
     """Punto rojo tubular con montura alta."""
     an, pav = m["anodizado"], m["pavon"]
-    cy, x = 66.5, -78
+    cy, x = 66.5, OPTICA_X
     o = _garra(m, x - 21, x + 21)
     o.append(
         extruir(
@@ -574,7 +576,7 @@ def punto_rojo(m):
 def reflex(m):
     """Réflex abierto de ventana grande."""
     an, pol = m["anodizado"], m["polimero"]
-    x = -78
+    x = OPTICA_X
     o = _garra(m, x - 32, x + 30)
     o.append(
         extruir(
@@ -619,7 +621,7 @@ def reflex(m):
 
 def _micro(m, y0):
     an = m["anodizado"]
-    x = -78
+    x = OPTICA_X
     o = [
         extruir(
             "m-base",
@@ -688,7 +690,7 @@ def micro_reflex(m):
 
 def micro_con_montura(m):
     """El mini réflex sobre su adaptador a Picatinny, tal como quedaría montado."""
-    x = -78
+    x = OPTICA_X
     o = _garra(m, x - 22, x + 22, alto=5)
     o.append(
         extruir(
@@ -749,7 +751,7 @@ def visor_cola(m):
 
 def aumento(m):
     an = m["anodizado"]
-    x, cy = -163, 66.5
+    x, cy = -130, 66.5
     o = _garra(m, x - 16, x + 16)
     o.append(
         extruir(

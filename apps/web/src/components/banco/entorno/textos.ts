@@ -28,6 +28,14 @@ export const FUENTES: Readonly<Record<string, string>> = {
   manual: 'manual',
 };
 export const SIN_ILUSTRAR = 'Sin ilustrar todavía';
+/** Lo que dice el botón de montar: nunca promete más de lo que sabe el motor. */
+export const MONTAR: Readonly<Record<Verdict, string>> = {
+  compatible: 'Montar',
+  compatible_con_adaptador: 'Montar con el adaptador',
+  requiere_modificacion: 'Montar modificada',
+  incompatible: '',
+  desconocido: 'Montar sin confirmar',
+};
 export const CONFIANZA = { high: 'alta', medium: 'media', low: 'baja' } as const;
 export const FIDELIDAD = { ilustrativa: 'Ilustrativa', aproximada: 'Aproximada', verificada: 'Verificada' } as const;
 

@@ -11,7 +11,7 @@ import bpy
 import formas
 import numpy as np
 import piezas
-from escena import REPLICA
+from escena import REPLICA, atrezo
 
 MM = 0.001
 
@@ -192,6 +192,11 @@ def glb(m, salida):
             ob.location = (-(a[0] + b[0]) / 2, -(a[1] + b[1]) / 2, -a[2])
             total += g.nodo(f"s:{slug}", tandas(ob, oclusion(ob, [])))
             bpy.data.objects.remove(ob, do_unlink=True)
+    objetos = atrezo(m)
+    for ob in objetos:
+        ob["terminado"] = True
+    ob = formas.unir("atrezo", objetos)
+    total += g.nodo("atrezo", tandas(ob, oclusion(ob, [])))
     g.j["scenes"][0]["extras"] = {
         "anclas": {k: [round(o + c * MM, 5) for o, c in zip(origen, v, strict=True)] for k, v in piezas.ANCLAS.items()}
     }

@@ -19,7 +19,7 @@ const abrirBanco = () => {
 if (estado === 'error')
   entorno.error(
     'No se ha podido cargar el catálogo',
-    'Puede ser la conexión. Tu montaje sigue en la dirección.',
+    'Puede ser la conexión. Tu montaje está guardado en el enlace.',
     () => {
       abrirBanco();
     },

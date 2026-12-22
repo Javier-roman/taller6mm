@@ -20,7 +20,7 @@ import {
   sitioDePrueba,
 } from './geometria';
 import { icono } from './iconos';
-import { CONFIANZA, FIDELIDAD, FUENTES, fecha, nombreRanura, SIN_ILUSTRAR, VEREDICTOS } from './textos';
+import { CONFIANZA, FIDELIDAD, FUENTES, fecha, MONTAR, nombreRanura, SIN_ILUSTRAR, VEREDICTOS } from './textos';
 import type { Vista3d } from './vista3d';
 
 export interface OpcionesEntorno {
@@ -150,18 +150,24 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
 
   // --- Piezas de texto comunes ----------------------------------------------------------------------------------
 
-  const nivel = (p: { level: string; fidelity: keyof typeof FIDELIDAD }) => {
+  /** Sin ilustración no hay nivel que dar: calificaría una imagen que no existe. */
+  const nivel = (p: Parte) => {
+    if (!dibujada(p.slug)) return null;
     const s = el('span', 'bt-t', p.level);
     s.title = `Fidelidad visual: ${FIDELIDAD[p.fidelity].toLowerCase()}`;
     mete(s, el('span', 'bt-oculto', ` ${FIDELIDAD[p.fidelity].toLowerCase()}`));
     return s;
   };
   /**
-   * Junto al anillo, el nivel de la pieza puesta (nunca se esconde) y, si no encaja sin más, el icono de su veredicto. Con la réplica
-   * girada no hay rótulos en el tapete: el anillo lleva además el nombre de su ranura.
+   * Unido al anillo por su línea: el nombre de la ranura, el nivel de la pieza puesta (nunca se esconde) y, si no encaja sin más, el
+   * icono de su veredicto.
    */
-  const marcaDeNivel = (p: { level: string } | undefined, e: NodeEvaluation | null, rotulo: string | null) => {
-    const s = el('span', 'bt-marca-nivel', rotulo, p && el('span', 'bt-t', p.level));
+  const marcaDeNivel = (p: Parte | undefined, e: NodeEvaluation | null, r: string) => {
+    const s = el('span', 'bt-marca-nivel', nombreRanura(r), p && dibujada(p.slug) && el('span', 'bt-t', p.level));
+    const [dx, dy] = ROTULOS[r]?.marca ?? [0, -56];
+    s.style.setProperty('--ox', `${dx}px`);
+    s.style.setProperty('--oy', `${dy}px`);
+    if (dx < 0) s.dataset['lado'] = 'izquierda';
     if (e && e.verdict !== 'compatible') {
       const v = VEREDICTOS[e.verdict].icono;
       mete(s, el('span', `bt-v bt-v-${v}`, icono(v)));
@@ -286,7 +292,6 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         const suelto = girada();
         const enMarca = suelto || (ranura !== null && !activa);
         li.toggleAttribute('data-marca', enMarca);
-        li.toggleAttribute('data-nombre', suelto);
         const [x, y] = (enMarca ? anclaViva(r) : activa ? sitio?.abierto.en : sitio?.en) ?? [0, 0];
         li.style.setProperty('--x', String(x));
         li.style.setProperty('--y', String(y));
@@ -294,14 +299,19 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         const b = el(
           'button',
           'bt-rotulo',
-          el('span', 'bt-marca'),
-          enMarca && (p || suelto) && marcaDeNivel(p, e, suelto ? nombreRanura(r) : null),
+          el('span', p ? 'bt-marca' : 'bt-marca bt-marca-libre'),
+          enMarca && marcaDeNivel(p, e, r),
           el('span', 'bt-rotulo-ranura', nombreRanura(r)),
           probada
             ? el('span', 'bt-rotulo-pieza', probada.parte.name, ' ', nivel(probada.parte))
             : p
               ? el('span', 'bt-rotulo-pieza', p.name, ' ', nivel(p))
-              : el('span', 'bt-rotulo-pieza bt-vacia', 'Libre'),
+              : el(
+                  'span',
+                  'bt-rotulo-pieza bt-vacia',
+                  el('span', 'bt-mas'),
+                  activa ? 'Elige una pieza' : 'Elegir pieza',
+                ),
           !probada && conAdaptadores(puesto?.adaptadores),
           p && !probada && sinIlustrar(p.slug),
           !activa && e && e.verdict !== 'compatible' && veredicto(e, 'corto'),
@@ -326,14 +336,16 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const acciones = el('div', 'bt-acciones');
     if (probada) {
       const adaptador = ev?.verdict === 'compatible_con_adaptador' ? ev.adapters?.[0]?.parts : undefined;
-      if (ev?.verdict !== 'incompatible')
+      const texto = MONTAR[ev?.verdict ?? 'desconocido'];
+      // Solo se destaca lo que está comprobado: lo demás se puede montar, pero sin empujar a hacerlo.
+      if (texto)
         mete(
           acciones,
           boton(
-            adaptador ? 'Montar con el adaptador' : 'Montar sin confirmar',
+            texto,
             'montar',
             () => montar(r, probada.parte.slug),
-            'bt-boton bt-boton-principal',
+            adaptador ? 'bt-boton bt-boton-principal' : 'bt-boton',
           ),
         );
       mete(
@@ -372,6 +384,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         'bt-bandeja-cabecera',
         el('h2', null, nombreRanura(r)),
         el('p', null, opciones.length === 1 ? '1 pieza en el banco' : `${opciones.length} piezas en el banco`),
+        boton('Cerrar', 'cerrar', () => cerrar()),
       );
       const h2 = texto.firstElementChild;
       if (h2) h2.id = 'bt-bandeja-titulo';
@@ -400,7 +413,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           'button',
           'bt-pieza-boton',
           el('span', 'bt-pieza-nombre', c.parte.name, ' ', nivel(c.parte)),
-          c.montada ? el('span', 'bt-v', 'Puesta en la réplica') : veredicto(c.evaluacion, 'corto'),
+          c.montada
+            ? el('span', 'bt-v', prueba ? 'Apartada mientras pruebas' : 'Puesta en la réplica')
+            : veredicto(c.evaluacion, 'corto'),
           hayNota && el('span', 'bt-pieza-nota', dibujada(c.parte.slug) ? '\u00a0' : SIN_ILUSTRAR),
         );
         b.type = 'button';
@@ -493,7 +508,23 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const r = e.dataset['ranura'] ?? '';
       const sitio = ROTULOS[r];
       if (!sitio) continue;
-      if ('marca' in e.dataset) continue;
+      const pega = (d: string, x: number, y: number, clase: string) => {
+        const linea = document.createElementNS(NS, 'path');
+        linea.setAttribute('d', d);
+        const punto = document.createElementNS(NS, 'circle');
+        punto.setAttribute('cx', String(x));
+        punto.setAttribute('cy', String(y));
+        punto.setAttribute('r', '3');
+        if (clase) for (const t of [linea, punto]) t.setAttribute('class', clase);
+        trazos.push(linea, punto);
+      };
+      if ('marca' in e.dataset) {
+        const [ax, ay] = anclaViva(r);
+        const [x, y] = [ax * W, ay * H];
+        const [dx, dy] = sitio.marca;
+        pega(`M${x} ${y}L${x + dx} ${y + dy}`, x, y, '');
+        continue;
+      }
       const cuerpo =
         prueba && 'activa' in e.dataset ? manifiesto.piezas[laminaDe(prueba)]?.suelta?.penumbra?.cuerpo : undefined;
       // Probando una pieza, la línea va a la pieza; si no, a su ranura.
@@ -504,14 +535,12 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const texto = (cuerpo ? (e.firstElementChild ?? e) : e) as unknown as HTMLElement;
       const caja = [e.offsetLeft / W, e.offsetTop / H, texto.offsetWidth / W, texto.offsetHeight / H] as const;
       const [p, f] = guia(caja, a);
-      const linea = document.createElementNS(NS, 'path');
-      linea.setAttribute('d', `M${p[0] * W} ${p[1] * H}L${f[0] * W} ${f[1] * H}`);
-      const punto = document.createElementNS(NS, 'circle');
-      punto.setAttribute('cx', String(f[0] * W));
-      punto.setAttribute('cy', String(f[1] * H));
-      punto.setAttribute('r', '3');
-      if ('activa' in e.dataset) for (const t of [linea, punto]) t.setAttribute('class', 'bt-guia-activa');
-      trazos.push(linea, punto);
+      pega(
+        `M${p[0] * W} ${p[1] * H}L${f[0] * W} ${f[1] * H}`,
+        f[0] * W,
+        f[1] * H,
+        'activa' in e.dataset ? 'bt-guia-activa' : '',
+      );
     }
     zGuias.replaceChildren(...trazos);
   };
@@ -600,7 +629,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
             ? `Sin 3D: falta el modelo de ${faltan}.`
             : activa
               ? ranura
-                ? 'Cierra la ranura para girar la réplica'
+                ? 'Cierra la ranura (Esc) para girar la réplica'
                 : 'Arrastra o usa las flechas para girarla'
               : enLista
                 ? ''
@@ -660,7 +689,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                   conAdaptadores(puesto?.adaptadores),
                   sinIlustrar(p.slug),
                 )
-              : el('p', 'bt-lista-puesta bt-vacia', 'Libre'),
+              : el('p', 'bt-lista-puesta bt-vacia', 'Sin pieza'),
           );
           if (e) mete(li, el('p', 'bt-motivo', e.reason));
           const f = p && fuente(e);
@@ -678,7 +707,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                 'ul',
                 'bt-lista-otras',
                 ...otras.map((c) => {
-                  const no = c.evaluacion?.verdict === 'incompatible';
+                  const texto = MONTAR[c.evaluacion?.verdict ?? 'desconocido'];
                   const fila = el(
                     'li',
                     null,
@@ -693,9 +722,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                       sinIlustrar(c.parte.slug),
                     ),
                   );
-                  if (!no) {
-                    const b = boton('Montar', `lista:${r}:${c.parte.slug}`, () => montar(r, c.parte.slug));
-                    b.setAttribute('aria-label', `Montar ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
+                  if (texto) {
+                    const b = boton(texto, `lista:${r}:${c.parte.slug}`, () => montar(r, c.parte.slug));
+                    b.setAttribute('aria-label', `${texto}: ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
                     mete(fila, b);
                   }
                   if (c.evaluacion?.reason) mete(fila, el('p', 'bt-motivo', c.evaluacion.reason));
@@ -778,11 +807,16 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     q('ejemplo').hidden = !(snap.platform.isDemo || replica?.isDemo || snap.parts.some((p) => p.isDemo));
     const n = build.nodes.length;
     q('nivel').textContent = [
-      !ilustrada ? SIN_ILUSTRAR : v?.level && v.label ? `${FIDELIDAD[v.label]} (${v.level})` : 'Fidelidad sin dato',
+      prueba && replica
+        ? replica.level
+        : !ilustrada
+          ? SIN_ILUSTRAR
+          : v?.level && v.label
+            ? `${FIDELIDAD[v.label]} (${v.level})`
+            : 'Fidelidad sin dato',
       // El motor llama a esto `sin_piezas`: una réplica desnuda no «encaja» con nada.
-      n === 0 ? 'sin piezas, nada que comprobar' : n === 1 ? '1 pieza' : `${n} piezas`,
-
-      n > 0 && informe?.verdict === 'compatible' ? 'todo encaja' : null,
+      prueba ? `probando: ${nombre(prueba)}` : n === 0 ? 'sin piezas' : n === 1 ? '1 pieza' : `${n} piezas`,
+      n > 0 && !prueba && informe?.verdict === 'compatible' ? 'todo encaja' : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -847,13 +881,22 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     (busca(clave) ?? (ranura ? busca(`ranura:${ranura}`) : undefined))?.focus({ preventScroll: true });
   };
 
-  raiz.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape' || !ranura) return;
+  /** Deja la prueba si la hay y, si no, cierra la ranura; el foco vuelve a su rótulo. */
+  const cerrar = (soloPrueba = false) => {
+    if (!ranura) return;
     const r = ranura;
-    if (prueba) prueba = null;
-    else ranura = null;
+    if (!(soloPrueba && prueba)) ranura = null;
+    prueba = null;
     pintar();
     recuperaFoco(`ranura:${r}`);
+  };
+  raiz.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') cerrar(true);
+  });
+  // Pulsar el tapete vacío también cierra: es el gesto que todo el mundo prueba primero.
+  lamina.addEventListener('click', (ev) => {
+    const t = ev.target as unknown as HTMLElement;
+    if (!t.closest('button, .bt-detalle, .bt-pieza, .bt-bandeja-cabecera')) cerrar(true);
   });
   new ResizeObserver(() => {
     if (eraEstrecho !== estrecho()) {
