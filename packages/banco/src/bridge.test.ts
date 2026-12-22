@@ -30,14 +30,14 @@ describe('puente del iframe', () => {
     const { bridge, sent } = setup();
     expect(bridge.notifyResize(500)).toBe(false);
     expect(bridge.receive({ origin: ORIGEN, data: msg({ type: 'hello' }), fromParent: true })).toBe('handled');
-    expect(sent).toHaveLength(1);
+    expect(sent.map((s) => s.message.type)).toEqual(['ready', 'resize']); // la altura de antes del saludo no se pierde
     expect(sent[0]).toMatchObject({
       to: ORIGEN,
       message: { type: 'ready', catalogEpoch: 'aaaaaaaaaaaaaaaa', platformSlug: 'm4-ejemplo' },
     });
     expect(bridge.peerOrigin).toBe(ORIGEN);
     expect(bridge.notifyResize(640.2)).toBe(true);
-    expect(sent[1]?.message).toMatchObject({ type: 'resize', height: 641 });
+    expect(sent[2]?.message).toMatchObject({ type: 'resize', height: 641 });
   });
 
   test('ignora origen no permitido, mensajes que no vienen del padre y formas no válidas', () => {
@@ -77,7 +77,7 @@ describe('puente del iframe', () => {
     expect(calls).toEqual({ builds: 1, themes: 1 });
   });
 
-  test('build-changed lleva solo el JSON del build y los veredictos; todo lo que sale es del contrato', () => {
+  test('build-changed lleva el JSON del build y los veredictos explicados; todo lo que sale es del contrato', () => {
     const { bridge, sent } = setup();
     bridge.receive({ origin: ORIGEN, data: msg({ type: 'hello' }), fromParent: true });
     const build = makeBuild([
@@ -88,7 +88,6 @@ describe('puente del iframe', () => {
     expect(last?.to).toBe(ORIGEN);
     expect(parseOutgoingEmbedMessage(last?.message).ok).toBe(true);
     expect(last?.message).toMatchObject({ type: 'build-changed', verdict: 'compatible' });
-    expect(JSON.stringify(last?.message)).not.toContain('Motivo');
   });
 
   test('«ir a la tienda» solo si el socio tiene SKU para esa pieza', () => {

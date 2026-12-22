@@ -21,7 +21,10 @@ Esquemas Zod en `packages/compat/src/contract/embed-message.ts` (tabla en [contr
 - **Saludo**: el cargador envía `hello` al terminar de cargar el iframe (y una vez más si no llega `ready`). El Banco **no envía nada** hasta recibir un `hello` o mensaje válido de un origen de la lista del socio, y entonces responde `ready` solo a ese origen. El `targetOrigin` es siempre un origen concreto, nunca `*`.
 - **Recepción en el Banco**: se ignoran (sin respuesta ni error) los mensajes que no vienen de `window.parent`, de un origen exacto de `allowedOrigins`, o que no cumplen el esquema.
 - **Recepción en el cargador**: solo `event.origin` igual al del script y `event.source` igual al iframe, con la envoltura correcta. El contenido del build lo valida el Banco antes de enviarlo (el cargador no lleva Zod: pesaría 40 KB).
-- `build-changed` lleva solo el JSON del build (slugs) y los veredictos: nada personal. Quien lo reciba debe volver a validarlo si lo guarda.
+- **Antes del saludo**: el primer montaje y la primera altura se guardan y salen justo después de `ready`.
+- `build-changed` lleva el JSON del build (slugs) y los veredictos con su motivo, confianza y fuentes: nada personal. Quien lo reciba debe volver a validarlo si lo guarda. Se envía una vez por cambio real.
+- **Eco**: un `set-build` idéntico al último `build-changed` se ignora (no hay bucle si guardas y devuelves). Aun así, no llames a `setBuild` desde `onBuildChanged`: con respuestas lentas puedes pisar lo que el usuario acaba de hacer.
+- **Tema**: los `set-theme` se suman entre sí. El contraste AA se comprueba sobre el tema **resultante**; si no llega, el mensaje se ignora. Envía el tema completo al cambiar de claro a oscuro.
 - `go-to-shop` / `add-to-cart` entregan `{partSlug, sku, url}` del mapa `skus` de tu archivo; sin SKU, no hay botón.
 
 ## 4. Configuración del socio

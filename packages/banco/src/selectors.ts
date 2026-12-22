@@ -25,9 +25,14 @@ export function availableSlots(snapshot: CatalogSnapshot, build: BuildTree): Slo
     ...build.nodes.map((n) => ({ id: n.id, type: 'part' as const, slug: n.partSlug })),
   ];
   const out: SlotView[] = [];
+  // Ámbito de réplica: igual que el motor, la ranura de ESTA réplica sustituye a la de plataforma de la misma clave y las de otras
+  // réplicas no existen aquí. Si no, la interfaz ofrecería ranuras que el motor no reconoce.
+  const { replicaSlug } = build.root;
+  const scoped = new Set(snapshot.slots.filter((s) => s.replicaSlug === replicaSlug).map((s) => s.slotKey));
   for (const o of owners) {
     for (const s of snapshot.slots) {
       if (s.owner.type !== o.type || s.owner.slug !== o.slug) continue;
+      if (o.type === 'platform' && s.replicaSlug !== (scoped.has(s.slotKey) ? replicaSlug : undefined)) continue;
       const occupants = build.nodes.filter((n) => n.parentId === o.id && n.slotKey === s.slotKey).map((n) => n.id);
       out.push({
         ownerNodeId: o.id,

@@ -369,7 +369,14 @@ describe('EmbedMessageSchema (postMessage v1)', () => {
   });
 
   test('go-to-shop y add-to-cart exigen URL https sin credenciales', () => {
-    for (const url of ['http://t.example/a', 'javascript:alert(1)', 'https://u:p@t.example/a'])
+    for (const url of [
+      'http://t.example/a',
+      'javascript:alert(1)',
+      'https://u:p@t.example/a',
+      'https:t.example/a', // `URL` lo arregla solo; el cargador del socio exige `https://` y lo tiraría sin avisar
+      'https:\\\\t.example/a',
+      'https://t.example\\@otro.example/a',
+    ])
       expect(parseOutgoingEmbedMessage({ ...salientes[2], url }).ok, url).toBe(false);
   });
 

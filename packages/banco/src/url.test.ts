@@ -108,6 +108,7 @@ describe('codec de URL', () => {
     expect(decodeBuild('+1.abc')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('1e0.abc')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('2.abc')).toMatchObject({ ok: false, code: 'version-no-soportada' });
+    expect(decodeBuild('01.abc')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('0.abc')).toMatchObject({ ok: false, code: 'version-no-soportada' });
     expect(decodeBuild('1.')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('1.@@@@')).toMatchObject({ ok: false, code: 'formato' });

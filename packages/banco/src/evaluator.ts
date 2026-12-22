@@ -48,7 +48,13 @@ export type Evaluator = (snapshot: CatalogSnapshot, build: BuildTree) => Evaluat
 export const unknownEvaluator: Evaluator = (snapshot, build) => ({
   catalogEpoch: build.catalogEpoch,
   epochMatches: build.catalogEpoch === snapshot.catalogEpoch,
-  verdict: build.nodes.length === 0 ? 'compatible' : 'desconocido',
+  // Igual que el motor: vacío es `compatible` solo si la réplica está en el catálogo.
+  verdict:
+    build.nodes.length === 0 &&
+    build.root.platformSlug === snapshot.platform.slug &&
+    snapshot.replicas.some((r) => r.slug === build.root.replicaSlug)
+      ? 'compatible'
+      : 'desconocido',
   nodes: build.nodes.map((n) => ({
     nodeId: n.id,
     partSlug: n.partSlug,

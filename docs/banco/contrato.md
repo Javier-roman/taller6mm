@@ -49,7 +49,7 @@ Estado actual: `slots`, `mounts`, `adapters` y `overrides` salen vacíos hasta q
 - `railSlotIndex` y las posiciones esquemáticas `position` (0-1) **nunca se convierten a mm**: los mm solo se obtienen con una cota de paso con fuente (`verified`/`cited`). Hoy `slots` no guarda cuántas ranuras tiene un raíl ni dónde está el índice 0; hasta que exista (B2/B5), la ocupación de raíl da `desconocido`. `positionStatus: citada` aún no tiene fuente propia (usa la de la ranura).
 - Confianza y motivo: **resueltos en B2** ([motor.md](motor.md)). El informe del motor usa `high|medium|low` (la etiqueta de la base, sin convertirla en número); el `confidence` numérico de `VerdictReport` queda solo por compatibilidad. `build-changed` admite, como campos opcionales, `engineVersion` y por nodo `reason`, `confidence` y `sources`.
 - Coste: cada reconstrucción lee varias veces `parts` en D1. Se mitiga con 60 s de memoria por isolate, un solo vuelo simultáneo, 30 s de caché negativa y 30 peticiones/min por cliente; la solución definitiva (snapshot materializado en R2/KV o Cache API con invalidación) queda para B4.
-- Las URLs solo se validan por forma: no hay lista de dominios ni bloqueo de IP privadas (nada las descarga todavía).
+- Las URLs deben empezar por `https://` y no llevar `\`. Solo se validan por forma: no hay lista de dominios ni bloqueo de IP privadas (nada las descarga todavía).
 
 ## 3. `PartnerConfig` v1
 Archivo por socio (`socios/<id>.json`, validado al arrancar).
