@@ -64,6 +64,13 @@
       "when": 1797886383554,
       "tag": "0008_banco_compatibilidad",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797943879825,
+      "tag": "0010_banco_ranuras_replica",
+      "breakpoints": true
     }
   ]
 }

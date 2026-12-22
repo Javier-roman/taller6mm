@@ -15,6 +15,11 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 - Fichas más cortas: cotas sin dato en una línea, «Relación sin fuente» por grupo y títulos sin texto japonés (el nombre completo sigue en los datos).
 - Informe con fricciones, argumento comercial y preguntas abiertas en `docs/informes/recorrido-tienda.md`.
 
+### Fase 2 · Primera réplica montable del Banco (2026-12-22)
+- Tokyo Marui SOPMOD M4 (Next Generation): siete ranuras, 17 piezas probadas y un adaptador, con fuente oficial, fecha y confianza en cada regla (`catalogo/banco-m4-sopmod.json`). El motor real da compatible, con adaptador, incompatible y «no sé»; hay un test por cada caso.
+- Migración `core` 0010 (aditiva): `replica_slots` (ranuras de una sola réplica) e `interface_exclusions`. `construirSnapshot` emite las dos.
+- Detalle y límites en `docs/catalogo/banco-m4-sopmod.md`.
+
 ### Fase 2 · Segunda revisión del embebido y del motor (2026-12-22)
 - Motor 1.1.0: fuentes contradictorias, adaptadores descartados, ranuras de cardinalidad desconocida, cotas rotas y réplicas inexistentes ya no dan un veredicto positivo.
 - Enlaces: todo build válido se puede volver a abrir (tope de 32 768 caracteres) y las piezas se comprueban siempre contra el catálogo.

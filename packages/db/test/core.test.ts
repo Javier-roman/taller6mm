@@ -43,6 +43,7 @@ describe('0001_catalogo', () => {
       '0006_trastienda_auth.sql',
       '0007_catalogo_edicion.sql',
       '0008_banco_compatibilidad.sql',
+      '0010_banco_ranuras_replica.sql',
     ]);
     const tables = await db
       .prepare(
@@ -58,6 +59,7 @@ describe('0001_catalogo', () => {
       'compat_overrides',
       'd1_migrations',
       'dimensions',
+      'interface_exclusions',
       'interfaces',
       'meta',
       'mounts',
@@ -71,6 +73,7 @@ describe('0001_catalogo', () => {
       'platform_interfaces',
       'platforms',
       'reindex_pending',
+      'replica_slots',
       'replicas',
       'slots',
       'staff_sessions',

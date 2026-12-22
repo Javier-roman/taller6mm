@@ -14,6 +14,7 @@ import {
   type FactConfidence,
   HttpsUrlSchema,
   SnapshotAdapterSchema,
+  SnapshotExclusionSchema,
   SnapshotMountSchema,
   SnapshotOverrideSchema,
   SnapshotSlotSchema,
@@ -118,6 +119,15 @@ function sanas<T>(schema: z.ZodType<T>, items: unknown[], tabla: string): T[] {
 }
 const dia = (s: string | null): string | null => (s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
+interface FilaRanura {
+  slot_key: string;
+  accepts_interface_id: string;
+  cardinality: 'one' | 'many';
+  required: number;
+  position_x: number | null;
+  position_y: number | null;
+  position_status: 'ilustrativa' | 'citada';
+}
 interface FilaRegla {
   is_demo: number;
   source_kind: 'estandar' | 'fabricante' | 'manual';
@@ -173,6 +183,8 @@ export async function construirSnapshot(
     filasMonturas,
     filasAdaptadores,
     filasExcepciones,
+    filasRanurasReplica,
+    filasExclusiones,
   ] = await Promise.all([
     rows<{
       id: string;
@@ -214,18 +226,12 @@ export async function construirSnapshot(
       fam,
     ),
     rows<
-      FilaRegla & {
-        id: string;
-        platform_id: string | null;
-        part_id: string | null;
-        slot_key: string;
-        accepts_interface_id: string;
-        cardinality: 'one' | 'many';
-        required: number;
-        position_x: number | null;
-        position_y: number | null;
-        position_status: 'ilustrativa' | 'citada';
-      }
+      FilaRegla &
+        FilaRanura & {
+          id: string;
+          platform_id: string | null;
+          part_id: string | null;
+        }
     >(
       core,
       `SELECT * FROM slots WHERE deleted_at IS NULL${demo} AND (platform_id = ? OR part_id IN (SELECT p.id ${PIEZAS_EN_ALCANCE})) ORDER BY id`,
@@ -275,6 +281,16 @@ export async function construirSnapshot(
       plataforma,
       fam,
     ),
+    rows<FilaRegla & FilaRanura & { id: string; replica_id: string }>(
+      core,
+      `SELECT * FROM replica_slots WHERE deleted_at IS NULL${demo}
+           AND replica_id IN (SELECT id FROM replicas WHERE platform_id = ?) ORDER BY id`,
+      plataforma,
+    ),
+    rows<FilaRegla & { id: string; slot_interface_id: string; part_interface_id: string }>(
+      core,
+      `SELECT * FROM interface_exclusions WHERE deleted_at IS NULL${demo} ORDER BY id`,
+    ),
   ]);
   const pieza = new Set(filasPiezas.map((x) => x.id));
   const replicaIds = new Set(filasReplicas.map((x) => x.id));
@@ -298,6 +314,7 @@ export async function construirSnapshot(
   const citadas = new Set<string>();
   for (const x of filasInterfacesPieza) citadas.add(x.interface_id);
   for (const x of filasSlots) citadas.add(x.accepts_interface_id);
+  for (const x of filasRanurasReplica) citadas.add(x.accepts_interface_id);
   for (const x of filasMonturas) citadas.add(x.required_interface_id);
   for (const x of filasAdaptadores) {
     citadas.add(x.from_interface_id);
@@ -386,6 +403,24 @@ export async function construirSnapshot(
     porPieza.set(x.part_id, l);
   }
 
+  const ranura = (s: FilaRegla & FilaRanura) => ({
+    slotKey: s.slot_key,
+    acceptsInterface: s.accepts_interface_id,
+    cardinality: s.cardinality,
+    required: s.required === 1,
+    position: s.position_x !== null && s.position_y !== null ? { x: s.position_x, y: s.position_y } : null,
+    positionStatus: s.position_status,
+    ...hecho(s),
+  });
+  // Una exclusión entre interfaces que nadie usa en esta plataforma no sale: el motor no la podría aplicar.
+  const exclusiones = sanas(
+    SnapshotExclusionSchema,
+    filasExclusiones
+      .filter((e) => interfaces.has(e.slot_interface_id) && interfaces.has(e.part_interface_id))
+      .map((e) => ({ slotInterface: e.slot_interface_id, partInterface: e.part_interface_id, ...hecho(e) })),
+    'interface_exclusions',
+  );
+
   const body: CatalogSnapshotBody = {
     schemaVersion: 1,
     platform: {
@@ -439,20 +474,24 @@ export async function construirSnapshot(
     dimensions,
     slots: sanas(
       SnapshotSlotSchema,
-      filasSlots
-        .filter((s) => interfaces.has(s.accepts_interface_id))
-        .map((s) => ({
-          owner: s.platform_id
-            ? { type: 'platform' as const, slug: s.platform_id }
-            : { type: 'part' as const, slug: s.part_id ?? '' },
-          slotKey: s.slot_key,
-          acceptsInterface: s.accepts_interface_id,
-          cardinality: s.cardinality,
-          required: s.required === 1,
-          position: s.position_x !== null && s.position_y !== null ? { x: s.position_x, y: s.position_y } : null,
-          positionStatus: s.position_status,
-          ...hecho(s),
-        })),
+      [
+        ...filasSlots
+          .filter((s) => interfaces.has(s.accepts_interface_id))
+          .map((s) => ({
+            owner: s.platform_id
+              ? { type: 'platform' as const, slug: s.platform_id }
+              : { type: 'part' as const, slug: s.part_id ?? '' },
+            ...ranura(s),
+          })),
+        // Ranuras de una réplica: solo si esa réplica sale en el snapshot (en producción, las publicadas).
+        ...filasRanurasReplica
+          .filter((s) => interfaces.has(s.accepts_interface_id) && replicaIds.has(s.replica_id))
+          .map((s) => ({
+            owner: { type: 'platform' as const, slug: p.id },
+            replicaSlug: s.replica_id,
+            ...ranura(s),
+          })),
+      ],
       'slots',
     ),
     mounts: sanas(
@@ -496,6 +535,8 @@ export async function construirSnapshot(
       }),
       'compat_overrides',
     ),
+    // Opcional en el contrato: sin exclusiones no aparece la clave.
+    ...(exclusiones.length > 0 ? { interfaceExclusions: exclusiones } : {}),
   };
   return { ...body, catalogEpoch: await catalogEpochOf(body) };
 }

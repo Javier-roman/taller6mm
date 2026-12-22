@@ -495,6 +495,70 @@ export const slots = sqliteTable(
   ],
 );
 
+/**
+ * Ranura de UNA réplica (0010). Una plataforma agrupa réplicas que difieren en lo que importa (el pozo del cargador, la
+ * rosca de boca), así que un hecho citado de una sola no puede colgar de la plataforma. Sale en el snapshot como ranura de
+ * plataforma con `replicaSlug` y sustituye, para esa réplica, a la de plataforma de la misma clave. Va en tabla aparte
+ * porque el índice único de `slots` (plataforma, clave) impide dos réplicas con la misma clave y cambiarlo no es aditivo.
+ */
+export const replicaSlots = sqliteTable(
+  'replica_slots',
+  {
+    id: text('id').primaryKey(),
+    replicaId: text('replica_id')
+      .notNull()
+      .references(() => replicas.id),
+    slotKey: text('slot_key').notNull(),
+    acceptsInterfaceId: text('accepts_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    cardinality: text('cardinality', { enum: SLOT_CARDINALITY }).notNull(),
+    required: integer('required', { mode: 'boolean' }).notNull(),
+    positionX: real('position_x'),
+    positionY: real('position_y'),
+    positionStatus: text('position_status', { enum: POSITION_STATUS }).notNull().default('ilustrativa'),
+    ...reglaColumnas(),
+  },
+  (t) => [
+    uniqueIndex('replica_slots_key_uq').on(t.replicaId, t.slotKey).where(sql`${t.deletedAt} IS NULL`),
+    index('replica_slots_accepts_idx').on(t.acceptsInterfaceId),
+    check('replica_slots_key_ck', sql`length(${t.slotKey}) BETWEEN 1 AND 64 AND ${t.slotKey} NOT GLOB '*[^a-z0-9._]*'`),
+    check('replica_slots_cardinality_ck', sql`${t.cardinality} IN (${list(SLOT_CARDINALITY)})`),
+    check('replica_slots_position_status_ck', sql`${t.positionStatus} IN (${list(POSITION_STATUS)})`),
+    check(
+      'replica_slots_position_ck',
+      sql`(${t.positionX} IS NULL AND ${t.positionY} IS NULL) OR (${t.positionX} IS NOT NULL AND ${t.positionY} IS NOT NULL AND ${t.positionX} BETWEEN 0 AND 1 AND ${t.positionY} BETWEEN 0 AND 1)`,
+    ),
+    ...reglaChecks('replica_slots', t),
+  ],
+);
+
+/**
+ * Exclusión declarada (0010): «una ranura que ofrece `slot` NO admite una pieza que exige `part`», porque la ficha lo dice
+ * expresamente. Es lo único que da `incompatible` por interfaz: que dos interfaces sean distintas no basta.
+ */
+export const interfaceExclusions = sqliteTable(
+  'interface_exclusions',
+  {
+    id: text('id').primaryKey(),
+    slotInterfaceId: text('slot_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    partInterfaceId: text('part_interface_id')
+      .notNull()
+      .references(() => interfaces.id),
+    ...reglaColumnas(),
+  },
+  (t) => [
+    uniqueIndex('interface_exclusions_pair_uq')
+      .on(t.slotInterfaceId, t.partInterfaceId)
+      .where(sql`${t.deletedAt} IS NULL`),
+    index('interface_exclusions_part_idx').on(t.partInterfaceId),
+    check('interface_exclusions_distinct_ck', sql`${t.slotInterfaceId} <> ${t.partInterfaceId}`),
+    ...reglaChecks('interface_exclusions', t),
+  ],
+);
+
 /** Cómo se monta una pieza: clase de ranura, interfaz que requiere y huella en el raíl (NULL = desconocida). */
 export const mounts = sqliteTable(
   'mounts',
