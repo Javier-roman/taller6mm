@@ -29,7 +29,7 @@ Gravedad: **A** = lo veo fallar con la primera tienda; **B** = fallará en meses
 - También pedirá stock. Un SKU agotado enseña hoy el botón igual. Decirlo en la reunión y no improvisar.
 
 ### 3.2 CSP de la tienda (A)
-- La ADR afirma «la tienda no toca su CSP». **Es falso si tiene una**: necesita `script-src` y `frame-src` con nuestro dominio. Comprobado en navegador con una CSP estricta: con esas dos directivas basta y no hay errores.
+- La ADR afirma «la tienda no toca su CSP». **Es falso si tiene una**: necesita `script-src` y `frame-src` con nuestro dominio. Comprobado en navegador con una CSP estricta: con esas dos directivas basta y no hay errores. Excepción: con `'strict-dynamic'` el navegador ignora los dominios de `script-src`, y la etiqueta del cargador necesita además el `nonce` de la tienda.
 - `frame-ancestors` exige que **todos** los ancestros estén permitidos, no solo el inmediato ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors)). Si el editor visual de la plataforma de la tienda enseña la página dentro de otro marco, el Banco sale bloqueado justo cuando el responsable lo está probando.
 - «Un origen» nunca es uno: con y sin `www`, pruebas, idiomas, dominio de la plataforma. El tope de 10 vale, pero hay que **pedir la lista** en el alta.
 - Si la tienda usa `Cross-Origin-Embedder-Policy: require-corp`, el Banco **no llega a responder** (comprobado). Nuestro `CORP: cross-origin` no basta; lo esperable es que `/embed/banco` deba enviar su propio COEP, pero ese arreglo no está probado. Es raro en tiendas (C) y puede afectar a la carga de *workers* del visor 3D, así que no lo he añadido.

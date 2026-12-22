@@ -1,6 +1,6 @@
 # Integrar el Banco en la web de un socio
 
-[ADR-0015](../adr/0015-configurador-embebible-iframe-con-cargador.md). El configurador se incrusta con un iframe que crea un cargador de ~1,7 KB gz. Estado: **andamio** (panel textual); la interfaz visual llega en otra rebanada. Los datos y el protocolo ya son los definitivos (v1).
+[ADR-0015](../adr/0015-configurador-embebible-iframe-con-cargador.md). El configurador se incrusta con un iframe que crea un cargador de ~1,9 KB gz (tope: 2 KB). Estado: **andamio** (panel textual); la interfaz visual llega en otra rebanada. Los datos y el protocolo ya son los definitivos (v1).
 
 ## 1. Uso
 ```html
