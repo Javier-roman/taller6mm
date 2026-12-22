@@ -14,7 +14,7 @@ services:
     image: taller6mm-web:${WEB_TAG:-dev}
     restart: unless-stopped
     environment:
-      ENVIRONMENT: ${WEB_ENVIRONMENT:?Define WEB_ENVIRONMENT (local, preview o production): sin valor explícito no se arranca} # cualquier otro valor cuenta como production; /demo/socio solo con local o preview
+      ENVIRONMENT: "${WEB_ENVIRONMENT:?Define WEB_ENVIRONMENT (local, preview o production): sin valor explícito no se arranca}" # cualquier otro valor cuenta como production; /demo/socio solo con local o preview
       SITE_ORIGIN: ${WEB_SITE_ORIGIN:-} # https://… del dominio público; vacío = origen de la petición
       # Única IP de la que la web se fía para X-Forwarded-For/Proto/Host: la fija de Caddy en la red interna (M3b).
       TRUSTED_PROXIES: ${WEB_TRUSTED_PROXIES:-172.29.80.2}
