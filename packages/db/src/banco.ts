@@ -46,6 +46,11 @@ const activosVisibles = (entorno: Entorno | undefined) => `
   })`;
 
 /** Réplica con modelo publicado: en producción solo estas se listan (misma regla que las fichas, `consultas.ts`). */
+/**
+ * Réplica retirada de las fichas: tiene modelo, pero ninguno se puede enseñar ni en preview (`interno`, p. ej. tras un «no» de
+ * revisor-fidelidad). Tampoco se ofrece en el Banco. Una réplica SIN modelo sí se ofrece fuera de producción (ADR-0016 §1).
+ */
+const REPLICA_NO_RETIRADA = `(NOT EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id) OR EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.license_status <> 'third-party-reference' AND (a.publication_state = 'preview' OR (a.publication_state = 'publico' AND a.publishable = 1))))`;
 const REPLICA_PUBLICA = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.publication_state = 'publico' AND a.publishable = 1 AND a.license_status <> 'third-party-reference')`;
 
 interface FilaActivo {
@@ -186,10 +191,10 @@ export async function construirSnapshot(
       brand: string;
     }>(
       core,
-      // Producción: solo réplicas publicadas (como el resto de la web). Fuera de producción, todas: el Banco monta sobre la
+      // Producción: solo réplicas publicadas (como el resto de la web). Fuera de producción, todas menos las retiradas: el Banco monta sobre la
       // silueta 2D esquemática aunque la réplica aún no tenga modelo (ADR-0016 §1).
       `SELECT r.id, r.model, r.mechanism, r.level, r.source_url, r.source_checked_on, r.is_demo, b.id AS brand_id, b.name AS brand
-         FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ?${soloPublico(entorno) ? ` AND ${REPLICA_PUBLICA}` : ''} ORDER BY r.id`,
+         FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ? AND ${soloPublico(entorno) ? REPLICA_PUBLICA : REPLICA_NO_RETIRADA} ORDER BY r.id`,
       plataforma,
     ),
     rows<{
