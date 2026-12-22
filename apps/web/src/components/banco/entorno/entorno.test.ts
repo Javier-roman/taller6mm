@@ -80,9 +80,9 @@ describe('geometría de la escena', () => {
 
   it('una pieza que se prueba no toca el ancla: queda apartada del lado que toca', () => {
     const cuerpo: Caja = [0.4, 0.7, 0.2, 0.1];
-    const arriba = sitioDePrueba(cuerpo, [0.41, 0.27], [0, -1]);
+    const arriba = sitioDePrueba(cuerpo, [0.41, 0.27], 'optic');
     expect(arriba[1] + 0.05).toBeLessThan(0.27);
-    const derecha = sitioDePrueba(cuerpo, [0.79, 0.35], [1, 0]);
+    const derecha = sitioDePrueba(cuerpo, [0.79, 0.35], 'muzzle');
     expect(derecha[0] - 0.1).toBeGreaterThan(0.79);
   });
 

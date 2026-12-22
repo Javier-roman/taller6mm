@@ -28,15 +28,16 @@ export interface Rotulo {
   en: Punto;
   /** Sitio y ancho del veredicto al abrir la ranura: un hueco libre del tapete, junto a la pieza y sin pisarla. */
   abierto: { en: Punto; ancho: number };
-  /** Hacia dónde se queda apartada una pieza que se está probando. */
+  /** Hacia dónde se queda apartada una pieza que se está probando, y a qué distancia (por defecto, un palmo). */
   aparta: Punto;
+  hueco?: number;
 }
 
 /** Sitio de cada rótulo: elegido a mano sobre los huecos libres del tapete, para que el veredicto se lea junto a su pieza. */
 export const ROTULOS: Readonly<Record<string, Rotulo>> = {
   stock: { en: [0.045, 0.155], abierto: { en: [0.045, 0.54], ancho: 0.24 }, aparta: [-1, 0] },
   magnifier: { en: [0.262, 0.135], abierto: { en: [0.045, 0.115], ancho: 0.24 }, aparta: [0, -1] },
-  optic: { en: [0.472, 0.135], abierto: { en: [0.545, 0.1], ancho: 0.3 }, aparta: [0, -1] },
+  optic: { en: [0.472, 0.135], abierto: { en: [0.545, 0.075], ancho: 0.3 }, aparta: [0, -1], hueco: 0.052 },
   light: { en: [0.69, 0.135], abierto: { en: [0.63, 0.1], ancho: 0.25 }, aparta: [0, -1] },
   muzzle: { en: [0.805, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [1, 0] },
   foregrip: { en: [0.635, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [0, 1] },
@@ -76,8 +77,15 @@ export function desplaza(capa: Capa, destino: Punto): Punto {
 
 const HUECO = 0.022;
 /** Centro de una pieza que se prueba y no está montada: su borde queda a un palmo del ancla, sin tocar la réplica. */
-export function sitioDePrueba(cuerpo: Caja, ancla: Punto, aparta: Punto): Punto {
-  return [ancla[0] + aparta[0] * (cuerpo[2] / 2 + HUECO), ancla[1] + aparta[1] * (cuerpo[3] / 2 + HUECO)];
+export function sitioDePrueba(cuerpo: Caja, ancla: Punto, ranura: string): Punto {
+  const { aparta = [0, -1], hueco = HUECO } = ROTULOS[ranura] ?? {};
+  return [ancla[0] + aparta[0] * (cuerpo[2] / 2 + hueco), ancla[1] + aparta[1] * (cuerpo[3] / 2 + hueco)];
+}
+
+/** Punto del borde de una pieza (centrada en `en`) que mira al rótulo: ahí llega la línea guía mientras se prueba. */
+export function bordeHacia(cuerpo: Caja, en: Punto, rotulo: Punto): Punto {
+  const cabe = (v: number, c: number, medio: number) => Math.min(Math.max(v, c - medio), c + medio);
+  return [cabe(rotulo[0], en[0], cuerpo[2] * 0.46), cabe(rotulo[1], en[1], cuerpo[3] * 0.2)];
 }
 
 /** Línea guía: del borde del texto (caja en fracciones) más cercano al ancla, hasta el ancla. */

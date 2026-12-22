@@ -5,7 +5,17 @@ import type { BancoStore } from '@taller6mm/banco/store';
 import type { CatalogSnapshot } from '@taller6mm/compat';
 import { accionesMontar, type Candidata, candidatas, ocupante } from './candidatas';
 import { crearEscena } from './escena';
-import { centro, guia, type Manifiesto, ORDEN, type Punto, ROTULOS, repartir, sitioDePrueba } from './geometria';
+import {
+  bordeHacia,
+  centro,
+  guia,
+  type Manifiesto,
+  ORDEN,
+  type Punto,
+  ROTULOS,
+  repartir,
+  sitioDePrueba,
+} from './geometria';
 import { icono } from './iconos';
 import { CONFIANZA, FIDELIDAD, fecha, nombreRanura, VEREDICTOS } from './textos';
 import type { Vista3d } from './vista3d';
@@ -282,6 +292,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       );
       const h2 = texto.firstElementChild;
       if (h2) h2.id = 'bt-bandeja-titulo';
+      // Si alguna lleva nota, todas reservan esa línea: los nombres quedan a la misma altura.
+      const hayNota = opciones.some((c) => c.parte.view2d.kind !== 'render');
       const ul = el('ul', 'bt-piezas');
       opciones.forEach((c, i) => {
         const slug = c.parte.slug;
@@ -295,7 +307,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           const m = manifiesto.piezas[slug]?.montada?.penumbra;
           if (m) destino = centro(m.cuerpo);
           estado = 'visible';
-        } else if (enPrueba && cuerpo) destino = sitioDePrueba(cuerpo, ancla(r), ROTULOS[r]?.aparta ?? [0, -1]);
+        } else if (enPrueba && cuerpo) destino = sitioDePrueba(cuerpo, ancla(r), r);
         if (escena.suelta(clave, laminaDe(slug), destino, estado)) vivas.add(clave);
 
         const li = el('li', 'bt-pieza');
@@ -306,7 +318,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           'bt-pieza-boton',
           el('span', 'bt-pieza-nombre', c.parte.name, ' ', nivel(c.parte)),
           c.montada ? el('span', 'bt-v', 'Puesta en la réplica') : veredicto(c.evaluacion, 'corto'),
-          c.parte.view2d.kind !== 'render' && el('span', 'bt-pieza-nota', 'Sin ilustrar todavía'),
+          hayNota && el('span', 'bt-pieza-nota', c.parte.view2d.kind === 'render' ? '\u00a0' : 'Sin ilustrar todavía'),
         );
         b.type = 'button';
         b.dataset['foco'] = `pieza:${slug}`;
@@ -338,10 +350,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
       if (!cuerpo) continue;
       const clave = `p:${r}:${slug}`;
-      if (
-        escena.suelta(clave, laminaDe(slug), sitioDePrueba(cuerpo, ancla(r), ROTULOS[r]?.aparta ?? [0, -1]), 'visible')
-      )
-        vivas.add(clave);
+      if (escena.suelta(clave, laminaDe(slug), sitioDePrueba(cuerpo, ancla(r), r), 'visible')) vivas.add(clave);
     }
     escena.quitarSueltas(vivas);
   };
@@ -386,8 +395,13 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const r = e.dataset['ranura'] ?? '';
       const sitio = ROTULOS[r];
       if (!sitio) continue;
-      const a = vista?.ancla(r) ?? ancla(r);
       if ('marca' in e.dataset) continue;
+      const cuerpo =
+        prueba && 'activa' in e.dataset ? manifiesto.piezas[laminaDe(prueba)]?.suelta?.penumbra?.cuerpo : undefined;
+      // Probando una pieza, la línea va a la pieza; si no, a su ranura.
+      const a = cuerpo
+        ? bordeHacia(cuerpo, sitioDePrueba(cuerpo, ancla(r), r), [e.offsetLeft / W, e.offsetTop / H])
+        : (raiz.dataset['vista'] === '3d' && vista?.ancla(r)) || ancla(r);
       // La línea sale del nombre de la ranura (lo primero que se lee), no del bloque entero.
       const texto = (e.firstElementChild ?? e) as unknown as HTMLElement;
       const caja = [e.offsetLeft / W, e.offsetTop / H, texto.offsetWidth / W, texto.offsetHeight / H] as const;
@@ -667,9 +681,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
         if (c.montada || !cuerpo) return [];
         const en =
-          prueba === slug && ranura
-            ? sitioDePrueba(cuerpo, ancla(ranura), ROTULOS[ranura]?.aparta ?? [0, -1])
-            : (sitios[i] ?? [0.5, 0.78]);
+          prueba === slug && ranura ? sitioDePrueba(cuerpo, ancla(ranura), ranura) : (sitios[i] ?? [0.5, 0.78]);
         return [{ slug, en }];
       });
       vista.pon(puestas, sueltas, plena);

@@ -118,11 +118,15 @@
   mask-image:
     radial-gradient(
       ellipse calc(var(--haz) * 100cqw) calc(var(--haz) * 118cqh) at var(--cx) var(--cy),
-      rgb(0 0 0 / 0.95) 12%,
-      rgb(0 0 0 / 0.5) 52%,
+      rgb(from var(--negro-pavonado) r g b / 0.95) 12%,
+      rgb(from var(--negro-pavonado) r g b / 0.5) 52%,
       transparent
     ),
-    linear-gradient(transparent 58%, rgb(0 0 0 / calc(var(--mesa) * 0.78)) 74%, rgb(0 0 0 / calc(var(--mesa) * 0.6)));
+    linear-gradient(
+      transparent 58%,
+      rgb(from var(--negro-pavonado) r g b / calc(var(--mesa) * 0.78)) 74%,
+      rgb(from var(--negro-pavonado) r g b / calc(var(--mesa) * 0.6))
+    );
   mask-composite: add;
 }
 
@@ -140,7 +144,7 @@
   --alza: 0;
   translate: calc(var(--dx, 0) * 100cqw) calc(var(--dy, 0) * 100cqh - var(--alza) * var(--espacio-2));
   transition:
-    translate 420ms var(--curva-mecanica),
+    translate calc(var(--duracion-panel) * 1.3) var(--curva-mecanica),
     opacity var(--duracion-componente) var(--curva-mecanica),
     filter var(--duracion-componente) var(--curva-mecanica);
 }
@@ -224,7 +228,12 @@
   position: absolute;
   z-index: -1;
   inset: calc(var(--espacio-8) * -1) calc(var(--espacio-12) * -1);
-  background: radial-gradient(closest-side, rgb(8 12 15 / 0.72), rgb(8 12 15 / 0.5) 55%, transparent);
+  background: radial-gradient(
+    closest-side,
+    rgb(from var(--negro-pavonado) r g b / 0.72),
+    rgb(from var(--negro-pavonado) r g b / 0.5) 55%,
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -265,7 +274,7 @@
   height: var(--espacio-3);
   border: var(--trazo-foco) solid var(--cota);
   border-radius: var(--radio-avatar);
-  background: rgb(8 12 15 / 0.6);
+  background: rgb(from var(--negro-pavonado) r g b / 0.6);
 }
 .bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca) {
   position: absolute;
@@ -439,7 +448,11 @@
 }
 .bt-bandeja::before {
   inset: 58% 0 calc(var(--espacio-2) * -1);
-  background: linear-gradient(transparent, rgb(8 12 15 / 0.6) 45%, rgb(8 12 15 / 0.6));
+  background: linear-gradient(
+    transparent,
+    rgb(from var(--negro-pavonado) r g b / 0.6) 45%,
+    rgb(from var(--negro-pavonado) r g b / 0.6)
+  );
 }
 .bt-bandeja-cabecera {
   position: absolute;
@@ -511,7 +524,7 @@
 }
 .bt-margen::before {
   inset: calc(var(--espacio-3) * -1) -50cqw 0;
-  background: linear-gradient(transparent, rgb(8 12 15 / 0.8) 40%);
+  background: linear-gradient(transparent, rgb(from var(--negro-pavonado) r g b / 0.8) 40%);
 }
 .bt-accion {
   display: inline-flex;
@@ -594,7 +607,7 @@
   z-index: 4;
   overflow-y: auto;
   padding: 13cqh max(2.6cqw, calc((100cqw - 160cqh) / 2 + 2.6cqw)) 9cqh;
-  background: rgb(8 12 15 / 0.82);
+  background: rgb(from var(--negro-pavonado) r g b / 0.82);
 }
 .bt[data-estado="lista"] .bt-cabecera {
   z-index: 5;

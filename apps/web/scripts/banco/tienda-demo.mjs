@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Tienda FICTICIA en http://localhost:4400 con el configurador incrustado, para ver el embebido como lo vería un socio
+// Con `localhost` y no 127.0.0.1: el servidor de desarrollo de Astro rechaza scripts pedidos desde otro sitio.
 // (`src/socios/demo/tienda-demo.json`). Necesita la web en marcha en 4321 (`pnpm dev`). Uso: node scripts/banco/tienda-demo.mjs
 import { createServer } from 'node:http';
 
-const web = process.env.TALLER6MM_WEB ?? 'http://127.0.0.1:4321';
+const web = process.env.TALLER6MM_WEB ?? 'http://localhost:4321';
 const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Tienda de demostración (ficticia)</title><style>
 body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#111;background:#fff}
