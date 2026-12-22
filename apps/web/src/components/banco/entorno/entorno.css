@@ -100,6 +100,16 @@
   isolation: isolate;
   transition: opacity var(--duracion-escena) var(--curva-mecanica);
 }
+/* Donde se acaba lo horneado (pantallas ultraanchas o huecos muy altos), la luz se apaga antes que la mesa: nunca se ve un borde. */
+.bt-escena::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--sobra-y) * -100% - 1px) calc(var(--sobra-x) * -100% - 1px);
+  background:
+    linear-gradient(to right, var(--negro-pavonado), transparent 9%, transparent 91%, var(--negro-pavonado)),
+    linear-gradient(var(--negro-pavonado), transparent 5%, transparent 95%, var(--negro-pavonado));
+}
 .bt-luz {
   /* Cada juego de luz es una imagen cerrada: las capas de la penumbra no pueden asomar por encima de la plena. */
   isolation: isolate;
@@ -308,8 +318,20 @@
   pointer-events: none;
   transition: opacity var(--duracion-micro) var(--curva-mecanica);
 }
-.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca, .bt-rotulo-ranura) {
+.bt-ranura[data-marca] .bt-rotulo > :not(.bt-marca, .bt-rotulo-ranura, .bt-marca-nivel) {
   display: none;
+}
+.bt-ranura[data-marca] .bt-rotulo > .bt-marca-nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  bottom: auto;
+  left: calc(50% + var(--espacio-3));
+  translate: 0 0;
+  opacity: 1;
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-s);
+  color: var(--hueso);
 }
 .bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) > .bt-rotulo-ranura {
   opacity: 1;
@@ -364,13 +386,13 @@
 
 .bt-v {
   display: inline-flex;
-  vertical-align: bottom;
-  align-items: center;
+  align-items: baseline;
   gap: var(--espacio-1);
   font-size: var(--texto-s);
   line-height: var(--interlineado-compacto);
 }
 .bt-icono {
+  align-self: center;
   width: 1.15em;
   height: 1.15em;
   flex: none;
@@ -454,6 +476,13 @@
   text-decoration: none;
   text-shadow: none;
   box-shadow: var(--sombra-boton);
+  position: relative;
+}
+/* La etiqueta es más baja que un dedo: la zona pulsable llega a los 44 px sin engordarla. */
+.bt-boton-principal::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--espacio-1) * -1) 0;
 }
 .bt-boton:hover {
   text-decoration-color: var(--bt-acento);
@@ -518,6 +547,7 @@
   cursor: default;
 }
 .bt-pieza-nombre {
+  margin-bottom: var(--espacio-1);
   font-size: var(--texto-m);
   font-weight: var(--peso-semi);
   line-height: var(--interlineado-compacto);
@@ -625,14 +655,20 @@
 /* --- Ver como lista -------------------------------------------------------------------------------------------------- */
 .bt-lista {
   position: absolute;
-  inset: 0;
+  /* Entre la cabecera y el margen: al desplazarla, no pasa por debajo de ninguno de los dos. */
+  inset: 6.5rem 0 4rem;
   z-index: 4;
   overflow-y: auto;
-  padding: 13cqh max(2.6cqw, calc((100cqw - 160cqh) / 2 + 2.6cqw)) 9cqh;
-  background: rgb(from var(--negro-pavonado) r g b / 0.82);
+  padding: var(--espacio-4) max(2.6cqw, calc((100cqw - 160cqh) / 2 + 2.6cqw)) var(--espacio-6);
+  mask-image: linear-gradient(
+    transparent,
+    var(--negro-pavonado) var(--espacio-4),
+    var(--negro-pavonado) calc(100% - var(--espacio-6)),
+    transparent
+  );
 }
-.bt[data-estado="lista"] .bt-cabecera {
-  z-index: 5;
+.bt[data-estado="lista"] :is(.bt-escena, .bt-3d) {
+  opacity: 0.18;
 }
 .bt-lista h2 {
   font-size: var(--texto-l);
@@ -694,16 +730,37 @@
 }
 
 /* --- Estrecho (iframe pequeño, zoom del 200 %): `entorno.ts` pasa a la lista; el margen se parte en líneas ------------- */
+/* Justo de ancho: el veredicto se tumba a lo largo para no bajar hasta la réplica. */
 @container banco (width < 68rem) {
+  .bt-ranura[data-activa] {
+    width: calc(min(0.36, 0.98 - var(--x)) * 100%);
+  }
+}
+@container banco (width < 56rem) {
+  /* La réplica arriba y la lista debajo, sobre el mismo tapete. */
+  .bt-lamina {
+    --bt-lamina: min(100cqw, 75cqh);
+    align-self: start;
+    width: var(--bt-lamina);
+    margin-top: 6rem;
+  }
+  .bt[data-estado="lista"] .bt-escena {
+    opacity: 1;
+  }
+  .bt-cabecera {
+    top: -5.25rem;
+    left: 50%;
+    width: 94cqw;
+    max-width: none;
+    translate: -50% 0;
+  }
+  .bt-lista {
+    --bt-lamina: min(100cqw, 75cqh);
+    inset: calc(6rem + var(--bt-lamina) * 0.5) 0 6rem;
+  }
   .bt-margen {
     flex-wrap: wrap;
     gap: 0 var(--espacio-4);
-  }
-  .bt-cabecera {
-    max-width: 94%;
-  }
-  .bt-lista {
-    padding-top: 8rem;
   }
 }
 

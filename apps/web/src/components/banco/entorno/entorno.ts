@@ -92,7 +92,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   let sitios: Punto[] = [];
 
   /** Por debajo de esto los rótulos no caben sobre la escena: se pasa a la lista (mismo contenido, texto corrido). */
-  const ANCHO_ESCENA = 1088;
+  const ANCHO_ESCENA = 896;
   const estrecho = () => raiz.clientWidth < ANCHO_ESCENA;
   let eraEstrecho = estrecho();
 
@@ -134,6 +134,16 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     s.append(el('span', 'bt-oculto', ` ${FIDELIDAD[p.fidelity].toLowerCase()}`));
     return s;
   };
+  /** Junto al anillo, el nivel de la pieza puesta (nunca se esconde) y, si no encaja sin más, el icono de su veredicto. */
+  const marcaDeNivel = (p: { level: string }, e: NodeEvaluation | null) => {
+    const s = el('span', 'bt-marca-nivel', p.level);
+    if (e && e.verdict !== 'compatible') {
+      const v = VEREDICTOS[e.verdict].icono;
+      s.append(el('span', `bt-v bt-v-${v}`, icono(v)));
+    }
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  };
   const veredicto = (e: NodeEvaluation | null, forma: 'corto' | 'titular') => {
     const v = VEREDICTOS[e?.verdict ?? 'desconocido'];
     return el('span', `bt-v bt-v-${v.icono}`, icono(v.icono), v[forma]);
@@ -141,7 +151,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   const fuente = (e: NodeEvaluation | null) => {
     if (!e) return null;
     const trozos: string[] = [];
-    if (e.source?.isDemo) trozos.push('Dato de ejemplo');
+    // Un dato inventado no tiene ni confianza ni fecha de comprobación que enseñar.
+    if (e.source?.isDemo) return el('p', 'bt-fuente', 'Dato de ejemplo: nadie lo ha comprobado');
     if (e.confidence) trozos.push(`confianza ${CONFIANZA[e.confidence]}`);
     if (e.source?.checkedOn) trozos.push(`comprobado el ${fecha(e.source.checkedOn)}`);
     if (trozos.length === 0) trozos.push('Sin fuente: por eso no lo afirmamos');
@@ -241,6 +252,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           'button',
           'bt-rotulo',
           el('span', 'bt-marca'),
+          enMarca && p && marcaDeNivel(p, e),
           el('span', 'bt-rotulo-ranura', nombreRanura(r)),
           probada
             ? el('span', 'bt-rotulo-pieza', probada.parte.name, ' ', nivel(probada.parte))
@@ -423,8 +435,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       const a = cuerpo
         ? bordeHacia(cuerpo, sitioDePrueba(cuerpo, ancla(r), r), [e.offsetLeft / W, e.offsetTop / H])
         : anclaViva(r);
-      // La línea sale del nombre de la ranura (lo primero que se lee), no del bloque entero.
-      const texto = (e.firstElementChild ?? e) as unknown as HTMLElement;
+      // Probando una pieza, la línea sale del nombre (lo primero que se lee); si no, del bloque entero, para no cruzar su texto.
+      const texto = (cuerpo ? (e.firstElementChild ?? e) : e) as unknown as HTMLElement;
       const caja = [e.offsetLeft / W, e.offsetTop / H, texto.offsetWidth / W, texto.offsetHeight / H] as const;
       const [p, f] = guia(caja, a);
       const linea = document.createElementNS(NS, 'path');

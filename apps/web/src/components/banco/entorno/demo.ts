@@ -102,7 +102,7 @@ const cuerpo: CatalogSnapshot = {
     parte('montura-mini-reflex', 'Montura alta para mini réflex', SIN_VISTAS),
     { ...parte('prisma-compacto', 'Prisma compacto', SIN_VISTAS), familySlug: 'optic' },
     parte('visor-anillas-11', 'Visor de anillas de 11 mm'),
-    parte('aumento-abatible', 'Aumento abatible'),
+    parte('aumento-abatible', 'Magnificador abatible'),
     parte('linterna-tactica', 'Linterna de raíl'),
     parte('empunadura-vertical', 'Empuñadura vertical'),
     parte('empunadura-angular-mlok', 'Empuñadura angular M-LOK'),

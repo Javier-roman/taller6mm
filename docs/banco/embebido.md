@@ -39,7 +39,7 @@ Un archivo `apps/web/src/socios/<id>.json` (contrato `PartnerConfigSchema`, ver 
 ## 6. Límites conocidos
 - Almacenamiento: el Banco no guarda nada en el navegador; el build vive en la URL del iframe (`#b=…`, ver [estado-y-url.md](estado-y-url.md)) y en memoria. Si el socio quiere persistir, usa `onBuildChanged` y `setBuild`.
 - El tema de la tienda cambia el acento, el botón principal y su texto; el banco sigue siendo el banco. Un acento que no se lea sobre el tapete se aclara hasta 4,5:1.
-- El iframe pide un alto que depende solo de su ancho (16:10, entre 640 y 960 px). Por debajo de 1088 px de ancho se ve la lista.
+- El iframe pide un alto que depende solo de su ancho (16:10, entre 640 y 960 px). Por debajo de 896 px de ancho se ve la réplica arriba y la lista debajo.
 - Con 0 piezas el estado global es `sin_piezas`, no un veredicto: enséñalo como «sin piezas» o no enseñes nada.
 - La isla solo se descarga en `/embed/banco` y la vista 3D solo al pedirla. Presupuestos propios en `apps/web/.size-limit.json`.
 - Una tienda con `Cross-Origin-Embedder-Policy: require-corp` no puede cargar hoy el iframe.

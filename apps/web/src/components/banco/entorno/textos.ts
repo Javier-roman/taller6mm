@@ -3,7 +3,7 @@ import type { Verdict } from '@taller6mm/compat';
 
 export const RANURAS: Readonly<Record<string, string>> = {
   stock: 'Culata',
-  magnifier: 'Aumento',
+  magnifier: 'Magnificador',
   optic: 'Óptica',
   light: 'Linterna',
   muzzle: 'Boca del cañón',

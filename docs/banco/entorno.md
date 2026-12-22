@@ -39,7 +39,7 @@ El modelo 3D va en un GLB cuantizado (`KHR_mesh_quantization`) comprimido con gz
 ## Accesibilidad
 - Las ranuras y las piezas son listas de botones reales; la escena es decorativa (`aria-hidden`). El orden de tabulación es de culata a boca y luego la bandeja.
 - `Esc` cierra la prueba y después la ranura. Al repintar, el foco vuelve al mismo control.
-- «Ver como lista» enseña lo mismo en texto y permite montar y quitar sin la escena. Es automático por debajo de 1088 px de ancho (iframe estrecho o zoom alto), porque ahí los rótulos no caben.
+- «Ver como lista» enseña lo mismo en texto y permite montar y quitar sin la escena. Es automático por debajo de 896 px de ancho (iframe estrecho o zoom alto), porque ahí los rótulos no caben.
 - Con movimiento reducido nada vuela ni gira: los cambios son instantáneos o fundidos cortos.
 
 ## Volver a hornear
@@ -64,4 +64,4 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 - **Ningún catálogo real tiene hoy ranuras, montajes ni adaptadores.** Con datos reales el Banco abre, pero no puede ofrecer piezas. Todo lo que se ve montar usa el catálogo de ejemplo (`demo.ts`, `is_demo`).
 - Solo la carabina de ejemplo tiene lámina. Cada réplica nueva necesita su horneado y sus anclas, y los rótulos (`ROTULOS`) están colocados a mano para esa silueta.
 - Los binarios viven en git porque son propios, pesan poco y así la escena y el código cambian juntos. Cuando haya más de una réplica deben ir a R2 como el resto de assets.
-- Sin revisar en móvil (aparcado): por debajo de 1088 px se ve la lista.
+- Sin revisar en móvil (aparcado): por debajo de 896 px se ve la réplica arriba y la lista debajo.

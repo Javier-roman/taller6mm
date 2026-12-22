@@ -21,7 +21,7 @@ const abrir = async (page: Page, estado = '') => {
     estado === 'cargando' ? 'x' : 'cargando',
   );
 };
-const escritorio = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1088;
+const escritorio = (page: Page) => (page.viewportSize()?.width ?? 0) >= 896;
 
 test.describe('Banco: estados y accesibilidad', () => {
   for (const estado of ESTADOS)
