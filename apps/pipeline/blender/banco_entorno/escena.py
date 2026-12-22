@@ -1,7 +1,7 @@
 # Entorno del Banco: tapete en penumbra visto desde arriba, con flexo cálido y tubos fríos. Hornea con Cycles la lámina de
 # fondo y una capa por pieza (montada y suelta en el banco), y exporta los GLB de la vista 3D con las mismas mallas.
 # Uso (desde cualquier carpeta):
-#   blender --background --factory-startup --python escena.py -- --modo prueba|capas|glb --salida <carpeta>
+#   blender --background --factory-startup --python escena.py -- --modo prueba|capas|fondo|glb --salida <carpeta>
 #       [--ancho 2400] [--muestras 160] [--luz penumbra|plena] [--solo slug,slug] [--con slug,slug] [--recorte x0,y0,x1,y1]
 import json
 import math
@@ -203,6 +203,10 @@ def ajustes(escena, o):
     escena.render.image_settings.color_depth = "16"
 
 
+# Fondo ampliado (factor de ancho y de alto sobre la lámina); lo repite `entorno.css` (--sobra-x, --sobra-y).
+SOBRA = (1.4, 1.2)
+
+
 def rinde(escena, ruta):
     escena.render.filepath = str(ruta)
     bpy.ops.render.render(write_still=True)
@@ -251,6 +255,19 @@ def main():
             escena.render.border_min_x, escena.render.border_max_x = r[0], r[2]
             escena.render.border_min_y, escena.render.border_max_y = 1 - r[3], 1 - r[1]
         rinde(escena, salida / f"prueba-{o['luz']}.png")
+        return
+    if o["modo"] == "fondo":
+        # Mismo punto de vista y misma escala, con más campo: el fondo sobresale de la lámina en pantallas anchas o altas.
+        cam = escena.camera.data
+        cam.lens /= SOBRA[0]
+        cam.dof.aperture_fstop /= SOBRA[0]
+        escena.render.resolution_x = round(o["ancho"] * SOBRA[0])
+        escena.render.resolution_y = round(o["ancho"] / ASPECTO * SOBRA[1])
+        ruta = salida / "_png" / f"fondo-ancho-{o['luz']}.png"
+        rinde(escena, ruta)
+        import capas
+
+        capas.escribe_webp(salida / f"fondo-{o['luz']}.webp", capas.lee(ruta)[..., :3], 80)
         return
     import capas
 

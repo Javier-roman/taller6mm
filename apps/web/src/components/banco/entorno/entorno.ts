@@ -1,0 +1,728 @@
+// Interfaz del entorno del Banco: une el estado (`@taller6mm/banco`), el motor y la escena. TypeScript a secas, sin framework: el
+// embebido se descarga dentro de la web de una tienda y cada KB cuenta. Todo texto entra con `textContent`; nada de HTML.
+import type { BuildState, EvaluationReport, Evaluator, NodeEvaluation } from '@taller6mm/banco';
+import type { BancoStore } from '@taller6mm/banco/store';
+import type { CatalogSnapshot } from '@taller6mm/compat';
+import { accionesMontar, type Candidata, candidatas, ocupante } from './candidatas';
+import { crearEscena } from './escena';
+import { centro, guia, type Manifiesto, ORDEN, type Punto, ROTULOS, repartir, sitioDePrueba } from './geometria';
+import { icono } from './iconos';
+import { CONFIANZA, FIDELIDAD, fecha, nombreRanura, VEREDICTOS } from './textos';
+import type { Vista3d } from './vista3d';
+
+export interface OpcionesEntorno {
+  store: BancoStore;
+  evaluar: Evaluator;
+  manifiesto: Manifiesto;
+  url: (archivo: string) => string | null;
+  replicasIlustradas: ReadonlySet<string>;
+  cajaPieza: string;
+  cajaReplica: string;
+  /** Botón hacia la tienda del socio (solo embebido). */
+  tienda?: { etiqueta: string; tiene: (slug: string) => boolean; pide: (slug: string) => void };
+  /** Carga perezosa de la vista 3D (chunk aparte). */
+  cargar3d?: () => Promise<{ crearVista3d: (host: HTMLElement, reducido: boolean) => Promise<Vista3d> }>;
+  /** Se llama tras cada cambio del montaje. */
+  alCambiar?: (build: BuildState, informe: EvaluationReport | null) => void;
+  /** Enlace que se copia; sin él no hay botón. */
+  enlace?: () => string;
+}
+
+export interface Entorno {
+  /** Con el catálogo ya en el almacén: pinta. */
+  listo(avisos?: readonly string[]): void;
+  error(titulo: string, texto: string, reintentar?: () => void): void;
+  /** Abre una ranura (y prueba una pieza): enlaces directos y demostración. */
+  abrir(ranura: string, prueba?: string): void;
+  verLista(si: boolean): void;
+}
+
+type Hijo = Node | string | null | false | undefined;
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  clase: string | null,
+  ...hijos: Hijo[]
+): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  for (const h of hijos) if (h) e.append(h);
+  return e;
+}
+
+export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
+  const { store, manifiesto } = o;
+  const q = (s: string) => {
+    const e = raiz.querySelector(`[data-${s}]`);
+    if (!e) throw new Error(`falta data-${s}`);
+    return e as unknown as HTMLElement;
+  };
+  const lamina = raiz.querySelector('.bt-lamina') as unknown as HTMLElement;
+  const [zRanuras, zBandeja, zLista, zMargen, zMensaje, zVivo, zGuias] = [
+    q('ranuras'),
+    q('bandeja'),
+    q('lista'),
+    q('margen'),
+    q('mensaje'),
+    q('vivo'),
+    q('guias'),
+  ];
+  const escena = crearEscena(raiz, manifiesto, o.url);
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let ranura: string | null = null;
+  let prueba: string | null = null;
+  let vuelo: string | null = null;
+  let lista = false;
+  let plena = false;
+  let arrancado = false;
+  let avisos: readonly string[] = [];
+  let vista: Vista3d | null = null;
+  let cargando3d = false;
+  let opciones: Candidata[] = [];
+  let sitios: Punto[] = [];
+
+  /** Por debajo de esto los rótulos no caben sobre la escena: se pasa a la lista (mismo contenido, texto corrido). */
+  const ANCHO_ESCENA = 1088;
+  const estrecho = () => raiz.clientWidth < ANCHO_ESCENA;
+  let eraEstrecho = estrecho();
+
+  const ancla = (r: string): Punto => {
+    const a = manifiesto.anclas[r];
+    return [a?.[0] ?? 0.5, a?.[1] ?? 0.4];
+  };
+  const parte = (slug: string) => store.$snapshot.get()?.parts.find((p) => p.slug === slug);
+  const nombre = (slug: string) => parte(slug)?.name ?? slug;
+  const decir = (t: string) => {
+    zVivo.textContent = t;
+  };
+
+  // --- Piezas de texto comunes ----------------------------------------------------------------------------------
+
+  const nivel = (p: { level: string; fidelity: keyof typeof FIDELIDAD }) => {
+    const s = el('span', 'bt-t', p.level);
+    s.title = `Fidelidad visual: ${FIDELIDAD[p.fidelity].toLowerCase()}`;
+    s.append(el('span', 'bt-oculto', ` ${FIDELIDAD[p.fidelity].toLowerCase()}`));
+    return s;
+  };
+  const veredicto = (e: NodeEvaluation | null, forma: 'corto' | 'titular') => {
+    const v = VEREDICTOS[e?.verdict ?? 'desconocido'];
+    return el('span', `bt-v bt-v-${v.icono}`, icono(v.icono), v[forma]);
+  };
+  const fuente = (e: NodeEvaluation | null) => {
+    if (!e) return null;
+    const trozos: string[] = [];
+    if (e.source?.isDemo) trozos.push('Dato de ejemplo');
+    if (e.confidence) trozos.push(`confianza ${CONFIANZA[e.confidence]}`);
+    if (e.source?.checkedOn) trozos.push(`comprobado el ${fecha(e.source.checkedOn)}`);
+    if (trozos.length === 0) trozos.push('Sin fuente: por eso no lo afirmamos');
+    const t = trozos.join(' · ');
+    return el('p', 'bt-fuente', t.charAt(0).toUpperCase() + t.slice(1));
+  };
+  const boton = (texto: string, foco: string, alPulsar: () => void, clase = 'bt-boton') => {
+    const b = el('button', clase, texto);
+    b.type = 'button';
+    b.dataset['foco'] = foco;
+    b.addEventListener('click', alPulsar);
+    return b;
+  };
+
+  // --- Acciones -------------------------------------------------------------------------------------------------
+
+  const abrir = (r: string | null, probar: string | null = null) => {
+    ranura = r;
+    prueba = probar;
+    pintar();
+    if (r && probar) anunciaPrueba();
+  };
+  const anunciaPrueba = () => {
+    const c = opciones.find((x) => x.parte.slug === prueba);
+    if (c)
+      decir(
+        `${c.parte.name}: ${VEREDICTOS[c.evaluacion?.verdict ?? 'desconocido'].titular}. ${c.evaluacion?.reason ?? ''}`,
+      );
+  };
+  const montar = (r: string, slug: string) => {
+    const snap = store.$snapshot.get();
+    const build = store.$build.get();
+    if (!snap || !build) return;
+    const c = candidatas(snap, build, r, o.evaluar, store.$report.get()).find((x) => x.parte.slug === slug);
+    const adaptadores =
+      c?.evaluacion?.verdict === 'compatible_con_adaptador'
+        ? (c.evaluacion.adapters?.[0]?.parts.map((p) => p.partSlug) ?? [])
+        : [];
+    const tieneLamina = manifiesto.piezas[slug]?.montada && manifiesto.piezas[slug]?.suelta;
+    if (!reducido.matches && !lista && ranura === r && tieneLamina && raiz.dataset['vista'] === '2d') vuelo = slug;
+    prueba = null;
+    const res = store.transact(accionesMontar(snap, build, r, slug, adaptadores, () => store.newId()));
+    if (!res.ok) {
+      vuelo = null;
+      decir('No se ha podido montar la pieza.');
+      pintar();
+      return;
+    }
+    if (vuelo) {
+      setTimeout(() => {
+        vuelo = null;
+        pintar();
+      }, 420);
+    }
+    decir(`${nombre(slug)}, montada. ${VEREDICTOS[c?.evaluacion?.verdict ?? 'desconocido'].titular}.`);
+  };
+  const quitar = (r: string) => {
+    const build = store.$build.get();
+    const quien = build && ocupante(build, r);
+    if (!quien) return;
+    store.dispatch({ type: 'remove-part', nodeId: quien.primero.id });
+    decir(`${nombre(quien.visible.partSlug)}, fuera de la réplica.`);
+  };
+  const elegir = (c: Candidata) => {
+    if (!ranura || c.montada) return;
+    if (c.evaluacion?.verdict === 'compatible') montar(ranura, c.parte.slug);
+    else {
+      prueba = prueba === c.parte.slug ? null : c.parte.slug;
+      pintar();
+      anunciaPrueba();
+    }
+  };
+
+  // --- Rótulos de ranura y veredicto ----------------------------------------------------------------------------
+
+  const pintarRanuras = (build: BuildState, informe: EvaluationReport | null) => {
+    const claves = ORDEN.filter((r) => store.$slots.get().some((s) => s.ownerNodeId === 'root' && s.slotKey === r));
+    zRanuras.replaceChildren(
+      ...claves.map((r) => {
+        const quien = ocupante(build, r)?.visible;
+        const p = quien && parte(quien.partSlug);
+        const e = informe?.nodes.find((n) => n.nodeId === quien?.id) ?? null;
+        const activa = ranura === r;
+        const probada = activa ? opciones.find((c) => c.parte.slug === prueba) : undefined;
+        const sitio = ROTULOS[r];
+        const li = el('li', 'bt-ranura');
+        li.dataset['ranura'] = r;
+        if (activa) li.dataset['activa'] = '';
+        const [x, y] = sitio?.en ?? [0, 0];
+        li.style.setProperty('--x', String(x));
+        li.style.setProperty('--y', String(y));
+        li.style.setProperty('--ancho', String(sitio?.ancho ?? 0.2));
+        const b = el(
+          'button',
+          'bt-rotulo',
+          el('span', 'bt-rotulo-ranura', nombreRanura(r)),
+          probada
+            ? el('span', 'bt-rotulo-pieza', probada.parte.name, ' ', nivel(probada.parte))
+            : p
+              ? el('span', 'bt-rotulo-pieza', p.name, ' ', nivel(p))
+              : el('span', 'bt-rotulo-pieza bt-vacia', 'Libre'),
+          !activa && e && e.verdict !== 'compatible' && veredicto(e, 'corto'),
+        );
+        b.type = 'button';
+        b.dataset['foco'] = `ranura:${r}`;
+        b.setAttribute('aria-expanded', String(activa));
+        b.addEventListener('click', () => abrir(activa ? null : r));
+        li.append(b);
+        if (activa && (probada || quien)) li.append(detalle(r, probada, e, quien?.partSlug));
+        return li;
+      }),
+    );
+  };
+
+  const detalle = (r: string, probada: Candidata | undefined, e: NodeEvaluation | null, puesta?: string) => {
+    const ev = probada ? probada.evaluacion : e;
+    const caja = el('div', 'bt-detalle', el('p', 'bt-titular', veredicto(ev, 'titular')));
+    if (ev?.reason) caja.append(el('p', 'bt-motivo', ev.reason));
+    const f = fuente(ev);
+    if (f) caja.append(f);
+    const acciones = el('div', 'bt-acciones');
+    if (probada) {
+      const adaptador = ev?.verdict === 'compatible_con_adaptador' ? ev.adapters?.[0]?.parts : undefined;
+      if (ev?.verdict !== 'incompatible')
+        acciones.append(
+          boton(
+            adaptador ? 'Montar con el adaptador' : 'Montar sin confirmar',
+            'montar',
+            () => montar(r, probada.parte.slug),
+            'bt-boton bt-boton-principal',
+          ),
+        );
+      acciones.append(
+        boton('Dejarla en el banco', 'dejar', () => {
+          prueba = null;
+          pintar();
+        }),
+      );
+    } else if (puesta) {
+      if (o.tienda?.tiene(puesta))
+        acciones.append(
+          boton(o.tienda.etiqueta, 'tienda', () => o.tienda?.pide(puesta), 'bt-boton bt-boton-principal'),
+        );
+      acciones.append(boton('Quitar', 'quitar', () => quitar(r)));
+    }
+    caja.append(acciones);
+    return caja;
+  };
+
+  // --- Bandeja: las piezas que caben en la ranura, tumbadas en el tapete -----------------------------------------
+
+  const laminaDe = (slug: string) => (manifiesto.piezas[slug]?.suelta ? slug : o.cajaPieza);
+
+  const pintarBandeja = (build: BuildState) => {
+    const vivas = new Set<string>();
+    zBandeja.hidden = ranura === null;
+    if (ranura) {
+      const r = ranura;
+      const texto = el(
+        'div',
+        'bt-bandeja-cabecera',
+        el('h2', null, nombreRanura(r)),
+        el('p', null, opciones.length === 1 ? '1 pieza en el banco' : `${opciones.length} piezas en el banco`),
+      );
+      const h2 = texto.firstElementChild;
+      if (h2) h2.id = 'bt-bandeja-titulo';
+      const ul = el('ul', 'bt-piezas');
+      opciones.forEach((c, i) => {
+        const slug = c.parte.slug;
+        const sitio = sitios[i] ?? [0.5, 0.78];
+        const clave = `s:${r}:${slug}`;
+        const enPrueba = prueba === slug;
+        let destino: Punto = sitio;
+        let estado: 'visible' | 'hueco' = c.montada ? 'hueco' : 'visible';
+        const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
+        if (vuelo === slug) {
+          const m = manifiesto.piezas[slug]?.montada?.penumbra;
+          if (m) destino = centro(m.cuerpo);
+          estado = 'visible';
+        } else if (enPrueba && cuerpo) destino = sitioDePrueba(cuerpo, ancla(r), ROTULOS[r]?.aparta ?? [0, -1]);
+        if (escena.suelta(clave, laminaDe(slug), destino, estado)) vivas.add(clave);
+
+        const li = el('li', 'bt-pieza');
+        li.style.setProperty('--x', String(sitio[0]));
+        li.style.setProperty('--w', String(Math.max((cuerpo?.[2] ?? 0.08) + 0.015, 0.12)));
+        const b = el(
+          'button',
+          'bt-pieza-boton',
+          el('span', 'bt-pieza-nombre', c.parte.name, ' ', nivel(c.parte)),
+          c.montada ? el('span', 'bt-v', 'Puesta en la réplica') : veredicto(c.evaluacion, 'corto'),
+          c.parte.view2d.kind !== 'render' && el('span', 'bt-pieza-nota', 'Sin ilustrar todavía'),
+        );
+        b.type = 'button';
+        b.dataset['foco'] = `pieza:${slug}`;
+        b.setAttribute('aria-pressed', String(c.montada || enPrueba));
+        if (c.montada) b.setAttribute('aria-disabled', 'true');
+        b.addEventListener('click', () => elegir(c));
+        const mira = () => {
+          if (!enPrueba && !c.montada) escena.realza(clave);
+          if (!prueba) escena.foco([sitio[0], sitio[1] - 0.12]);
+        };
+        const deja = () => {
+          escena.realza(null);
+          enfocar();
+        };
+        b.addEventListener('pointerenter', mira);
+        b.addEventListener('focus', mira);
+        b.addEventListener('pointerleave', deja);
+        b.addEventListener('blur', deja);
+        li.append(b);
+        ul.append(li);
+      });
+      zBandeja.replaceChildren(texto, ul);
+    } else zBandeja.replaceChildren();
+
+    // Piezas montadas que no se pueden dibujar puestas (no encajan o no tienen lámina): se quedan junto a su ranura.
+    for (const r of ORDEN) {
+      const slug = ocupante(build, r)?.visible.partSlug;
+      if (!slug || (manifiesto.piezas[slug]?.montada && noEncaja(build, r) === false)) continue;
+      const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
+      if (!cuerpo) continue;
+      const clave = `p:${r}:${slug}`;
+      if (
+        escena.suelta(clave, laminaDe(slug), sitioDePrueba(cuerpo, ancla(r), ROTULOS[r]?.aparta ?? [0, -1]), 'visible')
+      )
+        vivas.add(clave);
+    }
+    escena.quitarSueltas(vivas);
+  };
+
+  const noEncaja = (build: BuildState, r: string) => {
+    const id = ocupante(build, r)?.visible.id;
+    return store.$report.get()?.nodes.find((n) => n.nodeId === id)?.verdict === 'incompatible';
+  };
+
+  const pintarFijas = (build: BuildState) => {
+    escena.fija('base', manifiesto.base, 1);
+    const puestas = new Set<string>();
+    ORDEN.forEach((r, i) => {
+      const slug = ocupante(build, r)?.visible.partSlug;
+      const l = slug && manifiesto.piezas[slug]?.montada;
+      // Mientras se prueba otra en su ranura, la que estaba puesta se aparta; al dejarla, vuelve.
+      if (slug && l && vuelo !== slug && !noEncaja(build, r) && !(ranura === r && prueba)) {
+        puestas.add(slug);
+        escena.fija(`m:${slug}`, l, 2 + i);
+      }
+    });
+    for (const slug of Object.keys(manifiesto.piezas)) if (!puestas.has(slug)) escena.fija(`m:${slug}`, null);
+  };
+
+  const enfocar = () => {
+    if (!ranura) return escena.foco(null);
+    const [x, y] = ancla(ranura);
+    escena.foco([x + 0.02, y - 0.01]);
+  };
+
+  // --- Líneas guía ----------------------------------------------------------------------------------------------
+
+  const pintarGuias = () => {
+    const W = lamina.clientWidth;
+    const H = lamina.clientHeight;
+    if (!W || !H) return;
+    zGuias.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const NS = 'http://www.w3.org/2000/svg';
+    const trazos: SVGElement[] = [];
+    for (const li of zRanuras.children) {
+      const e = li as unknown as HTMLElement;
+      const r = e.dataset['ranura'] ?? '';
+      const sitio = ROTULOS[r];
+      if (!sitio) continue;
+      const alto = e.offsetHeight / H;
+      const a = vista?.ancla(r) ?? ancla(r);
+      const [p, f] = guia(sitio, { w: sitio.ancho, h: alto }, a);
+      const linea = document.createElementNS(NS, 'path');
+      linea.setAttribute('d', `M${p[0] * W} ${p[1] * H}L${f[0] * W} ${f[1] * H}`);
+      const punto = document.createElementNS(NS, 'circle');
+      punto.setAttribute('cx', String(f[0] * W));
+      punto.setAttribute('cy', String(f[1] * H));
+      punto.setAttribute('r', '3');
+      if ('activa' in e.dataset) for (const t of [linea, punto]) t.setAttribute('class', 'bt-guia-activa');
+      trazos.push(linea, punto);
+    }
+    zGuias.replaceChildren(...trazos);
+  };
+
+  // --- Margen impreso del tapete: acciones ----------------------------------------------------------------------
+
+  const accion = (clave: string, ic: string, texto: string, alPulsar: () => void) => {
+    const b = el('button', 'bt-accion', icono(ic), el('span', null, texto));
+    b.type = 'button';
+    b.dataset['foco'] = `accion:${clave}`;
+    b.addEventListener('click', alPulsar);
+    zMargen.append(b);
+    return b;
+  };
+  const bDeshacer = accion('deshacer', 'deshacer', 'Deshacer', () => store.undo());
+  const bRehacer = accion('rehacer', 'rehacer', 'Rehacer', () => store.redo());
+  const bLuz = accion('luz', 'luz', 'Más luz', () => {
+    plena = !plena;
+    pintar();
+  });
+  const b3d = o.cargar3d ? accion('3d', 'volumen', 'Vista 3D', () => void alternar3d()) : null;
+  const bLista = accion('lista', 'lista', 'Ver como lista', () => {
+    lista = !lista;
+    pintar();
+  });
+  const pista = el('p', 'bt-pista');
+  pista.id = 'bt-pista';
+  if (o.enlace) {
+    const b = accion('enlace', 'enlace', 'Copiar enlace', () => {
+      const t = b.lastElementChild;
+      void navigator.clipboard.writeText(o.enlace?.() ?? '').then(
+        () => {
+          if (t) t.textContent = 'Enlace copiado';
+          decir('Enlace del montaje copiado.');
+          setTimeout(() => {
+            if (t) t.textContent = 'Copiar enlace';
+          }, 2400);
+        },
+        () => decir('El navegador no deja copiar: copia la dirección de la página, que ya lleva el montaje.'),
+      );
+    });
+  }
+  zMargen.append(pista);
+
+  const alternar3d = async () => {
+    if (store.$viewRequested.get() === '3d') return store.setView('2d');
+    if (!store.$views.get()?.['3d'].available || !o.cargar3d || cargando3d) return;
+    if (!vista) {
+      cargando3d = true;
+      pintar();
+      try {
+        const m = await o.cargar3d();
+        vista = await m.crearVista3d(q('3d'), reducido.matches);
+        vista.alMover(pintarGuias);
+      } catch {
+        vista = null;
+        cargando3d = false;
+        pista.textContent = 'La vista 3D no ha podido cargarse. Sigues en 2D.';
+        decir(pista.textContent);
+        pintar();
+        return;
+      }
+      cargando3d = false;
+    }
+    store.setView('3d');
+  };
+
+  const pintarMargen = (enLista: boolean) => {
+    zMargen.hidden = false;
+    bDeshacer.disabled = !store.$canUndo.get();
+    bRehacer.disabled = !store.$canRedo.get();
+    bLuz.setAttribute('aria-pressed', String(plena));
+    bLista.setAttribute('aria-pressed', String(enLista));
+    const v = store.$views.get()?.['3d'];
+    if (b3d) {
+      const activa = store.$activeView.get() === '3d' && vista !== null;
+      b3d.setAttribute('aria-pressed', String(activa));
+      b3d.setAttribute('aria-disabled', String(!v?.available || enLista));
+      b3d.setAttribute('aria-describedby', pista.id);
+      const t = b3d.lastElementChild;
+      if (t) t.textContent = cargando3d ? 'Preparando el 3D…' : 'Vista 3D';
+      const faltan = v?.missing.map((m) => m.name).join(', ');
+      if (!cargando3d)
+        pista.textContent =
+          v && !v.available
+            ? `Sin 3D: falta el modelo de ${faltan}.`
+            : activa
+              ? ranura
+                ? 'Cierra la ranura para girar la réplica'
+                : 'Arrastra o usa las flechas para girarla'
+              : '';
+    }
+  };
+
+  // --- Ver como lista -------------------------------------------------------------------------------------------
+
+  const pintarLista = (
+    snap: CatalogSnapshot,
+    build: BuildState,
+    informe: EvaluationReport | null,
+    enLista: boolean,
+  ) => {
+    zLista.hidden = !enLista;
+    if (!enLista) return zLista.replaceChildren();
+    const ranuras = store.$slots.get().filter((s) => s.ownerNodeId === 'root');
+    zLista.replaceChildren(
+      el('h2', null, 'El montaje, ranura a ranura'),
+      el(
+        'ol',
+        'bt-lista-ranuras',
+        ...ranuras.map((s) => {
+          const r = s.slotKey;
+          const quien = ocupante(build, r)?.visible;
+          const p = quien && parte(quien.partSlug);
+          const e = informe?.nodes.find((n) => n.nodeId === quien?.id) ?? null;
+          const li = el('li', null, el('h3', null, nombreRanura(r)));
+          li.append(
+            p
+              ? el('p', 'bt-lista-puesta', p.name, ' ', nivel(p), ' ', veredicto(e, 'corto'))
+              : el('p', 'bt-lista-puesta bt-vacia', 'Libre'),
+          );
+          if (e) li.append(el('p', 'bt-motivo', e.reason));
+          const f = p && fuente(e);
+          if (f) li.append(f);
+          if (quien) li.append(boton('Quitar', `lista:quitar:${r}`, () => quitar(r)));
+          const otras = candidatas(snap, build, r, o.evaluar, informe).filter((c) => !c.montada);
+          if (otras.length > 0)
+            li.append(
+              el(
+                'ul',
+                'bt-lista-otras',
+                ...otras.map((c) => {
+                  const no = c.evaluacion?.verdict === 'incompatible';
+                  const fila = el(
+                    'li',
+                    null,
+                    el('p', null, c.parte.name, ' ', nivel(c.parte), ' ', veredicto(c.evaluacion, 'corto')),
+                  );
+                  if (c.evaluacion?.verdict !== 'compatible' && c.evaluacion?.reason)
+                    fila.append(el('p', 'bt-motivo', c.evaluacion.reason));
+                  if (!no) {
+                    const b = boton('Montar', `lista:${r}:${c.parte.slug}`, () => montar(r, c.parte.slug));
+                    b.setAttribute('aria-label', `Montar ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
+                    fila.append(b);
+                  }
+                  return fila;
+                }),
+              ),
+            );
+          return li;
+        }),
+      ),
+    );
+  };
+
+  // --- Mensajes: vacío, cargando y error ------------------------------------------------------------------------
+
+  const mensaje = (titulo: string, texto: string, ...acciones: HTMLElement[]) => {
+    zMensaje.hidden = titulo === '';
+    q('mensaje-titulo').textContent = titulo;
+    q('mensaje-texto').textContent = texto;
+    q('mensaje-acciones').replaceChildren(...acciones);
+  };
+
+  const pintarVacio = (snap: CatalogSnapshot) => {
+    raiz.dataset['estado'] = 'vacio';
+    zRanuras.replaceChildren();
+    zGuias.replaceChildren();
+    zBandeja.hidden = true;
+    zLista.hidden = true;
+    escena.fija('base', null);
+    escena.quitarSueltas(new Set(['caja']));
+    escena.suelta('caja', o.cajaReplica, [0.45, 0.4], 'visible');
+    escena.foco([0.45, 0.42]);
+    const sacar = (slug: string) => () => store.start(snap.platform.slug, slug);
+    const acciones = snap.replicas
+      .slice(0, 1)
+      .map((r) => boton('Sacarla de la caja', 'sacar', sacar(r.slug), 'bt-boton bt-boton-principal'));
+    if (snap.replicas.length > 1) {
+      const sel = el('select', 'bt-select');
+      sel.setAttribute('aria-label', 'Réplica');
+      for (const r of snap.replicas) sel.append(new Option(r.name, r.slug));
+      acciones.splice(
+        0,
+        1,
+        boton('Sacarla de la caja', 'sacar', () => sacar(sel.value)(), 'bt-boton bt-boton-principal'),
+      );
+      mensaje('El banco está libre', 'Elige una réplica y empieza a montarla.', sel, ...acciones);
+    } else {
+      const r = snap.replicas[0];
+      mensaje(
+        'El banco está libre',
+        r ? `${r.name}: sácala y empieza a montarla.` : 'Este catálogo todavía no tiene réplicas.',
+        ...acciones,
+      );
+    }
+  };
+
+  // --- Pintado general ------------------------------------------------------------------------------------------
+
+  const pintar = () => {
+    const snap = store.$snapshot.get();
+    if (!arrancado || !snap) return;
+    const build = store.$build.get();
+    const informe = store.$report.get();
+    const foco = (document.activeElement as unknown as HTMLElement | null)?.dataset?.['foco'];
+    raiz.dataset['luz'] = plena ? 'plena' : 'foco';
+    zMargen.hidden = !build;
+    if (!build) {
+      ranura = null;
+      prueba = null;
+      pintarVacio(snap);
+      return;
+    }
+    const replica = snap.replicas.find((r) => r.slug === build.root.replicaSlug);
+    q('titulo').textContent = replica?.name ?? build.root.replicaSlug;
+    const v = store.$views.get()?.[store.$activeView.get()];
+    q('nivel').textContent = [
+      v?.level && v.label
+        ? `${FIDELIDAD[v.label]} (${v.level}): sin medidas de un modelo concreto`
+        : 'Fidelidad sin dato',
+      // Sin piezas no hay veredicto: una réplica desnuda no «encaja» con nada.
+      build.nodes.length > 0 && informe?.verdict === 'compatible' ? 'todo encaja' : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+    const ilustrada = o.replicasIlustradas.has(build.root.replicaSlug);
+    const soloLista = !ilustrada || estrecho();
+    const enLista = lista || soloLista;
+    bLista.disabled = soloLista;
+    raiz.dataset['estado'] = enLista ? 'lista' : 'montando';
+    const tresD = store.$activeView.get() === '3d' && vista !== null && !enLista;
+    raiz.dataset['vista'] = tresD ? '3d' : '2d';
+    q('3d').hidden = !tresD;
+    mensaje('', '');
+
+    if (ranura && enLista) {
+      ranura = null;
+      prueba = null;
+    }
+    opciones = ranura ? candidatas(snap, build, ranura, o.evaluar, informe) : [];
+    if (prueba && !opciones.some((c) => c.parte.slug === prueba && !c.montada)) prueba = null;
+    sitios = repartir(
+      opciones.map((c) => manifiesto.piezas[laminaDe(c.parte.slug)]?.suelta?.penumbra?.cuerpo[2] ?? 0.08),
+    );
+
+    zRanuras.hidden = enLista;
+    zGuias.toggleAttribute('hidden', enLista);
+    if (ilustrada) {
+      pintarFijas(build);
+      pintarRanuras(build, informe);
+      pintarBandeja(build);
+    }
+    if (tresD && vista) {
+      const puestas = ORDEN.flatMap((r) =>
+        ranura === r && prueba ? [] : (ocupante(build, r)?.visible.partSlug ?? []),
+      );
+      const sueltas = opciones.flatMap((c, i) => {
+        const slug = c.parte.slug;
+        const cuerpo = manifiesto.piezas[laminaDe(slug)]?.suelta?.penumbra?.cuerpo;
+        if (c.montada || !cuerpo) return [];
+        const en =
+          prueba === slug && ranura
+            ? sitioDePrueba(cuerpo, ancla(ranura), ROTULOS[ranura]?.aparta ?? [0, -1])
+            : (sitios[i] ?? [0.5, 0.78]);
+        return [{ slug, en }];
+      });
+      vista.pon(puestas, sueltas, plena);
+      vista.fijaCamara(ranura !== null);
+    }
+    pintarLista(snap, build, informe, enLista);
+    pintarMargen(enLista);
+    if (avisos.length > 0) pista.textContent = avisos.join(' ');
+    enfocar();
+    if (foco && !document.activeElement?.matches('[data-foco]')) recuperaFoco(foco);
+    requestAnimationFrame(pintarGuias);
+  };
+
+  // Al repintar, el foco vuelve al mismo control; si ya no existe (se montó la pieza), a su ranura.
+  const recuperaFoco = (clave: string) => {
+    const busca = (k: string) =>
+      [...raiz.querySelectorAll('[data-foco]')].find(
+        (e) => (e as unknown as HTMLElement).dataset['foco'] === k,
+      ) as unknown as HTMLElement | undefined;
+    (busca(clave) ?? (ranura ? busca(`ranura:${ranura}`) : undefined))?.focus({ preventScroll: true });
+  };
+
+  raiz.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || !ranura) return;
+    const r = ranura;
+    if (prueba) prueba = null;
+    else ranura = null;
+    pintar();
+    recuperaFoco(`ranura:${r}`);
+  });
+  new ResizeObserver(() => {
+    if (eraEstrecho !== estrecho()) {
+      eraEstrecho = !eraEstrecho;
+      pintar();
+    } else pintarGuias();
+  }).observe(raiz);
+
+  const cambia = () => {
+    pintar();
+    const b = store.$build.get();
+    if (b && arrancado) o.alCambiar?.(b, store.$report.get());
+  };
+  store.$build.listen(cambia);
+  store.$activeView.listen(pintar);
+
+  return {
+    listo(a = []) {
+      avisos = a;
+      arrancado = true;
+      cambia();
+    },
+    error(titulo, texto, reintentar) {
+      raiz.dataset['estado'] = 'error';
+      mensaje(
+        titulo,
+        texto,
+        ...(reintentar ? [boton('Reintentar', 'reintentar', reintentar, 'bt-boton bt-boton-principal')] : []),
+      );
+      decir(`${titulo}. ${texto}`);
+    },
+    abrir: (r, p) => abrir(r, p ?? null),
+    verLista(si) {
+      lista = si;
+      pintar();
+    },
+  };
+}

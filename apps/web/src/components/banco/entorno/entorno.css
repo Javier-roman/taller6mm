@@ -1,0 +1,620 @@
+/*
+ * Entorno del Banco. La regla de la casa: NADA de cajas. El texto va impreso en el tapete, la profundidad la da la luz y donde
+ * hace falta contraste se oscurece el tapete con una sombra sin borde. Todas las posiciones son fracciones de la lámina 16:10
+ * (--x, --y…), la misma con la que se horneó la escena. Colores, tipos, espacios y duraciones: tokens de packages/ui.
+ */
+@property --fx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.45;
+}
+@property --fy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.4;
+}
+@property --haz {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --mesa {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.bt {
+  --bt-acento: var(--naranja-senal);
+  --bt-accion: var(--laton);
+  --bt-sobre-accion: var(--sobre-laton);
+  /* Cuánto sobresale el fondo de la lámina (lo mismo que se horneó). */
+  --sobra-x: 0.2;
+  --sobra-y: 0.1;
+  --haz: 0;
+  --mesa: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100dvh;
+  min-height: 40rem;
+  overflow: clip;
+  container: banco / size;
+  background: var(--negro-pavonado);
+  color: var(--hueso);
+  isolation: isolate;
+  transition:
+    --fx var(--duracion-escena) var(--curva-mecanica),
+    --fy var(--duracion-escena) var(--curva-mecanica),
+    --haz var(--duracion-escena) var(--curva-mecanica),
+    --mesa var(--duracion-escena) var(--curva-mecanica);
+}
+.bt[data-estado="montando"],
+.bt[data-estado="lista"] {
+  --haz: 0.34;
+}
+.bt[data-estado="vacio"] {
+  --haz: 0.3;
+}
+.bt:has(.bt-bandeja:not([hidden])) {
+  --mesa: 0.9;
+}
+.bt[data-luz="plena"] {
+  --haz: 3;
+  --mesa: 1;
+}
+
+.bt [hidden] {
+  display: none;
+}
+.bt-oculto,
+.bt-vivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* La lámina entra entera; el fondo sobresale para que no haya bordes en pantallas más anchas o más altas. */
+.bt-lamina {
+  position: relative;
+  width: min(100cqw, 160cqh);
+  aspect-ratio: 16 / 10;
+  container: lamina / size;
+}
+
+/* --- Escena ------------------------------------------------------------------------------------------------------ */
+.bt-escena,
+.bt-luz {
+  position: absolute;
+}
+.bt-escena {
+  inset: 0;
+}
+.bt-luz {
+  inset: calc(var(--sobra-y) * -100%) calc(var(--sobra-x) * -100%);
+}
+/* La lámina 16:10 dentro del fondo ampliado. */
+.bt-capas {
+  position: absolute;
+  inset: calc(var(--sobra-y) / (1 + 2 * var(--sobra-y)) * 100%) calc(var(--sobra-x) / (1 + 2 * var(--sobra-x)) * 100%);
+}
+.bt-fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.bt-luz-plena {
+  --cx: calc((var(--fx) + var(--sobra-x)) / (1 + 2 * var(--sobra-x)) * 100%);
+  --cy: calc((var(--fy) + var(--sobra-y)) / (1 + 2 * var(--sobra-y)) * 100%);
+  mask-image:
+    radial-gradient(
+      ellipse calc(var(--haz) * 100cqw) calc(var(--haz) * 118cqh) at var(--cx) var(--cy),
+      rgb(0 0 0 / 0.95) 12%,
+      rgb(0 0 0 / 0.5) 52%,
+      transparent
+    ),
+    linear-gradient(transparent 58%, rgb(0 0 0 / calc(var(--mesa) * 0.78)) 74%, rgb(0 0 0 / calc(var(--mesa) * 0.6)));
+  mask-composite: add;
+}
+
+.bt-capa {
+  position: absolute;
+  max-width: none;
+  transition: opacity var(--duracion-panel) var(--curva-mecanica);
+}
+.bt-entra,
+.bt-se-va {
+  opacity: 0;
+}
+.bt-suelta {
+  z-index: 20;
+  --alza: 0;
+  translate: calc(var(--dx, 0) * 100cqw) calc(var(--dy, 0) * 100cqh - var(--alza) * var(--espacio-2));
+  transition:
+    translate 420ms var(--curva-mecanica),
+    opacity var(--duracion-componente) var(--curva-mecanica),
+    filter var(--duracion-componente) var(--curva-mecanica);
+}
+.bt-suelta.bt-alzada {
+  --alza: 1;
+}
+/* El hueco que deja en el tapete la pieza que ya está puesta. */
+.bt-suelta[data-estado="hueco"] {
+  opacity: 0.22;
+  filter: brightness(0);
+  transition: opacity var(--duracion-panel) var(--curva-mecanica);
+}
+.bt-suelta.bt-entra,
+.bt-suelta.bt-se-va {
+  opacity: 0;
+}
+
+/* --- Líneas guía ------------------------------------------------------------------------------------------------- */
+.bt-guias {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bt-guias path {
+  stroke: var(--cota);
+  stroke-width: var(--trazo-fino);
+  opacity: 0.55;
+}
+.bt-guias circle {
+  fill: var(--cota);
+  opacity: 0.8;
+}
+.bt-guias .bt-guia-activa {
+  stroke: var(--bt-acento);
+  opacity: 1;
+}
+.bt-guias circle.bt-guia-activa {
+  fill: var(--bt-acento);
+}
+
+/* --- Texto impreso ------------------------------------------------------------------------------------------------ */
+:where(.bt) p,
+:where(.bt) h1,
+:where(.bt) h2,
+:where(.bt) h3,
+:where(.bt) ul,
+:where(.bt) ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bt-cabecera {
+  position: absolute;
+  left: 2.6%;
+  top: 1.6%;
+  max-width: 31%;
+  text-shadow: 0 0 var(--espacio-3) var(--negro-pavonado);
+}
+.bt-cabecera h1 {
+  font-size: var(--texto-xl);
+  line-height: var(--interlineado-titular);
+}
+.bt-cabecera p {
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+  margin-top: var(--espacio-1);
+}
+.bt-ejemplo {
+  color: var(--laton-claro);
+}
+
+/* Sombra sin borde: oscurece el tapete donde se lee, nada más. */
+.bt-ranura::before,
+.bt-bandeja::before,
+.bt-cabecera::before,
+.bt-mensaje::before,
+.bt-margen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--espacio-8) * -1) calc(var(--espacio-12) * -1);
+  background: radial-gradient(closest-side, rgb(8 12 15 / 0.72), rgb(8 12 15 / 0.5) 55%, transparent);
+  pointer-events: none;
+}
+
+.bt-ranura {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  width: calc(var(--ancho) * 100%);
+  z-index: 1;
+}
+.bt-ranura[data-activa] {
+  z-index: 3;
+}
+.bt-ranura:not([data-activa])::before {
+  opacity: 0.55;
+  inset: calc(var(--espacio-4) * -1) 20% calc(var(--espacio-4) * -1) calc(var(--espacio-8) * -1);
+}
+.bt-rotulo {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  min-height: var(--objetivo-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bt-rotulo-ranura {
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+  color: var(--cota);
+}
+.bt-rotulo-pieza {
+  font-size: var(--texto-m);
+  font-weight: var(--peso-semi);
+  line-height: var(--interlineado-compacto);
+}
+.bt-rotulo:hover .bt-rotulo-pieza {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--bt-acento);
+}
+.bt-ranura[data-activa] .bt-rotulo-ranura {
+  color: var(--bt-acento);
+}
+.bt-vacia {
+  color: var(--niebla);
+  font-weight: var(--peso-regular);
+}
+.bt-t {
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-regular);
+  color: var(--niebla);
+}
+
+.bt-v {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+}
+.bt-icono {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bt-v-ok .bt-icono {
+  color: var(--estado-ok);
+}
+.bt-v-aviso .bt-icono {
+  color: var(--estado-aviso);
+}
+.bt-v-error .bt-icono {
+  color: var(--estado-error);
+}
+.bt-v-desconocido .bt-icono {
+  color: var(--niebla);
+}
+
+.bt-detalle {
+  margin-top: var(--espacio-1);
+  animation: bt-aparece var(--duracion-panel) var(--curva-mecanica);
+}
+.bt-titular .bt-v {
+  font-size: var(--texto-l);
+  font-weight: var(--peso-semi);
+  gap: var(--espacio-2);
+}
+.bt-motivo {
+  margin-top: var(--espacio-1);
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+  text-wrap: pretty;
+}
+.bt-fuente {
+  margin-top: var(--espacio-1);
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+  color: var(--niebla);
+}
+@keyframes bt-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Botones: texto subrayado por luz, no cajas. La acción principal es una etiqueta de latón. */
+.bt-acciones,
+[data-mensaje-acciones] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espacio-4);
+  margin-top: var(--espacio-1);
+}
+.bt-boton {
+  min-height: var(--objetivo-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hueso);
+  font: inherit;
+  font-size: var(--texto-s);
+  font-weight: var(--peso-semi);
+  text-decoration: underline;
+  text-decoration-color: var(--bt-accion);
+  text-decoration-thickness: var(--trazo-foco);
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+.bt-boton-principal {
+  min-height: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  margin-block: var(--espacio-1);
+  border-radius: var(--radio-m);
+  background: var(--bt-accion);
+  color: var(--bt-sobre-accion);
+  text-decoration: none;
+  box-shadow: var(--sombra-boton);
+}
+.bt-boton:hover {
+  text-decoration-color: var(--bt-acento);
+}
+.bt-boton-principal:hover {
+  filter: brightness(1.12);
+}
+
+/* --- Bandeja ------------------------------------------------------------------------------------------------------ */
+.bt-bandeja {
+  position: absolute;
+  inset: 70% 0 6.5%;
+  animation: bt-aparece var(--duracion-panel) var(--curva-mecanica);
+}
+.bt-bandeja::before {
+  inset: 58% 0 calc(var(--espacio-2) * -1);
+  background: linear-gradient(transparent, rgb(8 12 15 / 0.6) 45%, rgb(8 12 15 / 0.6));
+}
+.bt-bandeja-cabecera {
+  position: absolute;
+  left: 2.6%;
+  bottom: 0;
+  width: 15%;
+  height: 4.9rem;
+}
+.bt-bandeja-cabecera h2 {
+  font-size: var(--texto-l);
+}
+.bt-bandeja-cabecera p {
+  font-size: var(--texto-s);
+  color: var(--niebla);
+}
+.bt-pieza {
+  position: absolute;
+  inset-block: 0;
+  left: calc((var(--x) - var(--w) / 2) * 100%);
+  width: calc(var(--w) * 100%);
+}
+.bt-pieza-boton {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.bt-pieza-boton > :first-child {
+  margin-top: auto;
+}
+.bt-pieza-boton[aria-disabled="true"] {
+  cursor: default;
+}
+.bt-pieza-nombre {
+  font-size: var(--texto-m);
+  font-weight: var(--peso-semi);
+  line-height: var(--interlineado-compacto);
+}
+.bt-pieza-boton[aria-pressed="true"]:not([aria-disabled="true"]) .bt-pieza-nombre {
+  color: var(--bt-acento);
+}
+.bt-pieza-nota {
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+  color: var(--niebla);
+}
+
+/* --- Margen impreso: acciones ------------------------------------------------------------------------------------- */
+.bt-margen {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  width: min(100cqw, 160cqh);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-6);
+  padding-inline: 2.6cqw;
+}
+.bt-margen::before {
+  inset: calc(var(--espacio-3) * -1) -50cqw 0;
+  background: linear-gradient(transparent, rgb(8 12 15 / 0.8) 40%);
+}
+.bt-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--objetivo-tactil);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hueso);
+  font: inherit;
+  font-size: var(--texto-s);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bt-accion:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--bt-acento);
+}
+.bt-accion .bt-icono {
+  color: var(--cota);
+  stroke-width: 1.8;
+}
+.bt-accion[aria-pressed="true"],
+.bt-accion[aria-pressed="true"] .bt-icono {
+  color: var(--bt-acento);
+}
+.bt-accion:disabled,
+.bt-accion[aria-disabled="true"] {
+  color: var(--trazo-fuerte);
+  cursor: default;
+}
+.bt-pista {
+  margin-left: auto;
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-compacto);
+  color: var(--niebla);
+  text-align: right;
+}
+
+/* --- Mensajes: cargando, vacío, error ------------------------------------------------------------------------------ */
+.bt-mensaje {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-2);
+  text-align: center;
+  z-index: 4;
+}
+.bt-mensaje-titulo {
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-semi);
+  line-height: var(--interlineado-titular);
+}
+.bt-select {
+  min-height: var(--objetivo-tactil);
+  padding-inline: var(--espacio-3);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+  background: var(--negro-pavonado);
+  color: var(--hueso);
+  font: inherit;
+}
+.bt[data-estado="error"] .bt-escena {
+  opacity: 0.45;
+}
+.bt[data-estado="cargando"] .bt-mensaje,
+.bt[data-estado="error"] .bt-mensaje {
+  top: 40%;
+}
+
+/* --- Ver como lista -------------------------------------------------------------------------------------------------- */
+.bt-lista {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow-y: auto;
+  padding: 13cqh max(2.6cqw, calc((100cqw - 160cqh) / 2 + 2.6cqw)) 9cqh;
+  background: rgb(8 12 15 / 0.82);
+}
+.bt[data-estado="lista"] .bt-cabecera {
+  z-index: 5;
+}
+.bt-lista h2 {
+  font-size: var(--texto-l);
+}
+.bt-lista-ranuras {
+  columns: 3 18rem;
+  column-gap: var(--espacio-12);
+  margin-top: var(--espacio-4);
+}
+.bt-lista-ranuras > li {
+  break-inside: avoid;
+  padding-bottom: var(--espacio-6);
+}
+.bt-lista h3 {
+  font-size: var(--texto-s);
+  font-weight: var(--peso-regular);
+  color: var(--cota);
+}
+.bt-lista-puesta {
+  font-weight: var(--peso-semi);
+}
+.bt-lista-otras > li {
+  padding-block: var(--espacio-1);
+  font-size: var(--texto-s);
+}
+.bt-lista-otras .bt-motivo {
+  color: var(--niebla);
+}
+
+/* --- Vista 3D --------------------------------------------------------------------------------------------------------- */
+.bt-3d {
+  position: absolute;
+  inset: calc(var(--sobra-y) * -100%) calc(var(--sobra-x) * -100%);
+  animation: bt-aparece var(--duracion-escena) var(--curva-mecanica);
+  touch-action: none;
+  cursor: grab;
+}
+.bt-3d:active {
+  cursor: grabbing;
+}
+.bt-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bt[data-vista="3d"] .bt-escena {
+  visibility: hidden;
+}
+
+/* --- Estrecho (iframe pequeño, zoom del 200 %): `entorno.ts` pasa a la lista; el margen se parte en líneas ------------- */
+@container banco (width < 68rem) {
+  .bt-margen {
+    flex-wrap: wrap;
+    gap: 0 var(--espacio-4);
+  }
+  .bt-cabecera {
+    max-width: 94%;
+  }
+  .bt-lista {
+    padding-top: 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt,
+  .bt-suelta {
+    transition-property: opacity;
+  }
+  .bt-suelta {
+    --alza: 0;
+  }
+}

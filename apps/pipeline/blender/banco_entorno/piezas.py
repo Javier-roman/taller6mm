@@ -953,7 +953,30 @@ def empunadura_mlok(m):
 
 
 # slug del catálogo de ejemplo → (ranura, función montada, función suelta o None si es la misma)
+def _caja_carton(m, nombre, largo, ancho, alto):
+    """Caja de cartón cerrada: lo que se ve de una pieza o una réplica que todavía no está ilustrada."""
+    a, b, c = largo / 2, ancho / 2, alto
+    cuerpo = extruir(nombre, [(-a, -b, 1.6), (a, -b, 1.6), (a, b, 1.6), (-a, b, 1.6)], 0, c, m["carton"], 0.9)
+    # Junta de las solapas y su canto: dos líneas finas hundidas.
+    cortar(cuerpo, caja("junta", -a - 1, a + 1, -0.45, 0.45, c - 1.1, c + 2, None, 0))
+    o = [cuerpo]
+    o.append(caja("cinta", -a - 0.25, a + 0.25, -b * 0.2, b * 0.2, c - b * 0.7, c + 0.22, m["cinta"], 0.15))
+    e = min(largo * 0.34, 96)
+    o.append(caja("etiqueta", a - e - 6, a - 6, -b + 5, -b + 5 + min(ancho * 0.24, 34), c - 1, c + 0.3, m["etiqueta"], 0.1))
+    return unir(nombre, o)
+
+
+def caja_pieza(m):
+    return _caja_carton(m, "caja-pieza", 92, 66, 34)
+
+
+def caja_replica(m):
+    return _caja_carton(m, "caja-replica", 790, 250, 64)
+
+
 PIEZAS = {
+    "caja-pieza": ("", None, caja_pieza),
+    "caja-replica": ("", None, caja_replica),
     "punto-rojo-tubular": ("optic", punto_rojo, None),
     "reflex-abierto": ("optic", reflex, None),
     "mini-reflex": ("optic", micro_con_montura, micro_reflex),

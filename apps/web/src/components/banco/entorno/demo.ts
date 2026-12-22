@@ -16,14 +16,13 @@ export const REPLICA = 'carabina-ar-ejemplo';
 const hecho = (
   confidence: 'high' | 'medium' | 'low' = 'medium',
   sourceKind: 'fabricante' | 'estandar' = 'fabricante',
-) =>
-  ({
-    isDemo: true,
-    sourceKind,
-    sources: ['https://fabricante.example/ficha'],
-    checkedOn: FECHA,
-    confidence,
-  }) as const;
+) => ({
+  isDemo: true as const,
+  sourceKind,
+  sources: ['https://fabricante.example/ficha'],
+  checkedOn: FECHA,
+  confidence,
+});
 
 const PROPIO = {
   level: 'T0',
@@ -101,7 +100,7 @@ const cuerpo: CatalogSnapshot = {
     parte('reflex-abierto', 'Réflex abierto'),
     parte('mini-reflex', 'Mini réflex'),
     parte('montura-mini-reflex', 'Montura alta para mini réflex', SIN_VISTAS),
-    parte('prisma-compacto', 'Prisma compacto', SIN_VISTAS),
+    { ...parte('prisma-compacto', 'Prisma compacto', SIN_VISTAS), familySlug: 'optic' },
     parte('visor-anillas-11', 'Visor de anillas de 11 mm'),
     parte('aumento-abatible', 'Aumento abatible'),
     parte('linterna-tactica', 'Linterna de raíl'),

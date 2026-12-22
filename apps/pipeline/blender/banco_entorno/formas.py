@@ -8,6 +8,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 MM = 0.001
+# Malla ligera para la web: biseles de un segmento (las normales ponderadas hacen el resto). Lo activa `exportar.py`.
+LIGERO = False
 
 
 def redondear(puntos, pasos=5):
@@ -235,7 +237,7 @@ def terminar(ob):
     if ob.get("bisel", 0) > 0:
         b = ob.modifiers.new("bisel", "BEVEL")
         b.width = ob["bisel"] * MM
-        b.segments = ob["segmentos"]
+        b.segments = 1 if LIGERO else ob["segmentos"]
         b.limit_method = "ANGLE"
         b.angle_limit = math.radians(ob["angulo"])
         b.use_clamp_overlap = True
