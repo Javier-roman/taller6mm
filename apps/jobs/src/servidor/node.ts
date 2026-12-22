@@ -10,12 +10,26 @@
 /// <reference types="node" />
 import { arrancar, configDesdeEntorno, registroJson } from './arranque.ts';
 
+// Los manejadores de señal se instalan ANTES de arrancar: `jobs_arrancado` se escribe dentro de `arrancar()`, y quien
+// espera esa línea (el orquestador, o la prueba) puede mandar SIGTERM en cuanto la lee. Si el manejador aún no existe, Node
+// aplica la acción por defecto y el proceso muere por señal (código `null`, no 0) en vez de cerrar ordenadamente.
+let senal: string | undefined;
+let alRecibirSenal: ((nombre: string) => void) | undefined;
+const recibir = (nombre: string) => {
+  if (senal) return;
+  senal = nombre;
+  alRecibirSenal?.(nombre); // aún no listo: `alRecibirSenal` se aplica nada más terminar de arrancar
+};
+process.on('SIGTERM', () => recibir('SIGTERM'));
+process.on('SIGINT', () => recibir('SIGINT'));
+// Una promesa suelta sin capturar no debe matar el proceso en silencio: se registra y se sigue.
+process.on('unhandledRejection', (e) =>
+  registroJson.error('unhandled_rejection', { error: e instanceof Error ? e.message : String(e) }),
+);
+
 try {
   const jobs = await arrancar(configDesdeEntorno(process.env));
-  let senal = false;
   const cerrar = (nombre: string) => {
-    if (senal) return;
-    senal = true;
     registroJson.info('senal_recibida', { senal: nombre });
     // Si algo se cuelga, el orquestador acabaría enviando SIGKILL; este plazo propio deja el motivo en el registro.
     const limite = setTimeout(() => {
@@ -28,12 +42,8 @@ try {
       () => process.exit(1),
     );
   };
-  process.on('SIGTERM', () => cerrar('SIGTERM'));
-  process.on('SIGINT', () => cerrar('SIGINT'));
-  // Una promesa suelta sin capturar no debe matar el proceso en silencio: se registra y se sigue.
-  process.on('unhandledRejection', (e) =>
-    registroJson.error('unhandled_rejection', { error: e instanceof Error ? e.message : String(e) }),
-  );
+  alRecibirSenal = cerrar;
+  if (senal) cerrar(senal); // llegó mientras arrancaba
 } catch (e) {
   registroJson.error('arranque_fallido', { error: e instanceof Error ? e.message : String(e) });
   process.exit(1);

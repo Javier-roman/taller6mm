@@ -25,7 +25,8 @@ Historial ilimitado en la sesión (`past/present/future`, estados con estructura
 - **Carga v1**: JSON `[catalogEpoch, tabla de cadenas, índice plataforma, índice réplica, filas]` en base64url sin relleno. Cada fila de nodo: `[padre (-1 = raíz, o índice de un nodo anterior), ranura, pieza, railSlotIndex (-1 = ninguno), banderas]` (bit 0 `owned`, bit 1 `flipped`).
 - **Sin ids de nodo ni datos personales**: al leer, los ids se regeneran por posición. Por eso la ida y vuelta conserva todo menos los ids, y `URL → estado → URL` es idempotente.
 - **Determinista y canónica**: mismo árbol, mismos caracteres; al leer se exige la forma canónica (re-codificar da exactamente lo recibido), así no hay dos URL para un mismo build.
-- **Límite**: 8192 caracteres (se comprueba **antes** de decodificar). 128 nodos caben holgadamente.
+- **Límite**: 32 768 caracteres (se comprueba **antes** de decodificar). Cubre el mayor build que admite el contrato (128 nodos con claves de longitud máxima, 28 985): **todo build válido hace la ida y vuelta**. Un montaje normal ocupa menos de 1000; por encima de unos 2000 algunas aplicaciones de mensajería cortan el enlace, y para eso estará el código corto con servidor (fuera del v1).
+- La versión tampoco admite ceros delante (`01.` no es `1.`).
 
 ### Errores al leer (`decodeBuild` / `readFragment`, nunca lanzan)
 | Código | Cuándo |
@@ -44,12 +45,12 @@ Los errores traen ruta y mensaje genérico; **nunca el valor recibido**. Se rech
 
 ## 4. Estabilidad entre versiones del catálogo
 `reconcileWithCatalog(build, snapshot)`:
-- Mismo `catalogEpoch`: no toca nada.
+- Mismo `catalogEpoch`: se comprueban igual las piezas (la huella es pública y un enlace puede llevarla junto a piezas inventadas). Si todas existen, no toca nada y devuelve el mismo objeto.
 - Otro epoch: **conserva** lo que sigue existiendo (por slug), **quita y avisa** de lo retirado (`retirada`) y de lo que colgaba de ello (`huerfana`), y pasa el build al epoch actual (`epochChanged: true`, para el aviso «el catálogo ha cambiado»). Nunca sustituye una pieza por otra ni inventa nada.
 - La réplica o la plataforma raíz ya no existen: `rootRetired: true` y el build no se modifica.
 
 ## 5. Selectores
-- `availableSlots(snapshot, build)`: ranuras de la plataforma y de cada pieza montada, con ocupación y si siguen libres.
+- `availableSlots(snapshot, build)`: ranuras de la plataforma y de cada pieza montada, con ocupación y si siguen libres. Con ámbito de réplica (`replicaSlug`), la ranura de la réplica sustituye a la de plataforma y las de otras réplicas no salen, igual que en el motor.
 - `noticesOf(report)`, `incompatibleParts(report)`, `unknownReasons(report)`: agrupan el informe del motor; cada «no sé» conserva su motivo.
 - `vistasDisponibles(snapshot, build)` ([ADR-0016](../adr/0016-banco-v1-vistas-2d-3d-por-disponibilidad.md)): por vista, `available`, el **peor nivel** (T0-T3) y su etiqueta, las piezas que faltan (`sin-3d` o `retirada`), si algún activo es solo `preview` y las **atribuciones exactas** de los activos de esa vista. 2D y 3D se juzgan enteras, nunca mezcladas; la 3D exige modelo en la réplica y en todas las piezas. Por defecto, 2D.
 

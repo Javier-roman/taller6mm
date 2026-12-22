@@ -23,7 +23,7 @@ Un build es un árbol: la réplica, y piezas que cuelgan de una ranura de su pad
 ## 2. `CatalogSnapshot` v1
 `GET /api/v1/banco/catalogo?plataforma=<slug>` → JSON validado, con `ETag: "<catalogEpoch>"` (304 con `If-None-Match`) y `Cache-Control: public, max-age=60, stale-while-revalidate=300`. Solo acepta el parámetro `plataforma`; 400/404/405/429/500 sin detalles internos. Límite: 30 peticiones por minuto y cliente. Sin CORS: el Banco se sirve desde nuestro origen.
 
-Contenido: `platform`, `replicas`, `parts`, `interfaces`, `dimensions` (cotas), `slots`, `mounts`, `adapters`, `overrides`. Cada pieza y réplica lleva `level` (T0–T3), `fidelity` (ilustrativa / aproximada / verificada) y la disponibilidad de vista:
+Contenido: `platform`, `replicas`, `parts`, `interfaces`, `dimensions` (cotas), `slots`, `mounts`, `adapters`, `overrides` y, opcional (B2), `interfaceEquivalences` e `interfaceExclusions` (direccionales y con fuente; sin tabla en la base todavía, `construirSnapshot` no las emite). Una ranura puede llevar `replicaSlug` opcional (ámbito de réplica, dueño plataforma); la base aún no lo guarda. Cada pieza y réplica lleva `level` (T0–T3), `fidelity` (ilustrativa / aproximada / verificada) y la disponibilidad de vista:
 - `level` / `fidelity` son los de la **ficha**. Lo que se enseña en pantalla es siempre la etiqueta de la **vista activa**, que lleva su propio nivel:
   - `view2d`: `{kind:'esquematica', level:'T0'}` (la silueta propia, siempre disponible) o `{kind:'render', level, license, attribution, derivation}`.
   - `view3d`: `{kind:'ninguna'}`, o `{kind:'preview'|'publica', level, license, attribution, derivation}` (`preview` solo fuera de producción). Un activo cuenta solo si no es de terceros, tiene binario (`r2_key` y `sha256`) y, si su licencia es CC, atribución. El cargador 3D muestra siempre esa atribución.
@@ -47,9 +47,9 @@ Estado actual: `slots`, `mounts`, `adapters` y `overrides` salen vacíos hasta q
 
 **Límites conocidos (v1).**
 - `railSlotIndex` y las posiciones esquemáticas `position` (0-1) **nunca se convierten a mm**: los mm solo se obtienen con una cota de paso con fuente (`verified`/`cited`). Hoy `slots` no guarda cuántas ranuras tiene un raíl ni dónde está el índice 0; hasta que exista (B2/B5), la ocupación de raíl da `desconocido`. `positionStatus: citada` aún no tiene fuente propia (usa la de la ranura).
-- La confianza del motor (`VerdictReport.confidence`, número 0-1 de main) todavía no se alinea con las etiquetas `high|medium|low` de los hechos; es trabajo de B2. `build-changed` lleva solo el veredicto, sin motivo: B2/B4 decidirán si el socio recibe motivo y fuente (principio 3).
+- Confianza y motivo: **resueltos en B2** ([motor.md](motor.md)). El informe del motor usa `high|medium|low` (la etiqueta de la base, sin convertirla en número); el `confidence` numérico de `VerdictReport` queda solo por compatibilidad. `build-changed` admite, como campos opcionales, `engineVersion` y por nodo `reason`, `confidence` y `sources`.
 - Coste: cada reconstrucción lee varias veces `parts` en D1. Se mitiga con 60 s de memoria por isolate, un solo vuelo simultáneo, 30 s de caché negativa y 30 peticiones/min por cliente; la solución definitiva (snapshot materializado en R2/KV o Cache API con invalidación) queda para B4.
-- Las URLs solo se validan por forma: no hay lista de dominios ni bloqueo de IP privadas (nada las descarga todavía).
+- Las URLs deben empezar por `https://` y no llevar `\`. Solo se validan por forma: no hay lista de dominios ni bloqueo de IP privadas (nada las descarga todavía).
 
 ## 3. `PartnerConfig` v1
 Archivo por socio (`socios/<id>.json`, validado al arrancar).
@@ -70,7 +70,7 @@ Todos llevan `{ "origen": "taller6mm-banco", "v": 1, "type": … }`. Quien recib
 | Sentido | `type` | Campos |
 |---|---|---|
 | Banco → socio | `ready` | `catalogEpoch`, `platformSlug` (o `null`) |
-| | `build-changed` | `build`, `verdict`, `nodeVerdicts[{nodeId, verdict}]` |
+| | `build-changed` | `build`, `verdict` (los cinco o `sin_piezas`), `nodeVerdicts[{nodeId, verdict, reason?, confidence?, sources?}]`, `engineVersion?` |
 | | `go-to-shop` / `add-to-cart` | `partSlug`, `sku`, `url` (https) |
 | | `resize` | `height` entero 0-20000 |
 | Socio → Banco | `hello` | — |

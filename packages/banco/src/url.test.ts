@@ -108,6 +108,7 @@ describe('codec de URL', () => {
     expect(decodeBuild('+1.abc')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('1e0.abc')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('2.abc')).toMatchObject({ ok: false, code: 'version-no-soportada' });
+    expect(decodeBuild('01.abc')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('0.abc')).toMatchObject({ ok: false, code: 'version-no-soportada' });
     expect(decodeBuild('1.')).toMatchObject({ ok: false, code: 'formato' });
     expect(decodeBuild('1.@@@@')).toMatchObject({ ok: false, code: 'formato' });
@@ -151,7 +152,8 @@ describe('codec de URL', () => {
   test('propiedad hostil: ninguna cadena rompe el decodificador ni devuelve el valor recibido', () => {
     const hostil = fc.oneof(
       fc.string({ maxLength: 300 }),
-      fc.string({ unit: 'binary', maxLength: 300 }),
+      // Cualquier unidad UTF-16, también sustitutos sueltos. `unit: 'binary'` construye una tabla Unicode que en CI tarda segundos.
+      fc.array(fc.nat(0xffff), { maxLength: 300 }).map((u) => String.fromCharCode(...u)),
       fc.stringMatching(/^[A-Za-z0-9_-]{0,400}$/).map((s) => `1.${s}`),
       fc.string({ maxLength: 20000 }).map((s) => `1.${s}`),
       fc.constantFrom(

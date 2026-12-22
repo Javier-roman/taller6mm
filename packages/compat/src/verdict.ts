@@ -13,6 +13,12 @@ export const VERDICTS = [
 export const VerdictSchema = z.enum(VERDICTS);
 export type Verdict = z.infer<typeof VerdictSchema>;
 
+/**
+ * Estado global de un montaje. `sin_piezas` = no hay nada que comprobar: no es un veredicto y nunca se pinta como un acierto.
+ */
+export const BuildVerdictSchema = z.enum([...VERDICTS, 'sin_piezas']);
+export type BuildVerdict = z.infer<typeof BuildVerdictSchema>;
+
 /** De dónde sale el dato. `comunidad` lleva el número de informes que lo respaldan. */
 export const SourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('estandar'), reference: z.string().min(1) }),
@@ -57,8 +63,11 @@ const SEVERITY: Record<Verdict, number> = {
   incompatible: 4,
 };
 
+/** Gravedad de un veredicto (0 = el mejor). `desconocido` pesa más que cualquier forma de «encaja». */
+export const verdictSeverity = (v: Verdict): number => SEVERITY[v];
+
 /**
- * Estado global de un conjunto de veredictos. Un build vacío es `compatible`. Un valor fuera del enum
+ * Peor veredicto de un conjunto NO vacío (un montaje sin piezas es `sin_piezas`, lo decide quien llama). Un valor fuera del enum
  * (datos sin validar en tiempo de ejecución) cuenta como `desconocido`: nunca suma como compatible.
  */
 export function overallVerdict(verdicts: Iterable<Verdict>): Verdict {
