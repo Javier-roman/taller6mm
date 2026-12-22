@@ -1,11 +1,11 @@
 # ADR-0016 — El Banco v1: vistas 2D y 3D según lo que haya, y plataformas M4 y AK
 
-- **Estado**: Propuesta (23-12-2026). Concreta el arranque del [ADR-0009](0009-modos-2d-y-3d-del-banco.md) y amplía el alcance a dos plataformas. Pendiente del OK de Javi.
-- **Fecha**: 2026-12-23
+- **Estado**: Propuesta (21-12-2026). Concreta el arranque del [ADR-0009](0009-modos-2d-y-3d-del-banco.md) y amplía el alcance a dos plataformas. Pendiente del OK de Javi.
+- **Fecha**: 2026-12-21
 - **Decisores**: Javi (+ Claude Code)
 
 ## Contexto
-- Javi (23-12-2026): el Banco v1 «lleva la 2D y la 3D para lo que esté disponible, e ir metiendo poco a poco más material». Y entran **M4 y AK**, no solo M4.
+- Javi (21-12-2026): el Banco v1 «lleva la 2D y la 3D para lo que esté disponible, e ir metiendo poco a poco más material». Y entran **M4 y AK**, no solo M4.
 - El ADR-0009 ya fija los dos modos sin mezclarlos y que el 3D solo se ofrece si **todas** las piezas del build lo tienen. Pero su vista 2D se **renderiza desde el 3D por pieza y ángulo, con máscara y profundidad**, y esos renders no existen: hoy ninguna réplica M4 de la semilla tiene imagen y los cinco modelos web (AKM, AK-105, carabina AR, Glock, 1911) son de otras plataformas, sin sockets y ninguno `publico`.
 - Los datos de compatibilidad casi no existen: faltan `slots`, `mounts`, `adapters` y `compat_overrides`. La semilla actual cubre 5 tipos de pieza y el criterio v1 de docs/03 pide 8.
 - Fidelidad honesta (ADR-0011): sin medidas en mm sin fuente; el nivel T0–T3 siempre visible.

@@ -36,15 +36,16 @@ function tieneEspaciosOControl(s: string): boolean {
 }
 
 /**
- * URL https sin credenciales ni espacios. Solo valida la forma: NO impide hosts internos (`https://127.0.0.1`). Hoy nada
+ * URL https sin credenciales ni espacios. Se parsea con `URL`, pero además debe empezar por `https://` y no llevar `\`: `URL`
+ * arregla solo `https:tienda.example` o `https:\\tienda.example`, y quien la reciba (el cargador del socio, otro lenguaje) puede leer
+ * otro destino. Solo valida la forma: NO impide hosts internos (`https://127.0.0.1`). Hoy nada
  * descarga estas URLs; si algún día se comprueban enlaces o se bajan fuentes, hará falta lista de dominios y bloqueo de IP privadas.
  */
-/** URL https sin credenciales ni espacios. Se parsea con `URL`: el texto no se interpreta a mano. */
 export const HttpsUrlSchema = z
   .string()
   .max(2048)
   .refine((s) => {
-    if (tieneEspaciosOControl(s)) return false;
+    if (tieneEspaciosOControl(s) || !s.startsWith('https://') || s.includes('\\')) return false;
     try {
       const u = new URL(s);
       return u.protocol === 'https:' && u.username === '' && u.password === '' && u.hostname !== '';

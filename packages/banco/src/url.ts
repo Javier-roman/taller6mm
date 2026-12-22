@@ -18,8 +18,12 @@ import { positionalId } from './ulid.ts';
 
 export const URL_PARAM = 'b';
 export const URL_FORMAT_VERSION = 1;
-/** Tope del fragmento completo (`#b=…`). 128 nodos caben de sobra; más sería un enlace que algunos clientes truncan. */
-export const MAX_FRAGMENT_CHARS = 8192;
+/**
+ * Tope de la carga. Cubre el MAYOR build que admite el contrato (128 nodos con slugs y ranuras distintos y de longitud máxima:
+ * 28 985 caracteres, medido en un test): con un tope menor el Banco escribía enlaces que luego se negaba a abrir. Un build normal
+ * (12 piezas) ocupa menos de 1000.
+ */
+export const MAX_FRAGMENT_CHARS = 32768;
 
 export type UrlErrorCode = 'vacio' | 'demasiado-grande' | 'formato' | 'version-no-soportada' | 'contrato';
 export type DecodeResult =
@@ -179,7 +183,8 @@ export function decodeBuild(
   if (value.length > MAX_FRAGMENT_CHARS) return err('demasiado-grande', 'La URL del build es demasiado larga');
   const dot = value.indexOf('.');
   const versionText = dot === -1 ? '' : value.slice(0, dot);
-  // Solo dígitos y de 1 a 3: nada de signos, exponentes ni espacios que `Number()` aceptaría.
+  // Solo dígitos y de 1 a 3: nada de signos, exponentes ni espacios que `Number()` aceptaría. Sin ceros delante (forma canónica).
+  if (versionText.length > 1 && versionText.startsWith('0')) return err('formato', 'Versión del formato no canónica');
   if (versionText.length < 1 || versionText.length > 3 || [...versionText].some((c) => c < '0' || c > '9'))
     return err('formato', 'Falta la versión del formato');
   const version = Number(versionText);

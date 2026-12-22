@@ -152,7 +152,7 @@ export function fakeEvaluator(verdicts: Record<string, NodeEvaluation['verdict']
     return {
       catalogEpoch: build.catalogEpoch,
       epochMatches: build.catalogEpoch === snapshot.catalogEpoch,
-      verdict: worst,
+      verdict: nodes.length === 0 ? 'sin_piezas' : worst,
       nodes,
       emptyRequiredSlots: [],
     };
