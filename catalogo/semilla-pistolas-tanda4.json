@@ -35,7 +35,7 @@
       "id": "rail-20mm-tm",
       "nombre": "Raíl de 20 mm de ancho (según Tokyo Marui)",
       "tipo": "raíl",
-      "descripcion": "Raíl de 20 mm de ancho tal como lo nombra Tokyo Marui («幅20mmのレイル»). La ficha de la P226 Rail lo llama «ピカティニー規格（20mm幅）», pero en las demás fichas no afirma la norma Picatinny, por eso no se asimila a picatinny-mil-std-1913.",
+      "descripcion": "Raíl de 20 mm de ancho tal como lo nombra Tokyo Marui («幅20mmのレイル»). Varias fichas de réplica (P226 Rail, Hi-Capa 5.1) lo llaman «ピカティニー規格（20mm幅）» y la de la montura media/alta habla de «ピカティニー規格をはじめとする幅20mm» (una familia de 20 mm que incluye la Picatinny); como no es la norma citada tal cual, no se asimila a picatinny-mil-std-1913.",
       "cotas": [
         {
           "nombre": "ancho",
@@ -2086,13 +2086,12 @@
       "cotas": [
         {
           "clave": "contenido de la lata (publicado)",
-          "valor": 400,
+          "valor": null,
           "unidad": "count",
-          "estado": "verified",
-          "fuente": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
-          "fecha_consulta": "2026-12-21",
-          "confianza": "media",
-          "nota": "Gramos, tal como figura en el nombre; el catálogo no tiene unidad de masa."
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El nombre dice 400 g, pero el catálogo no tiene unidad de masa: la cifra va solo en el nombre y la nota."
         }
       ]
     },
@@ -2113,13 +2112,12 @@
       "cotas": [
         {
           "clave": "contenido de la lata (publicado)",
-          "valor": 250,
+          "valor": null,
           "unidad": "count",
-          "estado": "verified",
-          "fuente": "https://www.tokyo-marui.co.jp/products/option_supply/table11/index.html",
-          "fecha_consulta": "2026-12-21",
-          "confianza": "media",
-          "nota": "Gramos, tal como figura en el nombre; el catálogo no tiene unidad de masa."
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El nombre dice 250 g, pero el catálogo no tiene unidad de masa: la cifra va solo en el nombre y la nota."
         }
       ]
     },
@@ -2140,13 +2138,12 @@
       "cotas": [
         {
           "clave": "contenido de la lata (publicado)",
-          "valor": 300,
+          "valor": null,
           "unidad": "count",
-          "estado": "verified",
-          "fuente": "https://www.tokyo-marui.co.jp/products/supply/6/431",
-          "fecha_consulta": "2026-12-21",
-          "confianza": "alta",
-          "nota": "Gramos, tal como figura en el nombre; el catálogo no tiene unidad de masa."
+          "fuente": null,
+          "fecha_consulta": null,
+          "confianza": null,
+          "nota": "El nombre dice 300 g, pero el catálogo no tiene unidad de masa: la cifra va solo en el nombre y la nota."
         }
       ]
     },
