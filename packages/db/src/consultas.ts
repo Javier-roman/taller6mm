@@ -185,16 +185,20 @@ interface FilaIndice {
 const rutaDe = (tipo: TipoBusqueda, id: string) =>
   `/${tipo === 'platform' ? 'plataformas' : tipo === 'replica' ? 'replicas' : 'accesorios'}/${id}`;
 
-/** Cuántos ids de una familia se pasan como parámetros enlazados (D1 admite 100 por consulta, con margen para el resto). */
-const MAX_IDS_FILTRO = 70;
+/** Tope de seguridad de ids por tipo al filtrar por plataforma. Viajan en un solo parámetro JSON: D1 admite 100 por consulta. */
+const MAX_IDS_FILTRO = 5000;
 
 /** Ids de cada tipo que pertenecen a una familia de plataformas (los que la base sabe asignar), acotados. */
 async function idsDeFamilia(core: Db, familia: string, entorno: Entorno): Promise<Record<TipoBusqueda, string[]>> {
   const [platforms, replicas, parts] = await Promise.all([
-    rows<{ id: string }>(core, 'SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT 70', familia),
     rows<{ id: string }>(
       core,
-      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?${filtroReplicas(entorno)} ORDER BY r.id LIMIT 70`,
+      `SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT ${MAX_IDS_FILTRO}`,
+      familia,
+    ),
+    rows<{ id: string }>(
+      core,
+      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?${filtroReplicas(entorno)} ORDER BY r.id LIMIT ${MAX_IDS_FILTRO}`,
       familia,
     ),
     rows<{ id: string }>(
@@ -202,21 +206,12 @@ async function idsDeFamilia(core: Db, familia: string, entorno: Entorno): Promis
       `SELECT p.id AS id FROM parts p JOIN part_families f ON f.id = p.part_family_id
        WHERE f.applies_to_all = 1
           OR f.id IN (SELECT part_family_id FROM part_family_platform_families WHERE platform_family_id = ?)
-       ORDER BY p.id LIMIT 70`,
+       ORDER BY p.id LIMIT ${MAX_IDS_FILTRO}`,
       familia,
     ),
   ]);
-  const out: Record<TipoBusqueda, string[]> = { platform: [], replica: [], part: [] };
-  let cupo = MAX_IDS_FILTRO;
-  for (const [tipo, lista] of [
-    ['platform', platforms],
-    ['replica', replicas],
-    ['part', parts],
-  ] as const) {
-    out[tipo] = lista.slice(0, cupo).map((r) => r.id);
-    cupo -= out[tipo].length;
-  }
-  return out;
+  const ids = (lista: { id: string }[]) => lista.map((r) => r.id);
+  return { platform: ids(platforms), replica: ids(replicas), part: ids(parts) };
 }
 
 /** Cuántas medidas propias, con valor y fuente, tiene cada fila (`alias.id`). Las claves de norma no son de la pieza. */
@@ -396,9 +391,9 @@ async function buscarSinCache(
     const grupos = tipos.filter((t) => permitidos[t].length > 0);
     if (grupos.length === 0) return vacia;
     condiciones.push(
-      `(${grupos.map((t) => `(kind = ? AND entity_id IN (${marks(permitidos[t].length)}))`).join(' OR ')})`,
+      `(${grupos.map(() => '(kind = ? AND entity_id IN (SELECT value FROM json_each(?)))').join(' OR ')})`,
     );
-    for (const t of grupos) valores.push(t, ...permitidos[t]);
+    for (const t of grupos) valores.push(t, JSON.stringify(permitidos[t]));
   }
   // Solo las réplicas visibles en este entorno (producción: `publico`; fuera: también `preview`, nunca `interno`): el
   // índice las conoce todas, así que el total no debe contar las demás.

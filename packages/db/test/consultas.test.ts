@@ -178,15 +178,22 @@ describe('buscar', () => {
   });
 
   test('accesorios: los de marca primero, con sus medidas con fuente contadas, y filtrables por marca', async () => {
-    const todo = await buscar(bases(), params('tipo=part'), 'local');
     const holosun = await buscar(bases(), params('tipo=part&marca=holosun'), 'local');
     expect(holosun.total).toBeGreaterThan(0);
-    expect(holosun.resultados.find((r) => r.id === 'holosun-hs510c')?.medidas).toBe(5);
+    expect(holosun.resultados.find((r) => r.id === 'holosun-hs507c-x2')?.medidas).toBe(5);
     expect((await opcionesFiltros(env.CORE, 9_999_999_999_999)).marcas.map((m) => m.valor)).toContain('holosun');
     const generico = await buscar(bases(), params('q=bipode&tipo=part'), 'local');
     expect(generico.resultados[0]?.medidas).toBe(0);
     // Los genéricos (sin marca) van detrás de todos los de marca.
-    expect(todo.resultados.map((r) => r.id)).toContain('holosun-hs510c');
+    const { results } = await env.CORE.prepare('SELECT id FROM parts WHERE brand_id IS NULL').all<{ id: string }>();
+    const genericos = new Set(results.map((r) => r.id));
+    const orden: boolean[] = [];
+    for (let pagina = 1; pagina <= 17; pagina++) {
+      const r = await buscar(bases(), params(`tipo=part&pagina=${pagina}`), 'local');
+      orden.push(...r.resultados.map((x) => genericos.has(x.id)));
+    }
+    expect(orden).toContain(true);
+    expect(orden.lastIndexOf(false)).toBeLessThan(orden.indexOf(true));
   });
 
   test('si ninguna ficha tiene todas las palabras, salen las que tienen alguna y se avisa', async () => {
@@ -543,7 +550,7 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
       expect(JSON.stringify(f), slug).not.toMatch(/sin-marca|Marca desconocida/);
     }
     const r = await buscar(bases(), params('tipo=replica'), 'preview');
-    expect(r.total).toBe(11); // 3 con modelo visible y 8 con ficha del fabricante citada
+    expect(r.total).toBe(69); // 3 con modelo visible y 66 con ficha del fabricante citada (8 M4, 11 AK, 19 de la tanda 3 y 28 pistolas)
     expect(JSON.stringify(r.resultados)).not.toMatch(/sin-marca|Marca desconocida/);
   });
 
@@ -581,7 +588,8 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
       // Una sola consulta de rutas por clave de caché (la caché compartida haría ruido en los demás tests).
       expect((await rutasDeFichas(env.CORE, 'preview', Date.now() + 700_000)).join(' ')).not.toContain('glock-locarem');
       const r = await buscar(bases(), params('tipo=replica&q=glock'), 'preview');
-      expect(r.total).toBe(0);
+      expect(r.total).toBeGreaterThan(0); // las Glock con ficha del fabricante sí salen
+      expect(r.resultados.map((x) => x.id)).not.toContain('glock-locarem');
     } finally {
       await env.CORE.prepare("UPDATE assets SET publication_state = 'preview' WHERE id = 'glock-locarem--3d'").run();
     }
