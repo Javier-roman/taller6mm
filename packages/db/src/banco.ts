@@ -20,7 +20,6 @@ import {
 } from '@taller6mm/compat';
 import { DimensionSchema, fidelityLabel, MARCA_DESCONOCIDA, nombrePieza } from '@taller6mm/domain';
 import type { LectorDatos } from '@taller6mm/platform';
-import type { z } from 'zod';
 import { type Entorno, soloPublico } from './consultas.ts';
 
 type Db = LectorDatos;
@@ -112,7 +111,9 @@ const urlSana = (u: string | null): string | null => (u && HttpsUrlSchema.safePa
  * Las reglas se validan una a una: la que no cumple el contrato se OMITE (el motor tratará esa relación como desconocida)
  * y se avisa sin datos. Así una fila sucia, editada desde la Trastienda, no deja sin Banco a toda la plataforma.
  */
-function sanas<T>(schema: z.ZodType<T>, items: unknown[], tabla: string): T[] {
+/** Lo mínimo de un esquema: el contrato usa `zod/mini`, que no comparte tipo con `zod`. */
+type Esquema<T> = { safeParse(x: unknown): { success: true; data: T } | { success: false } };
+function sanas<T>(schema: Esquema<T>, items: unknown[], tabla: string): T[] {
   const ok = items.flatMap((x) => {
     const r = schema.safeParse(x);
     return r.success ? [r.data] : [];

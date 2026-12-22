@@ -4,19 +4,35 @@
 // Uso, con la web en marcha: node scripts/banco/contraste.mjs [estado,estado…]   (sale con 1 si algo baja de 4,5:1)
 import { chromium } from '@playwright/test';
 
-const estados = (process.argv[2] ?? 'principal,luz,ranura,no-encaja,no-se,adaptador,lista,vacio,error,cargando').split(
-  ',',
-);
+const estados = (
+  process.argv[2] ?? 'principal,luz,ranura,no-encaja,no-se,adaptador,lista,vacio,error,cargando,3d,3d-ranura,3d-girada'
+).split(',');
 const base = process.env.TALLER6MM_WEB ?? 'http://127.0.0.1:4321';
 const navegador = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
-const pagina = await navegador.newPage({ viewport: { width: 1440, height: 900 } });
+// Sin CSP: el truco de esconder el texto necesita inyectar un estilo, y la build de producción lo bloquearía.
+const contexto = await navegador.newContext({ viewport: { width: 1440, height: 900 }, bypassCSP: true });
+const pagina = await contexto.newPage();
 let fallos = 0;
 for (const pedido of estados) {
   const [estado, luz] =
     pedido === 'luz' ? ['', true] : pedido.endsWith('+luz') ? [pedido.slice(0, -4), true] : [pedido, false];
   await pagina.goto('about:blank');
-  await pagina.goto(`${base}/demo/banco${estado && estado !== 'principal' ? `?estado=${estado}` : ''}`);
+  await pagina.goto(
+    `${base}/demo/banco${estado && estado !== 'principal' && !estado.startsWith('3d') ? `?estado=${estado}` : ''}`,
+  );
   await pagina.waitForTimeout(2200);
+  if (estado.startsWith('3d')) {
+    await pagina.getByRole('button', { name: 'Vista 3D' }).click();
+    await pagina.locator('[data-3d] canvas').waitFor({ timeout: 60_000 });
+    await pagina.waitForTimeout(1500);
+    if (estado === '3d-ranura') await pagina.locator('[data-foco="ranura:optic"]').click();
+    if (estado === '3d-girada') {
+      await pagina.mouse.move(700, 480);
+      await pagina.mouse.down();
+      await pagina.mouse.move(560, 300, { steps: 12 });
+      await pagina.mouse.up();
+    }
+  }
   if (luz) await pagina.getByRole('button', { name: 'Más luz' }).click();
   await pagina.mouse.move(5, 5);
   await pagina.waitForTimeout(1200);

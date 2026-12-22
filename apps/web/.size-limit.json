@@ -52,9 +52,9 @@
     "gzip": true
   },
   {
-    "name": "Banco sin 3D (/embed/banco y /demo/banco: interfaz + motor + contratos; ~55 KB, dos tercios son Zod)",
+    "name": "Banco sin 3D (/embed/banco y /demo/banco: interfaz + motor + contratos con zod/mini)",
     "path": ["dist/client/_astro/banco.astro_*.js", "dist/client/_astro/arranque*.js"],
-    "limit": "60 kB",
+    "limit": "45 kB",
     "gzip": true
   },
   {

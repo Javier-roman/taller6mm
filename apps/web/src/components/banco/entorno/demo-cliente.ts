@@ -1,12 +1,12 @@
 // Isla de /demo/banco: el entorno con el catálogo de EJEMPLO. `?estado=` abre directamente cada situación para poder juzgarla.
 import { alinear, arrancar, raizBanco } from './arranque';
-import { catalogoDemo, montajeDemo } from './demo';
+import { catalogoDemo, catalogoDemoVarias, montajeDemo } from './demo';
 
 const estado = new URLSearchParams(location.search).get('estado');
 const { store, entorno, avisos } = arrancar(raizBanco(), { enlace: () => location.href });
 
 const abrirBanco = () => {
-  store.setSnapshot(catalogoDemo());
+  store.setSnapshot(estado === 'vacio' ? catalogoDemoVarias() : catalogoDemo());
   if (!store.$build.get() && estado !== 'vacio') store.load(montajeDemo('montada'));
   entorno.listo([...avisos, ...alinear(store)]);
   if (estado === 'no-encaja') entorno.abrir('optic', 'visor-anillas-11');

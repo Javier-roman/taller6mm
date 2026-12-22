@@ -285,9 +285,9 @@ function localUrlId(v: string): string | null {
   return validId(id) ? id : null;
 }
 
-const escAttr = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const escText = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escAttr = (s: string) => s.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? '');
+const escText = (s: string) => s.replace(/[&<>]/g, (c) => ESCAPES[c] ?? '');
 
 const ENTIDADES: ReadonlyMap<string, string> = new Map([
   ['amp', '&'],

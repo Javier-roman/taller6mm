@@ -7,6 +7,7 @@ La interfaz del configurador: una mesa de taller vista en primera persona, en pe
 - **La réplica manda.** Está tumbada en el centro a la escala de las piezas. Cada ranura es un rótulo con una línea guía hasta su sitio.
 - **Las piezas son objetos.** Al abrir una ranura, las candidatas aparecen en la parte baja del tapete a la misma escala que la réplica. La que encaja vuela hasta su ranura. La que no encaja, la que necesita adaptador y la que no sabemos se quedan **en prueba**, apartadas a un palmo, con el veredicto al lado. La que ya está puesta deja su hueco.
 - **La luz es la atención.** Hay dos horneados, «penumbra» y «plena». El segundo va encima con una máscara redonda (el haz del flexo) que se mueve a la ranura o la pieza que se mira. «Más luz» abre la máscara entera.
+- **Sin paso previo si no hay nada que elegir.** Con una sola réplica ilustrada en el catálogo, ya está sobre el tapete; la caja solo sale cuando hay que elegir entre varias. Ese montaje vacío no se comunica a la tienda (podría pisar el que tenga guardado) hasta que el usuario cambia algo.
 - **Modo foco.** Con una ranura abierta, las demás se quedan en un anillo sobre la réplica; el nombre sale al pasar el ratón o al llegar con el tabulador.
 
 ## Honestidad
@@ -27,7 +28,7 @@ La interfaz del configurador: una mesa de taller vista en primera persona, en pe
 | `tema.ts` | Acento de la tienda ajustado hasta que se lee sobre el tapete (≥ 4,5:1) |
 | `laminas/` | Láminas WebP, `capas.json` (posiciones) y `banco3d.bin`, generados por el pipeline |
 
-Es TypeScript sin framework: el embebido se descarga dentro de la web de otro y cada KB cuenta. Todo texto entra con `textContent`.
+Es TypeScript sin framework: el embebido se descarga dentro de la web de otro y cada KB cuenta. Todo texto entra con `textContent`. Los contratos usan `zod/mini` (mismas reglas, sin la API encadenada): el Banco sin 3D pasa de 55 a 38 KB gz, con un tope de 45. **No importes `zod` a secas** en `packages/compat` ni `packages/banco`: volvería a entrar entero.
 
 Montar una pieza (quitar la anterior, poner el adaptador y poner la nueva) es **un solo paso de deshacer**: `store.transact()` de `@taller6mm/banco` aplica varias acciones, todas o ninguna.
 
@@ -59,6 +60,7 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 - `pnpm dev` y `/demo/banco?estado=` con `ranura`, `no-encaja`, `no-se`, `adaptador`, `lista`, `vacio`, `cargando` o `error`.
 - `node scripts/banco/tienda-demo.mjs` (desde `apps/web`): tienda ficticia en `http://localhost:4400` con el Banco incrustado.
 - `node scripts/banco/capturas.mjs <carpeta> [estados] [--reducido]`.
+- `node scripts/banco/contraste.mjs [estados]`: contraste de cada texto medido sobre la imagen, también en 3D (axe no sabe medir sobre fotos). Sale con error si algo baja de 4,5:1.
 
 ## Límites conocidos
 - **Ningún catálogo real tiene hoy ranuras, montajes ni adaptadores.** Con datos reales el Banco abre, pero no puede ofrecer piezas. Todo lo que se ve montar usa el catálogo de ejemplo (`demo.ts`, `is_demo`).

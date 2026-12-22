@@ -2,7 +2,7 @@
 // `{origen: 'taller6mm-banco', v: 1}` y un `type`. Quien recibe valida con estos esquemas Y comprueba `event.origin` /
 // `event.source`; lo que no encaja se IGNORA (sin respuesta, sin error). El `targetOrigin` de quien envía nunca es `*`.
 // El socio solo recibe el JSON del build (slugs y veredictos): nada personal.
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { BuildVerdictSchema, VerdictSchema } from '../verdict.ts';
 import { BuildTreeSchema, CatalogEpochSchema, MAX_BUILD_NODES } from './build-tree.ts';
 import { FactConfidenceSchema, HttpsUrlSchema, type ParseResult, parseWith, SlugSchema, UlidSchema } from './common.ts';
@@ -14,12 +14,12 @@ export const EMBED_PROTOCOL_VERSION = 1 as const;
 export const MAX_EMBED_HEIGHT = 20000;
 
 const envelope = { origen: z.literal(EMBED_ORIGIN_TAG), v: z.literal(EMBED_PROTOCOL_VERSION) } as const;
-const Sku = z
-  .string()
-  .trim()
-  .min(1)
-  .max(64)
-  .refine((s) => ![...s].some((c) => (c.codePointAt(0) ?? 0) < 0x20 || c === '<' || c === '>'), 'SKU no admitido');
+const Sku = z.string().check(
+  z.trim(),
+  z.minLength(1),
+  z.maxLength(64),
+  z.refine((s) => ![...s].some((c) => (c.codePointAt(0) ?? 0) < 0x20 || c === '<' || c === '>'), 'SKU no admitido'),
+);
 
 // --- Salientes (Banco → página del socio) ----------------------------------------------------------
 
@@ -27,15 +27,15 @@ export const ReadyMessageSchema = z.strictObject({
   ...envelope,
   type: z.literal('ready'),
   catalogEpoch: CatalogEpochSchema,
-  platformSlug: SlugSchema.nullable(),
+  platformSlug: z.nullable(SlugSchema),
 });
 /** Texto de motivo: una línea, sin caracteres de control ni `<`/`>` (el socio lo pinta como texto, nunca como HTML). */
-const Motivo = z
-  .string()
-  .trim()
-  .min(1)
-  .max(300)
-  .refine((s) => !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>]/u.test(s), 'Texto no admitido');
+const Motivo = z.string().check(
+  z.trim(),
+  z.minLength(1),
+  z.maxLength(300),
+  z.refine((s) => !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>]/u.test(s), 'Texto no admitido'),
+);
 
 /**
  * `reason`, `confidence`, `sources` y `engineVersion` son opcionales (B2): un socio con el v1 original sigue siendo válido.
@@ -46,21 +46,18 @@ export const BuildChangedMessageSchema = z.strictObject({
   type: z.literal('build-changed'),
   build: BuildTreeSchema,
   verdict: BuildVerdictSchema,
-  engineVersion: z
-    .string()
-    .regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, 'Versión no válida')
-    .optional(),
+  engineVersion: z.optional(z.string().check(z.regex(/^\d{1,4}\.\d{1,4}\.\d{1,4}$/, 'Versión no válida'))),
   nodeVerdicts: z
     .array(
       z.strictObject({
         nodeId: UlidSchema,
         verdict: VerdictSchema,
-        reason: Motivo.optional(),
-        confidence: FactConfidenceSchema.optional(),
-        sources: z.array(HttpsUrlSchema).max(8).optional(),
+        reason: z.optional(Motivo),
+        confidence: z.optional(FactConfidenceSchema),
+        sources: z.optional(z.array(HttpsUrlSchema).check(z.maxLength(8))),
       }),
     )
-    .max(MAX_BUILD_NODES),
+    .check(z.maxLength(MAX_BUILD_NODES)),
 });
 export const GoToShopMessageSchema = z.strictObject({
   ...envelope,
@@ -79,7 +76,7 @@ export const AddToCartMessageSchema = z.strictObject({
 export const ResizeMessageSchema = z.strictObject({
   ...envelope,
   type: z.literal('resize'),
-  height: z.int().min(0).max(MAX_EMBED_HEIGHT),
+  height: z.int().check(z.minimum(0), z.maximum(MAX_EMBED_HEIGHT)),
 });
 
 export const OutgoingEmbedMessageSchema = z.discriminatedUnion('type', [

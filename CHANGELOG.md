@@ -11,6 +11,8 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 - Vista 3D perezosa del mismo banco, con ratón y teclado; «Ver como lista» completa; tema de la tienda ajustado para que siempre se lea.
 - El catálogo del Banco ya no ofrece réplicas retiradas de las fichas.
 - Vista 2D (`banco-2d`): materiales oscuros, textos de 14 px como mínimo, globos sin solape, resolutor solo para vistas `render` y saneado SVG más estricto.
+- Contratos en `zod/mini`: el Banco sin 3D baja de 55 a 38 KB gz y su tope vuelve a 45.
+- Con una sola réplica, el Banco arranca con ella sobre el tapete; las ranuras vacías se señalan en el raíl, la rosca o el brocal.
 - Guía en `docs/banco/entorno.md`.
 
 ### B7 · Vista 2D con profundidad del Banco (2026-12-22)

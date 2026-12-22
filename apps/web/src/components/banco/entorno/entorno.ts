@@ -105,7 +105,13 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     return [a?.[0] ?? 0.5, a?.[1] ?? 0.4];
   };
   const girada = () => raiz.dataset['vista'] === '3d' && ranura === null && vista?.movida() === true;
-  const anclaViva = (r: string): Punto => (raiz.dataset['vista'] === '3d' && vista?.ancla(r)) || ancla(r);
+  const anclaViva = (r: string): Punto => {
+    const build = store.$build.get();
+    const libre = build && !ocupante(build, r) ? ROTULOS[r]?.libre : undefined;
+    // Los puntos de ranura vacía están tomados sobre la lámina: con la réplica girada manda el ancla del modelo.
+    if (libre && !girada()) return libre;
+    return (raiz.dataset['vista'] === '3d' && vista?.ancla(r)) || ancla(r);
+  };
   let estabaGirada = false;
   /** En cada fotograma del 3D: las marcas siguen a la réplica; al volver a su sitio, vuelven los rótulos. */
   const seMueve = () => {
@@ -138,9 +144,12 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     mete(s, el('span', 'bt-oculto', ` ${FIDELIDAD[p.fidelity].toLowerCase()}`));
     return s;
   };
-  /** Junto al anillo, el nivel de la pieza puesta (nunca se esconde) y, si no encaja sin más, el icono de su veredicto. */
-  const marcaDeNivel = (p: { level: string }, e: NodeEvaluation | null) => {
-    const s = el('span', 'bt-marca-nivel', p.level);
+  /**
+   * Junto al anillo, el nivel de la pieza puesta (nunca se esconde) y, si no encaja sin más, el icono de su veredicto. Con la réplica
+   * girada no hay rótulos en el tapete: el anillo lleva además el nombre de su ranura.
+   */
+  const marcaDeNivel = (p: { level: string } | undefined, e: NodeEvaluation | null, rotulo: string | null) => {
+    const s = el('span', 'bt-marca-nivel', rotulo, p && el('span', 'bt-t', p.level));
     if (e && e.verdict !== 'compatible') {
       const v = VEREDICTOS[e.verdict].icono;
       mete(s, el('span', `bt-v bt-v-${v}`, icono(v)));
@@ -246,8 +255,10 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         li.dataset['ranura'] = r;
         if (activa) li.dataset['activa'] = '';
         // En reposo, todos los rótulos. Con una ranura abierta (o con la réplica girada en 3D), marcas sobre la réplica.
-        const enMarca = girada() || (ranura !== null && !activa);
+        const suelto = girada();
+        const enMarca = suelto || (ranura !== null && !activa);
         li.toggleAttribute('data-marca', enMarca);
+        li.toggleAttribute('data-nombre', suelto);
         const [x, y] = (enMarca ? anclaViva(r) : activa ? sitio?.abierto.en : sitio?.en) ?? [0, 0];
         li.style.setProperty('--x', String(x));
         li.style.setProperty('--y', String(y));
@@ -256,7 +267,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           'button',
           'bt-rotulo',
           el('span', 'bt-marca'),
-          enMarca && p && marcaDeNivel(p, e),
+          enMarca && (p || suelto) && marcaDeNivel(p, e, suelto ? nombreRanura(r) : null),
           el('span', 'bt-rotulo-ranura', nombreRanura(r)),
           probada
             ? el('span', 'bt-rotulo-pieza', probada.parte.name, ' ', nivel(probada.parte))
@@ -547,7 +558,11 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
               ? ranura
                 ? 'Cierra la ranura para girar la réplica'
                 : 'Arrastra o usa las flechas para girarla'
-              : '';
+              : enLista
+                ? ''
+                : ranura
+                  ? 'Elige una pieza del tapete para probarla'
+                  : 'Elige una ranura para ver qué piezas le van';
     }
   };
 
@@ -789,8 +804,15 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   return {
     listo(a = []) {
       avisos = a;
+      // Una sola réplica, y con ilustración: no hay nada que elegir, así que ya está sobre el tapete.
+      const snap = store.$snapshot.get();
+      const unica = snap?.replicas.length === 1 ? snap.replicas[0] : undefined;
+      const sola = !store.$build.get() && unica !== undefined && o.replicasIlustradas.has(unica.slug);
+      if (snap && unica && sola) store.start(snap.platform.slug, unica.slug);
       arrancado = true;
-      cambia();
+      // Sacarla nosotros no es un cambio del usuario: avisar de un montaje vacío podría pisar el que la tienda tenga guardado.
+      if (sola) pintar();
+      else cambia();
     },
     error(titulo, texto, reintentar) {
       raiz.dataset['estado'] = 'error';

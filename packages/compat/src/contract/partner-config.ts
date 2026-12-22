@@ -2,14 +2,14 @@
 // incrustarlo, mapa pieza → SKU/URL propio y textos. Se guarda como archivo versionado (`socios/<id>.json`) y se valida al arrancar.
 // Seguridad: los orígenes alimentan `frame-ancestors`, así que son una lista cerrada SIN comodines; el tema solo admite colores
 // `#rrggbb` en claves enumeradas (un valor libre sería un vector de inyección de CSS dentro del iframe).
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { HttpsUrlSchema, OriginSchema, type ParseResult, parseWith, SlugSchema } from './common.ts';
 
 export const PARTNER_SCHEMA_VERSION = 1 as const;
 export const MAX_PARTNER_ORIGINS = 10;
 export const MAX_PARTNER_SKUS = 5000;
 
-const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Color #rrggbb');
+const HexColor = z.string().check(z.regex(/^#[0-9a-fA-F]{6}$/, 'Color #rrggbb'));
 
 /** Tokens de tema que un socio puede cambiar; el resto del diseño es nuestro (packages/ui). */
 export const THEME_TOKEN_KEYS = ['surface', 'text', 'textMuted', 'accent', 'accentText', 'border'] as const;
@@ -31,27 +31,33 @@ export function contrastRatio(a: string, b: string): number {
 
 export const ThemeSchema = z
   .strictObject({
-    surface: HexColor.optional(),
-    text: HexColor.optional(),
-    textMuted: HexColor.optional(),
-    accent: HexColor.optional(),
-    accentText: HexColor.optional(),
-    border: HexColor.optional(),
+    surface: z.optional(HexColor),
+    text: z.optional(HexColor),
+    textMuted: z.optional(HexColor),
+    accent: z.optional(HexColor),
+    accentText: z.optional(HexColor),
+    border: z.optional(HexColor),
   })
-  .superRefine((t, ctx) => {
-    // WCAG 2.2 AA (texto normal, 4,5:1) en los pares que el socio fija enteros.
-    const pares: [ThemeTokenKey, ThemeTokenKey][] = [
-      ['text', 'surface'],
-      ['textMuted', 'surface'],
-      ['accentText', 'accent'],
-    ];
-    for (const [fg, bg] of pares) {
-      const a = t[fg];
-      const b = t[bg];
-      if (a && b && contrastRatio(a, b) < 4.5)
-        ctx.addIssue({ code: 'custom', path: [fg], message: `Contraste insuficiente (AA 4,5:1) entre ${fg} y ${bg}` });
-    }
-  });
+  .check(
+    z.superRefine((t, ctx) => {
+      // WCAG 2.2 AA (texto normal, 4,5:1) en los pares que el socio fija enteros.
+      const pares: [ThemeTokenKey, ThemeTokenKey][] = [
+        ['text', 'surface'],
+        ['textMuted', 'surface'],
+        ['accentText', 'accent'],
+      ];
+      for (const [fg, bg] of pares) {
+        const a = t[fg];
+        const b = t[bg];
+        if (a && b && contrastRatio(a, b) < 4.5)
+          ctx.addIssue({
+            code: 'custom',
+            path: [fg],
+            message: `Contraste insuficiente (AA 4,5:1) entre ${fg} y ${bg}`,
+          });
+      }
+    }),
+  );
 export type PartnerTheme = z.infer<typeof ThemeSchema>;
 
 function sinControlNiMarcas(s: string): boolean {
@@ -62,7 +68,8 @@ function sinControlNiMarcas(s: string): boolean {
   return true;
 }
 /** Texto visible: acotado, una línea, sin caracteres de control ni `<`/`>` (se pinta como texto, nunca como HTML). */
-const Texto = (max: number) => z.string().trim().min(1).max(max).refine(sinControlNiMarcas, 'Texto no admitido');
+const Texto = (max: number) =>
+  z.string().check(z.trim(), z.minLength(1), z.maxLength(max), z.refine(sinControlNiMarcas, 'Texto no admitido'));
 
 export const PartnerSkuSchema = z.strictObject({
   sku: Texto(64),
@@ -77,26 +84,29 @@ export const PartnerConfigSchema = z
     id: SlugSchema,
     name: Texto(80),
     /** Lista cerrada de orígenes que pueden incrustar el Banco (`frame-ancestors`). Sin comodines, ≥ 1. */
-    allowedOrigins: z.array(OriginSchema).min(1).max(MAX_PARTNER_ORIGINS),
-    theme: ThemeSchema.default({}),
+    allowedOrigins: z.array(OriginSchema).check(z.minLength(1), z.maxLength(MAX_PARTNER_ORIGINS)),
+    theme: z._default(ThemeSchema, {}),
     /** Slug de pieza → SKU y URL del socio. Una pieza sin entrada no muestra botón de compra. */
-    skus: z.record(SlugSchema, PartnerSkuSchema).default({}),
-    texts: z
-      .strictObject({
-        title: Texto(80).optional(),
-        intro: Texto(240).optional(),
-        shopLabel: Texto(40).optional(),
-      })
-      .default({}),
+    skus: z._default(z.record(SlugSchema, PartnerSkuSchema), {}),
+    texts: z._default(
+      z.strictObject({
+        title: z.optional(Texto(80)),
+        intro: z.optional(Texto(240)),
+        shopLabel: z.optional(Texto(40)),
+      }),
+      {},
+    ),
     /** Plataformas que el socio ofrece; ausente = todas las publicadas. */
-    platforms: z.array(SlugSchema).max(16).optional(),
+    platforms: z.optional(z.array(SlugSchema).check(z.maxLength(16))),
   })
-  .superRefine((p, ctx) => {
-    if (new Set(p.allowedOrigins).size !== p.allowedOrigins.length)
-      ctx.addIssue({ code: 'custom', path: ['allowedOrigins'], message: 'Origen repetido' });
-    if (Object.keys(p.skus).length > MAX_PARTNER_SKUS)
-      ctx.addIssue({ code: 'custom', path: ['skus'], message: 'Demasiados SKU' });
-  });
+  .check(
+    z.superRefine((p, ctx) => {
+      if (new Set(p.allowedOrigins).size !== p.allowedOrigins.length)
+        ctx.addIssue({ code: 'custom', path: ['allowedOrigins'], message: 'Origen repetido' });
+      if (Object.keys(p.skus).length > MAX_PARTNER_SKUS)
+        ctx.addIssue({ code: 'custom', path: ['skus'], message: 'Demasiados SKU' });
+    }),
+  );
 export type PartnerConfig = z.infer<typeof PartnerConfigSchema>;
 
 /** Valida el archivo de un socio. No lanza. */

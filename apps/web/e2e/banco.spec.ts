@@ -115,8 +115,14 @@ test('incrustado: hereda el botón de la tienda, no se enmarca desde otros sitio
   expect(res?.headers()['content-security-policy']).toContain(
     'frame-ancestors http://localhost:4400 http://127.0.0.1:4400',
   );
-  const sacar = page.getByRole('button', { name: 'Sacarla de la caja' });
-  await expect(sacar).toHaveCSS('background-color', 'rgb(11, 92, 173)');
-  await expect(sacar).toHaveCSS('color', 'rgb(255, 255, 255)');
+  // Una sola réplica: ya está sobre el tapete, sin pasar por la caja.
+  await expect(page.locator('[data-nivel]').first()).toHaveText('Ilustrativa (T0) · sin piezas, nada que comprobar');
+  if (escritorio(page)) {
+    await page.locator('[data-foco="ranura:optic"]').click();
+    await page.locator('[data-foco="pieza:prisma-compacto"]').click();
+    const montar = page.getByRole('button', { name: 'Montar sin confirmar' });
+    await expect(montar).toHaveCSS('background-color', 'rgb(11, 92, 173)');
+    await expect(montar).toHaveCSS('color', 'rgb(255, 255, 255)');
+  }
   expect((await page.goto('/embed/banco?socio=no-existe'))?.status()).toBe(404);
 });

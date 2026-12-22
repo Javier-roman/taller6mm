@@ -126,13 +126,14 @@ const redondea = (n: number): number => {
 const f = (n: number): string => String(redondea(n));
 const acota = (n: number, lo: number, hi: number): number => Math.min(Math.max(n, lo), Math.max(lo, hi));
 
-const escapa = (s: string): string =>
-  s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+const ESCAPES: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const escapa = (s: string): string => s.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? '');
 
 /** Texto del snapshot → texto seguro y corto: sin controles, sin espacios raros, recortado por puntos de código. */
 function limpia(s: string, max = MAX_TEXTO): string {

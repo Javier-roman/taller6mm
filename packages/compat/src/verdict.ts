@@ -1,6 +1,6 @@
 // Tipos del motor de compatibilidad (docs/03 §5.1). TS puro, determinista y sin E/S.
 // Cada veredicto lleva motivo, fuente y confianza (principio 3: compatibilidad explicable).
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 export const VERDICTS = [
   'compatible',
@@ -21,15 +21,15 @@ export type BuildVerdict = z.infer<typeof BuildVerdictSchema>;
 
 /** De dónde sale el dato. `comunidad` lleva el número de informes que lo respaldan. */
 export const SourceSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('estandar'), reference: z.string().min(1) }),
-  z.object({ kind: z.literal('fabricante'), reference: z.string().min(1) }),
-  z.object({ kind: z.literal('comunidad'), reports: z.int().positive() }),
-  z.object({ kind: z.literal('manual'), reviewer: z.string().min(1) }),
+  z.object({ kind: z.literal('estandar'), reference: z.string().check(z.minLength(1)) }),
+  z.object({ kind: z.literal('fabricante'), reference: z.string().check(z.minLength(1)) }),
+  z.object({ kind: z.literal('comunidad'), reports: z.int().check(z.positive()) }),
+  z.object({ kind: z.literal('manual'), reviewer: z.string().check(z.minLength(1)) }),
 ]);
 export type Source = z.infer<typeof SourceSchema>;
 
 /** Confianza entre 0 y 1. Se muestra como alta (≥ 0,8), media (≥ 0,5) o baja. */
-export const ConfidenceSchema = z.number().min(0).max(1);
+export const ConfidenceSchema = z.number().check(z.minimum(0), z.maximum(1));
 export type Confidence = z.infer<typeof ConfidenceSchema>;
 
 export type ConfidenceLabel = 'alta' | 'media' | 'baja';
@@ -41,14 +41,14 @@ export function confidenceLabel(confidence: Confidence): ConfidenceLabel {
   return 'baja';
 }
 
-export const VerdictReportSchema = z
-  .object({
+export const VerdictReportSchema = z.readonly(
+  z.object({
     verdict: VerdictSchema,
-    reason: z.string().trim().min(1, 'Todo veredicto explica su motivo'),
+    reason: z.string().check(z.trim(), z.minLength(1, 'Todo veredicto explica su motivo')),
     source: SourceSchema,
     confidence: ConfidenceSchema,
-  })
-  .readonly();
+  }),
+);
 export type VerdictReport = z.infer<typeof VerdictReportSchema>;
 
 /**

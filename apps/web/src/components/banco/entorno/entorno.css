@@ -63,7 +63,7 @@
   --mesa: 0.9;
 }
 .bt[data-luz="plena"] {
-  --bt-sombra: 0.9;
+  --bt-sombra: 0.7;
   --haz: 3;
   --mesa: 1;
 }
@@ -177,6 +177,12 @@
   opacity: 0;
 }
 
+/* Banco libre: la caja espera al fondo, sin comerse la mesa, y su sombra se funde con el tapete. */
+.bt[data-estado="vacio"] .bt-suelta {
+  scale: 0.72;
+  mask-image: linear-gradient(var(--negro-pavonado) 78%, transparent);
+}
+
 /* --- Líneas guía ------------------------------------------------------------------------------------------------- */
 .bt-guias {
   position: absolute;
@@ -239,11 +245,9 @@
 .bt-lamina {
   --bt-tinta: rgb(from var(--negro-pavonado) r g b / var(--bt-sombra));
   text-shadow:
-    0 0 var(--espacio-1) var(--bt-tinta),
+    0 0 var(--trazo-foco) var(--bt-tinta),
     0 0 var(--espacio-1) var(--bt-tinta),
     0 0 var(--espacio-2) var(--bt-tinta),
-    0 0 var(--espacio-2) var(--bt-tinta),
-    0 0 var(--espacio-3) var(--bt-tinta),
     0 0 var(--espacio-6) var(--bt-tinta);
 }
 /* El navegador quita la sombra de texto a los botones, y aquí casi todo el texto es un botón. */
@@ -264,10 +268,10 @@
   --bt-s: from var(--negro-pavonado) r g b;
   background: radial-gradient(
     closest-side,
-    rgb(var(--bt-s) / 0.6),
-    rgb(var(--bt-s) / 0.48) 35%,
-    rgb(var(--bt-s) / 0.25) 62%,
-    rgb(var(--bt-s) / 0.08) 82%,
+    rgb(var(--bt-s) / 0.4),
+    rgb(var(--bt-s) / 0.32) 35%,
+    rgb(var(--bt-s) / 0.16) 62%,
+    rgb(var(--bt-s) / 0.05) 82%,
     transparent
   );
   pointer-events: none;
@@ -329,13 +333,23 @@
   left: calc(50% + var(--espacio-3));
   translate: 0 0;
   opacity: 1;
-  font-family: var(--fuente-datos);
   font-size: var(--texto-s);
   color: var(--hueso);
+}
+.bt-marca-nivel .bt-t {
+  color: inherit;
 }
 .bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) > .bt-rotulo-ranura {
   opacity: 1;
   color: var(--hueso);
+}
+/* Réplica girada: el nombre va siempre con el anillo; las de la izquierda lo llevan a su izquierda para no pisar a la vecina. */
+.bt-ranura[data-nombre] .bt-rotulo:is(:hover, :focus-visible, *) > .bt-rotulo-ranura {
+  display: none;
+}
+.bt-ranura[data-nombre]:is([data-ranura="stock"], [data-ranura="magnifier"]) .bt-rotulo > .bt-marca-nivel {
+  left: auto;
+  right: calc(50% + var(--espacio-3));
 }
 .bt-ranura[data-marca] .bt-rotulo:is(:hover, :focus-visible) .bt-marca {
   border-color: var(--bt-acento);
@@ -362,6 +376,10 @@
   font-size: var(--texto-m);
   font-weight: var(--peso-semi);
   line-height: var(--interlineado-compacto);
+}
+/* Con «Más luz» el tapete se aclara y la tinta azul se pierde. */
+.bt[data-luz="plena"] .bt-rotulo-ranura {
+  color: var(--hueso);
 }
 .bt-rotulo:hover .bt-rotulo-pieza {
   text-decoration: underline;

@@ -172,6 +172,18 @@ const cuerpo: CatalogSnapshot = {
   ],
 };
 
+/** El mismo catálogo con una segunda réplica sin ilustrar: con dos hay que elegir, que es cuando se ve el banco libre. */
+export function catalogoDemoVarias(): CatalogSnapshot {
+  const c = catalogoDemo();
+  const otra = c.replicas.map((r) => ({
+    ...r,
+    ...SIN_VISTAS,
+    slug: 'carabina-corta-ejemplo',
+    name: 'Carabina corta de ejemplo',
+  }));
+  return { ...c, replicas: [...c.replicas, ...otra] };
+}
+
 /** Catálogo de ejemplo, validado con el contrato real. */
 export function catalogoDemo(): CatalogSnapshot {
   const r = parseCatalogSnapshot(cuerpo);

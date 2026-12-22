@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Capturas del entorno del Banco a 1440 px con la web ya en marcha (y la tienda ficticia en 4400 para «tienda»).
 // Uso: node scripts/banco/capturas.mjs <carpeta> [estado,estado…] [--reducido]
-//   estados: principal, luz, ranura, no-encaja, no-se, adaptador, lista, vacio, cargando, error, 3d, 3d-girada, tienda
+//   estados: principal, luz, ranura, no-encaja, no-se, adaptador, lista, vacio, cargando, error, 3d, 3d-girada, 3d-ranura, tienda
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -20,6 +20,7 @@ const todos = [
   'error',
   '3d',
   '3d-girada',
+  '3d-ranura',
   'tienda',
 ];
 const estados = lista && lista !== 'todos' ? lista.split(',') : todos;
@@ -58,9 +59,12 @@ for (const estado of estados) {
       await pagina.mouse.move(560, 300, { steps: 12 });
       await pagina.mouse.up();
     }
+    if (estado === '3d-ranura') await pagina.locator('[data-foco="ranura:optic"]').click();
     await pagina.waitForTimeout(1200);
   }
-  await pagina.addStyleTag({ content: 'astro-dev-toolbar{display:none}' }).catch(() => undefined);
+  // Solo en `pnpm dev` hay barra de Astro; en la build, la CSP bloquearía el estilo y ensuciaría la consola.
+  if (await pagina.locator('astro-dev-toolbar').count())
+    await pagina.addStyleTag({ content: 'astro-dev-toolbar{display:none}' }).catch(() => undefined);
   await pagina.screenshot({ path: path.join(salida, `${estado}.png`), fullPage: estado === 'tienda' });
   console.log(`${estado}: ok`);
 }

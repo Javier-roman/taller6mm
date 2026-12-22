@@ -31,17 +31,30 @@ export interface Rotulo {
   /** Hacia dónde se queda apartada una pieza que se está probando, y a qué distancia (por defecto, un palmo). */
   aparta: Punto;
   hueco?: number;
+  /** Dónde se señala la ranura vacía (raíl, rosca, brocal) si el ancla cae en el aire cuando falta la pieza. */
+  libre?: Punto;
 }
 
 /** Sitio de cada rótulo: elegido a mano sobre los huecos libres del tapete, para que el veredicto se lea junto a su pieza. */
 export const ROTULOS: Readonly<Record<string, Rotulo>> = {
   stock: { en: [0.045, 0.155], abierto: { en: [0.045, 0.54], ancho: 0.24 }, aparta: [-1, 0] },
-  magnifier: { en: [0.262, 0.135], abierto: { en: [0.045, 0.115], ancho: 0.24 }, aparta: [0, -1] },
-  optic: { en: [0.472, 0.135], abierto: { en: [0.545, 0.075], ancho: 0.3 }, aparta: [0, -1], hueco: 0.052 },
+  magnifier: {
+    en: [0.262, 0.135],
+    abierto: { en: [0.045, 0.115], ancho: 0.24 },
+    aparta: [0, -1],
+    libre: [0.337, 0.317],
+  },
+  optic: {
+    en: [0.472, 0.135],
+    abierto: { en: [0.545, 0.075], ancho: 0.3 },
+    aparta: [0, -1],
+    hueco: 0.052,
+    libre: [0.4146, 0.317],
+  },
   light: { en: [0.69, 0.135], abierto: { en: [0.63, 0.1], ancho: 0.25 }, aparta: [0, -1] },
-  muzzle: { en: [0.805, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [1, 0] },
+  muzzle: { en: [0.805, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [1, 0], libre: [0.77, 0.354] },
   foregrip: { en: [0.635, 0.45], abierto: { en: [0.68, 0.46], ancho: 0.28 }, aparta: [0, 1] },
-  magazine: { en: [0.515, 0.565], abierto: { en: [0.545, 0.46], ancho: 0.3 }, aparta: [0, 1] },
+  magazine: { en: [0.515, 0.565], abierto: { en: [0.545, 0.46], ancho: 0.3 }, aparta: [0, 1], libre: [0.448, 0.468] },
 };
 
 /** Orden de lectura y de tabulación: de la culata a la boca, primero lo de arriba. */

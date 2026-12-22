@@ -1,7 +1,7 @@
 // Instantánea del catálogo de UNA plataforma (ADR-0015 §3): todo lo que el motor y la interfaz necesitan, sin más
 // consultas. Honestidad (principios 1-3): una cota o una regla sin fuente no existe; lo desconocido es `null` + bandera;
 // el nivel de fidelidad y la disponibilidad de cada vista (2D/3D) van pieza a pieza y nunca se disfrazan (ADR-0016).
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { VerdictSchema } from '../verdict.ts';
 import { CatalogEpochSchema } from './build-tree.ts';
 import {
@@ -17,7 +17,7 @@ import {
 
 export const SNAPSHOT_SCHEMA_VERSION = 1 as const;
 
-const Text = (max: number) => z.string().trim().min(1).max(max);
+const Text = (max: number) => z.string().check(z.trim(), z.minLength(1), z.maxLength(max));
 export const FidelityLevelSchema = z.enum(['T0', 'T1', 'T2', 'T3']);
 export const FidelityLabelSchema = z.enum(['ilustrativa', 'aproximada', 'verificada']);
 
@@ -32,8 +32,8 @@ const etiquetaDe = (l: z.infer<typeof FidelityLevelSchema>) =>
 const activoShape = {
   level: FidelityLevelSchema,
   license: z.enum(['own', 'ceded', 'cc0', 'cc-by']),
-  attribution: Text(300).nullable(),
-  derivation: Text(300).nullable(),
+  attribution: z.nullable(Text(300)),
+  derivation: z.nullable(Text(300)),
 } as const;
 const atribuida = (a: { license: string; attribution: string | null }) =>
   !(a.license === 'cc-by' || a.license === 'cc0') || a.attribution !== null;
@@ -42,12 +42,12 @@ const MSG_ATRIBUCION = 'Una licencia CC exige su atribución';
 /** 2D: `esquematica` (la silueta T0 propia, siempre disponible) o `render` (hay un render 2D publicable). */
 export const View2dSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('esquematica'), level: z.literal('T0') }),
-  z.strictObject({ kind: z.literal('render'), ...activoShape }).refine(atribuida, MSG_ATRIBUCION),
+  z.strictObject({ kind: z.literal('render'), ...activoShape }).check(z.refine(atribuida, MSG_ATRIBUCION)),
 ]);
 /** 3D: `preview` (solo fuera de producción) o `publica`; `ninguna` si no hay: no se «aproxima» con un modelo ajeno. */
 export const View3dSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('ninguna') }),
-  z.strictObject({ kind: z.enum(['preview', 'publica']), ...activoShape }).refine(atribuida, MSG_ATRIBUCION),
+  z.strictObject({ kind: z.enum(['preview', 'publica']), ...activoShape }).check(z.refine(atribuida, MSG_ATRIBUCION)),
 ]);
 
 const RefSource = z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema, confidence: FactConfidenceSchema });
@@ -64,37 +64,39 @@ export const SnapshotDimensionSchema = z
     subjectType: SubjectKindSchema,
     subjectSlug: SlugSchema,
     key: Text(80),
-    value: z.number().finite().nonnegative().nullable(),
-    min: z.number().finite().nonnegative().nullable(),
-    max: z.number().finite().nonnegative().nullable(),
+    value: z.nullable(z.number().check(z.nonnegative())),
+    min: z.nullable(z.number().check(z.nonnegative())),
+    max: z.nullable(z.number().check(z.nonnegative())),
     unit: z.enum(['mm', 'count']),
     status: z.enum(['verified', 'cited', 'pending']),
-    sources: z.array(HttpsUrlSchema).max(8),
-    confidence: FactConfidenceSchema.nullable(),
-    checkedOn: IsoDateSchema.nullable(),
+    sources: z.array(HttpsUrlSchema).check(z.maxLength(8)),
+    confidence: z.nullable(FactConfidenceSchema),
+    checkedOn: z.nullable(IsoDateSchema),
   })
-  .superRefine((d, ctx) => {
-    const sinDato = d.value === null && d.min === null && d.max === null;
-    if (d.status === 'pending') {
-      if (!sinDato || d.confidence !== null || d.checkedOn !== null || d.sources.length > 0)
-        ctx.addIssue({ code: 'custom', message: 'Una cota pendiente no lleva valor, fuente, confianza ni fecha' });
-    } else if (sinDato || d.confidence === null || d.checkedOn === null || d.sources.length === 0) {
-      ctx.addIssue({ code: 'custom', message: 'Una cota conocida exige valor, fuente, confianza y fecha' });
-    }
-    if (d.min !== null && d.max !== null && d.min > d.max)
-      ctx.addIssue({ code: 'custom', message: 'El mínimo no puede superar al máximo' });
-  });
+  .check(
+    z.superRefine((d, ctx) => {
+      const sinDato = d.value === null && d.min === null && d.max === null;
+      if (d.status === 'pending') {
+        if (!sinDato || d.confidence !== null || d.checkedOn !== null || d.sources.length > 0)
+          ctx.addIssue({ code: 'custom', message: 'Una cota pendiente no lleva valor, fuente, confianza ni fecha' });
+      } else if (sinDato || d.confidence === null || d.checkedOn === null || d.sources.length === 0) {
+        ctx.addIssue({ code: 'custom', message: 'Una cota conocida exige valor, fuente, confianza y fecha' });
+      }
+      if (d.min !== null && d.max !== null && d.min > d.max)
+        ctx.addIssue({ code: 'custom', message: 'El mínimo no puede superar al máximo' });
+    }),
+  );
 
 export const SnapshotInterfaceSchema = z
   .strictObject({
     slug: SlugSchema,
     name: Text(120),
-    kind: Text(60).nullable(),
+    kind: z.nullable(Text(60)),
     /** `proposed`/`pending`: sin ficha verificada; el motor lo trata como dato débil. */
     status: z.enum(['verified', 'pending', 'proposed']),
-    source: RefSource.nullable(),
+    source: z.nullable(RefSource),
   })
-  .refine(sinConfianzaAltaSinVerificar, MSG_FUENTE);
+  .check(z.refine(sinConfianzaAltaSinVerificar, MSG_FUENTE));
 
 const ViewsShape = { view2d: View2dSchema, view3d: View3dSchema } as const;
 
@@ -106,58 +108,60 @@ export const SnapshotPartSchema = z.strictObject({
   slug: SlugSchema,
   name: Text(160),
   kind: z.enum(['part', 'accessory', 'consumable']),
-  familySlug: SlugSchema.nullable(),
+  familySlug: z.nullable(SlugSchema),
   level: FidelityLevelSchema,
   fidelity: FidelityLabelSchema,
   ...ViewsShape,
   isDemo: z.boolean(),
   /** Orientativo: no tiene fuente propia. El motor decide con `mounts`, `slots`, `adapters` y `overrides`, nunca con esto. */
-  interfaces: z.array(z.strictObject({ interfaceSlug: SlugSchema, role: z.enum(['offers', 'requires']) })).max(32),
+  interfaces: z
+    .array(z.strictObject({ interfaceSlug: SlugSchema, role: z.enum(['offers', 'requires']) }))
+    .check(z.maxLength(32)),
 });
-export const SnapshotPartChecked = SnapshotPartSchema.refine(fidelidadCoherente, MSG_FIDELIDAD);
+export const SnapshotPartChecked = SnapshotPartSchema.check(z.refine(fidelidadCoherente, MSG_FIDELIDAD));
 
 export const SnapshotReplicaBase = z.strictObject({
   slug: SlugSchema,
   name: Text(160),
-  brand: Text(80).nullable(),
-  mechanism: Text(40).nullable(),
+  brand: z.nullable(Text(80)),
+  mechanism: z.nullable(Text(40)),
   level: FidelityLevelSchema,
   fidelity: FidelityLabelSchema,
   ...ViewsShape,
   isDemo: z.boolean(),
-  source: z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema }).nullable(),
+  source: z.nullable(z.strictObject({ url: HttpsUrlSchema, checkedOn: IsoDateSchema })),
 });
-export const SnapshotReplicaSchema = SnapshotReplicaBase.refine(fidelidadCoherente, MSG_FIDELIDAD);
+export const SnapshotReplicaSchema = SnapshotReplicaBase.check(z.refine(fidelidadCoherente, MSG_FIDELIDAD));
 
 const ownerShape = z.strictObject({ type: z.enum(['platform', 'part']), slug: SlugSchema });
 
-export const SnapshotSlotSchema = z
-  .strictObject({
-    owner: ownerShape,
-    /**
-     * Ámbito de réplica (opcional, solo con dueño `platform`). Una plataforma agrupa réplicas que difieren en lo que
-     * importa (rosca de boca CCW frente a CW): un hecho que no vale para TODAS no puede colgar de la plataforma. Con este
-     * campo la ranura vale solo para esa réplica y sustituye a la de plataforma de la misma clave. La base aún no lo
-     * guarda (una migración aditiva lo hará): hasta entonces `construirSnapshot` nunca lo emite.
-     */
-    replicaSlug: SlugSchema.optional(),
-    slotKey: SlotKeySchema,
-    acceptsInterface: SlugSchema,
-    cardinality: z.enum(['one', 'many']),
-    required: z.boolean(),
-    /** Posición esquemática normalizada (0-1) para la vista 2D; `ilustrativa` salvo que la cite una fuente. */
-    position: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).nullable(),
-    positionStatus: z.enum(['ilustrativa', 'citada']),
-    ...factShape,
-  })
-  .strict();
+const Fraccion = z.number().check(z.minimum(0), z.maximum(1));
+
+export const SnapshotSlotSchema = z.strictObject({
+  owner: ownerShape,
+  /**
+   * Ámbito de réplica (opcional, solo con dueño `platform`). Una plataforma agrupa réplicas que difieren en lo que
+   * importa (rosca de boca CCW frente a CW): un hecho que no vale para TODAS no puede colgar de la plataforma. Con este
+   * campo la ranura vale solo para esa réplica y sustituye a la de plataforma de la misma clave. La base aún no lo
+   * guarda (una migración aditiva lo hará): hasta entonces `construirSnapshot` nunca lo emite.
+   */
+  replicaSlug: z.optional(SlugSchema),
+  slotKey: SlotKeySchema,
+  acceptsInterface: SlugSchema,
+  cardinality: z.enum(['one', 'many']),
+  required: z.boolean(),
+  /** Posición esquemática normalizada (0-1) para la vista 2D; `ilustrativa` salvo que la cite una fuente. */
+  position: z.nullable(z.strictObject({ x: Fraccion, y: Fraccion })),
+  positionStatus: z.enum(['ilustrativa', 'citada']),
+  ...factShape,
+});
 
 export const SnapshotMountSchema = z.strictObject({
   partSlug: SlugSchema,
   slotClass: SlotKeySchema,
   requiresInterface: SlugSchema,
   /** Ranuras de raíl que ocupa; `null` = desconocido (nunca se supone). */
-  railFootprintSlots: z.int().min(1).max(999).nullable(),
+  railFootprintSlots: z.nullable(z.int().check(z.minimum(1), z.maximum(999))),
   ...factShape,
 });
 
@@ -168,12 +172,12 @@ export const SnapshotAdapterSchema = z
     partSlug: SlugSchema,
     ...factShape,
   })
-  .refine((a) => a.fromInterface !== a.toInterface, 'Un adaptador cambia de interfaz');
+  .check(z.refine((a) => a.fromInterface !== a.toInterface, 'Un adaptador cambia de interfaz'));
 
 export const SnapshotOverrideSchema = z.strictObject({
   partSlug: SlugSchema,
   target: z.strictObject({ type: z.enum(['platform', 'replica', 'part']), slug: SlugSchema }),
-  slotKey: SlotKeySchema.nullable(),
+  slotKey: z.nullable(SlotKeySchema),
   verdict: VerdictSchema,
   reason: Text(500),
   ...factShape,
@@ -186,7 +190,7 @@ export const SnapshotOverrideSchema = z.strictObject({
  */
 export const SnapshotEquivalenceSchema = z
   .strictObject({ slotInterface: SlugSchema, partInterface: SlugSchema, ...factShape })
-  .refine((e) => e.slotInterface !== e.partInterface, 'Una equivalencia relaciona dos interfaces distintas');
+  .check(z.refine((e) => e.slotInterface !== e.partInterface, 'Una equivalencia relaciona dos interfaces distintas'));
 
 /**
  * Exclusión declarada con fuente: «una ranura que ofrece `slotInterface` NO admite una pieza que requiere `partInterface`»
@@ -204,82 +208,84 @@ export const CatalogSnapshotSchema = z
     platform: z.strictObject({
       slug: SlugSchema,
       name: Text(160),
-      mechanisms: z.array(Text(40)).max(16),
+      mechanisms: z.array(Text(40)).check(z.maxLength(16)),
       isDemo: z.boolean(),
-      source: RefSource.nullable(),
+      source: z.nullable(RefSource),
     }),
-    replicas: z.array(SnapshotReplicaSchema).max(500),
-    parts: z.array(SnapshotPartChecked).max(5000),
-    interfaces: z.array(SnapshotInterfaceSchema).max(500),
-    dimensions: z.array(SnapshotDimensionSchema).max(20000),
-    slots: z.array(SnapshotSlotSchema).max(5000),
-    mounts: z.array(SnapshotMountSchema).max(5000),
-    adapters: z.array(SnapshotAdapterSchema).max(2000),
-    overrides: z.array(SnapshotOverrideSchema).max(2000),
+    replicas: z.array(SnapshotReplicaSchema).check(z.maxLength(500)),
+    parts: z.array(SnapshotPartChecked).check(z.maxLength(5000)),
+    interfaces: z.array(SnapshotInterfaceSchema).check(z.maxLength(500)),
+    dimensions: z.array(SnapshotDimensionSchema).check(z.maxLength(20000)),
+    slots: z.array(SnapshotSlotSchema).check(z.maxLength(5000)),
+    mounts: z.array(SnapshotMountSchema).check(z.maxLength(5000)),
+    adapters: z.array(SnapshotAdapterSchema).check(z.maxLength(2000)),
+    overrides: z.array(SnapshotOverrideSchema).check(z.maxLength(2000)),
     /** Opcional (B2): ausente = ninguna equivalencia declarada. Añadirlo no cambia `schemaVersion`. */
-    interfaceEquivalences: z.array(SnapshotEquivalenceSchema).max(500).optional(),
-    interfaceExclusions: z.array(SnapshotExclusionSchema).max(500).optional(),
+    interfaceEquivalences: z.optional(z.array(SnapshotEquivalenceSchema).check(z.maxLength(500))),
+    interfaceExclusions: z.optional(z.array(SnapshotExclusionSchema).check(z.maxLength(500))),
   })
-  .superRefine((s, ctx) => {
-    const fail = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
-    if (!unico(s.replicas.map((r) => r.slug))) fail(['replicas'], 'Slug de réplica repetido');
-    if (!unico(s.parts.map((p) => p.slug))) fail(['parts'], 'Slug de pieza repetido');
-    if (!unico(s.interfaces.map((i) => i.slug))) fail(['interfaces'], 'Slug de interfaz repetido');
-    const ifaces = new Set(s.interfaces.map((i) => i.slug));
-    const parts = new Set(s.parts.map((p) => p.slug));
-    const replicas = new Set(s.replicas.map((r) => r.slug));
-    s.dimensions.forEach((d, i) => {
-      const ok =
-        d.subjectType === 'platform'
-          ? d.subjectSlug === s.platform.slug
-          : d.subjectType === 'replica'
-            ? replicas.has(d.subjectSlug)
-            : d.subjectType === 'part'
-              ? parts.has(d.subjectSlug)
-              : d.subjectType === 'interface'
-                ? ifaces.has(d.subjectSlug)
-                : true;
-      if (!ok) fail(['dimensions', i, 'subjectSlug'], 'El sujeto de la cota no está en el snapshot');
-    });
-    s.parts.forEach((p, i) => {
-      p.interfaces.forEach((x, j) => {
-        if (!ifaces.has(x.interfaceSlug)) fail(['parts', i, 'interfaces', j], 'Interfaz desconocida en el snapshot');
+  .check(
+    z.superRefine((s, ctx) => {
+      const fail = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
+      if (!unico(s.replicas.map((r) => r.slug))) fail(['replicas'], 'Slug de réplica repetido');
+      if (!unico(s.parts.map((p) => p.slug))) fail(['parts'], 'Slug de pieza repetido');
+      if (!unico(s.interfaces.map((i) => i.slug))) fail(['interfaces'], 'Slug de interfaz repetido');
+      const ifaces = new Set(s.interfaces.map((i) => i.slug));
+      const parts = new Set(s.parts.map((p) => p.slug));
+      const replicas = new Set(s.replicas.map((r) => r.slug));
+      s.dimensions.forEach((d, i) => {
+        const ok =
+          d.subjectType === 'platform'
+            ? d.subjectSlug === s.platform.slug
+            : d.subjectType === 'replica'
+              ? replicas.has(d.subjectSlug)
+              : d.subjectType === 'part'
+                ? parts.has(d.subjectSlug)
+                : d.subjectType === 'interface'
+                  ? ifaces.has(d.subjectSlug)
+                  : true;
+        if (!ok) fail(['dimensions', i, 'subjectSlug'], 'El sujeto de la cota no está en el snapshot');
       });
-    });
-    s.slots.forEach((x, i) => {
-      if (!ifaces.has(x.acceptsInterface)) fail(['slots', i, 'acceptsInterface'], 'Interfaz desconocida');
-      const ok = x.owner.type === 'platform' ? x.owner.slug === s.platform.slug : parts.has(x.owner.slug);
-      if (!ok) fail(['slots', i, 'owner'], 'El dueño de la ranura no está en el snapshot');
-      if (x.replicaSlug !== undefined && (x.owner.type !== 'platform' || !replicas.has(x.replicaSlug)))
-        fail(['slots', i, 'replicaSlug'], 'El ámbito de réplica exige dueño plataforma y una réplica del snapshot');
-    });
-    s.mounts.forEach((x, i) => {
-      if (!parts.has(x.partSlug)) fail(['mounts', i, 'partSlug'], 'Pieza desconocida');
-      if (!ifaces.has(x.requiresInterface)) fail(['mounts', i, 'requiresInterface'], 'Interfaz desconocida');
-    });
-    s.adapters.forEach((x, i) => {
-      if (!parts.has(x.partSlug)) fail(['adapters', i, 'partSlug'], 'Pieza desconocida');
-      if (!ifaces.has(x.fromInterface) || !ifaces.has(x.toInterface)) fail(['adapters', i], 'Interfaz desconocida');
-    });
-    for (const [name, list] of [
-      ['interfaceEquivalences', s.interfaceEquivalences],
-      ['interfaceExclusions', s.interfaceExclusions],
-    ] as const)
-      list?.forEach((x, i) => {
-        if (!ifaces.has(x.slotInterface) || !ifaces.has(x.partInterface)) fail([name, i], 'Interfaz desconocida');
+      s.parts.forEach((p, i) => {
+        p.interfaces.forEach((x, j) => {
+          if (!ifaces.has(x.interfaceSlug)) fail(['parts', i, 'interfaces', j], 'Interfaz desconocida en el snapshot');
+        });
       });
-    s.overrides.forEach((x, i) => {
-      if (!parts.has(x.partSlug)) fail(['overrides', i, 'partSlug'], 'Pieza desconocida');
-      const t = x.target;
-      const ok =
-        t.type === 'platform'
-          ? t.slug === s.platform.slug
-          : t.type === 'replica'
-            ? replicas.has(t.slug)
-            : parts.has(t.slug);
-      if (!ok) fail(['overrides', i, 'target'], 'El sujeto de la excepción no está en el snapshot');
-    });
-  });
+      s.slots.forEach((x, i) => {
+        if (!ifaces.has(x.acceptsInterface)) fail(['slots', i, 'acceptsInterface'], 'Interfaz desconocida');
+        const ok = x.owner.type === 'platform' ? x.owner.slug === s.platform.slug : parts.has(x.owner.slug);
+        if (!ok) fail(['slots', i, 'owner'], 'El dueño de la ranura no está en el snapshot');
+        if (x.replicaSlug !== undefined && (x.owner.type !== 'platform' || !replicas.has(x.replicaSlug)))
+          fail(['slots', i, 'replicaSlug'], 'El ámbito de réplica exige dueño plataforma y una réplica del snapshot');
+      });
+      s.mounts.forEach((x, i) => {
+        if (!parts.has(x.partSlug)) fail(['mounts', i, 'partSlug'], 'Pieza desconocida');
+        if (!ifaces.has(x.requiresInterface)) fail(['mounts', i, 'requiresInterface'], 'Interfaz desconocida');
+      });
+      s.adapters.forEach((x, i) => {
+        if (!parts.has(x.partSlug)) fail(['adapters', i, 'partSlug'], 'Pieza desconocida');
+        if (!ifaces.has(x.fromInterface) || !ifaces.has(x.toInterface)) fail(['adapters', i], 'Interfaz desconocida');
+      });
+      for (const [name, list] of [
+        ['interfaceEquivalences', s.interfaceEquivalences],
+        ['interfaceExclusions', s.interfaceExclusions],
+      ] as const)
+        list?.forEach((x, i) => {
+          if (!ifaces.has(x.slotInterface) || !ifaces.has(x.partInterface)) fail([name, i], 'Interfaz desconocida');
+        });
+      s.overrides.forEach((x, i) => {
+        if (!parts.has(x.partSlug)) fail(['overrides', i, 'partSlug'], 'Pieza desconocida');
+        const t = x.target;
+        const ok =
+          t.type === 'platform'
+            ? t.slug === s.platform.slug
+            : t.type === 'replica'
+              ? replicas.has(t.slug)
+              : parts.has(t.slug);
+        if (!ok) fail(['overrides', i, 'target'], 'El sujeto de la excepción no está en el snapshot');
+      });
+    }),
+  );
 export type CatalogSnapshot = z.infer<typeof CatalogSnapshotSchema>;
 export type CatalogSnapshotBody = Omit<CatalogSnapshot, 'catalogEpoch'>;
 
