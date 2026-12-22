@@ -96,3 +96,15 @@ test('manifiesto de referencias CC: licencia abierta y hash', () => {
     assert.match(r.licencia, /^(CC0|CC BY \d|CC-BY|Public domain|Dominio público)/, `${r.id}: licencia no admitida`);
   }
 });
+
+// Una cota verificada cita la ficha oficial del fabricante (dominio de docs/fuentes/marcas.md, grupo A) en su primera fuente.
+const DOMINIOS_OFICIALES = ['tokyo-marui.co.jp', 'aps-concept.com'];
+test('verificado exige la ficha oficial del fabricante como primera fuente', () => {
+  for (const c of cotas.filter((x) => x.estado === 'verificado')) {
+    const host = new URL(c.fuentes[0]).hostname;
+    assert.ok(
+      DOMINIOS_OFICIALES.some((d) => host === d || host.endsWith('.' + d)),
+      `${c.id}: fuente no oficial ${host}`,
+    );
+  }
+});

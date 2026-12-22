@@ -125,8 +125,7 @@
         "Classic Army",
         "King Arms",
         "VFC",
-        "Tokyo Marui (MWS",
-        "NGRS)",
+        "Tokyo Marui (MWS y NGRS)",
         "WE",
         "KWA",
         "GHK",
@@ -155,7 +154,8 @@
       "confianza": null,
       "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
       "interfaces_notas": {
-        "mlok": "Según guardamanos o variante: no es dotación de la M4A1 de serie."
+        "mlok": "Según guardamanos o variante: no es dotación de la M4A1 de serie.",
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
       }
     },
     {
@@ -176,7 +176,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "hk416",
@@ -207,14 +210,17 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "mws",
       "nombre": "Tokyo Marui M4 MWS (Modular Weapon System)",
       "familia": "ar15",
       "mecanismos": ["GBBR"],
-      "fabricantes": ["Tokyo Marui", "aftermarket (Angry Gun", "Guns Modify", "5KU)"],
+      "fabricantes": ["Tokyo Marui", "Angry Gun", "Guns Modify", "5KU"],
       "variantes": ["M4A1 MWS", "URG-I", "Mk18"],
       "interfaces": [
         "picatinny-mil-std-1913",
@@ -228,7 +234,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente. Angry Gun, Guns Modify y 5KU son de mercado secundario (antes quedaban partidos en «aftermarket (Angry Gun» y «5KU)»).",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Ficha oficial de Tokyo Marui (https://www.tokyo-marui.co.jp/products/gas/machinegun/409, consultada el 2026-11-17): rosca de boca de 14 mm a izquierdas («14mm逆ネジ»). Sigue el chip «Relación sin fuente» porque la relación no guarda fuente propia (ADR-0012)."
+      }
     },
     {
       "id": "tm-ngrs-ar",
@@ -264,7 +273,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "ar15-comerciales-sbr",
@@ -284,7 +296,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "sr25",
@@ -305,7 +320,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "mk14-ebr",
@@ -319,7 +337,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "akm",
@@ -350,7 +371,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "ak74",
@@ -383,18 +407,15 @@
         "ICS"
       ],
       "variantes": ["AK-12 (2015", "2017", "2023)", "AK-15", "AK-19", "AK-308", "AK-308 Block II"],
-      "interfaces": [
-        "picatinny-mil-std-1913",
-        "mlok",
-        "rosca-m14x1-ccw",
-        "montaje-culata-ak-plegable-lateral",
-        "gearbox-ver3"
-      ],
+      "interfaces": ["picatinny-mil-std-1913", "mlok", "montaje-culata-ak-plegable-lateral", "gearbox-ver3"],
       "pozo_cargador": "pozo-ak",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta (no es dotación demostrada): las réplicas AK de la serie 5,45 de LCT y E&L usan 24 mm CW de serie, y LCT vende un adaptador 24CW a 14CCW (mismo caso que `ak74`, informe C3 R4). La rosca de 14 mm CCW volverá por réplica, con ficha de fabricante."
+      }
     },
     {
       "id": "rpk",
@@ -403,12 +424,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["LCT", "Cyma", "Classic Army", "A&K"],
       "variantes": ["RPK", "RPK-74", "RPKS-74"],
-      "interfaces": ["rosca-m14x1-ccw", "montaje-culata-ak", "montaje-culata-ak-plegable-lateral", "gearbox-ver3"],
+      "interfaces": ["montaje-culata-ak", "montaje-culata-ak-plegable-lateral", "gearbox-ver3"],
       "pozo_cargador": "pozo-ak",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "ak-tacticos",
@@ -417,12 +441,15 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["Specna Arms", "E&L", "LCT", "Arcturus", "Cyma"],
       "variantes": ["AK-74 RS", "AK-105 Zenitco", "AK-103 modernizado"],
-      "interfaces": ["picatinny-mil-std-1913", "mlok", "rosca-m14x1-ccw", "montaje-culata-ak-plegable-lateral"],
+      "interfaces": ["picatinny-mil-std-1913", "mlok", "montaje-culata-ak-plegable-lateral"],
       "pozo_cargador": "pozo-ak",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta (no es dotación demostrada): las réplicas AK de la serie 5,45 de LCT y E&L usan 24 mm CW de serie, y LCT vende un adaptador 24CW a 14CCW (mismo caso que `ak74`, informe C3 R4). La rosca de 14 mm CCW volverá por réplica, con ficha de fabricante."
+      }
     },
     {
       "id": "galil-vz58",
@@ -436,7 +463,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "mp5",
@@ -462,7 +492,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "mp5k",
@@ -471,12 +504,15 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["Tokyo Marui", "VFC", "Cyma", "Classic Army", "KWA"],
       "variantes": ["MP5K", "MP5K-PDW", "MP5K-N"],
-      "interfaces": ["rosca-m14x1-ccw", "rosca-m12-ccw", "picatinny-mil-std-1913"],
+      "interfaces": ["rosca-m12-ccw", "picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-mp5",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mp5sd",
@@ -504,7 +540,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "g3",
@@ -518,7 +557,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "g36",
@@ -543,7 +585,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "mp7",
@@ -566,12 +611,15 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["Umarex (VFC)", "Tokyo Marui", "Double Bell", "Classic Army"],
       "variantes": ["UMP9", "UMP45", "UMP40"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw", "rosca-m12-ccw"],
+      "interfaces": ["picatinny-mil-std-1913", "rosca-m12-ccw"],
       "pozo_cargador": "pozo-ump",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mpx",
@@ -580,12 +628,15 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["Umarex (SIG Air)", "VFC", "Cyma", "G&G", "KWA", "Krytac"],
       "variantes": ["MPX", "MPX-K", "MPX-SD", "MPX-PCC"],
-      "interfaces": ["picatinny-mil-std-1913", "mlok", "rosca-m14x1-ccw", "rosca-m12-ccw"],
+      "interfaces": ["picatinny-mil-std-1913", "mlok", "rosca-m12-ccw"],
       "pozo_cargador": "pozo-mpx",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mcx",
@@ -599,7 +650,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "sig-552",
@@ -613,7 +667,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "sig-516",
@@ -633,7 +690,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "scar-l",
@@ -647,7 +707,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "scar-h",
@@ -661,7 +724,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "scar-sc",
@@ -675,7 +741,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "acr",
@@ -689,7 +758,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "masada",
@@ -717,7 +789,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "p90",
@@ -740,12 +815,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["Tokyo Marui", "Cyma", "Classic Army", "Cybergun", "Jing Gong"],
       "variantes": ["FAMAS F1", "FAMAS G2", "FELIN"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-famas",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "tavor",
@@ -759,7 +837,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "bren2",
@@ -796,12 +877,15 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["LCT", "Cyma", "G&G", "Specna Arms", "Arcturus", "E&L"],
       "variantes": ["VSS", "VSS con óptica integrada"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-vss",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "asval",
@@ -810,12 +894,15 @@
       "mecanismos": ["AEG", "GBBR"],
       "fabricantes": ["LCT", "Cyma", "G&G", "Specna Arms", "Arcturus", "E&L"],
       "variantes": ["AS VAL", "SR-3 Vikhr"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-vss",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "honey-badger",
@@ -838,12 +925,15 @@
       "mecanismos": ["AEG", "GBB"],
       "fabricantes": ["ASG", "Cyma", "G&G", "Specna Arms"],
       "variantes": ["EVO 3 A1", "EVO 3 S1", "Scorpion Micro"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-scorpion",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "uzi",
@@ -922,12 +1012,15 @@
       "mecanismos": ["AEG", "GBB", "CO2"],
       "fabricantes": ["Cyma", "Classic Army", "Jing Gong", "Bolt", "KWA", "Umarex"],
       "variantes": ["M1928", "M1A1", "M1927"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mp40",
@@ -936,12 +1029,15 @@
       "mecanismos": ["AEG", "GBB"],
       "fabricantes": ["Cyma", "Jing Gong", "Classic Army", "Umarex", "Bolt", "WE"],
       "variantes": ["MP40", "MP38"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "sterling",
@@ -950,12 +1046,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["Cyma", "Classic Army", "King Arms"],
       "variantes": ["L2A3", "L34A1 (silenciado)"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "m870",
@@ -977,12 +1076,15 @@
         "King Arms"
       ],
       "variantes": ["M870 Standard", "M870 Breacher", "M870 Tactical", "M870 CQB"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-escopeta-cartucho",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "m4-super90",
@@ -991,12 +1093,15 @@
       "mecanismos": ["muelle", "gas", "HPA"],
       "fabricantes": ["G&G", "A&K", "APS", "King Arms", "Echo1", "Specna Arms", "Ares"],
       "variantes": ["M4 Super 90", "M1014", "M3 Super 90"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-escopeta-cartucho",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mossberg",
@@ -1047,12 +1152,15 @@
       "mecanismos": ["AEG", "gas"],
       "fabricantes": ["Cyma", "Echo1", "A&K", "Specna Arms"],
       "variantes": ["Saiga-12", "Saiga-12K"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-escopeta-cartucho",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "vsr10",
@@ -1070,12 +1178,15 @@
         "KJW"
       ],
       "variantes": ["VSR-10 Pro", "G-Spec", "Real Shock"],
-      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "rosca-m14x1-ccw", "montaje-culata-vsr"],
+      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "montaje-culata-vsr"],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mb-vsr-clones",
@@ -1084,12 +1195,15 @@
       "mecanismos": ["muelle"],
       "fabricantes": ["Well", "Cyma", "Double Eagle", "JG", "Snow Wolf", "Action Army", "ASG"],
       "variantes": ["MB01", "MB03", "MB04", "MB07", "MB08", "MB12", "MB13", "MB14", "MB15", "MB16"],
-      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "rosca-m14x1-ccw", "montaje-culata-vsr"],
+      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "montaje-culata-vsr"],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "l96",
@@ -1098,12 +1212,15 @@
       "mecanismos": ["muelle", "gas"],
       "fabricantes": ["Tokyo Marui", "Well", "Cyma", "A&K", "Snow Wolf", "ASG", "Double Eagle"],
       "variantes": ["L96 AWS", "L96A1", "L96 con chasis", "AWM"],
-      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "rosca-m14x1-ccw", "montaje-culata-vsr"],
+      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "montaje-culata-vsr"],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "m24-m40",
@@ -1112,12 +1229,15 @@
       "mecanismos": ["muelle", "gas"],
       "fabricantes": ["Cyma", "Well", "ASG", "Tokyo Marui (M40A5)", "A&K", "Snow Wolf", "Double Eagle", "Echo1"],
       "variantes": ["M24", "M40A3", "M40A5", "M700"],
-      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "rosca-m14x1-ccw", "montaje-culata-vsr"],
+      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "montaje-culata-vsr"],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "awm",
@@ -1126,12 +1246,15 @@
       "mecanismos": ["muelle", "gas", "HPA"],
       "fabricantes": ["Cyma", "Ares", "Well", "ASG", "KJ Works", "Wolverine", "S&T"],
       "variantes": ["AWM", "AW", "AW .338 (M-LOK)", "ASG SSG24"],
-      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913", "rail-11mm-cola-milano"],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "svd",
@@ -1140,12 +1263,15 @@
       "mecanismos": ["AEG", "GBBR", "muelle"],
       "fabricantes": ["Cyma", "LCT", "A&K", "G&G", "Arcturus", "E&L", "Ares"],
       "variantes": ["SVD", "SVD-S", "SVU", "SV-98"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-ak",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "kar98",
@@ -1154,7 +1280,7 @@
       "mecanismos": ["muelle", "gas"],
       "fabricantes": ["Cyma", "Bolt", "Classic Army", "King Arms", "S&T", "Tokyo Marui (Kar98k gas)"],
       "variantes": ["Kar98k", "G98", "M98", "Mauser"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
@@ -1168,7 +1294,7 @@
       "mecanismos": ["muelle"],
       "fabricantes": ["S&T", "King Arms", "Bolt", "Double Bell", "Cyma"],
       "variantes": ["M91/30", "M44", "SVT-40"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
@@ -1182,7 +1308,7 @@
       "mecanismos": ["muelle", "gas"],
       "fabricantes": ["S&T", "Bolt", "G&P", "Cyma"],
       "variantes": ["M1903A3", "M1 Garand"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
@@ -1210,12 +1336,15 @@
       "mecanismos": ["AEG", "GBBR", "HPA"],
       "fabricantes": ["A&K", "Classic Army", "Cyma", "Ares (Amoeba)", "G&G", "ICS"],
       "variantes": ["M249 SAW", "Para", "Para M249 PIP", "Mk46", "Mk48"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-m249-caja",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mk46",
@@ -1224,12 +1353,15 @@
       "mecanismos": ["AEG", "HPA"],
       "fabricantes": ["A&K", "Classic Army", "G&G", "Ares", "ICS"],
       "variantes": ["Mk46 Mod 0", "Mk48 Mod 0"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-m249-caja",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "pkm",
@@ -1238,12 +1370,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["A&K", "LCT", "Arcturus", "Classic Army"],
       "variantes": ["PKM", "PKP Pecheneg", "PKMS"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-pkm-caja",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "mg42",
@@ -1252,12 +1387,15 @@
       "mecanismos": ["AEG", "GBB"],
       "fabricantes": ["A&K", "Cyma", "S&T", "Bolt", "King Arms"],
       "variantes": ["MG42", "MG3", "MG34"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-mg42-cinta",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "m60",
@@ -1266,12 +1404,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["A&K", "Classic Army"],
       "variantes": ["M60", "M60E4"],
-      "interfaces": ["picatinny-mil-std-1913", "rosca-m14x1-ccw"],
+      "interfaces": ["picatinny-mil-std-1913"],
       "pozo_cargador": "pozo-m249-caja",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "rpd",
@@ -1280,12 +1421,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["A&K", "LCT", "Arcturus"],
       "variantes": ["RPD", "RPK-16"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-ak",
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "glock-17",
@@ -1519,7 +1663,7 @@
       "mecanismos": ["gas", "CO2"],
       "fabricantes": ["Tanaka", "Umarex", "Bolt", "King Arms", "HFC"],
       "variantes": ["Peacemaker 4", "75\"", "5", "5\"", "7", "5\""],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-revolver-cartucho",
       "estado": "pendiente",
       "fuente": null,
@@ -1533,7 +1677,7 @@
       "mecanismos": ["gas", "CO2"],
       "fabricantes": ["Tanaka", "Umarex", "King Arms", "HFC"],
       "variantes": ["Python 4\"", "6\"", "8\"", "King Cobra"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-revolver-cartucho",
       "estado": "pendiente",
       "fuente": null,
@@ -1547,7 +1691,7 @@
       "mecanismos": ["gas", "CO2"],
       "fabricantes": ["Tanaka", "Umarex", "Crosman", "Cybergun"],
       "variantes": ["Model 29", "627", "M&P 340"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-revolver-cartucho",
       "estado": "pendiente",
       "fuente": null,
@@ -1561,7 +1705,7 @@
       "mecanismos": ["CO2", "gas"],
       "fabricantes": ["Webley & Scott (Umarex)", "HFC"],
       "variantes": ["Webley Mk VI", "Webley Mk IV"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-revolver-cartucho",
       "estado": "pendiente",
       "fuente": null,
@@ -1575,7 +1719,7 @@
       "mecanismos": ["CO2"],
       "fabricantes": ["ASG", "Umarex"],
       "variantes": ["715 2", "5\"", "4\"", "6\"", "8\""],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": "pozo-revolver-cartucho",
       "estado": "pendiente",
       "fuente": null,
@@ -1594,7 +1738,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "fal",
@@ -1608,7 +1755,10 @@
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "AEG; en GBBR, según modelo."
+      }
     },
     {
       "id": "m1-carbine",
@@ -1617,12 +1767,15 @@
       "mecanismos": ["AEG", "gas"],
       "fabricantes": ["Marushin", "Tokyo Marui", "King Arms", "Bolt"],
       "variantes": ["M1", "M1A1", "M2"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "sks",
@@ -1631,12 +1784,15 @@
       "mecanismos": ["AEG", "gas", "muelle"],
       "fabricantes": ["Cyma", "S&T", "King Arms", "Echo1"],
       "variantes": ["SKS", "Type 56", "SKS-D"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "stg44",
@@ -1645,12 +1801,15 @@
       "mecanismos": ["AEG"],
       "fabricantes": ["Cyma", "S&T", "Echo1", "Classic Army"],
       "variantes": ["StG 44", "MP44"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
       "confianza": null,
-      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente."
+      "notas": "Fabricantes y variantes de conocimiento general del sector; sin verificar por fuente. Cotas pendiente.",
+      "interfaces_notas": {
+        "rosca-m14x1-ccw": "Propuesta: algunas réplicas la traen de serie o necesitan adaptador, y otras no; sin ficha de fabricante por modelo no se afirma. Volverá por réplica."
+      }
     },
     {
       "id": "lee-enfield",
@@ -1659,7 +1818,7 @@
       "mecanismos": ["muelle"],
       "fabricantes": ["S&T", "Bolt", "Zinn", "Marushin"],
       "variantes": ["SMLE", "No. 4", "No. 4 T"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
@@ -1673,7 +1832,7 @@
       "mecanismos": ["gas", "CO2"],
       "fabricantes": ["Umarex", "Marushin", "Maruzen", "Bolt"],
       "variantes": ["Winchester 1873", "Henry", "1894"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,
@@ -1722,7 +1881,7 @@
       "mecanismos": ["HPA"],
       "fabricantes": ["Wolverine", "Polarstar", "Gate", "Mancraft"],
       "variantes": ["motor HPA en gearbox Ver.2/3"],
-      "interfaces": ["rosca-m14x1-ccw"],
+      "interfaces": [],
       "pozo_cargador": null,
       "estado": "pendiente",
       "fuente": null,

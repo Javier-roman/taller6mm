@@ -14,9 +14,12 @@ const secreto = randomBytes(32).toString('hex');
 const entrada = path.resolve(import.meta.dirname, '../src/servidor/node.ts');
 const hijos: ChildProcess[] = [];
 const carpetas: string[] = [];
+// Un hijo ya terminado NO vuelve a emitir 'exit'. Muerto por señal tiene `exitCode === null` y `signalCode` con valor:
+// mirar solo `exitCode` dejaba al gancho esperando un evento que ya había pasado (y agotaba su plazo de 10 s).
+const terminado = (h: ChildProcess) => h.exitCode !== null || h.signalCode !== null;
 afterEach(async () => {
-  const salidas = hijos.map((h) => new Promise<void>((r) => (h.exitCode === null ? h.once('exit', () => r()) : r())));
-  for (const h of hijos.splice(0)) h.kill();
+  const salidas = hijos.map((h) => new Promise<void>((r) => (terminado(h) ? r() : h.once('exit', () => r()))));
+  for (const h of hijos.splice(0)) if (!terminado(h)) h.kill('SIGKILL'); // limpieza: no hace falta cierre ordenado
   await Promise.all(salidas); // en Windows la carpeta no se borra mientras el proceso tenga abierta la base
   for (const c of carpetas.splice(0)) rmSync(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
@@ -113,9 +116,12 @@ describe('proceso jobs real', () => {
 
   test.skipIf(process.platform === 'win32')('SIGTERM: cierre ordenado con código 0', async () => {
     const p = await lanzar({});
-    const fin = new Promise<number | null>((r) => p.hijo.once('exit', (c) => r(c)));
+    const fin = new Promise<{ codigo: number | null; senal: NodeJS.Signals | null }>((r) =>
+      p.hijo.once('exit', (codigo, senal) => r({ codigo, senal })),
+    );
+    // Justo al ver `jobs_arrancado`: es la ventana en la que el manejador de SIGTERM aún no existía (causa del flake).
     p.hijo.kill('SIGTERM');
-    expect(await fin).toBe(0);
+    expect(await fin).toEqual({ codigo: 0, senal: null });
     expect(p.salida()).toContain('jobs_cerrado');
   });
 

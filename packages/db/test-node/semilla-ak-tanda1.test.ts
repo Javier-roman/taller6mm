@@ -120,7 +120,7 @@ describe('semilla AK tanda 1: integridad', () => {
             null,
             null,
             null,
-            undefined,
+            null,
           ]);
           expect(c.nota, `${s.id} · ${c.clave}`).toBeTruthy();
         } else {
