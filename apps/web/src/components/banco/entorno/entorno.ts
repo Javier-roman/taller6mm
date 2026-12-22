@@ -48,6 +48,10 @@ export interface Entorno {
 }
 
 type Hijo = Node | string | null | false | undefined;
+/** Añade al final. No usa `append`: los tipos de Workers le ponen a `Element` el suyo (HTMLRewriter), que no admite nodos. */
+const mete = (padre: Node, ...hijos: (Node | string)[]) => {
+  for (const h of hijos) padre.insertBefore(typeof h === 'string' ? document.createTextNode(h) : h, null);
+};
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   clase: string | null,
@@ -55,7 +59,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (clase) e.className = clase;
-  for (const h of hijos) if (h) e.append(h);
+  for (const h of hijos) if (h) mete(e, h);
   return e;
 }
 
@@ -131,7 +135,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   const nivel = (p: { level: string; fidelity: keyof typeof FIDELIDAD }) => {
     const s = el('span', 'bt-t', p.level);
     s.title = `Fidelidad visual: ${FIDELIDAD[p.fidelity].toLowerCase()}`;
-    s.append(el('span', 'bt-oculto', ` ${FIDELIDAD[p.fidelity].toLowerCase()}`));
+    mete(s, el('span', 'bt-oculto', ` ${FIDELIDAD[p.fidelity].toLowerCase()}`));
     return s;
   };
   /** Junto al anillo, el nivel de la pieza puesta (nunca se esconde) y, si no encaja sin más, el icono de su veredicto. */
@@ -139,7 +143,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const s = el('span', 'bt-marca-nivel', p.level);
     if (e && e.verdict !== 'compatible') {
       const v = VEREDICTOS[e.verdict].icono;
-      s.append(el('span', `bt-v bt-v-${v}`, icono(v)));
+      mete(s, el('span', `bt-v bt-v-${v}`, icono(v)));
     }
     s.setAttribute('aria-hidden', 'true');
     return s;
@@ -265,8 +269,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         b.dataset['foco'] = `ranura:${r}`;
         b.setAttribute('aria-expanded', String(activa));
         b.addEventListener('click', () => abrir(activa ? null : r));
-        li.append(b);
-        if (activa && (probada || quien)) li.append(detalle(r, probada, e, quien?.partSlug));
+        mete(li, b);
+        if (activa && (probada || quien)) mete(li, detalle(r, probada, e, quien?.partSlug));
         return li;
       }),
     );
@@ -275,14 +279,15 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   const detalle = (r: string, probada: Candidata | undefined, e: NodeEvaluation | null, puesta?: string) => {
     const ev = probada ? probada.evaluacion : e;
     const caja = el('div', 'bt-detalle', el('p', 'bt-titular', veredicto(ev, 'titular')));
-    if (ev?.reason) caja.append(el('p', 'bt-motivo', ev.reason));
+    if (ev?.reason) mete(caja, el('p', 'bt-motivo', ev.reason));
     const f = fuente(ev);
-    if (f) caja.append(f);
+    if (f) mete(caja, f);
     const acciones = el('div', 'bt-acciones');
     if (probada) {
       const adaptador = ev?.verdict === 'compatible_con_adaptador' ? ev.adapters?.[0]?.parts : undefined;
       if (ev?.verdict !== 'incompatible')
-        acciones.append(
+        mete(
+          acciones,
           boton(
             adaptador ? 'Montar con el adaptador' : 'Montar sin confirmar',
             'montar',
@@ -290,7 +295,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
             'bt-boton bt-boton-principal',
           ),
         );
-      acciones.append(
+      mete(
+        acciones,
         boton('Dejarla en el banco', 'dejar', () => {
           prueba = null;
           pintar();
@@ -298,12 +304,16 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       );
     } else if (puesta) {
       if (o.tienda?.tiene(puesta))
-        acciones.append(
+        mete(
+          acciones,
           boton(o.tienda.etiqueta, 'tienda', () => o.tienda?.pide(puesta), 'bt-boton bt-boton-principal'),
         );
-      acciones.append(boton('Quitar', 'quitar', () => quitar(r)));
+      mete(
+        acciones,
+        boton('Quitar', 'quitar', () => quitar(r)),
+      );
     }
-    caja.append(acciones);
+    mete(caja, acciones);
     return caja;
   };
 
@@ -369,8 +379,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         b.addEventListener('focus', mira);
         b.addEventListener('pointerleave', deja);
         b.addEventListener('blur', deja);
-        li.append(b);
-        ul.append(li);
+        mete(li, b);
+        mete(ul, li);
       });
       zBandeja.replaceChildren(texto, ul);
     } else zBandeja.replaceChildren();
@@ -458,7 +468,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     b.type = 'button';
     b.dataset['foco'] = `accion:${clave}`;
     b.addEventListener('click', alPulsar);
-    zMargen.append(b);
+    mete(zMargen, b);
     return b;
   };
   const bDeshacer = accion('deshacer', 'deshacer', 'Deshacer', () => store.undo());
@@ -489,7 +499,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       );
     });
   }
-  zMargen.append(pista);
+  mete(zMargen, pista);
 
   const alternar3d = async () => {
     if (store.$viewRequested.get() === '3d') return store.setView('2d');
@@ -576,18 +586,24 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           const p = quien && parte(quien.partSlug);
           const e = informe?.nodes.find((n) => n.nodeId === quien?.id) ?? null;
           const li = el('li', null, el('h3', null, nombreRanura(r)));
-          li.append(
+          mete(
+            li,
             p
               ? el('p', 'bt-lista-puesta', p.name, ' ', nivel(p), ' ', veredicto(e, 'corto'))
               : el('p', 'bt-lista-puesta bt-vacia', 'Libre'),
           );
-          if (e) li.append(el('p', 'bt-motivo', e.reason));
+          if (e) mete(li, el('p', 'bt-motivo', e.reason));
           const f = p && fuente(e);
-          if (f) li.append(f);
-          if (quien) li.append(boton('Quitar', `lista:quitar:${r}`, () => quitar(r)));
+          if (f) mete(li, f);
+          if (quien)
+            mete(
+              li,
+              boton('Quitar', `lista:quitar:${r}`, () => quitar(r)),
+            );
           const otras = candidatas(snap, build, r, o.evaluar, informe).filter((c) => !c.montada);
           if (otras.length > 0)
-            li.append(
+            mete(
+              li,
               el(
                 'ul',
                 'bt-lista-otras',
@@ -601,10 +617,10 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                   if (!no) {
                     const b = boton('Montar', `lista:${r}:${c.parte.slug}`, () => montar(r, c.parte.slug));
                     b.setAttribute('aria-label', `Montar ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
-                    fila.append(b);
+                    mete(fila, b);
                   }
                   if (c.evaluacion?.verdict !== 'compatible' && c.evaluacion?.reason)
-                    fila.append(el('p', 'bt-motivo', c.evaluacion.reason));
+                    mete(fila, el('p', 'bt-motivo', c.evaluacion.reason));
                   return fila;
                 }),
               ),
@@ -617,7 +633,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
 
   // --- Mensajes: vacío, cargando y error ------------------------------------------------------------------------
 
-  const mensaje = (titulo: string, texto: string, ...acciones: HTMLElement[]) => {
+  const mensaje = (titulo: string, texto: string, ...acciones: Node[]) => {
     zMensaje.hidden = titulo === '';
     q('mensaje-titulo').textContent = titulo;
     q('mensaje-texto').textContent = texto;
@@ -641,7 +657,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     if (snap.replicas.length > 1) {
       const sel = el('select', 'bt-select');
       sel.setAttribute('aria-label', 'Réplica');
-      for (const r of snap.replicas) sel.append(new Option(r.name, r.slug));
+      for (const r of snap.replicas) mete(sel, new Option(r.name, r.slug));
       acciones.splice(
         0,
         1,

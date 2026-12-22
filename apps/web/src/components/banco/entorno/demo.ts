@@ -99,7 +99,8 @@ const cuerpo: CatalogSnapshot = {
     parte('punto-rojo-tubular', 'Punto rojo tubular'),
     parte('reflex-abierto', 'Réflex abierto'),
     parte('mini-reflex', 'Mini réflex'),
-    parte('montura-mini-reflex', 'Montura alta para mini réflex', SIN_VISTAS),
+    // Los dos adaptadores están modelados dentro de la pieza montada que los usa.
+    parte('montura-mini-reflex', 'Montura alta para mini réflex'),
     { ...parte('prisma-compacto', 'Prisma compacto', SIN_VISTAS), familySlug: 'optic' },
     parte('visor-anillas-11', 'Visor de anillas de 11 mm'),
     parte('aumento-abatible', 'Magnificador abatible'),
@@ -109,7 +110,7 @@ const cuerpo: CatalogSnapshot = {
     parte('apagallamas', 'Apagallamas'),
     parte('silenciador-ccw', 'Silenciador estriado'),
     parte('silenciador-cw', 'Silenciador corto'),
-    parte('adaptador-rosca', 'Adaptador de rosca', SIN_VISTAS),
+    parte('adaptador-rosca', 'Adaptador de rosca'),
     parte('cargador-polimero', 'Cargador de polímero'),
     parte('cargador-corto', 'Cargador corto'),
     parte('culata-telescopica', 'Culata telescópica'),

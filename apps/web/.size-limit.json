@@ -1,18 +1,22 @@
 [
   {
-    "name": "JS de cliente (todas las islas, sin el chunk 3D del nivel A: EscenaA*)",
+    "name": "JS de cliente (todas las islas, sin el 3D perezoso ni la isla del Banco, que tienen su propio límite)",
     "path": [
       "dist/client/_astro/*.js",
       "!dist/client/_astro/EscenaA*.js",
       "!dist/client/_astro/visor3d*.js",
-      "!dist/client/_astro/banco.astro_*.js"
+      "!dist/client/_astro/banco.astro_*.js",
+      "!dist/client/_astro/GLTFLoader*.js",
+      "!dist/client/_astro/vista3d*.js",
+      "!dist/client/_astro/arranque*.js",
+      "!dist/client/_astro/demo.*.js"
     ],
     "limit": "120 kB",
     "gzip": true
   },
   {
     "name": "Visor 3D de las réplicas (chunk perezoso: three, GLTFLoader y Meshopt; solo se descarga al pedir el 3D)",
-    "path": "dist/client/_astro/visor3d*.js",
+    "path": ["dist/client/_astro/visor3d*.js", "dist/client/_astro/GLTFLoader*.js"],
     "limit": "200 kB",
     "gzip": true
   },
@@ -48,9 +52,15 @@
     "gzip": true
   },
   {
-    "name": "Isla de /embed/banco (solo esa ruta: Zod del contrato + estado; ~37 KB hoy, el grueso es Zod. Pendiente de aligerar con la interfaz final)",
-    "path": "dist/client/_astro/banco.astro_*.js",
-    "limit": "45 kB",
+    "name": "Banco sin 3D (/embed/banco y /demo/banco: interfaz + motor + contratos; ~55 KB, dos tercios son Zod)",
+    "path": ["dist/client/_astro/banco.astro_*.js", "dist/client/_astro/arranque*.js"],
+    "limit": "60 kB",
+    "gzip": true
+  },
+  {
+    "name": "Vista 3D del Banco (perezosa: three compartido con el visor + escena; Banco entero <= 400 KB, docs/08)",
+    "path": ["dist/client/_astro/vista3d*.js", "dist/client/_astro/GLTFLoader*.js"],
+    "limit": "200 kB",
     "gzip": true
   }
 ]
