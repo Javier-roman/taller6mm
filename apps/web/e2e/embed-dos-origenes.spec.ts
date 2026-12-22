@@ -79,7 +79,7 @@ test('un montaje restaurado antes de `ready` llega al Banco', async ({ page }) =
     const build = w.eventos.filter((e) => e[0] === 'build-changed').at(-1)?.[1].build;
     const otro = document.createElement('div');
     otro.id = 'segundo';
-    document.body.prepend(otro);
+    document.body.insertBefore(otro, document.body.firstChild);
     // Lo que hace una tienda que guarda el montaje: montar y restaurar en la misma línea.
     w.Taller6mmBanco.mount(otro, { socio: 'tienda-demo', plataforma: 'm4a1' }).setBuild(build);
   });
@@ -100,7 +100,7 @@ test('el resto del sitio sigue sin poder enmarcarse desde el origen permitido', 
     const f = document.createElement('iframe');
     f.id = 'portada';
     f.src = src;
-    document.body.append(f);
+    document.body.appendChild(f);
   }, `${baseURL}/catalogo`);
   await expect(page.locator('#portada')).toBeAttached();
   await expect(page.frameLocator('#portada').locator('main')).toHaveCount(0);
@@ -126,7 +126,7 @@ test('el cargador admite `integrity` (SRI) desde otro origen', async ({ page, re
             onload: () => ok(true),
             onerror: () => ok(false),
           });
-          document.head.append(s);
+          document.head.appendChild(s);
         }),
       { src: r.url(), integrity },
     );
