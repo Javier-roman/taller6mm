@@ -137,3 +137,16 @@ Decisión de Javi: «los 3D que tenemos, aunque sean justos, los ponemos». Deta
 - **Datos de la réplica**: `nombre_corto` (el H1: AKM, «Carabina AR corta con RIS» y 1911 en preview; «AK-105» y «Pistola tipo Glock» están en `interno`, ver replicas-web-assets.md), `descripcion` (entradilla de una línea, ≤ 75 caracteres, que se guarda en `replicas.notes`) y `forma` (fusil 2:1, pistola 3:2) en el manifiesto. `titulo` queda como descripción larga interna.
 - **Ficha**: H1 de una línea con la insignia «Demo»; escenario a 2/3 del ancho por encima del pliegue; columna derecha con Datos y Representación (nivel, licencia, autor, enlace a la procedencia). La honestidad se dice una vez: el nivel T0 va superpuesto en el escenario y el único aviso «Modelo ilustrativo» (con el chip «Solo en pruebas») está en «Procedencia del modelo», con enlaces de texto descriptivo y «Derivada de» en viñetas. Controles superpuestos con iconos Lucide (trazados copiados; ISC) y conmutador 3D | 2D; el giro es un interruptor de etiqueta fija; el estado activo de `Boton` (`aria-pressed`) lleva borde y subrayado naranja señal. La búsqueda muestra una miniatura 2D de cada réplica.
 - **Escenario del visor (decisión de arte pendiente de Javi)**: constante `ESCENARIO` en `components/replicas/escenario.ts`. `penumbra` (por defecto) = foco suave, luz de recorte y sombra de contacto; `plano` = plano de cotas sobre `--papel` con retícula, sin cifras. El mismo fondo para el 3D y el 2D. Capturas A/B en `docs/informes/capturas/fase-2-replicas/escenario/`.
+
+## Corrección de la semilla (revisión de fidelidad, 21-12-2026)
+Todo son datos de ejemplo (`is_demo`). Detalle y recuentos en el PR `fix/semilla-fidelidad`.
+
+| Id | Qué se hizo |
+|---|---|
+| B1 | Quitada la rosca 14 mm CCW de 11 plataformas que no la llevan de serie (5 revólveres, 5 de cerrojo o palanca y `hpa-conversion`) |
+| I1 | Quitada de 31 plataformas donde depende del modelo; queda como «Propuesta» en `interfaces_notas` (no se siembra: la nota solo viaja con una relación existente). Vuelve por réplica, con ficha de fabricante |
+| I2 | Las 30 relaciones razonables se mantienen con el chip «Relación sin fuente»; las 24 con GBBR (sin contar `mws`) llevan «AEG; en GBBR, según modelo». `mws` cita la ficha oficial TM 409 en su nota |
+| I3 | Fuera la rosca del cuerpo superior AR; cinco familias de rosca dejan de aplicar a «todo» y listan 13 familias de plataforma (la granularidad es de familia, no de plataforma: sin migración no se puede afinar más) |
+| I4 | Cada cota de la semilla M4 declara `estado` (`verified`/`cited`); `verified` exige el dominio oficial de la marca y confianza alta (Zod + test) |
+| I5 | Holosun: los ejes sin etiqueta en la ficha (cuerpo y ventana) quedan desconocidos con la cifra publicada en la nota; el resto, citada/media |
+| P1–P3 | Cotas MWS con ficha oficial; «marcaje» → «zona de calcomanía (sin marcajes de marca)»; fabricantes partidos de `m4a1` y `mws` arreglados |
