@@ -38,6 +38,7 @@ Un archivo `apps/web/src/socios/<id>.json` (contrato `PartnerConfigSchema`, ver 
 
 ## 6. Límites conocidos
 - Almacenamiento: el Banco no guarda nada en el navegador; el build vive en la URL del iframe (`#b=…`, ver [estado-y-url.md](estado-y-url.md)) y en memoria. Si el socio quiere persistir, usa `onBuildChanged` y `setBuild`.
+- Una tienda con `Cross-Origin-Embedder-Policy: require-corp` no puede cargar hoy el iframe.
 - El motor de compatibilidad aún no está conectado en esta rama (todo sale «No lo sé» con ese motivo); se enchufa por `Evaluator`.
 - La isla pesa ~37 KB gz (Zod del contrato); solo se descarga en `/embed/banco`. Presupuesto propio en `apps/web/.size-limit.json`.
 - La traducción a inglés no existe todavía: `lang` solo marca el idioma del documento.
