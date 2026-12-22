@@ -23,7 +23,7 @@ allowBuilds:
 
 # Parches de seguridad en dependencias transitivas (pnpm audit). Quitar cuando el paquete que las
 # arrastra ya incluya la versión corregida.
-# Todas las versiones de destino ya estaban en el lockfile: no entra ningún paquete nuevo.
+# Todas dentro de la misma versión mayor y con más de 3 días publicadas.
 overrides:
   # astro 7.4.7 arrastra @emnapi/runtime 2.0.0-beta.2 como peer de @astrojs/check y rompe el typecheck:
   # sin betas en la cadena, se queda en la 1.11.3 estable que ya usaba el lockfile.
@@ -38,6 +38,13 @@ overrides:
   # GHSA-67mh-4wv8-2f99 (moderada, servidor de desarrollo de esbuild ≤ 0.24.2). Lo arrastra
   # @esbuild-kit/core-utils, que drizzle-kit 0.31 declara pero ya no carga.
   "@esbuild-kit/core-utils>esbuild": 0.25.12
+  # GHSA-37g9-w4hg-h9qr (alta): ws responde a los ping sin límite y agota la memoria. Lo arrastran miniflare
+  # (lo fija exacto), @cloudflare/vite-plugin, puppeteer-core y happy-dom; la 7.x, lighthouse. Todo desarrollo
+  # y tests. No basta el mínimo (8.23.0 / 7.5.14): 8.23.2, 8.23.4, 7.5.15 y 7.5.16 corrigen cuatro DoS más.
+  "ws@>=8.0.0 <8.23.4": 8.23.4
+  "ws@>=7.0.0 <7.5.16": 7.5.16
+  # GHSA-rfgr-cjwv-66j6 (moderada): ReDoS de semver al leer rangos, vía sharp y @astrojs/check (desarrollo).
+  "semver@>=7.0.0 <7.8.6": 7.8.6
   # Desde puppeteer-core 25.13, chromium-bidi salta de 17.x (publicada desde GitHub Actions con
   # procedencia SLSA) a 157.x (decenas de versiones al día, subidas a mano y sin procedencia):
   # trustPolicy lo bloquea como posible secuestro. 25.12.0 usa chromium-bidi 17.0.2 firmada.
@@ -61,7 +68,7 @@ catalog:
   three: 0.186.1
   "@types/three": 0.186.0
   "@react-three/fiber": 9.8.2
-  vite: 8.3.5
+  vite: 8.3.8
   # Cloudflare y servidor
   wrangler: 4.154.0
   hono: 4.13.16

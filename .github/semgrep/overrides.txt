@@ -1,0 +1,4 @@
+# Parches de seguridad que Semgrep aún no admite en sus requisitos. Quitar cuando los incluya.
+# Semgrep 1.190.0 fija mcp==1.29.0; la 1.30.0 (misma versión mayor) corrige GHSA-qx49-fqc8-xw99 (alta) y otras
+# cuatro moderadas. Solo lo usa `semgrep mcp`, que aquí nunca se ejecuta: el CI solo lanza `semgrep scan`.
+mcp==1.30.0

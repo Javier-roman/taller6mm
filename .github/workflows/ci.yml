@@ -171,7 +171,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # Semgrep y sus 65 dependencias con versión exacta, hash y la misma espera de 3 días que el resto
+      # Semgrep y sus 66 dependencias con versión exacta, hash y la misma espera de 3 días que el resto
       # del repo (.github/semgrep/requirements.txt, generado con uv). Solo wheels: nada se compila.
       - name: Semgrep (versiones exactas con hash)
         run: >-
