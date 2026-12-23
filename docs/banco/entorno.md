@@ -70,7 +70,6 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 - `node scripts/banco/contraste.mjs [estados]`: contraste de cada texto medido sobre la imagen, también en 3D (axe no sabe medir sobre fotos). Sale con error si algo baja de 4,5:1.
 
 ## Límites conocidos
-- **Falta volver a hornear.** Los scripts ya llevan cambios que las láminas y el GLB de hoy todavía no enseñan: ópticas y magnificador adelantados (hoy el magnificador atraviesa la mira trasera), estrías del pistolete dentro de su relieve, y banco vacío (`fondo3d-*`) con los objetos del borde como mallas en 3D (hoy salen pintados en el tapete). Al hornear, cambia en `ROTULOS` el `libre` de `magnifier` a `[0.367, 0.317]` y el de `optic` a `[0.4437, 0.317]`. Los scripts con estos cambios no se han ejecutado todavía.
 - **Con datos reales solo se monta la SOPMOD M4** ([banco-m4-sopmod.md](../catalogo/banco-m4-sopmod.md)). El resto de réplicas se pueden sacar, pero el Banco dice que no tiene los datos de sus ranuras.
 - **Una pieza por ranura.** Los raíles de la SOPMOD admiten varias, pero la interfaz cambia una por otra. El motor sí evalúa dos: hoy da «no sé», porque ninguna ficha dice cuánto ocupan.
 - Solo la carabina de ejemplo tiene lámina. Cada réplica nueva necesita su horneado y sus anclas, y los rótulos (`ROTULOS`) están colocados a mano para esa silueta.

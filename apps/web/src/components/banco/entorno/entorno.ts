@@ -198,7 +198,13 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
    * icono de su veredicto.
    */
   const marcaDeNivel = (p: Parte | undefined, e: NodeEvaluation | null, r: string) => {
-    const s = el('span', 'bt-marca-nivel', nombreRanura(r), p && dibujada(p.slug) && el('span', 'bt-t', p.level));
+    const s = el(
+      'span',
+      'bt-marca-nivel',
+      nombreRanura(r),
+      p && dibujada(p.slug) && ' ',
+      p && dibujada(p.slug) && el('span', 'bt-t', p.level),
+    );
     const [dx, dy] = ROTULOS[r]?.marca ?? [0, -56];
     s.style.setProperty('--ox', `${dx}px`);
     s.style.setProperty('--oy', `${dy}px`);
@@ -356,7 +362,11 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         b.dataset['foco'] = `ranura:${r}`;
         b.setAttribute('aria-expanded', String(activa));
         // Como marca, el texto que se ve es un adorno del anillo: el nombre accesible se da entero.
-        if (enMarca) b.setAttribute('aria-label', `${nombreRanura(r)}: ${p?.name ?? 'sin pieza'}`);
+        if (enMarca) {
+          const visible = `${nombreRanura(r)}${p && dibujada(p.slug) ? ` ${p.level}` : ''}`;
+          const estado = p && e ? `. ${VEREDICTOS[e.verdict].corto}` : '';
+          b.setAttribute('aria-label', `${visible}: ${p?.name ?? 'sin pieza'}${estado}`);
+        }
         b.addEventListener('click', () => abrir(activa ? null : r));
         mete(li, b);
         if (activa && (probada || quien)) mete(li, detalle(r, probada, e, quien?.partSlug));

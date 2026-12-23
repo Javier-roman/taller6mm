@@ -83,7 +83,7 @@ test('un montaje restaurado antes de `ready` llega al Banco', async ({ page }) =
     // Lo que hace una tienda que guarda el montaje: montar y restaurar en la misma línea.
     w.Taller6mmBanco.mount(otro, { socio: 'tienda-demo', plataforma: 'm4a1' }).setBuild(build);
   });
-  await expect(page.frameLocator('#segundo iframe').locator('[data-lista]')).toBeVisible();
+  await expect(page.frameLocator('#segundo iframe').locator('[data-titulo]')).toContainText('SOPMOD M4');
 });
 
 test('una sola réplica arranca puesta y la tienda no recibe ningún montaje hasta que se cambia algo', async ({
