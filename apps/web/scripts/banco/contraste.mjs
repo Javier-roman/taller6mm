@@ -52,6 +52,7 @@ for (const pedido of estados) {
         e.closest('.bt-oculto, .bt-vivo, noscript')
       )
         continue;
+      if (getComputedStyle(e).clipPath === 'inset(50%)') continue; // solo para el lector de pantalla: no se ve
       if (e.closest(':disabled, [aria-disabled="true"]')) continue; // los controles inactivos quedan fuera de WCAG 1.4.3
       const r = document.createRange();
       r.selectNodeContents(w.currentNode);
