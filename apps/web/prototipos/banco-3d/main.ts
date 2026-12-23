@@ -26,10 +26,14 @@ const q = <T extends Element>(s: string): T => {
   if (!e) throw new Error(`falta ${s}`);
   return e;
 };
+/** `append` no sirve: los tipos de Workers le ponen a `Element` el suyo, que no admite nodos. */
+const mete = (padre: Node, ...hijos: (Node | string)[]) => {
+  for (const h of hijos) padre.insertBefore(typeof h === 'string' ? document.createTextNode(h) : h, null);
+};
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, clase = '', ...hijos: (Node | string)[]) => {
   const e = document.createElement(tag);
   if (clase) e.className = clase;
-  e.append(...hijos);
+  mete(e, ...hijos);
   return e;
 };
 const boton = (texto: string, alPulsar: () => void, dibujo?: string) => {
@@ -139,14 +143,14 @@ function pintarMarcas(build: BuildState) {
     const b = el('button', 'b3-marca', el('span', 'b3-marca-ranura', s.nombre));
     b.type = 'button';
     b.dataset['ranura'] = s.clave;
-    const texto = el('span', 'b3-marca-pieza', puesta ? puesta.titulo : 'Añadir');
-    if (puesta && !puesta.serieDe && ev?.verdict === 'desconocido') texto.append(el('em', '', ' (sin confirmar)'));
-    b.append(texto);
+    const texto = el('span', 'b3-marca-pieza', el('span', '', puesta ? puesta.titulo : 'Añadir'));
+    if (puesta && !puesta.serieDe && ev?.verdict === 'desconocido') mete(texto, el('em', '', 'sin confirmar'));
+    mete(b, texto);
     b.setAttribute('aria-pressed', String(abierta?.clave === s.clave));
     b.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
     b.addEventListener('click', () => (abierta?.clave === s.clave ? cerrar() : abrir(s)));
     const li = el('li', '', b);
-    marcas.append(li);
+    mete(marcas, li);
     const linea = document.createElementNS(NS, 'path');
     const punto = document.createElementNS(NS, 'circle');
     punto.setAttribute('r', '4');
@@ -154,7 +158,7 @@ function pintarMarcas(build: BuildState) {
       x.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
       x.toggleAttribute('data-abierta', abierta?.clave === s.clave);
     }
-    guias.append(linea, punto);
+    mete(guias, linea, punto);
     enPantalla.set(s.clave, { li, linea, punto });
   }
   colocarMarcas();
@@ -265,25 +269,28 @@ function pintarBandeja(build: BuildState) {
   const ficha = el('div', 'b3-ficha', titulo);
   const ev = o && store.$report.get()?.nodes.find((n) => n.nodeId === o.visible.id);
   if (puesta) {
-    ficha.append(el('p', 'b3-ficha-pieza', puesta.titulo));
-    if (puesta.serieDe) ficha.append(el('p', 'b3-nota', 'La que trae la réplica.'));
+    mete(ficha, el('p', 'b3-ficha-pieza', puesta.titulo));
+    if (puesta.serieDe) mete(ficha, el('p', 'b3-nota', 'La que trae la réplica.'));
     else if (ev) {
-      const v = VEREDICTOS[ev.verdict];
+      // Ya montada, el motor habla de la pieza y su adaptador; lo que importa decir es que lo necesita.
+      const con = ev.verdict === 'compatible' && o && o.adaptadores.length > 0;
+      const verdict = con ? 'compatible_con_adaptador' : ev.verdict;
+      const v = VEREDICTOS[verdict];
       const linea = el('p', 'b3-veredicto', icono(v.icono), v.titular);
-      linea.dataset['v'] = ev.verdict;
-      ficha.append(linea, el('p', 'b3-nota', ev.reason));
-      if (s.base) ficha.append(el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
-      if (ev.verdict !== 'desconocido') ficha.append(el('p', 'b3-nota', 'Dato de ejemplo, sin fuente publicada.'));
+      linea.dataset['v'] = verdict;
+      mete(ficha, linea, el('p', 'b3-nota', ev.reason));
+      if (s.base) mete(ficha, el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
+      if (ev.verdict !== 'desconocido') mete(ficha, el('p', 'b3-nota', 'Dato de ejemplo, sin fuente publicada.'));
     }
-  } else ficha.append(el('p', 'b3-nota', 'Vacía. Elige una pieza para ponerla.'));
+  } else mete(ficha, el('p', 'b3-nota', 'Vacía. Elige una pieza para ponerla.'));
   const choque = el('div', 'b3-choque');
   choque.hidden = true;
   choque.dataset['choque'] = '';
-  ficha.append(choque);
+  mete(ficha, choque);
   if (o) {
     const b = boton('Quitar', () => quitar(s));
     b.dataset['foco'] = 'quitar';
-    ficha.append(b);
+    mete(ficha, b);
   }
 
   const todas = para(s);
@@ -297,10 +304,10 @@ function pintarBandeja(build: BuildState) {
       grupo = g;
       pintar();
     });
-    b.append(el('span', 'b3-cuenta', String(n)));
+    mete(b, el('span', 'b3-cuenta', String(n)));
     b.setAttribute('aria-pressed', String(g === grupo));
     b.dataset['foco'] = `grupo:${g}`;
-    fila.append(b);
+    mete(fila, b);
   }
   const cerrarB = boton('Cerrar', cerrar);
   cerrarB.classList.add('b3-cerrar');
@@ -319,9 +326,11 @@ function pintarBandeja(build: BuildState) {
     void miniatura(p.slug, p.archivo ?? replica.archivo, nodos, giraria).then((u) => {
       img.src = u;
     });
-    const dice = VEREDICTOS[v?.verdict ?? 'desconocido'];
+    const conAdaptador = esta && v?.verdict === 'compatible' && o && o.adaptadores.length > 0;
+    const veredicto = conAdaptador ? 'compatible_con_adaptador' : (v?.verdict ?? 'desconocido');
+    const dice = VEREDICTOS[veredicto];
     const sello = el('span', 'b3-sello', icono(dice.icono), p.serieDe ? 'De serie' : dice.corto);
-    sello.dataset['v'] = v?.verdict ?? 'desconocido';
+    sello.dataset['v'] = veredicto;
     const b = el('button', 'b3-carta', img, el('span', 'b3-carta-nombre', p.titulo), sello);
     b.type = 'button';
     b.dataset['foco'] = `pieza:${p.slug}`;
@@ -329,7 +338,7 @@ function pintarBandeja(build: BuildState) {
     b.addEventListener('click', () => {
       if (!esta) poner(s, p, v);
     });
-    cartas.append(el('li', '', b));
+    mete(cartas, el('li', '', b));
   }
   bandeja.replaceChildren(ficha, el('div', 'b3-elegir', cabeza, cartas));
   if (deAntes === bandeja.dataset['de']) cartas.scrollLeft = antes;
@@ -378,7 +387,7 @@ function pintarBarra() {
     'luz',
   );
   luz.setAttribute('aria-pressed', String(plena));
-  const mira = (dir: [number, number, number]) => () => escena.ir(dir, replica.centro, replica.ancho);
+  const mira = (dir: [number, number, number]) => () => escena.general(dir);
   barra.replaceChildren(
     el(
       'div',
@@ -439,6 +448,7 @@ function pintar() {
   void escena.viste(colocadas(build), ocultos(build)).then(() => {
     // Con las piezas ya en su sitio (termina de entrar en 420 ms) se mira si alguna se cruza.
     setTimeout(pintarChoque, reducido ? 0 : 480);
+    if (!abierta && document.body.dataset['listo'] !== replica.slug) escena.general(undefined, true);
     document.body.dataset['listo'] = replica.slug;
   });
 }
@@ -454,7 +464,7 @@ async function elegir(r: Replica) {
   q('[data-titulo]').textContent = r.nombre;
   store.setSnapshot(instantanea(r, piezas, fichas));
   store.load(guardados.get(r.slug) ?? deSerie(r));
-  escena.general(true);
+  escena.general(undefined, true);
   estado.hidden = true;
   pintarReplicas();
   pintar();

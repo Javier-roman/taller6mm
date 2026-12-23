@@ -5,6 +5,9 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Banco sobre las réplicas 3D originales, prototipo local (2026-12-23)
+- `apps/web/prototipos/banco-3d`: la réplica 3D propia es la base y sobre ella se cambian o añaden piezas en sus anclajes, con el almacén y el motor del Banco. Genera un HTML suelto fuera del repo; los modelos no se versionan ni se publican, y no forma parte de la web.
+
 ### MVP del Banco de punta a punta (2026-12-23)
 - `/embed/banco` y `/demo/socio` usan el motor real con la semilla real: en la SOPMOD M4 salen compatible, con adaptador, incompatible y «no sé», con motivo, fuente, confianza y fecha. Un montaje vacío (`sin_piezas`) no tiene veredicto.
 - Réplica real sin lámina: esquema genérico de la familia AR impreso en el tapete, avisado como tal, que se entinta al montar. Las láminas de la carabina de ejemplo no se usan con productos reales.

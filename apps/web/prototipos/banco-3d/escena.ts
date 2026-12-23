@@ -43,6 +43,12 @@ ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.re
 
 const cargador = new GLTFLoader();
 cargador.setMeshoptDecoder(MeshoptDecoder);
+/** La fábrica de muebles exporta colores lisos más claros que el atlas de la réplica: aquí se igualan (color, metal, aspereza). */
+const TONOS: Readonly<Record<string, readonly [number, number, number]>> = {
+  polimero_negro: [0x1c1d1f, 0, 0.58],
+  goma: [0x151516, 0, 0.8],
+  acero_negro: [0x232427, 0.8, 0.42],
+};
 const cargados = new Map<string, Promise<Group>>();
 
 /** Lee un modelo incrustado en la página; se queda en memoria para no descodificarlo dos veces. */
@@ -60,6 +66,12 @@ export function modelo(id: string): Promise<Group> {
         const cristal = m.transparent;
         o.castShadow = !cristal;
         o.receiveShadow = !cristal;
+        const tono = TONOS[m.name];
+        if (tono) {
+          m.color.setHex(tono[0]);
+          m.metalness = tono[1];
+          m.roughness = tono[2];
+        }
         for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
       });
       return g.scene;
@@ -316,12 +328,22 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
         .map(([r]) => r);
     },
     ir,
-    general(seco = false) {
-      if (replica) ir([0.32, 0.16, 1], replica.centro, replica.ancho, seco);
+    /** Encuadra todo lo que se ve (con un silenciador puesto, la réplica es más larga) y deja sitio a los nombres. */
+    general(dir: Vector = [0.32, 0.16, 1], seco = false) {
+      if (!replica || !base) return;
+      escena.updateMatrixWorld(true);
+      const todo = new Box3();
+      for (const o of [base, ...puestas.values()]) for (const c of cajas(o)) todo.union(c);
+      const c = todo.getCenter(new Vector3());
+      const t = todo.getSize(new Vector3());
+      const v = Math.tan((camara.fov * Math.PI) / 360);
+      const libre = Math.max(0.4, 1 - 210 / Math.max(1, lienzo.clientHeight));
+      const d = Math.max(t.x / 2 / (v * camara.aspect), t.y / 2 / (v * libre)) * 1.1 + t.z / 2;
+      ir(dir, [c.x, c.y, c.z], d / encaje(1), seco);
     },
     luz(plena: boolean) {
       escena.environment = plena ? amb.plena : amb.penumbra;
-      renderer.toneMappingExposure = plena ? 1.6 : 1.5;
+      renderer.toneMappingExposure = plena ? 1.35 : 1.5;
       clave.intensity = plena ? 1.6 : 0.7;
       pide();
     },
@@ -348,7 +370,7 @@ export function crearMiniaturas() {
   const r = new WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(336, 208, false);
   r.toneMapping = CustomToneMapping;
-  r.toneMappingExposure = 1.7;
+  r.toneMappingExposure = 1.3;
   const escena = new Scene();
   escena.environment = luces(r).plena;
   const camara = new PerspectiveCamera(14, 336 / 208, 0.01, 10);

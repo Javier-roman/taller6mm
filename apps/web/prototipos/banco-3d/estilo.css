@@ -23,8 +23,8 @@ ul {
   padding: 0;
   list-style: none;
 }
-[hidden] {
-  display: none !important;
+.b3 [hidden]:not(#b3) {
+  display: none;
 }
 :focus-visible {
   outline: var(--trazo-foco) solid var(--naranja-senal);
@@ -156,7 +156,8 @@ h2:focus {
 }
 .b3-marca {
   display: grid;
-  max-width: 13rem;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 15rem;
   padding: var(--espacio-1) var(--espacio-2);
   border: 0;
   background: none;
@@ -170,11 +171,15 @@ h2:focus {
   font-weight: var(--peso-semi);
 }
 .b3-marca-pieza {
-  overflow: hidden;
+  display: flex;
+  gap: var(--espacio-2);
   color: var(--niebla);
   font-size: var(--texto-s);
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.b3-marca-pieza span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .b3-marca-pieza em {
   color: var(--estado-aviso);

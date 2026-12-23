@@ -65,6 +65,7 @@ const TOMAS = {
   ],
   '14-m4-boca': ['M4', [['muzzle', 'trazador']], 'muzzle'],
   '15-m4-abajo': ['M4', [['rail.bottom', 'empunadura']], 'rail.bottom'],
+  '17-ak-izquierda': ['AK', [['rail.top', 'prisma-3x']], null, 'Izquierda'],
   '16-m4-mas-luz': ['M4', M4, null, null, true],
 };
 
@@ -97,7 +98,7 @@ for (const [nombre, [replica, piezas, abierta, vista, luz]] of Object.entries(TO
     await pagina.waitForTimeout(400);
     if (abierta !== ranura) await pagina.keyboard.press('Escape');
   }
-  if (vista) await pagina.getByRole('button', { name: vista }).click();
+  if (!abierta) await pagina.getByRole('button', { name: vista ?? 'Tres cuartos' }).click();
   if (luz) await pagina.locator('[data-foco="luz"]').click();
   await pagina.evaluate(() => document.activeElement?.blur());
   await pagina.mouse.move(2, 450);

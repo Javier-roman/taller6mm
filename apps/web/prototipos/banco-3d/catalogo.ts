@@ -252,12 +252,12 @@ export const REPLICAS: readonly Replica[] = [
       {
         clave: 'rail.bottom',
         nombre: 'Bajo el armazón',
-        marca: [-0.055, -0.0276, 0],
+        marca: [-0.04, -0.0276, 0],
         arriba: false,
         mirada: [0.6, 0, 1],
         acepta: 'rail-pistola',
         clase: 'rail',
-        sitio: { en: [-0.045, -0.0276, 0], giro: Math.PI },
+        sitio: { en: [-0.04, -0.0276, 0], giro: Math.PI },
         grupos: ['luz'],
       },
     ],
@@ -301,7 +301,7 @@ export const REPLICAS: readonly Replica[] = [
         mirada: [0.6, 0, 1],
         acepta: 'rail-pistola',
         clase: 'rail',
-        sitio: { en: [-0.0226, -0.0261, 0], giro: Math.PI },
+        sitio: { en: [-0.0166, -0.0261, 0], giro: Math.PI },
         grupos: ['luz'],
       },
     ],
@@ -339,6 +339,12 @@ export const grupoDe = (id: string): string | null => {
 /** Nombres que conviene decir de otra forma: aquí solo hay airsoft. */
 const TITULOS: Readonly<Record<string, string>> = { linterna: 'Linterna de raíl' };
 
+const titulo = (f: Ficha): string => {
+  if (!f.id.startsWith('cul-')) return TITULOS[f.id] ?? f.titulo;
+  const t = f.titulo.replace(/^Carabina /, '');
+  return `Culata ${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+};
+
 const interfazDe = (f: Ficha, grupo: string): string => {
   if (grupo === 'culata') return TUBO;
   if (grupo === 'boca') return ROSCA;
@@ -360,7 +366,7 @@ export function crearPiezas(fichas: readonly Ficha[]): Pieza[] {
     if (!grupo) continue;
     piezas.push({
       slug: f.id.replaceAll('_', '-'),
-      titulo: TITULOS[f.id] ?? f.titulo,
+      titulo: titulo(f),
       grupo,
       archivo: f.id,
       interfaz: interfazDe(f, grupo),

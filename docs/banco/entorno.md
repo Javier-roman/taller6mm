@@ -69,6 +69,15 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 - `node scripts/banco/capturas.mjs <carpeta> [estados] [--reducido]`. `real` captura los estados de la SOPMOD M4 con la semilla real y `/demo/socio`.
 - `node scripts/banco/contraste.mjs [estados]`: contraste de cada texto medido sobre la imagen, también en 3D (axe no sabe medir sobre fotos). Sale con error si algo baja de 4,5:1.
 
+## Prototipo local sobre las réplicas 3D
+Decisión de Javi (23-12-2026): el esquema genérico no vale como base. Se parte de la réplica 3D ya hecha y se le cambian o añaden piezas. El código está en `apps/web/prototipos/banco-3d` y **no forma parte de la web**: sus modelos no tienen revisión de fidelidad ni de licencias.
+
+- Montar: `node apps/web/prototipos/banco-3d/montar.mjs <carpeta de modelos> [salida.html]`. Sale un único HTML que se abre con doble clic. El script se niega a escribir en una ruta que git no ignore.
+- Capturas: `node apps/web/prototipos/banco-3d/capturas.mjs <banco-3d.html> <carpeta ignorada> [01,02…]`. Tampoco se publican.
+- Las piezas nuevas entran solas si el nombre del GLB cumple una regla de `REGLAS` (`catalogo.ts`); el script enumera las que se quedan fuera.
+- Los veredictos salen del motor con datos de ejemplo. Donde la réplica no trae sujeción conocida (óptica de AK y pistolas, boca de pistola) sale «No sé si encaja», y la base que se dibuja es solo visual.
+- El aviso de que dos piezas se cruzan compara las cajas de sus mallas en este modelo. No es un dato de compatibilidad.
+
 ## Límites conocidos
 - **Con datos reales se montan cuatro réplicas**: la SOPMOD M4 ([banco-m4-sopmod.md](../catalogo/banco-m4-sopmod.md)), la AK Storm y la Hi-Capa 4.3 D.O.R ([banco-ak-hicapa.md](../catalogo/banco-ak-hicapa.md)) y la Glock 17 Gen4 ([banco-glock.md](../catalogo/banco-glock.md)). Las tres últimas no tienen esquema de su familia y se montan desde la lista.
 - **Ranuras de las piezas**: la interfaz solo llega a ellas a través de un adaptador. El interruptor de la LED Pro Light y el visor sobre la montura alta de la Hi-Capa están en el catálogo, pero aún no se pueden poner.
