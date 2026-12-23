@@ -1,0 +1,483 @@
+// Interfaz del prototipo local: la réplica original en el centro y, por cada parte, las piezas que se le pueden cambiar o añadir.
+// El estado y los veredictos son los del Banco de verdad (`@taller6mm/banco` y `@taller6mm/compat`).
+import type { BuildState, NodeEvaluation } from '@taller6mm/banco';
+import { createBancoStore } from '@taller6mm/banco/store';
+import { evaluate } from '@taller6mm/compat';
+import { accionesMontar, conPieza, ocupante } from '../../src/components/banco/entorno/candidatas';
+import { icono } from '../../src/components/banco/entorno/iconos';
+import { VEREDICTOS } from '../../src/components/banco/entorno/textos';
+import {
+  crearPiezas,
+  deSerie,
+  type Ficha,
+  GRUPOS,
+  instantanea,
+  type Pieza,
+  type Ranura,
+  REPLICAS,
+  type Replica,
+  serie,
+} from './catalogo';
+import { type Colocada, crearEscena, crearMiniaturas } from './escena';
+import './estilo.css';
+
+const q = <T extends Element>(s: string): T => {
+  const e = document.querySelector<T>(s);
+  if (!e) throw new Error(`falta ${s}`);
+  return e;
+};
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, clase = '', ...hijos: (Node | string)[]) => {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  e.append(...hijos);
+  return e;
+};
+const boton = (texto: string, alPulsar: () => void, dibujo?: string) => {
+  const b = el('button', 'b3-boton', ...(dibujo ? [icono(dibujo)] : []), texto);
+  b.type = 'button';
+  b.addEventListener('click', alPulsar);
+  return b;
+};
+
+const fichas = JSON.parse(q('#fichas').textContent ?? '[]') as Ficha[];
+const hay = (id: string) => document.querySelector(`[data-glb="${id}"]`) !== null;
+const piezas = crearPiezas(fichas);
+const replicas = REPLICAS.filter((r) => hay(r.archivo));
+const store = createBancoStore({ evaluator: evaluate });
+const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const escena = crearEscena(q<HTMLCanvasElement>('[data-lienzo]'), reducido);
+const miniatura = crearMiniaturas();
+const [marcas, guias, bandeja, barra, vivo, estado] = [
+  q<HTMLElement>('[data-marcas]'),
+  q<SVGSVGElement>('[data-guias]'),
+  q<HTMLElement>('[data-bandeja]'),
+  q<HTMLElement>('[data-barra]'),
+  q<HTMLElement>('[data-vivo]'),
+  q<HTMLElement>('[data-estado]'),
+];
+
+let replica = replicas[0] as Replica;
+let abierta: Ranura | null = null;
+let grupo = '';
+let plena = false;
+const guardados = new Map<string, BuildState>();
+
+const pieza = (slug: string) => piezas.find((p) => p.slug === slug);
+/** Lo que se puede poner en una ranura. */
+const para = (s: Ranura) =>
+  piezas.filter((p) =>
+    p.serieDe ? p.serieDe.replica === replica.slug && p.serieDe.ranura === s.clave : s.grupos.includes(p.grupo),
+  );
+/** Una ranura sin alternativas no se señala: no habría nada que cambiar. */
+const vivas = () => replica.ranuras.filter((s) => para(s).some((p) => !p.serieDe));
+
+// --- Del montaje a la escena ------------------------------------------------------------------------------------
+
+function colocadas(build: BuildState): Colocada[] {
+  const lista: Colocada[] = [];
+  for (const s of replica.ranuras) {
+    const o = ocupante(build, s.clave);
+    const p = o && pieza(o.visible.partSlug);
+    if (!o || !p?.archivo) continue;
+    const base = { ranura: s.clave, sitio: s.sitio };
+    const id = o.visible.id;
+    const mete = (archivo: string, alza?: [number, number, number]) =>
+      lista.push({ ...base, clave: `${id}:${archivo}`, archivo, ...(alza ? { alza } : {}) });
+    // Los muebles vienen ya en los ejes de la M4: se colocan sin girar, bajando lo que ocupa el raíl si lo llevan debajo.
+    if (p.grupo === 'culata' || p.archivo.startsWith('emp-')) {
+      const conRail = o.adaptadores.includes('adaptador');
+      if (conRail) mete('adaptador');
+      lista.push({
+        clave: `${id}:${p.archivo}`,
+        ranura: s.clave,
+        archivo: p.archivo,
+        sitio: { en: conRail ? [-0.02, -0.008, 0] : [0, 0, 0], giro: 0 },
+      });
+      continue;
+    }
+    let alza: [number, number, number] | undefined;
+    for (const a of o.adaptadores) {
+      mete(a);
+      alza = fichas.find((f) => f.id === a)?.sockets['micro'] ?? alza;
+    }
+    if (s.base) {
+      mete(s.base);
+      const k = fichas.find((f) => f.id === s.base)?.sockets;
+      alza = k?.['picatinny'] ?? k?.['micro'] ?? alza;
+      // Una micro mira sobre un carril necesita además su elevador.
+      if (p.grupo === 'micro' && k?.['picatinny']) {
+        mete('riser-micro-bajo', alza);
+        const e = fichas.find((f) => f.id === 'riser-micro-bajo')?.sockets['micro'] ?? [0, 0, 0];
+        alza = [0, (alza?.[1] ?? 0) + e[1], 0];
+      }
+    }
+    mete(p.archivo, alza);
+  }
+  return lista;
+}
+const ocultos = (build: BuildState) =>
+  new Set(
+    replica.ranuras.flatMap((s) =>
+      s.serie && ocupante(build, s.clave)?.visible.partSlug !== serie(replica, s) ? s.serie.nodos : [],
+    ),
+  );
+
+// --- Marcas alrededor de la réplica -----------------------------------------------------------------------------
+
+const NS = 'http://www.w3.org/2000/svg';
+const enPantalla = new Map<string, { li: HTMLElement; linea: SVGPathElement; punto: SVGCircleElement }>();
+
+function pintarMarcas(build: BuildState) {
+  marcas.replaceChildren();
+  guias.replaceChildren();
+  enPantalla.clear();
+  const informe = store.$report.get();
+  for (const s of vivas()) {
+    const o = ocupante(build, s.clave);
+    const puesta = o && pieza(o.visible.partSlug);
+    const ev = o && informe?.nodes.find((n) => n.nodeId === o.visible.id);
+    const b = el('button', 'b3-marca', el('span', 'b3-marca-ranura', s.nombre));
+    b.type = 'button';
+    b.dataset['ranura'] = s.clave;
+    const texto = el('span', 'b3-marca-pieza', puesta ? puesta.titulo : 'Añadir');
+    if (puesta && !puesta.serieDe && ev?.verdict === 'desconocido') texto.append(el('em', '', ' (sin confirmar)'));
+    b.append(texto);
+    b.setAttribute('aria-pressed', String(abierta?.clave === s.clave));
+    b.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
+    b.addEventListener('click', () => (abierta?.clave === s.clave ? cerrar() : abrir(s)));
+    const li = el('li', '', b);
+    marcas.append(li);
+    const linea = document.createElementNS(NS, 'path');
+    const punto = document.createElementNS(NS, 'circle');
+    punto.setAttribute('r', '4');
+    for (const x of [linea, punto]) {
+      x.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
+      x.toggleAttribute('data-abierta', abierta?.clave === s.clave);
+    }
+    guias.append(linea, punto);
+    enPantalla.set(s.clave, { li, linea, punto });
+  }
+  colocarMarcas();
+}
+
+/** Dos filas, encima y debajo de la réplica: cada nombre sigue a su punto en horizontal y se aparta si pisa al vecino. */
+function colocarMarcas() {
+  const ancho = marcas.clientWidth;
+  const alto = marcas.clientHeight;
+  for (const arriba of [true, false]) {
+    const fila = vivas()
+      .filter((s) => s.arriba === arriba)
+      .flatMap((s) => {
+        const m = enPantalla.get(s.clave);
+        const p = escena.proyecta(s.marca);
+        const dentro = p.x > 12 && p.x < ancho - 12 && p.y > 0 && p.y < alto;
+        if (m) for (const x of [m.li, m.linea, m.punto]) x.toggleAttribute('data-fuera', !dentro);
+        return m && dentro ? [{ m, p, w: m.li.offsetWidth, x: p.x - m.li.offsetWidth / 2 }] : [];
+      })
+      .sort((a, b) => a.p.x - b.p.x);
+    const aire = 20;
+    let min = 24;
+    for (const f of fila) {
+      f.x = Math.max(f.x, min);
+      min = f.x + f.w + aire;
+    }
+    let max = ancho - 24;
+    for (const f of fila.toReversed()) {
+      f.x = Math.min(f.x, max - f.w);
+      max = f.x - aire;
+    }
+    const y = arriba ? 20 : alto - 76;
+    for (const { m, p, w, x } of fila) {
+      m.li.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      const sale = Math.min(Math.max(p.x, x + 10), x + w - 10);
+      const yy = arriba ? y + 54 : y - 6;
+      m.linea.setAttribute('d', `M${sale} ${yy}L${p.x} ${p.y}`);
+      m.punto.setAttribute('cx', String(p.x));
+      m.punto.setAttribute('cy', String(p.y));
+      m.punto.toggleAttribute('data-detras', p.detras);
+    }
+  }
+}
+
+// --- Bandeja: las piezas de una ranura --------------------------------------------------------------------------
+
+function abrir(s: Ranura) {
+  abierta = s;
+  const build = store.$build.get();
+  const o = build && ocupante(build, s.clave);
+  grupo = (o && pieza(o.visible.partSlug)?.grupo) || (s.grupos.find((g) => piezas.some((p) => p.grupo === g)) ?? '');
+  const [cx, cy, cz] = replica.centro;
+  const [mx, my, mz] = s.marca;
+  const a = 0.7;
+  escena.ir(
+    s.mirada,
+    [cx + (mx - cx) * a, cy + (my - cy) * a + 0.012, cz + (mz - cz) * a],
+    replica.ancho * (replica.ancho > 0.5 ? 0.62 : 0.85),
+  );
+  pintar();
+  bandeja.querySelector<HTMLElement>('h2')?.focus();
+}
+function cerrar() {
+  const era = abierta?.clave;
+  abierta = null;
+  escena.general();
+  pintar();
+  if (era) marcas.querySelector<HTMLElement>(`[data-ranura="${era}"]`)?.focus();
+}
+
+const HIPOTESIS = '01JFZZZZZZZZZZZZZZZZZZZZZZ';
+function evaluacion(build: BuildState, s: Ranura, p: Pieza): NodeEvaluation | null {
+  const foto = store.$snapshot.get();
+  if (!foto) return null;
+  return evaluate(foto, conPieza(build, s.clave, p.slug, HIPOTESIS)).nodes.find((n) => n.nodeId === HIPOTESIS) ?? null;
+}
+
+function poner(s: Ranura, p: Pieza, ev: NodeEvaluation | null) {
+  const build = store.$build.get();
+  const foto = store.$snapshot.get();
+  if (!build || !foto || ev?.verdict === 'incompatible') return;
+  const adaptadores = ev?.adapters?.[0]?.parts.map((x) => x.partSlug) ?? [];
+  store.transact(accionesMontar(foto, build, s.clave, p.slug, adaptadores, store.newId));
+  vivo.textContent = `${p.titulo}, puesta.`;
+}
+function quitar(s: Ranura) {
+  const build = store.$build.get();
+  const o = build && ocupante(build, s.clave);
+  if (!o) return;
+  store.dispatch({ type: 'remove-part', nodeId: o.primero.id });
+  vivo.textContent = `${s.nombre}: vacía.`;
+}
+
+function pintarBandeja(build: BuildState) {
+  const s = abierta;
+  bandeja.hidden = !s;
+  if (!s) return;
+  const foco = document.activeElement?.getAttribute('data-foco');
+  const antes = bandeja.querySelector('.b3-cartas')?.scrollLeft ?? 0;
+  const deAntes = bandeja.dataset['de'];
+  bandeja.dataset['de'] = `${s.clave}:${grupo}`;
+
+  const o = ocupante(build, s.clave);
+  const puesta = o && pieza(o.visible.partSlug);
+  const titulo = el('h2', '', s.nombre);
+  titulo.id = 'b3-ranura';
+  titulo.tabIndex = -1;
+  const ficha = el('div', 'b3-ficha', titulo);
+  const ev = o && store.$report.get()?.nodes.find((n) => n.nodeId === o.visible.id);
+  if (puesta) {
+    ficha.append(el('p', 'b3-ficha-pieza', puesta.titulo));
+    if (puesta.serieDe) ficha.append(el('p', 'b3-nota', 'La que trae la réplica.'));
+    else if (ev) {
+      const v = VEREDICTOS[ev.verdict];
+      const linea = el('p', 'b3-veredicto', icono(v.icono), v.titular);
+      linea.dataset['v'] = ev.verdict;
+      ficha.append(linea, el('p', 'b3-nota', ev.reason));
+      if (s.base) ficha.append(el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
+      if (ev.verdict !== 'desconocido') ficha.append(el('p', 'b3-nota', 'Dato de ejemplo, sin fuente publicada.'));
+    }
+  } else ficha.append(el('p', 'b3-nota', 'Vacía. Elige una pieza para ponerla.'));
+  const choque = el('div', 'b3-choque');
+  choque.hidden = true;
+  choque.dataset['choque'] = '';
+  ficha.append(choque);
+  if (o) {
+    const b = boton('Quitar', () => quitar(s));
+    b.dataset['foco'] = 'quitar';
+    ficha.append(b);
+  }
+
+  const todas = para(s);
+  const presentes = s.grupos.filter((g) => todas.some((p) => p.grupo === g));
+  const fila = el('div', 'b3-grupos');
+  fila.setAttribute('role', 'group');
+  fila.setAttribute('aria-label', 'Tipo de pieza');
+  for (const g of presentes) {
+    const n = todas.filter((p) => p.grupo === g).length;
+    const b = boton(GRUPOS[g] ?? g, () => {
+      grupo = g;
+      pintar();
+    });
+    b.append(el('span', 'b3-cuenta', String(n)));
+    b.setAttribute('aria-pressed', String(g === grupo));
+    b.dataset['foco'] = `grupo:${g}`;
+    fila.append(b);
+  }
+  const cerrarB = boton('Cerrar', cerrar);
+  cerrarB.classList.add('b3-cerrar');
+  const cabeza = el('div', 'b3-cabeza', fila, cerrarB);
+
+  const cartas = el('ul', 'b3-cartas');
+  for (const p of todas.filter((x) => x.grupo === grupo)) {
+    const esta = puesta?.slug === p.slug;
+    const v = esta ? (ev ?? null) : evaluacion(build, s, p);
+    const img = el('img');
+    img.alt = '';
+    img.width = 168;
+    img.height = 104;
+    const nodos = p.serieDe ? (replica.ranuras.find((x) => x.clave === p.serieDe?.ranura)?.serie?.nodos ?? []) : null;
+    const giraria = p.archivo === 'empunadura';
+    void miniatura(p.slug, p.archivo ?? replica.archivo, nodos, giraria).then((u) => {
+      img.src = u;
+    });
+    const dice = VEREDICTOS[v?.verdict ?? 'desconocido'];
+    const sello = el('span', 'b3-sello', icono(dice.icono), p.serieDe ? 'De serie' : dice.corto);
+    sello.dataset['v'] = v?.verdict ?? 'desconocido';
+    const b = el('button', 'b3-carta', img, el('span', 'b3-carta-nombre', p.titulo), sello);
+    b.type = 'button';
+    b.dataset['foco'] = `pieza:${p.slug}`;
+    b.setAttribute('aria-pressed', String(esta));
+    b.addEventListener('click', () => {
+      if (!esta) poner(s, p, v);
+    });
+    cartas.append(el('li', '', b));
+  }
+  bandeja.replaceChildren(ficha, el('div', 'b3-elegir', cabeza, cartas));
+  if (deAntes === bandeja.dataset['de']) cartas.scrollLeft = antes;
+  else cartas.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (foco) bandeja.querySelector<HTMLElement>(`[data-foco="${foco}"]`)?.focus({ preventScroll: true });
+}
+
+/** Cuando dos piezas se cruzan en el modelo se dice y se ofrece quitar la otra: no se arregla a escondidas. */
+function pintarChoque() {
+  const caja = bandeja.querySelector<HTMLElement>('[data-choque]');
+  const build = store.$build.get();
+  if (!caja || !abierta || !build || !ocupante(build, abierta.clave)) return;
+  const nodos = Object.fromEntries(replica.ranuras.flatMap((s) => (s.serie ? [[s.clave, s.serie.nodos]] : [])));
+  const con = escena
+    .choques(abierta.clave, nodos)
+    .flatMap((k) => replica.ranuras.find((s) => s.clave === k && ocupante(build, k)) ?? []);
+  caja.hidden = con.length === 0;
+  if (con.length === 0) return;
+  const nombres = con.map((s) => s.nombre.toLowerCase()).join(' y ');
+  caja.replaceChildren(
+    el('p', '', icono('aviso'), `En este modelo se cruza con: ${nombres}.`),
+    ...con.map((s) => boton(`Quitar ${s.nombre.toLowerCase()}`, () => quitar(s))),
+  );
+}
+
+// --- Barra y réplicas -------------------------------------------------------------------------------------------
+
+function pintarBarra() {
+  const foco = document.activeElement?.getAttribute('data-foco');
+  const f = (b: HTMLButtonElement, id: string, activo = true) => {
+    b.dataset['foco'] = id;
+    b.disabled = !activo;
+    return b;
+  };
+  const luz = f(
+    boton(
+      'Más luz',
+      () => {
+        plena = !plena;
+        document.body.toggleAttribute('data-plena', plena);
+        escena.luz(plena);
+        pintarBarra();
+      },
+      'luz',
+    ),
+    'luz',
+  );
+  luz.setAttribute('aria-pressed', String(plena));
+  const mira = (dir: [number, number, number]) => () => escena.ir(dir, replica.centro, replica.ancho);
+  barra.replaceChildren(
+    el(
+      'div',
+      'b3-tramo',
+      f(
+        boton('Deshacer', () => store.undo(), 'deshacer'),
+        'deshacer',
+        store.$canUndo.get(),
+      ),
+      f(
+        boton('Rehacer', () => store.redo(), 'rehacer'),
+        'rehacer',
+        store.$canRedo.get(),
+      ),
+      f(
+        boton('Volver a la de serie', () => {
+          store.load(deSerie(replica));
+          vivo.textContent = 'Réplica de serie.';
+        }),
+        'serie',
+        cambiada(),
+      ),
+    ),
+    el(
+      'div',
+      'b3-tramo',
+      f(boton('Derecha', mira([0, 0.06, 1])), 'derecha'),
+      f(boton('Izquierda', mira([0, 0.06, -1])), 'izquierda'),
+      f(boton('Tres cuartos', mira([0.95, 0.4, 1])), 'tres'),
+      luz,
+    ),
+  );
+  if (foco) barra.querySelector<HTMLElement>(`[data-foco="${foco}"]`)?.focus();
+}
+const cambiada = () => {
+  const b = store.$build.get();
+  const s = deSerie(replica);
+  return (
+    !b ||
+    b.nodes
+      .map((n) => n.partSlug)
+      .sort()
+      .join() !==
+      s.nodes
+        .map((n) => n.partSlug)
+        .sort()
+        .join()
+  );
+};
+
+function pintar() {
+  const build = store.$build.get();
+  if (!build) return;
+  document.body.toggleAttribute('data-abierta', abierta !== null);
+  pintarMarcas(build);
+  pintarBandeja(build);
+  pintarBarra();
+  void escena.viste(colocadas(build), ocultos(build)).then(() => {
+    // Con las piezas ya en su sitio (termina de entrar en 420 ms) se mira si alguna se cruza.
+    setTimeout(pintarChoque, reducido ? 0 : 480);
+    document.body.dataset['listo'] = replica.slug;
+  });
+}
+
+async function elegir(r: Replica) {
+  const b = store.$build.get();
+  if (b) guardados.set(replica.slug, b);
+  delete document.body.dataset['listo'];
+  estado.hidden = false;
+  abierta = null;
+  await escena.pon(r);
+  replica = r;
+  q('[data-titulo]').textContent = r.nombre;
+  store.setSnapshot(instantanea(r, piezas, fichas));
+  store.load(guardados.get(r.slug) ?? deSerie(r));
+  escena.general(true);
+  estado.hidden = true;
+  pintarReplicas();
+  pintar();
+}
+function pintarReplicas() {
+  const zona = q<HTMLElement>('[data-replicas]');
+  zona.replaceChildren(
+    ...replicas.map((r) => {
+      const x = boton(r.corto, () => void elegir(r));
+      x.setAttribute('aria-pressed', String(r === replica));
+      return x;
+    }),
+  );
+}
+
+escena.alDibujar(colocarMarcas);
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && abierta) cerrar();
+});
+store.$build.listen(() => {
+  if (document.body.dataset['listo']) pintar();
+});
+elegir(replica).catch((e: unknown) => {
+  estado.hidden = false;
+  estado.textContent = `No se ha podido abrir el banco: ${e instanceof Error ? e.message : String(e)}`;
+});

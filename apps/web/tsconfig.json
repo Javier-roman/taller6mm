@@ -13,6 +13,7 @@
     ".astro/types.d.ts",
     "worker-configuration.d.ts",
     "src",
+    "prototipos",
     "e2e",
     "e2e-visual",
     "*.config.ts",
