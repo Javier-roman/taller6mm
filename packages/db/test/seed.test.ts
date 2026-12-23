@@ -181,13 +181,13 @@ describe('core sembrado', () => {
         'SELECT count(*) AS n FROM parts p WHERE generator_family IS NOT NULL AND NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
     ).toBe(0);
-    // Los 182 accesorios de las semillas de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
+    // Los 190 accesorios de las semillas de fichas citadas son solo ficha técnica (T0 sin activo 3D todavía).
     expect(
       await count(
         env.CORE,
         'SELECT count(*) AS n FROM parts p WHERE NOT EXISTS (SELECT 1 FROM assets a WHERE a.part_id = p.id)',
       ),
-    ).toBe(182);
+    ).toBe(190);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM assets WHERE publishable = 1 OR r2_key IS NOT NULL')).toBe(
       0,
     );
