@@ -122,6 +122,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
 
   /** Por debajo de esto los rótulos no caben sobre la escena: se pasa a la lista (mismo contenido, texto corrido). */
   const ANCHO_ESCENA = 896;
+  /** Por debajo, los nombres de las marcas y los veredictos ya no caben alrededor de la réplica. */
+  const ANCHO_HOLGADO = 1088;
   const estrecho = () => raiz.clientWidth < ANCHO_ESCENA;
   let eraEstrecho = estrecho();
 
@@ -168,7 +170,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const slug = store.$build.get()?.root.replicaSlug;
     const marca = store.$snapshot.get()?.replicas.find((r) => r.slug === slug)?.brand;
     if (!marca) return p.name;
-    return p.name.startsWith(`${marca} `) ? p.name.slice(marca.length + 1) : p.name.replace(` (${marca})`, '');
+    const n = p.name.startsWith(`${marca} `) ? p.name.slice(marca.length + 1) : p.name.replace(` (${marca})`, '');
+    return n.charAt(0).toUpperCase() + n.slice(1);
   };
   /**
    * ¿Las láminas y mallas horneadas son DE esta pieza? Hoy todas son genéricas y de ejemplo: un producto real que se llamara igual no
@@ -252,6 +255,25 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     b.dataset['foco'] = foco;
     b.addEventListener('click', alPulsar);
     return b;
+  };
+
+  /**
+   * El motivo del motor, sin repetir la pieza ni la réplica, que ya están escritas encima. Si llega recortado por su tope, el
+   * adaptador que hace falta se nombra entero.
+   */
+  const motivo = (e: NodeEvaluation, slug?: string) => {
+    const build = store.$build.get();
+    const replica = store.$snapshot.get()?.replicas.find((r) => r.slug === build?.root.replicaSlug)?.name;
+    let t = e.reason;
+    const adaptadores = e.adapters?.[0]?.parts.map((a) => nombre(a.partSlug)).join('» y «');
+    if (adaptadores && t.endsWith('…')) t = t.replace(/«[^»]*…$/, `«${adaptadores}».`);
+    if (slug) t = t.replace(`«${nombre(slug)}» `, '');
+    if (replica) t = t.replace(` de «${replica}»`, '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  const rotulo = (slug: string) => {
+    const p = parte(slug);
+    return p ? corto(p) : slug;
   };
 
   // --- Acciones -------------------------------------------------------------------------------------------------
@@ -378,7 +400,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   const detalle = (r: string, probada: Candidata | undefined, e: NodeEvaluation | null, puesta?: string) => {
     const ev = probada ? probada.evaluacion : e;
     const caja = el('div', 'bt-detalle', el('p', 'bt-titular', veredicto(ev, 'titular')));
-    if (ev?.reason) mete(caja, el('p', 'bt-motivo', ev.reason));
+    if (ev?.reason) mete(caja, el('p', 'bt-motivo', motivo(ev, probada?.parte.slug ?? puesta)));
     const f = fuente(ev);
     if (f) mete(caja, f);
     const acciones = el('div', 'bt-acciones');
@@ -460,7 +482,8 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
           const m = montadaDe(slug)?.penumbra;
           if (m) destino = centro(m.cuerpo);
           estado = 'visible';
-        } else if (enPrueba && cuerpo) destino = sitioDePrueba(cuerpo, ancla(r), r);
+        } else if (enPrueba && cuerpo && !enPlantilla(build)) destino = sitioDePrueba(cuerpo, ancla(r), r);
+        // Sobre la plantilla, la caja se queda en su sitio del tapete, señalada: junto al esquema solo taparía el dibujo.
         if (escena.suelta(clave, laminaDe(slug), destino, estado)) vivas.add(clave);
 
         const li = el('li', 'bt-pieza');
@@ -481,7 +504,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         if (c.montada) b.setAttribute('aria-disabled', 'true');
         b.addEventListener('click', () => elegir(c));
         const mira = () => {
-          if (!enPrueba && !c.montada) escena.realza(clave);
+          if (!c.montada) escena.realza(clave);
           if (!prueba) escena.foco([sitio[0], sitio[1] - 0.12]);
         };
         const deja = () => {
@@ -575,6 +598,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
     const W = lamina.clientWidth;
     const H = lamina.clientHeight;
     if (!W || !H) return;
+    // En el hueco de una tienda, el texto no encoge con la escena: se recoloca (CSS) y las marcas se quedan en el anillo.
+    const ajustado = raiz.clientWidth < ANCHO_HOLGADO;
+    raiz.toggleAttribute('data-ajustado', ajustado);
     zGuias.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const NS = 'http://www.w3.org/2000/svg';
     const trazos: SVGElement[] = [];
@@ -595,6 +621,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         trazos.push(linea, punto);
       };
       if ('marca' in e.dataset) {
+        if (ajustado) continue; // sin sitio para los nombres: salen al pasar por el anillo, sin línea
         const [ax, ay] = anclaViva(r);
         const [x, y] = [ax * W, ay * H];
         const [dx, dy] = sitio.marca;
@@ -602,7 +629,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
         continue;
       }
       const cuerpo =
-        prueba && 'activa' in e.dataset ? manifiesto.piezas[laminaDe(prueba)]?.suelta?.penumbra?.cuerpo : undefined;
+        prueba && 'activa' in e.dataset && !enPlantilla()
+          ? manifiesto.piezas[laminaDe(prueba)]?.suelta?.penumbra?.cuerpo
+          : undefined;
       // Probando una pieza, la línea va a la pieza; si no, a su ranura.
       const a = cuerpo
         ? bordeHacia(cuerpo, sitioDePrueba(cuerpo, ancla(r), r), [e.offsetLeft / W, e.offsetTop / H])
@@ -709,7 +738,9 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       if (!cargando3d)
         pista.textContent =
           v && !v.available
-            ? `Sin 3D: falta el modelo de ${faltan}.`
+            ? enPlantilla()
+              ? 'Esta réplica aún no tiene vista 3D.'
+              : `Sin 3D: falta el modelo de ${faltan}.`
             : activa
               ? ranura
                 ? 'Cierra la ranura (Esc) para girar la réplica'
@@ -732,6 +763,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
   ) => {
     zLista.hidden = !enLista;
     if (!enLista) return zLista.replaceChildren();
+    const algunaDibujada = snap.parts.some((p) => dibujada(p.slug));
     const puesto = (r: string) => (ORDEN as readonly string[]).indexOf(r) + 1 || 99;
     const ranuras = store.$slots
       .get()
@@ -739,6 +771,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
       .sort((a, b) => puesto(a.slotKey) - puesto(b.slotKey));
     zLista.replaceChildren(
       el('h2', null, 'El montaje, ranura a ranura'),
+      ...(algunaDibujada ? [] : [el('p', 'bt-nota', 'Las piezas están sin ilustrar todavía.')]),
       ...(ranuras.length > 0
         ? []
         : [
@@ -770,11 +803,11 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                   ' ',
                   veredicto(e, 'corto'),
                   conAdaptadores(puesto?.adaptadores),
-                  sinIlustrar(p.slug),
+                  algunaDibujada && sinIlustrar(p.slug),
                 )
               : el('p', 'bt-lista-puesta bt-vacia', 'Sin pieza'),
           );
-          if (e) mete(li, el('p', 'bt-motivo', e.reason));
+          if (e) mete(li, el('p', 'bt-motivo', motivo(e, quien?.partSlug)));
           const f = p && fuente(e);
           if (f) mete(li, f);
           if (quien)
@@ -802,7 +835,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                       nivel(c.parte),
                       ' ',
                       veredicto(c.evaluacion, 'corto'),
-                      sinIlustrar(c.parte.slug),
+                      algunaDibujada && sinIlustrar(c.parte.slug),
                     ),
                   );
                   if (texto) {
@@ -810,7 +843,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
                     b.setAttribute('aria-label', `${texto}: ${c.parte.name} en ${nombreRanura(r).toLowerCase()}`);
                     mete(fila, b);
                   }
-                  if (c.evaluacion?.reason) mete(fila, el('p', 'bt-motivo', c.evaluacion.reason));
+                  if (c.evaluacion?.reason) mete(fila, el('p', 'bt-motivo', motivo(c.evaluacion, c.parte.slug)));
                   const suya = fuente(c.evaluacion);
                   if (suya) mete(fila, suya);
                   return fila;
@@ -938,7 +971,7 @@ export function montarEntorno(raiz: HTMLElement, o: OpcionesEntorno): Entorno {
             ? `${FIDELIDAD[v.label]} (${v.level})`
             : 'Fidelidad sin dato',
       // El motor llama a esto `sin_piezas`: una réplica desnuda no «encaja» con nada.
-      prueba ? `probando: ${nombre(prueba)}` : n === 0 ? 'sin piezas' : n === 1 ? '1 pieza' : `${n} piezas`,
+      prueba ? `probando: ${rotulo(prueba)}` : n === 0 ? 'sin piezas' : n === 1 ? '1 pieza' : `${n} piezas`,
       n > 0 && !prueba && informe?.verdict === 'compatible' ? 'todo encaja' : null,
     ]
       .filter(Boolean)

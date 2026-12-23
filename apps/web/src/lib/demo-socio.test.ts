@@ -1,7 +1,7 @@
 import { parsePartnerConfig, ThemeSchema } from '@taller6mm/compat';
 import { describe, expect, test } from 'vitest';
-import { conOrigenPropio, demoDisponible, resumirEvento, SOCIO_DEMO, TEMAS_SOCIO } from './demo-socio.ts';
-import { ARCHIVOS_SOCIOS, cargarSocios, sociosDe } from './embed-banco.ts';
+import { demoDisponible, resumirEvento, SOCIO_DEMO, TEMAS_SOCIO } from './demo-socio.ts';
+import { ARCHIVOS_SOCIOS, cargarSocios, conOrigenPropio, sociosDe } from './embed-banco.ts';
 
 describe('demo de integración para tiendas', () => {
   test('solo existe en local y preview; todo lo demás cuenta como producción', () => {

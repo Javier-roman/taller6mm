@@ -46,6 +46,7 @@ for (const estado of estados) {
     await pagina.waitForTimeout(5000);
   } else if (estado.startsWith('real-')) await abrirReal(pagina, base, estado);
   else if (estado === 'socio') {
+    await pagina.setViewportSize({ width: 1440, height: 1340 }); // la página entera, sin que la captura cambie el tamaño
     await pagina.goto(`${base}/demo/socio`, { waitUntil: 'load' });
     const dentro = pagina.frameLocator('#demo-banco iframe');
     await pagina.locator('#demo-banco').scrollIntoViewIfNeeded();
@@ -78,7 +79,7 @@ for (const estado of estados) {
     await pagina.addStyleTag({ content: 'astro-dev-toolbar{display:none}' }).catch(() => undefined);
   await pagina.screenshot({
     path: path.join(salida, `${estado}.png`),
-    fullPage: estado === 'tienda' || estado === 'socio',
+    fullPage: estado === 'tienda',
   });
   console.log(`${estado}: ok`);
 }

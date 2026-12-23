@@ -48,7 +48,8 @@ const OPTICA = { aparta: [0, -1], hueco: 0.052, marca: [24, -64] } as const;
 /** Sitio de cada rótulo: elegido a mano sobre los huecos libres del tapete, para que el veredicto se lea junto a su pieza. */
 export const ROTULOS: Readonly<Record<string, Rotulo>> = {
   stock: {
-    en: [0.045, 0.155],
+    // Debajo de la culata: arriba, en una tienda estrecha, chocaría con el nombre de la réplica.
+    en: [0.13, 0.545],
     abierto: { en: [0.045, 0.54], ancho: 0.24 },
     aparta: [-1, 0],
     libre: [0.17, 0.359],
@@ -89,7 +90,7 @@ export const ROTULOS: Readonly<Record<string, Rotulo>> = {
   // Claves del catálogo real (docs/03 §3.1): un raíl no dice qué se le pone, así que se nombran por su sitio.
   'rail.top': {
     en: [0.335, 0.135],
-    abierto: { en: [0.545, 0.115], ancho: 0.3 },
+    abierto: { en: [0.5, 0.09], ancho: 0.38 },
     libre: [0.4146, 0.314],
     zona: 'optic',
     trazo: [0.3, 0.29, 0.702, 0.322],
@@ -102,7 +103,7 @@ export const ROTULOS: Readonly<Record<string, Rotulo>> = {
     libre: [0.566, 0.314],
     zona: 'light',
     detras: true,
-    marca: [-20, -76],
+    marca: [8, -32],
   },
   'rail.side.r': {
     en: [0.735, 0.135],
@@ -111,7 +112,7 @@ export const ROTULOS: Readonly<Record<string, Rotulo>> = {
     libre: [0.644, 0.345],
     zona: 'light',
     trazo: [0.49, 0.326, 0.702, 0.378],
-    marca: [128, -44],
+    marca: [128, -28],
   },
   'rail.bottom': {
     en: [0.635, 0.45],
