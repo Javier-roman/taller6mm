@@ -13,6 +13,9 @@ export const PIECE_FILES = [
   'pistolas-piezas',
 ] as const;
 
+/** Réplicas montables en el Banco: un archivo por réplica, con la misma forma (`SemillaBancoSchema`). */
+export const BANCO_FILES = ['banco-m4-sopmod', 'banco-ak-storm', 'banco-hi-capa-4-3-dor'] as const;
+
 export function loadCatalog(catalogDir: string): RawCatalog {
   const read = (name: string): unknown => JSON.parse(readFileSync(path.join(catalogDir, `${name}.json`), 'utf8'));
   return {
@@ -27,7 +30,7 @@ export function loadCatalog(catalogDir: string): RawCatalog {
     semillaM4Tanda2: read('semilla-m4-tanda2'),
     semillaTanda3: read('semilla-tanda3-mp5-g36-scar'),
     semillaPistolasTanda4: read('semilla-pistolas-tanda4'),
-    semillaBanco: read('banco-m4-sopmod'),
+    semillasBanco: BANCO_FILES.map(read),
     piezas: Object.fromEntries(PIECE_FILES.map((name) => [name, read(name)])),
   };
 }

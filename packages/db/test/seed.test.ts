@@ -52,7 +52,7 @@ describe('core sembrado', () => {
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM platform_families')).toBeGreaterThanOrEqual(20);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM part_families')).toBe(88);
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM interfaces')).toBeGreaterThanOrEqual(89);
-    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(322);
+    expect(await count(env.CORE, 'SELECT count(*) AS n FROM parts')).toBe(330);
     // Cinco réplicas ilustrativas con modelo 3D web (T0, marca desconocida), ocho de la semilla M4, once de la AK, 19 de la tanda 3 y 28 de la tanda 4 (pistolas).
     expect(await count(env.CORE, 'SELECT count(*) AS n FROM replicas')).toBe(71);
     expect(await count(env.CORE, "SELECT count(*) AS n FROM replicas WHERE brand_id = 'sin-marca'")).toBe(5);

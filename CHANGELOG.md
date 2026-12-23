@@ -15,6 +15,10 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 - Fichas más cortas: cotas sin dato en una línea, «Relación sin fuente» por grupo y títulos sin texto japonés (el nombre completo sigue en los datos).
 - Informe con fricciones, argumento comercial y preguntas abiertas en `docs/informes/recorrido-tienda.md`.
 
+### Fase 2 · AK y Hi-Capa montables en el Banco (2026-12-23)
+- Tokyo Marui AK Storm (seis ranuras) e Hi-Capa 4.3 D.O.R de gas (tres), con fuente oficial, fecha y confianza en cada regla. Sin migración nueva: la semilla admite ahora un archivo `catalogo/banco-*.json` por réplica.
+- Las tablas de compatibilidad de Tokyo Marui no se usan: prohíben reutilizar su contenido. Detalle y límites en `docs/catalogo/banco-ak-hicapa.md`.
+
 ### Fase 2 · Primera réplica montable del Banco (2026-12-22)
 - Tokyo Marui SOPMOD M4 (Next Generation): siete ranuras, 17 piezas probadas y un adaptador, con fuente oficial, fecha y confianza en cada regla (`catalogo/banco-m4-sopmod.json`). El motor real da compatible, con adaptador, incompatible y «no sé»; hay un test por cada caso.
 - Migración `core` 0010 (aditiva): `replica_slots` (ranuras de una sola réplica) e `interface_exclusions`. `construirSnapshot` emite las dos.
