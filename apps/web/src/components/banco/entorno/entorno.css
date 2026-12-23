@@ -469,6 +469,9 @@
 .bt-vacia {
   color: var(--laton-claro);
 }
+.bt-detalle .bt-fuente {
+  color: var(--hueso);
+}
 .bt-lista .bt-vacia {
   color: var(--niebla);
   font-weight: var(--peso-regular);
@@ -610,6 +613,9 @@
 .bt-bandeja-cabecera .bt-boton {
   position: relative;
   z-index: 1;
+}
+.bt-bandeja-cabecera .bt-boton:not(:last-child) {
+  margin-right: var(--espacio-4);
 }
 .bt-bandeja-cabecera h2 {
   font-size: var(--texto-l);
@@ -762,9 +768,29 @@
 .bt[data-estado="error"] .bt-escena {
   opacity: 0.45;
 }
+/* Bajo el esquema, que llega más abajo que la caja. */
+.bt:has(.bt-plantilla:not([hidden])) .bt-mensaje {
+  top: 73%;
+}
 .bt[data-estado="cargando"] .bt-mensaje,
 .bt[data-estado="error"] .bt-mensaje {
   top: 40%;
+}
+
+/* --- Escena ajustada (el hueco de una tienda) ----------------------------------------------------------------------- */
+.bt[data-ajustado] .bt-ranura[data-marca]:not(:hover, :focus-within) .bt-marca-nivel {
+  visibility: hidden;
+}
+.bt[data-ajustado] .bt-ranura[data-activa]:is([data-ranura^="rail.top"], [data-ranura^="rail.side"]) {
+  top: -3%;
+  left: 49%;
+  width: 45%;
+}
+.bt[data-ajustado]
+  .bt-ranura[data-activa]:is([data-ranura="magazine"], [data-ranura="rail.bottom"], [data-ranura="muzzle"]) {
+  top: 41%;
+  left: 55%;
+  width: 43%;
 }
 
 /* --- Ver como lista -------------------------------------------------------------------------------------------------- */
@@ -784,6 +810,13 @@
 }
 .bt[data-estado="lista"] :is(.bt-escena, .bt-3d) {
   opacity: 0.18;
+}
+/* La lista es texto: el esquema detrás solo estorbaría. */
+.bt[data-estado="lista"] .bt-plantilla {
+  display: none;
+}
+.bt-lista-otras > li + li {
+  margin-top: var(--espacio-3);
 }
 .bt-lista h2 {
   font-size: var(--texto-l);

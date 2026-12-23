@@ -5,8 +5,8 @@
 //   - la página de la tienda y el iframe salen del MISMO origen, así que el socio de demostración se enmarca a sí mismo:
 //     a su lista fija (solo locales) se añade UN origen exacto, el de la propia petición, y solo si es válido. Nunca un comodín;
 //   - el panel de desarrollador solo pinta con `textContent` lo que llega por `postMessage` (datos no fiables).
-import { type BuildVerdict, MAX_PARTNER_ORIGINS, OriginSchema, type PartnerTheme } from '@taller6mm/compat';
-import type { Socio } from './embed-banco';
+// Este módulo llega al navegador (panel del desarrollador): de los contratos, solo tipos. Lo que valida vive en `embed-banco.ts`.
+import type { BuildVerdict, PartnerTheme } from '@taller6mm/compat';
 
 /** Id del socio de demostración (`socios/demo/tienda-demo.json`). */
 export const SOCIO_DEMO = 'tienda-demo';
@@ -21,7 +21,7 @@ export const PLATAFORMA_DEMO = 'm4a1';
 export const ESTADO_DEMO = {
   hoy: [
     'El configurador se abre dentro de tu página, con tus colores.',
-    'El cliente monta accesorios sobre una réplica: hoy, la Tokyo Marui SOPMOD M4 (Next Generation).',
+    'El cliente monta accesorios sobre una réplica: aquí, la Tokyo Marui SOPMOD M4 (Next Generation).',
     'De cada pieza dice si encaja, si pide adaptador, si no encaja o si no lo sabemos, con el motivo y la fuente.',
     'Tu web recibe un aviso cada vez que cambia el montaje.',
   ],
@@ -39,21 +39,6 @@ export const ESTADO_DEMO = {
 
 /** La demo existe en local y en preview; cualquier otro valor cuenta como producción (falla cerrado, como el resto de la web). */
 export const demoDisponible = (entorno: string | undefined): boolean => entorno === 'local' || entorno === 'preview';
-
-/**
- * El socio de demostración con el origen de la propia página añadido a los permitidos (si es válido y no está ya).
- * Un socio que no es de demostración se devuelve tal cual.
- */
-export function conOrigenPropio(socio: Socio, origenPropio: string): Socio {
-  if (
-    !socio.demo ||
-    !OriginSchema.safeParse(origenPropio).success ||
-    socio.origenes.includes(origenPropio) ||
-    socio.origenes.length >= MAX_PARTNER_ORIGINS
-  )
-    return socio;
-  return { ...socio, origenes: [...socio.origenes, origenPropio] };
-}
 
 /** Temas que el botón «claro/oscuro» envía al configurador. Todos pasan el contraste AA del contrato (lo comprueba un test). */
 export const TEMAS_SOCIO = {

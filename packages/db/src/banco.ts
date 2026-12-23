@@ -123,6 +123,19 @@ function sanas<T>(schema: Esquema<T>, items: unknown[], tabla: string): T[] {
     console.warn(`banco: ${items.length - ok.length} regla(s) de ${tabla} omitidas por no cumplir el contrato`);
   return ok;
 }
+/**
+ * El nombre para la pantalla, sin la aclaración en japonés que la ficha oficial lleva entre paréntesis: «SOPMOD M4 (Next
+ * Generation, 次世代電動ガン)» → «SOPMOD M4 (Next Generation)». Fuera de un paréntesis no se toca nada: ahí es el nombre.
+ */
+export function sinJapones(nombre: string): string {
+  const japones = /[\u3040-\u30ff\u4e00-\u9fff]/;
+  return nombre.replace(/ ?\(([^()]*)\)/g, (todo, dentro: string) => {
+    if (!japones.test(dentro)) return todo;
+    const queda = dentro.split(', ').filter((t) => !japones.test(t));
+    return queda.length > 0 ? ` (${queda.join(', ')})` : '';
+  });
+}
+
 const dia = (s: string | null): string | null => (s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null);
 
 interface FilaRanura {
@@ -443,7 +456,7 @@ export async function construirSnapshot(
       const sinMarca = r.brand_id === MARCA_DESCONOCIDA.id;
       return {
         slug: r.id,
-        name: sinMarca ? r.model : `${r.brand} ${r.model}`,
+        name: sinJapones(sinMarca ? r.model : `${r.brand} ${r.model}`),
         brand: sinMarca ? null : r.brand,
         mechanism: r.mechanism,
         level: r.level,
@@ -458,7 +471,7 @@ export async function construirSnapshot(
     }),
     parts: filasPiezas.map((x) => ({
       slug: x.id,
-      name: x.display_name ?? nombrePieza(x.name),
+      name: sinJapones(x.display_name ?? nombrePieza(x.name)),
       kind: x.kind,
       familySlug: x.part_family_id,
       level: x.level,

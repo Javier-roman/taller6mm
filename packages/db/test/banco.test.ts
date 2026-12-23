@@ -4,7 +4,7 @@ import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { CatalogSnapshotSchema, VERDICTS } from '@taller6mm/compat';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { construirSnapshot } from '../src/banco.ts';
+import { construirSnapshot, sinJapones } from '../src/banco.ts';
 import { OVERRIDE_VERDICTS } from '../src/core.ts';
 
 const db = env.CORE;
@@ -25,6 +25,17 @@ async function rejects(sql: string, ...binds: unknown[]): Promise<boolean> {
 beforeAll(async () => {
   await applyD1Migrations(db, env.CORE_MIGRATIONS);
   await db.batch(env.CORE_SEED.map((s) => db.prepare(s)));
+});
+
+test('los nombres salen sin la aclaración en japonés, y lo demás no se toca', () => {
+  for (const [ficha, pantalla] of [
+    ['SOPMOD M4 (Next Generation, 次世代電動ガン)', 'SOPMOD M4 (Next Generation)'],
+    ['AK Storm (AKストーム, Next Generation)', 'AK Storm (Next Generation)'],
+    ['Glock 26 (グロック26)', 'Glock 26'],
+    ['MTD (Marui Tactical Dot Sight)', 'MTD (Marui Tactical Dot Sight)'],
+    ['タクティカルバイポッド', 'タクティカルバイポッド'],
+  ] as const)
+    expect(sinJapones(ficha)).toBe(pantalla);
 });
 
 const FUENTE = "'fabricante', '[\"https://fab.example/ficha\"]', '2026-12-20', 'medium', 1";

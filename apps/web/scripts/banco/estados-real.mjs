@@ -58,16 +58,20 @@ const PASOS = {
     await p.getByRole('button', { name: 'Sacarla de la caja' }).click();
   },
 };
-export const ESTADOS_REAL = Object.keys(PASOS);
+// Las otras réplicas con ranuras no tienen esquema: se ven como lista.
+const PLATAFORMAS = { 'real-ak': 'ak-tacticos', 'real-hicapa': 'hi-capa' };
+export const ESTADOS_REAL = [...Object.keys(PASOS), ...Object.keys(PLATAFORMAS)];
 
 export async function abrirReal(pagina, base, estado) {
   await pagina.goto('about:blank');
-  await pagina.goto(`${base}/embed/banco?socio=tienda-demo&plataforma=m4a1`, { waitUntil: 'load' });
+  await pagina.goto(`${base}/embed/banco?socio=tienda-demo&plataforma=${PLATAFORMAS[estado] ?? 'm4a1'}`, {
+    waitUntil: 'load',
+  });
   const sacar = pagina.getByRole('button', { name: 'Sacarla de la caja' });
   await sacar.waitFor();
-  if (PASOS[estado]) {
+  if (PASOS[estado] !== null) {
     await sacar.click();
-    await PASOS[estado](pagina);
+    await PASOS[estado]?.(pagina);
   }
   await pagina.mouse.move(5, 5);
   await pagina.waitForTimeout(1500);

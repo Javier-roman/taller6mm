@@ -27,7 +27,10 @@ export function limit(text: string, max = MAX_REASON): string {
   const chars = [...clean(text)];
   if (chars.length === 0) return 'Sin explicación disponible.';
   if (chars.length <= max) return chars.join('');
-  return `${chars.slice(0, max - 1).join('')}…`;
+  // Se corta entre palabras, salvo que la última no quepa ni de lejos.
+  const corte = chars.slice(0, max - 1).join('');
+  const espacio = corte.lastIndexOf(' ');
+  return `${espacio > max / 2 ? corte.slice(0, espacio) : corte}…`;
 }
 
 /** Nombre de una ranura para una frase («el raíl superior»). Las claves de docs/03 §3.1; el resto, genérico. */

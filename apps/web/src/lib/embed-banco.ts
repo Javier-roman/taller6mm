@@ -3,7 +3,13 @@
 //   - lista cerrada: un socio desconocido, mal formado o fuera del entorno no existe (404), nunca «uno por defecto»;
 //   - `socios/demo/` (datos de ejemplo) NO se carga en producción;
 //   - en producción solo valen orígenes `https` (el contrato admite `http://localhost` para desarrollo y la demo local).
-import { type PartnerConfig, parsePartnerConfig, SlugSchema } from '@taller6mm/compat';
+import {
+  MAX_PARTNER_ORIGINS,
+  OriginSchema,
+  type PartnerConfig,
+  parsePartnerConfig,
+  SlugSchema,
+} from '@taller6mm/compat';
 
 /** Archivos de socio incluidos en la build (la ruta relativa decide si es de demostración). */
 export const ARCHIVOS_SOCIOS = import.meta.glob<unknown>('../socios/**/*.json', { eager: true, import: 'default' });
@@ -86,3 +92,18 @@ export function configEmbebido(socio: Socio, plataforma: string | null, idioma: 
 
 export const jsonSeguro = (valor: unknown): string =>
   JSON.stringify(valor).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
+
+/**
+ * El socio de demostración con el origen de la propia página añadido a los permitidos (si es válido y no está ya).
+ * Un socio que no es de demostración se devuelve tal cual.
+ */
+export function conOrigenPropio(socio: Socio, origenPropio: string): Socio {
+  if (
+    !socio.demo ||
+    !OriginSchema.safeParse(origenPropio).success ||
+    socio.origenes.includes(origenPropio) ||
+    socio.origenes.length >= MAX_PARTNER_ORIGINS
+  )
+    return socio;
+  return { ...socio, origenes: [...socio.origenes, origenPropio] };
+}
