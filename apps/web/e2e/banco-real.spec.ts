@@ -3,7 +3,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-const pieza = (page: Page, slug: string) => page.locator(`[data-foco="pieza:${slug}"]`);
+// El tapete enseña seis piezas a la vez: si no está, se pasa a las siguientes, como haría un cliente.
+async function probar(page: Page, slug: string) {
+  const pieza = page.locator(`[data-foco="pieza:${slug}"]`);
+  const otras = page.getByRole('button', { name: /^Ver otras/ });
+  for (let i = 0; i < 4 && (await pieza.count()) === 0; i++) await otras.click();
+  await pieza.click();
+}
 const ranura = (page: Page, clave: string) => page.locator(`[data-foco="ranura:${clave}"]`);
 
 async function sacarSopmod(page: Page) {
@@ -36,25 +42,25 @@ test('compatible, con adaptador, incompatible y no lo sé, cada uno con su motiv
   const detalle = page.locator('.bt-detalle');
 
   await ranura(page, 'rail.top').click();
-  await pieza(page, 'tokyo-marui-mtd-dot-sight').click();
+  await probar(page, 'tokyo-marui-mtd-dot-sight');
   await expect(detalle).toContainText('Encaja');
   await expect(detalle).toContainText('tokyo-marui.co.jp');
   await expect(detalle).toContainText('confianza media');
-  await pieza(page, 'holosun-hs515cm').click();
+  await probar(page, 'holosun-hs515cm');
   await expect(detalle).toContainText('No sé si encaja');
   await expect(detalle.locator('.bt-motivo')).not.toBeEmpty();
   await expect(detalle.getByRole('button', { name: 'Montar sin confirmar' })).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar' }).click();
 
   await ranura(page, 'muzzle').click();
-  await pieza(page, 'tokyo-marui-tactical-silencer-black').click();
+  await probar(page, 'tokyo-marui-tactical-silencer-black');
   await expect(detalle).toContainText('No encaja');
   await expect(detalle).toContainText('16 mm');
   await expect(detalle.getByRole('button', { name: /Montar/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Cerrar' }).click();
 
   await ranura(page, 'magazine').click();
-  await pieza(page, 'tokyo-marui-twin-drum-magazine').click();
+  await probar(page, 'tokyo-marui-twin-drum-magazine');
   await expect(detalle).toContainText('Encaja con adaptador');
   await detalle.getByRole('button', { name: 'Montar con el adaptador' }).click();
   await expect(ranura(page, 'magazine')).toContainText('con Adaptador del tambor doble');
@@ -85,7 +91,7 @@ test('sin infracciones de axe ni errores, en reposo y con una ranura abierta', a
 test('una réplica sin datos de ranuras lo dice, y se puede volver a elegir sin perder el montaje', async ({ page }) => {
   await sacarSopmod(page);
   await ranura(page, 'rail.top').click();
-  await pieza(page, 'tokyo-marui-mtd-dot-sight').click();
+  await probar(page, 'tokyo-marui-mtd-dot-sight');
   await page.getByRole('button', { name: 'Cerrar' }).click();
   await page.getByRole('button', { name: 'Cambiar de réplica' }).click();
   await page.getByRole('button', { name: 'Volver al montaje' }).click();

@@ -57,7 +57,7 @@ describe('candidatas de una ranura', () => {
       partSlug,
     });
     const build = {
-      ...montajeDemo(),
+      ...montajeDemo('base'),
       nodes: [
         nodo('01JF0000000000000000000001', 'root', 'rail.side.l', 'rail-mlok'),
         nodo('01JF0000000000000000000002', '01JF0000000000000000000001', 'rail.side', 'estuche'),

@@ -1,7 +1,12 @@
 // Estados del Banco con la SOPMOD M4 de la semilla real, para capturarlos y medir su contraste. Se llega a cada uno pulsando, como
 // un cliente: no hay atajos en la página.
 const ranura = (p, clave) => p.locator(`[data-foco="ranura:${clave}"]`).click();
-const pieza = (p, slug) => p.locator(`[data-foco="pieza:${slug}"]`).click();
+const pieza = async (p, slug) => {
+  const boton = p.locator(`[data-foco="pieza:${slug}"]`);
+  for (let i = 0; i < 4 && (await boton.count()) === 0; i++)
+    await p.getByRole('button', { name: /^Ver otras/ }).click();
+  await boton.click();
+};
 const cerrar = (p) => p.getByRole('button', { name: 'Cerrar' }).click();
 const montar = async (p, clave, slug, boton) => {
   await ranura(p, clave);
