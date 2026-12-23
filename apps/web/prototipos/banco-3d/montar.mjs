@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Prototipo LOCAL del Banco sobre las réplicas 3D propias: un solo HTML que se abre con doble clic.
+// Prototipo LOCAL del Banco sobre las réplicas 3D propias: un HTML ligero que se abre con doble clic y, al lado, un archivo por modelo
+// que se lee solo cuando hace falta (con `<script src>`: desde el disco, `fetch` está vetado).
 // Uso: node apps/web/prototipos/banco-3d/montar.mjs <carpeta-de-modelos> [salida.html]
 // Los modelos no tienen revisión de fidelidad ni de licencias: no se suben al repo, al CI ni a ninguna web. Por eso el script se
 // niega a escribir en un sitio que git no ignore, y nada de `src/` importa esta carpeta.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -20,31 +21,34 @@ try {
   process.exit(1);
 }
 
-const REPLICAS = { m4: 'm4-3d', ak: 'ak-3d', hicapa: 'hicapa-3d', glock: 'glock-3d' };
-const CARPETAS = [
-  'acc-3d/glb',
-  'fabrica/miras/glb',
-  'fabrica/muebles-ar/glb',
-  'fabrica/boca/glb',
-  'fabrica/varios/glb',
-];
+const REPLICAS = {
+  m4: 'm4-3d/salida/m4.glb',
+  'akm-cuerpo': 'ak-modular/glb/cuerpo.glb',
+  hicapa: 'hicapa-3d/salida/hicapa.glb',
+  glock: 'glock-3d/salida/glock.glb',
+};
+const CARPETAS = ['acc-3d', 'fabrica/miras', 'fabrica/muebles-ar', 'fabrica/boca', 'fabrica/varios'];
+const leeJson = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
 
 /** Cabecera JSON de un GLB: nombre, sujeciones y anclajes, sin tocar la geometría. */
-function ficha(archivo) {
+function ficha(archivo, dato = {}) {
   const b = readFileSync(archivo);
   const { nodes = [], asset } = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'));
   const id = path.basename(archivo, '.glb');
   const de = (prefijo) => nodes.filter((n) => n.name?.startsWith(prefijo));
-  const info = path.join(path.dirname(archivo), '../info', `${id}.json`);
-  const extra = existsSync(info) ? JSON.parse(readFileSync(info, 'utf8')) : {};
   const montajes = de('montaje.').map((n) => n.name.slice(8));
-  if (typeof extra.montaje === 'string') montajes.push(extra.montaje);
+  if (typeof dato.montaje === 'string') montajes.push(dato.montaje.replace('montaje.', ''));
   return {
     id,
-    titulo: nodes.find((n) => n.extras?.titulo)?.extras.titulo ?? extra.nombre ?? asset?.extras?.nombre ?? id,
+    titulo:
+      dato.nombre ?? dato.titulo ?? nodes.find((n) => n.extras?.titulo)?.extras.titulo ?? asset?.extras?.nombre ?? id,
     montajes,
     sockets: Object.fromEntries(de('socket.').map((n) => [n.name.slice(7), n.translation ?? [0, 0, 0]])),
-    enReplica: Array.isArray(extra.anclaje_mm),
+    tipo: dato.familia ?? dato.tipo ?? dato.ranura ?? dato.categoria,
+    usos: dato.usos,
+    enReplica: Array.isArray(dato.anclaje_mm),
+    sujecion: dato.montaje_delantero,
+    hasta: dato.caja_mm && dato.montaje_delantero ? dato.caja_mm[1][0] / 1000 : undefined,
   };
 }
 
@@ -69,23 +73,34 @@ const { grupoDe, SOPORTES } = await import(
 );
 
 const modelos = new Map();
-for (const [id, carpeta] of Object.entries(REPLICAS)) {
-  const f = path.join(raiz, carpeta, 'salida', `${id}.glb`);
+for (const [id, ruta] of Object.entries(REPLICAS)) {
+  const f = path.join(raiz, ruta);
   if (existsSync(f)) modelos.set(id, f);
 }
 const fichas = [];
 const fuera = [];
+const anota = (x, archivo) => {
+  if (!grupoDe(x) && !SOPORTES.includes(x.id)) return fuera.push(x.id);
+  fichas.push(x);
+  modelos.set(x.id, archivo);
+};
 for (const c of CARPETAS) {
-  const carpeta = path.join(raiz, c);
+  const carpeta = path.join(raiz, c, 'glb');
   if (!existsSync(carpeta)) continue;
+  const catalogo = leeJson(path.join(raiz, c, 'catalogo.json')) ?? [];
+  const datos = new Map((Array.isArray(catalogo) ? catalogo : catalogo.variantes).map((d) => [d.id, d]));
   for (const f of readdirSync(carpeta).filter((x) => x.endsWith('.glb'))) {
-    const x = ficha(path.join(carpeta, f));
-    if (!grupoDe(x.id) && !SOPORTES.includes(x.id)) fuera.push(x.id);
-    else {
-      fichas.push(x);
-      modelos.set(x.id, path.join(carpeta, f));
-    }
+    const archivo = path.join(carpeta, f);
+    anota(ficha(archivo, datos.get(path.basename(f, '.glb'))), archivo);
   }
+}
+// La AK modular lleva su propio índice; sus nombres se repiten con otros («mira-alza»), así que aquí van con prefijo.
+const modular = leeJson(path.join(raiz, 'ak-modular/modulos.json'));
+for (const [id, v] of Object.entries(modular?.variantes ?? {})) {
+  const archivo = path.join(raiz, 'ak-modular', v.glb);
+  if (!existsSync(archivo)) continue;
+  const x = ficha(archivo, { nombre: v.nombre, familia: `${v.ranura}_ak`, usos: ['ak'] });
+  anota({ ...x, id: `akm-${id}` }, archivo);
 }
 
 const partes = await modulo('main.ts', 'iife');
@@ -95,18 +110,28 @@ const css = partes
   .map((p) => p.source)
   .join('\n');
 const datos = JSON.stringify(fichas).replaceAll('<', '\\u003c');
-const incrustados = [...modelos].map(
-  ([id, f]) => `<script type="text/plain" data-glb="${id}">${readFileSync(f).toString('base64')}</script>`,
-);
+const ids = JSON.stringify([...modelos.keys()]);
 const plantilla = readFileSync(path.join(aqui, 'plantilla.html'), 'utf8');
 const html = plantilla
   .replace('/*css*/', () => css)
   .replace(
     '<!--datos-->',
-    () => `<script type="application/json" id="fichas">${datos}</script>\n${incrustados.join('\n')}`,
+    () =>
+      `<script type="application/json" id="fichas">${datos}</script>\n<script type="application/json" id="modelos">${ids}</script>`,
   )
   .replace('/*js*/', () => js);
-mkdirSync(path.dirname(salida), { recursive: true });
+// La carpeta de modelos es solo de este script: se rehace entera para que no queden piezas retiradas.
+const junto = path.join(path.dirname(salida), 'banco-3d.modelos');
+rmSync(junto, { recursive: true, force: true });
+mkdirSync(junto, { recursive: true });
+let peso = 0;
+for (const [id, f] of modelos) {
+  const texto = `(self.b3m??={})[${JSON.stringify(id)}]="${readFileSync(f).toString('base64')}";`;
+  peso += texto.length;
+  writeFileSync(path.join(junto, `${id}.js`), texto);
+}
 writeFileSync(salida, html);
-console.log(`${salida} · ${(html.length / 1e6).toFixed(1)} MB · ${modelos.size} modelos`);
+console.log(
+  `${salida} · ${(html.length / 1e6).toFixed(1)} MB + ${modelos.size} modelos aparte (${(peso / 1e6).toFixed(0)} MB)`,
+);
 console.log(`Sin ofrecer (${fuera.length}): ${fuera.join(', ')}`);

@@ -157,7 +157,7 @@ h2:focus {
 .b3-marca {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 15rem;
+  max-width: 11rem;
   padding: var(--espacio-1) var(--espacio-2);
   border: 0;
   background: none;
@@ -167,19 +167,21 @@ h2:focus {
   cursor: pointer;
   pointer-events: auto;
 }
+/* Con la bandeja abierta, la réplica llega hasta los nombres. */
+[data-abierta] .b3-marca {
+  background: var(--negro-pavonado);
+}
 .b3-marca-ranura {
+  white-space: nowrap;
   font-weight: var(--peso-semi);
 }
 .b3-marca-pieza {
   display: flex;
-  gap: var(--espacio-2);
   color: var(--niebla);
+  flex-wrap: wrap;
+  column-gap: var(--espacio-2);
   font-size: var(--texto-s);
-  white-space: nowrap;
-}
-.b3-marca-pieza span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .b3-marca-pieza em {
   color: var(--estado-aviso);

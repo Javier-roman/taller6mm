@@ -13,60 +13,110 @@ mkdirSync(salida, { recursive: true });
 execFileSync('git', ['check-ignore', '-q', path.join(salida, 'x.png')], { cwd: salida });
 
 const M4 = [
+  ['handguard', 'gua-m4-302'],
+  ['grip', 'pis-m4-goma'],
   ['rail.top', 'tubo-tapas'],
   ['sight.rear', 'abatible-fina-tras-plegada'],
   ['sight.front', 'abatible-fina-del-plegada'],
-  ['muzzle', 'trazador'],
-  ['rail.bottom', 'empunadura'],
-  ['rail.side.r', 'linterna'],
+  ['muzzle', 'boc-freno'],
+  ['magazine', 'car05'],
+  ['rail.bottom', 'emp-vertical-ergonomica'],
+  ['rail.side.r', 'lin01'],
 ];
 /** nombre: [réplica, piezas que se ponen, ranura que se deja abierta, vista, más luz] */
 const TOMAS = {
   '01-m4-de-serie': ['M4', []],
-  '02-m4-elegir-optica': ['M4', [['rail.top', 'tubo-tapas']], 'rail.top'],
-  '03-m4-montada': ['M4', M4],
-  '04-m4-montada-tres-cuartos': ['M4', M4, null, 'Tres cuartos'],
-  '05-m4-culata-y-visor': [
+  '02-m4-montada': ['M4', M4],
+  '03-m4-montada-derecha': ['M4', M4, null, 'Derecha'],
+  '04-m4-silenciador': ['M4', [['muzzle', 'sil-ref-01']], 'muzzle'],
+  '05-m4-guardamanos': ['M4', [['handguard', 'gua-m4-quad-262']], 'handguard'],
+  '06-m4-corta': [
     'M4',
     [
-      ['stock', 'cul-m4-precision'],
+      ['rail.bottom', 'emp-angulada-cuna'],
+      ['rail.side.r', 'lin13'],
+      ['handguard', 'gua-m4-178'],
+      ['muzzle', 'tra-largo'],
+      ['stock', 'cul-ref-precision'],
+      ['magazine', 'car02'],
+    ],
+  ],
+  '07-m4-bipode-y-visor': [
+    'M4',
+    [
+      ['handguard', 'gua-m4-342'],
       ['sight.rear', 'abatible-fina-tras-plegada'],
       ['rail.top', 'visor-1-6x24'],
-      ['rail.bottom', 'emp-angulada-cuna'],
+      ['rail.bipod', 'bip01'],
+      ['stock', 'cul-m4-precision'],
+      ['muzzle', 'sil-liso-largo'],
     ],
   ],
-  '06-m4-se-cruza': ['M4', [['rail.top', 'visor-1-6x24']], 'rail.top'],
-  '07-m4-lateral': ['M4', [['rail.side.r', 'linterna']], 'rail.side.r'],
-  '08-m4-culata': ['M4', [['stock', 'cul-m4-esqueleto']], 'stock'],
-  '09-ak': [
+  '08-m4-magnificador': [
+    'M4',
+    [
+      ['sight.rear', 'abatible-fina-tras-plegada'],
+      ['rail.top', 'holo-compacta'],
+      ['rail.magni', 'magni-micro'],
+    ],
+    'rail.magni',
+  ],
+  '09-m4-cargador': ['M4', [['magazine', 'car13']], 'magazine'],
+  '10-m4-cuatro-railes': [
+    'M4',
+    [
+      ['rail.bottom', 'emp-vertical-estriada'],
+      ['rail.side.r', 'lin05'],
+      ['rail.side.l', 'las09'],
+      ['handguard', 'gua-m4-quad-262'],
+      ['superior', 'rs-556-mecanizado'],
+      ['inferior', 'ri-556-mecanizado'],
+      ['charging_handle', 'pal-m4-ambi'],
+    ],
+  ],
+  '11-ak-de-serie': ['AK', []],
+  '12-ak-montada': [
     'AK',
     [
-      ['rail.top', 'holo-clasica'],
-      ['muzzle', 'trazador'],
+      ['handguard', 'akm-guardamanos-rail'],
+      ['rail.top', 'tubo-micro-bajo'],
+      ['stock', 'akm-culata-telescopica'],
+      ['grip', 'akm-empunadura-ergonomica'],
+      ['magazine', 'akm-cargador-polimero'],
+      ['muzzle', 'akm-bocacha-freno'],
     ],
   ],
-  '10-ak-optica': ['AK', [['rail.top', 'prisma-3x']], 'rail.top'],
-  '11-hi-capa': [
+  '13-ak-cuatro-railes': [
+    'AK',
+    [
+      ['handguard', 'ak-gua-quad'],
+      ['rail.top', 'holo-clasica'],
+      ['rail.bottom', 'emp-vertical-estriada'],
+      ['rail.side.r', 'lin05'],
+      ['stock', 'ak-cul-plegable-calada'],
+    ],
+  ],
+  '14-ak-culata': ['AK', [['stock', 'akm-culata-plegable']], 'stock'],
+  '15-hi-capa': [
     'Hi-Capa',
     [
       ['rail.top', 'pistola-abierta-compacta'],
-      ['muzzle', 'trazador'],
-      ['rail.bottom', 'linterna'],
+      ['muzzle', 'silp-redondo'],
+      ['rail.bottom', 'lin15'],
     ],
   ],
-  '12-hi-capa-optica': ['Hi-Capa', [['rail.top', 'micro-arco']], 'rail.top'],
-  '13-glock': [
+  '16-hi-capa-compensador': ['Hi-Capa', [['muzzle', 'comp-ventana']], 'muzzle'],
+  '17-glock': [
     'Glock',
     [
       ['rail.top', 'pistola-cerrada-compacta'],
-      ['muzzle', 'trazador'],
-      ['rail.bottom', 'linterna'],
+      ['muzzle', 'tra-corto'],
+      ['rail.bottom', 'lin08'],
     ],
   ],
-  '14-m4-boca': ['M4', [['muzzle', 'trazador']], 'muzzle'],
-  '15-m4-abajo': ['M4', [['rail.bottom', 'empunadura']], 'rail.bottom'],
-  '17-ak-izquierda': ['AK', [['rail.top', 'prisma-3x']], null, 'Izquierda'],
-  '16-m4-mas-luz': ['M4', M4, null, null, true],
+  '18-glock-linternas': ['Glock', [['rail.bottom', 'lin15']], 'rail.bottom'],
+  '19-m4-laterales': ['M4', [['rail.side.r', 'lin01']], 'rail.side.r'],
+  '20-m4-mas-luz': ['M4', M4, null, null, true],
 };
 
 const navegador = await chromium.launch({

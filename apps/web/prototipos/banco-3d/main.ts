@@ -16,7 +16,9 @@ import {
   type Ranura,
   REPLICAS,
   type Replica,
+  ranurasCon,
   serie,
+  sirve,
 } from './catalogo';
 import { type Colocada, crearEscena, crearMiniaturas } from './escena';
 import './estilo.css';
@@ -44,13 +46,13 @@ const boton = (texto: string, alPulsar: () => void, dibujo?: string) => {
 };
 
 const fichas = JSON.parse(q('#fichas').textContent ?? '[]') as Ficha[];
-const hay = (id: string) => document.querySelector(`[data-glb="${id}"]`) !== null;
+const modelos = new Set(JSON.parse(q('#modelos').textContent ?? '[]') as string[]);
 const piezas = crearPiezas(fichas);
-const replicas = REPLICAS.filter((r) => hay(r.archivo));
+const replicas = REPLICAS.filter((r) => modelos.has(r.archivo));
 const store = createBancoStore({ evaluator: evaluate });
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const escena = crearEscena(q<HTMLCanvasElement>('[data-lienzo]'), reducido);
-const miniatura = crearMiniaturas();
+const miniatura = crearMiniaturas(escena.limpia);
 const [marcas, guias, bandeja, barra, vivo, estado] = [
   q<HTMLElement>('[data-marcas]'),
   q<SVGSVGElement>('[data-guias]'),
@@ -68,18 +70,44 @@ const guardados = new Map<string, BuildState>();
 
 const pieza = (slug: string) => piezas.find((p) => p.slug === slug);
 /** Lo que se puede poner en una ranura. */
-const para = (s: Ranura) =>
-  piezas.filter((p) =>
-    p.serieDe ? p.serieDe.replica === replica.slug && p.serieDe.ranura === s.clave : s.grupos.includes(p.grupo),
+const para = (s: Ranura) => piezas.filter((p) => sirve(replica, s, p));
+
+/** El guardamanos puesto manda en lo que se le cuelga: de él salen las ranuras de abajo y de los lados, y la mira delantera. */
+const guardaDe = (build: BuildState): Ficha | null => {
+  const p = pieza(ocupante(build, 'handguard')?.visible.partSlug ?? '');
+  return (p?.archivo && fichas.find((f) => f.id === p.archivo)) || null;
+};
+const montadas = new Map<string, { ranuras: Ranura[]; foto: ReturnType<typeof instantanea> }>();
+function segun(r: Replica, build: BuildState) {
+  const guarda = guardaDe(build);
+  const clave = `${r.slug}:${guarda?.id ?? ''}`;
+  let m = montadas.get(clave);
+  if (!m) {
+    const suyas = ranurasCon(r, guarda);
+    m = { ranuras: suyas, foto: instantanea(r, suyas, piezas, fichas) };
+    montadas.set(clave, m);
+  }
+  return m;
+}
+const ranuras = (): Ranura[] => {
+  const build = store.$build.get();
+  if (!build) return [];
+  const conMagni = ocupante(build, 'rail.magni') !== null;
+  // Con el magnificador detrás, la óptica se adelanta siete muescas para dejarle sitio.
+  return segun(replica, build).ranuras.map((s) =>
+    conMagni && s.clave === 'rail.top'
+      ? { ...s, marca: [-0.0251, s.marca[1], 0], sitio: { ...s.sitio, en: [-0.0251, s.sitio.en[1], 0] } }
+      : s,
   );
+};
 /** Una ranura sin alternativas no se señala: no habría nada que cambiar. */
-const vivas = () => replica.ranuras.filter((s) => para(s).some((p) => !p.serieDe));
+const vivas = () => ranuras().filter((s) => para(s).some((p) => !p.serieDe));
 
 // --- Del montaje a la escena ------------------------------------------------------------------------------------
 
 function colocadas(build: BuildState): Colocada[] {
   const lista: Colocada[] = [];
-  for (const s of replica.ranuras) {
+  for (const s of ranuras()) {
     const o = ocupante(build, s.clave);
     const p = o && pieza(o.visible.partSlug);
     if (!o || !p?.archivo) continue;
@@ -87,19 +115,19 @@ function colocadas(build: BuildState): Colocada[] {
     const id = o.visible.id;
     const mete = (archivo: string, alza?: [number, number, number]) =>
       lista.push({ ...base, clave: `${id}:${archivo}`, archivo, ...(alza ? { alza } : {}) });
-    // Los muebles vienen ya en los ejes de la M4: se colocan sin girar, bajando lo que ocupa el raíl si lo llevan debajo.
-    if (p.grupo === 'culata' || p.archivo.startsWith('emp-')) {
-      const conRail = o.adaptadores.includes('adaptador');
-      if (conRail) mete('adaptador');
-      lista.push({
-        clave: `${id}:${p.archivo}`,
-        ranura: s.clave,
-        archivo: p.archivo,
-        sitio: { en: conRail ? [-0.02, -0.008, 0] : [0, 0, 0], giro: 0 },
-      });
+    const ficha = fichas.find((f) => f.id === p.archivo);
+    const directa = s.acepta === 'mlok' && o.adaptadores.length === 0;
+    // Los muebles vienen ya en los ejes de la réplica: se colocan sin girar. Las empuñaduras se modelaron con su apoyo en
+    // (138, -22,4) mm: se llevan al del guardamanos puesto (el raíl añadido baja 8 mm; las que van directas, no).
+    if (ficha?.enReplica) {
+      for (const a of o.adaptadores) mete(a);
+      const [x, y] = s.sitio.en;
+      const en: [number, number, number] =
+        p.grupo === 'mano' ? [x + (directa ? 0.02 : 0) - 0.138, y + (directa ? 0.008 : 0) + 0.0224, 0] : [0, 0, 0];
+      lista.push({ clave: `${id}:${p.archivo}`, ranura: s.clave, archivo: p.archivo, sitio: { en, giro: 0 } });
       continue;
     }
-    let alza: [number, number, number] | undefined;
+    let alza: [number, number, number] | undefined = directa ? [0, -0.008, 0] : undefined;
     for (const a of o.adaptadores) {
       mete(a);
       alza = fichas.find((f) => f.id === a)?.sockets['micro'] ?? alza;
@@ -107,18 +135,30 @@ function colocadas(build: BuildState): Colocada[] {
     if (s.base) {
       mete(s.base);
       const k = fichas.find((f) => f.id === s.base)?.sockets;
-      alza = k?.['picatinny'] ?? k?.['micro'] ?? alza;
+      alza = k?.['picatinny'] ?? k?.['micro'] ?? k?.['rosca_14mm_ccw'] ?? alza;
       // Una micro mira sobre un carril necesita además su elevador.
       if (p.grupo === 'micro' && k?.['picatinny']) {
         mete('riser-micro-bajo', alza);
         const e = fichas.find((f) => f.id === 'riser-micro-bajo')?.sockets['micro'] ?? [0, 0, 0];
         alza = [0, (alza?.[1] ?? 0) + e[1], 0];
       }
+    } else if (p.grupo === 'micro' && s.acepta === 'rail-picatinny' && o.adaptadores.length === 0) {
+      mete('riser-micro-bajo');
+      alza = fichas.find((f) => f.id === 'riser-micro-bajo')?.sockets['micro'];
     }
     mete(p.archivo, alza);
   }
   return lista;
 }
+/** Lo que se corre cada malla de serie cuando su sitio cambia con el guardamanos. */
+const corridos = () =>
+  Object.fromEntries(
+    ranuras().flatMap((s) => {
+      const era = replica.ranuras.find((x) => x.clave === s.clave);
+      const dx = s.sitio.en[0] - (era?.sitio.en[0] ?? 0);
+      return Math.abs(dx) > 0.002 ? (s.serie?.nodos ?? []).map((n) => [n, dx]) : [];
+    }),
+  );
 const ocultos = (build: BuildState) =>
   new Set(
     replica.ranuras.flatMap((s) =>
@@ -143,9 +183,11 @@ function pintarMarcas(build: BuildState) {
     const b = el('button', 'b3-marca', el('span', 'b3-marca-ranura', s.nombre));
     b.type = 'button';
     b.dataset['ranura'] = s.clave;
-    const texto = el('span', 'b3-marca-pieza', el('span', '', puesta ? puesta.titulo : 'Añadir'));
+    const dice = !puesta ? 'Añadir' : puesta.serieDe ? 'De serie' : puesta.titulo;
+    const texto = el('span', 'b3-marca-pieza', el('span', '', dice));
     if (puesta && !puesta.serieDe && ev?.verdict === 'desconocido') mete(texto, el('em', '', 'sin confirmar'));
-    mete(b, texto);
+    // Con la bandeja abierta la escena es más baja: solo el nombre de la parte.
+    if (!abierta) mete(b, texto);
     b.setAttribute('aria-pressed', String(abierta?.clave === s.clave));
     b.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
     b.addEventListener('click', () => (abierta?.clave === s.clave ? cerrar() : abrir(s)));
@@ -176,10 +218,10 @@ function colocarMarcas() {
         const p = escena.proyecta(s.marca);
         const dentro = p.x > 12 && p.x < ancho - 12 && p.y > 0 && p.y < alto;
         if (m) for (const x of [m.li, m.linea, m.punto]) x.toggleAttribute('data-fuera', !dentro);
-        return m && dentro ? [{ m, p, w: m.li.offsetWidth, x: p.x - m.li.offsetWidth / 2 }] : [];
+        return m && dentro ? [{ m, p, w: m.li.offsetWidth, h: m.li.offsetHeight, x: p.x - m.li.offsetWidth / 2 }] : [];
       })
       .sort((a, b) => a.p.x - b.p.x);
-    const aire = 20;
+    const aire = 12;
     let min = 24;
     for (const f of fila) {
       f.x = Math.max(f.x, min);
@@ -190,11 +232,11 @@ function colocarMarcas() {
       f.x = Math.min(f.x, max - f.w);
       max = f.x - aire;
     }
-    const y = arriba ? 20 : alto - 76;
-    for (const { m, p, w, x } of fila) {
+    for (const { m, p, w, h, x } of fila) {
+      const y = arriba ? 16 : alto - 12 - Math.max(h, abierta ? 0 : 60);
       m.li.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       const sale = Math.min(Math.max(p.x, x + 10), x + w - 10);
-      const yy = arriba ? y + 54 : y - 6;
+      const yy = arriba ? y + h + 4 : y - 4;
       m.linea.setAttribute('d', `M${sale} ${yy}L${p.x} ${p.y}`);
       m.punto.setAttribute('cx', String(p.x));
       m.punto.setAttribute('cy', String(p.y));
@@ -207,6 +249,7 @@ function colocarMarcas() {
 
 function abrir(s: Ranura) {
   abierta = s;
+  aviso = '';
   const build = store.$build.get();
   const o = build && ocupante(build, s.clave);
   grupo = (o && pieza(o.visible.partSlug)?.grupo) || (s.grupos.find((g) => piezas.some((p) => p.grupo === g)) ?? '');
@@ -215,8 +258,8 @@ function abrir(s: Ranura) {
   const a = 0.7;
   escena.ir(
     s.mirada,
-    [cx + (mx - cx) * a, cy + (my - cy) * a + 0.012, cz + (mz - cz) * a],
-    replica.ancho * (replica.ancho > 0.5 ? 0.62 : 0.85),
+    [cx + (mx - cx) * a, cy + (my - cy) * a * 0.5 + 0.012, cz + (mz - cz) * a],
+    replica.ancho * (replica.ancho > 0.5 ? (s.clave === 'magazine' ? 0.74 : 0.62) : 0.85),
   );
   pintar();
   bandeja.querySelector<HTMLElement>('h2')?.focus();
@@ -240,10 +283,35 @@ function poner(s: Ranura, p: Pieza, ev: NodeEvaluation | null) {
   const build = store.$build.get();
   const foto = store.$snapshot.get();
   if (!build || !foto || ev?.verdict === 'incompatible') return;
-  const adaptadores = ev?.adapters?.[0]?.parts.map((x) => x.partSlug) ?? [];
-  store.transact(accionesMontar(foto, build, s.clave, p.slug, adaptadores, store.newId));
-  vivo.textContent = `${p.titulo}, puesta.`;
+  const con = (e: NodeEvaluation | null | undefined) => e?.adapters?.[0]?.parts.map((x) => x.partSlug) ?? [];
+  const acciones = accionesMontar(foto, build, s.clave, p.slug, con(ev), store.newId);
+  const fuera: string[] = [];
+  if (s.clave === 'handguard') {
+    // Lo que colgaba del guardamanos anterior se vuelve a colgar del nuevo, con su adaptador o sin él. Si ya no hay dónde,
+    // se quita y se dice. Todo es un solo paso de deshacer.
+    const luego = conPieza(build, s.clave, p.slug, store.newId());
+    const nuevo = segun(replica, luego);
+    for (const r of replica.ranuras.filter((x) => /^rail\.(side|bottom|bipod)/.test(x.clave))) {
+      const o = ocupante(build, r.clave);
+      if (!o) continue;
+      if (!nuevo.ranuras.some((x) => x.clave === r.clave)) {
+        acciones.push({ type: 'remove-part', nodeId: o.primero.id });
+        fuera.push(r.nombre.toLowerCase());
+        continue;
+      }
+      const slug = o.visible.partSlug;
+      const e = evaluate(nuevo.foto, conPieza(luego, r.clave, slug, HIPOTESIS)).nodes.find(
+        (n) => n.nodeId === HIPOTESIS,
+      );
+      acciones.push(...accionesMontar(nuevo.foto, build, r.clave, slug, con(e), store.newId));
+    }
+  }
+  store.transact(acciones);
+  aviso = fuera.length > 0 ? `Este guardamanos no tiene dónde sujetarlo: se ha quitado ${fuera.join(' y ')}.` : '';
+  vivo.textContent = `${p.titulo}, puesta. ${aviso}`;
+  if (aviso) pintar();
 }
+let aviso = '';
 function quitar(s: Ranura) {
   const build = store.$build.get();
   const o = build && ocupante(build, s.clave);
@@ -252,6 +320,7 @@ function quitar(s: Ranura) {
   vivo.textContent = `${s.nombre}: vacía.`;
 }
 
+let asoma: IntersectionObserver | null = null;
 function pintarBandeja(build: BuildState) {
   const s = abierta;
   bandeja.hidden = !s;
@@ -283,6 +352,7 @@ function pintarBandeja(build: BuildState) {
       if (ev.verdict !== 'desconocido') mete(ficha, el('p', 'b3-nota', 'Dato de ejemplo, sin fuente publicada.'));
     }
   } else mete(ficha, el('p', 'b3-nota', 'Vacía. Elige una pieza para ponerla.'));
+  if (aviso && s.clave === 'handguard') mete(ficha, el('p', 'b3-nota', aviso));
   const choque = el('div', 'b3-choque');
   choque.hidden = true;
   choque.dataset['choque'] = '';
@@ -313,19 +383,43 @@ function pintarBandeja(build: BuildState) {
   cerrarB.classList.add('b3-cerrar');
   const cabeza = el('div', 'b3-cabeza', fila, cerrarB);
 
+  // Con decenas de piezas, cada miniatura se dibuja cuando su tarjeta asoma, y el motor contesta una vez por tipo de sujeción.
   const cartas = el('ul', 'b3-cartas');
+  asoma?.disconnect();
+  const pendientes = new Map<Element, () => void>();
+  asoma = new IntersectionObserver(
+    (vistas) => {
+      for (const x of vistas) {
+        if (!x.isIntersecting) continue;
+        asoma?.unobserve(x.target);
+        pendientes.get(x.target)?.();
+      }
+    },
+    { root: cartas, rootMargin: '0px 240px' },
+  );
+  const dichas = new Map<string, NodeEvaluation | null>();
+  const deTipo = (p: Pieza) => {
+    const k = `${p.interfaz}|${p.clase}`;
+    if (!dichas.has(k)) dichas.set(k, evaluacion(build, s, p));
+    return dichas.get(k) ?? null;
+  };
   for (const p of todas.filter((x) => x.grupo === grupo)) {
     const esta = puesta?.slug === p.slug;
-    const v = esta ? (ev ?? null) : evaluacion(build, s, p);
+    const v = esta ? (ev ?? null) : deTipo(p);
     const img = el('img');
     img.alt = '';
     img.width = 168;
     img.height = 104;
-    const nodos = p.serieDe ? (replica.ranuras.find((x) => x.clave === p.serieDe?.ranura)?.serie?.nodos ?? []) : null;
-    const giraria = p.archivo === 'empunadura';
-    void miniatura(p.slug, p.archivo ?? replica.archivo, nodos, giraria).then((u) => {
-      img.src = u;
+    const nodos =
+      p.serieDe && !p.archivo ? (replica.ranuras.find((x) => x.clave === p.serieDe?.ranura)?.serie?.nodos ?? []) : null;
+    const giraria = p.archivo === 'empunadura' || p.grupo === 'bipode';
+    const de = replica.archivo;
+    pendientes.set(img, () => {
+      void miniatura(p.slug, p.archivo ?? de, nodos, giraria).then((u) => {
+        img.src = u;
+      });
     });
+    asoma.observe(img);
     const conAdaptador = esta && v?.verdict === 'compatible' && o && o.adaptadores.length > 0;
     const veredicto = conAdaptador ? 'compatible_con_adaptador' : (v?.verdict ?? 'desconocido');
     const dice = VEREDICTOS[veredicto];
@@ -340,8 +434,9 @@ function pintarBandeja(build: BuildState) {
     });
     mete(cartas, el('li', '', b));
   }
+  const sigue = deAntes === bandeja.dataset['de'];
   bandeja.replaceChildren(ficha, el('div', 'b3-elegir', cabeza, cartas));
-  if (deAntes === bandeja.dataset['de']) cartas.scrollLeft = antes;
+  if (sigue) cartas.scrollLeft = antes;
   else cartas.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (foco) bandeja.querySelector<HTMLElement>(`[data-foco="${foco}"]`)?.focus({ preventScroll: true });
 }
@@ -351,16 +446,21 @@ function pintarChoque() {
   const caja = bandeja.querySelector<HTMLElement>('[data-choque]');
   const build = store.$build.get();
   if (!caja || !abierta || !build || !ocupante(build, abierta.clave)) return;
-  const nodos = Object.fromEntries(replica.ranuras.flatMap((s) => (s.serie ? [[s.clave, s.serie.nodos]] : [])));
+  const todas = ranuras();
+  const nodos = Object.fromEntries(todas.flatMap((s) => (s.serie ? [[s.clave, s.serie.nodos]] : [])));
+  // Las partes del cuerpo se tocan siempre. Solo importa que un guardamanos largo llegue a tapar la boca.
+  const cuenta = (a: Ranura, b: Ranura) =>
+    (!a.cuerpo && !b.cuerpo) || [a.clave, b.clave].sort().join() === 'handguard,muzzle';
+  const mia = todas.find((s) => s.clave === abierta?.clave);
   const con = escena
     .choques(abierta.clave, nodos)
-    .flatMap((k) => replica.ranuras.find((s) => s.clave === k && ocupante(build, k)) ?? []);
+    .flatMap((k) => todas.find((s) => s.clave === k && mia && cuenta(mia, s) && ocupante(build, k)) ?? []);
   caja.hidden = con.length === 0;
   if (con.length === 0) return;
   const nombres = con.map((s) => s.nombre.toLowerCase()).join(' y ');
   caja.replaceChildren(
     el('p', '', icono('aviso'), `En este modelo se cruza con: ${nombres}.`),
-    ...con.map((s) => boton(`Quitar ${s.nombre.toLowerCase()}`, () => quitar(s))),
+    ...con.filter((s) => !s.cuerpo).map((s) => boton(`Quitar ${s.nombre.toLowerCase()}`, () => quitar(s))),
   );
 }
 
@@ -445,7 +545,7 @@ function pintar() {
   pintarMarcas(build);
   pintarBandeja(build);
   pintarBarra();
-  void escena.viste(colocadas(build), ocultos(build)).then(() => {
+  void escena.viste(colocadas(build), ocultos(build), corridos()).then(() => {
     // Con las piezas ya en su sitio (termina de entrar en 420 ms) se mira si alguna se cruza.
     setTimeout(pintarChoque, reducido ? 0 : 480);
     if (!abierta && document.body.dataset['listo'] !== replica.slug) escena.general(undefined, true);
@@ -462,8 +562,9 @@ async function elegir(r: Replica) {
   await escena.pon(r);
   replica = r;
   q('[data-titulo]').textContent = r.nombre;
-  store.setSnapshot(instantanea(r, piezas, fichas));
-  store.load(guardados.get(r.slug) ?? deSerie(r));
+  const suyo = guardados.get(r.slug) ?? deSerie(r);
+  store.setSnapshot(segun(r, suyo).foto);
+  store.load(suyo);
   escena.general(undefined, true);
   estado.hidden = true;
   pintarReplicas();
@@ -484,8 +585,13 @@ escena.alDibujar(colocarMarcas);
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && abierta) cerrar();
 });
-store.$build.listen(() => {
-  if (document.body.dataset['listo']) pintar();
+store.$build.listen((build) => {
+  if (!document.body.dataset['listo'] || !build) return;
+  // Deshacer puede devolver otro guardamanos: el catálogo va siempre con el que está puesto.
+  const { foto, ranuras: suyas } = segun(replica, build);
+  if (store.$snapshot.get() !== foto) store.setSnapshot(foto);
+  if (abierta) abierta = suyas.find((s) => s.clave === abierta?.clave) ?? null;
+  pintar();
 });
 elegir(replica).catch((e: unknown) => {
   estado.hidden = false;

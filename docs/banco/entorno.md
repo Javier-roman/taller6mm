@@ -72,10 +72,12 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 ## Prototipo local sobre las réplicas 3D
 Decisión de Javi (23-12-2026): el esquema genérico no vale como base. Se parte de la réplica 3D ya hecha y se le cambian o añaden piezas. El código está en `apps/web/prototipos/banco-3d` y **no forma parte de la web**: sus modelos no tienen revisión de fidelidad ni de licencias.
 
-- Montar: `node apps/web/prototipos/banco-3d/montar.mjs <carpeta de modelos> [salida.html]`. Sale un único HTML que se abre con doble clic. El script se niega a escribir en una ruta que git no ignore.
+- Montar: `node apps/web/prototipos/banco-3d/montar.mjs <carpeta de modelos> [salida.html]`. Salen un HTML ligero que se abre con doble clic y, a su lado, la carpeta `banco-3d.modelos` con un archivo por pieza, que se lee solo cuando hace falta (hay que moverlos juntos). El script se niega a escribir en una ruta que git no ignore.
 - Capturas: `node apps/web/prototipos/banco-3d/capturas.mjs <banco-3d.html> <carpeta ignorada> [01,02…]`. Tampoco se publican.
-- Las piezas nuevas entran solas si el nombre del GLB cumple una regla de `REGLAS` (`catalogo.ts`); el script enumera las que se quedan fuera.
-- Los veredictos salen del motor con datos de ejemplo. Donde la réplica no trae sujeción conocida (óptica de AK y pistolas, boca de pistola) sale «No sé si encaja», y la base que se dibuja es solo visual.
+- Las piezas nuevas entran solas si el `catalogo.json` de su fábrica declara un tipo que esté en `TIPOS` (`catalogo.ts`); el script enumera las que se quedan fuera. Las linternas y láseres de pistola van en una lista aparte (`DE_PISTOLA`).
+- La AK es la modular: cuerpo fijo y guardamanos, culata, pistolete, cargador y bocacha en sus anclajes.
+- El guardamanos manda en lo que se le cuelga: al cambiarlo se recolocan la mira delantera, la empuñadura, el bípode y los lados, con adaptador o sin él. Si el nuevo no tiene dónde sujetarlos, se quitan y se avisa; todo es un solo paso de deshacer.
+- Los veredictos salen del motor con datos de ejemplo. Donde la réplica no trae sujeción conocida (óptica de AK y pistolas, boca de pistola, y todo guardamanos, pistolete, palanca, cuerpo o módulo de AK que no sea el de serie) sale «No sé si encaja», y la base que se dibuja es solo visual.
 - El aviso de que dos piezas se cruzan compara las cajas de sus mallas en este modelo. No es un dato de compatibilidad.
 
 ## Límites conocidos

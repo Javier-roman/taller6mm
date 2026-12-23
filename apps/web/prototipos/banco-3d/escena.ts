@@ -23,7 +23,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import type { Replica, Sitio, Vector } from './catalogo';
+import { REPLICAS, type Replica, type Sitio, type Vector } from './catalogo';
 
 export interface Colocada {
   /** Identidad: la misma clave no se vuelve a animar. */
@@ -50,17 +50,52 @@ const TONOS: Readonly<Record<string, readonly [number, number, number]>> = {
   acero_negro: [0x232427, 0.8, 0.42],
 };
 const cargados = new Map<string, Promise<Group>>();
+/** Cuántos modelos se guardan descodificados; los demás se vuelven a leer del disco si hacen falta. */
+const MEMORIA = 40;
+/** Mallas que no se dibujan: tapas sin bisagra, que parecían discos sueltos, y la palanca, que tiene su propia ranura. */
+const sobra = (id: string, malla: string) =>
+  id === 'tubo-tapas' ? /^tapa_/.test(malla) : id.startsWith('rs-') && malla === 'palanca_carga';
 
-/** Lee un modelo incrustado en la página; se queda en memoria para no descodificarlo dos veces. */
+const almacen = self as unknown as { b3m?: Record<string, string> };
+/** Cada modelo es un archivo aparte que deja su texto en `b3m`: así funciona abriendo el HTML desde el disco. */
+function lee(id: string): Promise<string> {
+  return new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    s.src = `banco-3d.modelos/${id}.js`;
+    const fin = () => {
+      s.remove();
+      const texto = almacen.b3m?.[id];
+      delete almacen.b3m?.[id];
+      if (texto) ok(texto);
+      else mal(new Error(`falta el modelo ${id}`));
+    };
+    s.addEventListener('load', fin);
+    s.addEventListener('error', fin);
+    document.head.insertBefore(s, null);
+  });
+}
+function suelta(g: Object3D) {
+  g.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.geometry.dispose();
+    const m = o.material;
+    if (!(m instanceof MeshStandardMaterial)) return;
+    for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap]) t?.dispose();
+    m.dispose();
+  });
+}
+
+/** Lee un modelo; los últimos se quedan en memoria para no descodificarlos dos veces. */
 export function modelo(id: string): Promise<Group> {
   let p = cargados.get(id);
   if (!p) {
-    const e = document.querySelector(`[data-glb="${id}"]`);
-    if (!e) return Promise.reject(new Error(`falta el modelo ${id}`));
-    const bytes = Uint8Array.from(atob(e.textContent ?? ''), (c) => c.charCodeAt(0));
-    p = cargador.parseAsync(bytes.buffer, '').then((g) => {
+    p = lee(id).then(async (texto) => {
+      const bytes = Uint8Array.from(atob(texto), (c) => c.charCodeAt(0));
+      const g = await cargador.parseAsync(bytes.buffer, '');
+      const fuera: Object3D[] = [];
       g.scene.traverse((o) => {
         if (!(o instanceof Mesh)) return;
+        if (sobra(id, o.name)) fuera.push(o);
         const m = o.material;
         if (!(m instanceof MeshStandardMaterial)) return;
         const cristal = m.transparent;
@@ -74,11 +109,25 @@ export function modelo(id: string): Promise<Group> {
         }
         for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
       });
+      for (const o of fuera) o.removeFromParent();
       return g.scene;
     });
-    cargados.set(id, p);
+    p.catch(() => cargados.delete(id));
   }
+  // El más reciente, al final: se suelta siempre el más antiguo.
+  cargados.delete(id);
+  cargados.set(id, p);
   return p;
+}
+
+/** Suelta lo más antiguo que no se está viendo. */
+function limpia(enUso: ReadonlySet<string>) {
+  for (const [id, p] of cargados) {
+    if (cargados.size <= MEMORIA) return;
+    if (enUso.has(id)) continue;
+    cargados.delete(id);
+    p.then(suelta, () => undefined);
+  }
 }
 
 // Estudio de luces en franja: el mismo reparto con el que se hicieron los renders de las réplicas.
@@ -111,6 +160,15 @@ const luces = (r: WebGLRenderer): { penumbra: Texture; plena: Texture } => {
   return { penumbra: penumbra.texture, plena: plena.texture };
 };
 
+const ENTRA: Readonly<Record<string, Vector>> = {
+  muzzle: [0.05, 0, 0],
+  stock: [-0.06, 0, 0],
+  charging_handle: [-0.05, 0, 0],
+  handguard: [0.07, 0, 0],
+  grip: [-0.01, -0.04, 0],
+  magazine: [0.01, -0.06, 0],
+  inferior: [0, -0.04, 0],
+};
 const suave = (t: number) => 1 - (1 - t) ** 3;
 
 export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
@@ -143,6 +201,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
   let base: Object3D | null = null;
   const puestas = new Map<string, Group>();
   let orden = 0;
+  let enUso: ReadonlySet<string> = new Set();
   let avisa: () => void = () => undefined;
   let pedido = 0;
   let animaciones: { desde: number; ms: number; paso: (t: number) => void }[] = [];
@@ -267,12 +326,22 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
       clave.target.position.set(...r.centro);
     },
     /** Deja puestas justo estas piezas y ocultos estos nodos de la réplica. */
-    async viste(piezas: readonly Colocada[], ocultos: ReadonlySet<string>) {
+    async viste(
+      piezas: readonly Colocada[],
+      ocultos: ReadonlySet<string>,
+      corridos: Readonly<Record<string, number>> = {},
+    ) {
       const turno = ++orden;
+      enUso = new Set([...REPLICAS.map((r) => r.archivo), ...piezas.map((p) => p.archivo)]);
       const listas = await Promise.all(piezas.map(async (p) => ({ p, m: await modelo(p.archivo) })));
       if (turno !== orden) return;
       base?.traverse((o) => {
-        if (o instanceof Mesh) o.visible = !ocultos.has(o.name);
+        if (!(o instanceof Mesh)) return;
+        o.visible = !ocultos.has(o.name);
+        // La mira de serie se corre con el guardamanos corto; el nodo cuelga de un grupo a otra escala.
+        o.userData['x'] ??= o.position.x;
+        const era = Number(o.userData['x']);
+        o.position.x = era + (corridos[o.name] ?? 0) / (o.parent?.getWorldScale(new Vector3()).x || 1);
       });
       const quiere = new Set(piezas.map((p) => p.clave));
       for (const [k, g] of puestas)
@@ -281,7 +350,11 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
           puestas.delete(k);
         }
       for (const { p, m } of listas) {
-        if (puestas.has(p.clave)) continue;
+        const ya = puestas.get(p.clave);
+        if (ya) {
+          ya.position.set(...p.sitio.en);
+          continue;
+        }
         const dentro = m.clone();
         const g = new Group().add(dentro);
         g.userData['ranura'] = p.ranura;
@@ -293,12 +366,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
         escena.add(g);
         const fin = dentro.position.clone();
         // Entra por donde entraría de verdad: por delante en la boca, por detrás la culata, y alejada del raíl el resto.
-        const desde =
-          p.ranura === 'muzzle'
-            ? new Vector3(0.05, 0, 0)
-            : p.ranura === 'stock'
-              ? new Vector3(-0.06, 0, 0)
-              : new Vector3(0, 0.035, 0);
+        const desde = new Vector3(...(ENTRA[p.ranura] ?? [0, 0.035, 0]));
         if (!reducido) {
           const paso = (t: number) => dentro.position.copy(fin).addScaledVector(desde, 1 - t);
           paso(0);
@@ -358,6 +426,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
         detras: Math.abs(p[2]) > 0.01 && lado < 0,
       };
     },
+    limpia: () => limpia(enUso),
     alDibujar(f: () => void) {
       avisa = f;
     },
@@ -365,7 +434,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
 }
 
 /** Miniaturas: la pieza real, con la misma luz, en una segunda superficie pequeña. */
-export function crearMiniaturas() {
+export function crearMiniaturas(hecha: () => void) {
   const lienzo = document.createElement('canvas');
   const r = new WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(336, 208, false);
@@ -408,6 +477,7 @@ export function crearMiniaturas() {
       escena.remove(g);
       const url = lienzo.toDataURL('image/webp', 0.9);
       hechas.set(clave, url);
+      hecha();
       // Un respiro entre miniaturas: la escena principal manda.
       await new Promise((s) => setTimeout(s, 0));
       return url;
