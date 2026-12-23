@@ -141,4 +141,13 @@ describe('Glock 17 Gen4 (gas)', () => {
     expect(hc(MONTURA)).toBe('incompatible');
     expect(hc('holosun-hs507c-x2')).toBe('desconocido');
   });
+
+  // El Banco no ofrece los adaptadores sueltos: en la Hi-Capa la montura no adapta nada y tiene que verse, con su motivo.
+  test('la montura es un adaptador en la Glock y una pieza más en la Hi-Capa', () => {
+    const deMontura = (s: CatalogSnapshot) => s.adapters.filter((a) => a.partSlug === MONTURA).length;
+    expect(deMontura(snap)).toBe(1);
+    expect(deMontura(snapHiCapa)).toBe(0);
+    // Los de otras plataformas que nadie excluye siguen siendo adaptadores: no aparecen de pronto como piezas sueltas.
+    expect(snapHiCapa.adapters.length).toBe(snap.adapters.length - 1);
+  });
 });

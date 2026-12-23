@@ -27,6 +27,8 @@ Datos en `catalogo/banco-glock-17-gen4.json`, sembrados como `is_demo`, con el m
 | Cargadores G19, G19 versión 2.0 y G26 | cargador | no sé: no están en el listado de esta réplica, pero ninguna ficha los excluye |
 
 ## Límites
+- **En la lista del Banco no se ve ningún «no encaja» para esta pistola.** La interfaz pone cada adaptador junto a la pieza que lo pide, pero no ofrece las ranuras de una montura suelta. Los Holosun sobre la montura los evalúa el motor y los cubre el test.
+- **La montura es adaptador en la Glock y pieza normal en la Hi-Capa.** El Banco no enseña los adaptadores sueltos; sin esa distinción, la Hi-Capa perdía el motivo de por qué la montura no le vale. `construirSnapshot` retira la regla de adaptador solo si no parte de ninguna ranura de la plataforma y una fuente lo excluye.
 - Todo «compatible» sale con confianza media: ninguna de estas interfaces tiene una norma primaria consultada.
 - **La única incompatibilidad con fuente está sobre la montura**, no en la pistola. Las fichas y los listados leídos no excluyen ningún cargador ni linterna, y no figurar en un listado no es ser incompatible.
 - Los pozos de la G17, la G19 y la G26 son tres interfaces propuestas. Separan lo que el fabricante lista para cada modelo; no afirman que midan distinto.
