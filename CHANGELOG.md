@@ -33,6 +33,9 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 - Fichas más cortas: cotas sin dato en una línea, «Relación sin fuente» por grupo y títulos sin texto japonés (el nombre completo sigue en los datos).
 - Informe con fricciones, argumento comercial y preguntas abiertas en `docs/informes/recorrido-tienda.md`.
 
+### Fase 2 · Glock 17 Gen4 montable en el Banco (2026-12-23)
+- Tokyo Marui Glock 17 Gen4 de gas (óptica, linterna y cargador), con fuente oficial, fecha y confianza en cada regla. El Micro Pro Sight sale «con adaptador», con su montura para Glock. Sin migración ni piezas nuevas. Detalle y límites en `docs/catalogo/banco-glock.md`.
+
 ### Fase 2 · AK y Hi-Capa montables en el Banco (2026-12-23)
 - Tokyo Marui AK Storm (seis ranuras) e Hi-Capa 4.3 D.O.R de gas (tres), con fuente oficial, fecha y confianza en cada regla. Sin migración nueva: la semilla admite ahora un archivo `catalogo/banco-*.json` por réplica.
 - Las tablas de compatibilidad de Tokyo Marui no se usan: prohíben reutilizar su contenido. Detalle y límites en `docs/catalogo/banco-ak-hicapa.md`.

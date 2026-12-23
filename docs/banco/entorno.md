@@ -70,7 +70,7 @@ Para añadir una pieza: su forma en `piezas.py` (montada y suelta) con el mismo 
 - `node scripts/banco/contraste.mjs [estados]`: contraste de cada texto medido sobre la imagen, también en 3D (axe no sabe medir sobre fotos). Sale con error si algo baja de 4,5:1.
 
 ## Límites conocidos
-- **Con datos reales se montan tres réplicas**: la SOPMOD M4 ([banco-m4-sopmod.md](../catalogo/banco-m4-sopmod.md)), la AK Storm y la Hi-Capa 4.3 D.O.R ([banco-ak-hicapa.md](../catalogo/banco-ak-hicapa.md)). Las dos últimas no tienen esquema de su familia y se montan desde la lista.
+- **Con datos reales se montan cuatro réplicas**: la SOPMOD M4 ([banco-m4-sopmod.md](../catalogo/banco-m4-sopmod.md)), la AK Storm y la Hi-Capa 4.3 D.O.R ([banco-ak-hicapa.md](../catalogo/banco-ak-hicapa.md)) y la Glock 17 Gen4 ([banco-glock.md](../catalogo/banco-glock.md)). Las tres últimas no tienen esquema de su familia y se montan desde la lista.
 - **Ranuras de las piezas**: la interfaz solo llega a ellas a través de un adaptador. El interruptor de la LED Pro Light y el visor sobre la montura alta de la Hi-Capa están en el catálogo, pero aún no se pueden poner.
 - El resto de réplicas se pueden sacar, pero el Banco dice que no tiene los datos de sus ranuras.
 - **Una pieza por ranura.** Los raíles de la SOPMOD admiten varias, pero la interfaz cambia una por otra. El motor sí evalúa dos: hoy da «no sé», porque ninguna ficha dice cuánto ocupan.
