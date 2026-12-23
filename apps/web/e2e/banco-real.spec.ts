@@ -96,3 +96,36 @@ test('una réplica sin datos de ranuras lo dice, y se puede volver a elegir sin 
   await expect(page.getByText('Aún no sabemos qué se le puede montar')).toBeVisible();
   await expect(page.locator('[data-ranuras] > li')).toHaveCount(0);
 });
+
+// Sin esquema de su familia, la AK y la Hi-Capa se montan desde la lista, con los mismos veredictos y nombres de ranura en español.
+for (const { plataforma, replica, ranuras, monta, resultado, noEncaja } of [
+  {
+    plataforma: 'ak-tacticos',
+    replica: 'AK Storm',
+    ranuras: ['Raíl superior', 'Raíl izquierdo', 'Raíl derecho', 'Boca del cañón', 'Raíl inferior', 'Cargador'],
+    monta: 'lista:rail.side.l:tokyo-marui-an-peq16-battery-case',
+    resultado: ['PEQ-16', 'con '],
+    noEncaja: 'tokyo-marui-ak74-480rds-magazine',
+  },
+  {
+    plataforma: 'hi-capa',
+    replica: 'Hi-Capa 4.3 D.O.R',
+    ranuras: ['Óptica', 'Linterna', 'Cargador'],
+    monta: 'lista:optic:tokyo-marui-micro-pro-sight-black',
+    resultado: ['Micro Pro Sight'],
+    noEncaja: 'tokyo-marui-micro-pro-sight-glock-mount',
+  },
+])
+  test(`${replica}: se monta desde la lista`, async ({ page }) => {
+    await page.goto(`/embed/banco?socio=tienda-demo&plataforma=${plataforma}`);
+    await page.getByRole('button', { name: 'Sacarla de la caja' }).click();
+    await expect(page.locator('[data-titulo]')).toContainText(replica);
+    const lista = page.locator('[data-lista]');
+    await expect(lista.locator('.bt-lista-ranuras > li > h3')).toHaveText(ranuras);
+    // Lo que no encaja dice por qué y no se puede montar.
+    await expect(lista.getByText('No encaja').first()).toBeVisible();
+    await expect(page.locator(`[data-foco$=":${noEncaja}"]`)).toHaveCount(0);
+    await page.locator(`[data-foco="${monta}"]`).click();
+    for (const texto of resultado) await expect(lista.locator('.bt-lista-puesta', { hasText: texto })).toHaveCount(1);
+    await expect(page.locator('[data-nivel]').first()).toContainText('todo encaja');
+  });

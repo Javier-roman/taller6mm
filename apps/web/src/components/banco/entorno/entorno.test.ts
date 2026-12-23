@@ -49,6 +49,26 @@ describe('candidatas de una ranura', () => {
     expect(evaluate(snap, r.state).verdict).toBe('compatible');
   });
 
+  it('la pieza que cuelga de un adaptador se ve aunque su ranura se llame por la clase', () => {
+    const nodo = (id: string, parentId: string, slotKey: string, partSlug: string) => ({
+      id,
+      parentId,
+      slotKey,
+      partSlug,
+    });
+    const build = {
+      ...montajeDemo(),
+      nodes: [
+        nodo('01JF0000000000000000000001', 'root', 'rail.side.l', 'rail-mlok'),
+        nodo('01JF0000000000000000000002', '01JF0000000000000000000001', 'rail.side', 'estuche'),
+        nodo('01JF0000000000000000000003', '01JF0000000000000000000002', 'switch', 'interruptor'),
+      ],
+    };
+    const quien = ocupante(build, 'rail.side.l');
+    expect(quien?.visible.partSlug).toBe('estuche');
+    expect(quien?.adaptadores).toEqual(['rail-mlok']);
+  });
+
   it('el build hipotético quita también lo que colgaba de la pieza sustituida y no toca el original', () => {
     const build = montajeDemo('montada');
     const con = applyActions(

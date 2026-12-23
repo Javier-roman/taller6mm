@@ -206,6 +206,7 @@ export const DOMINIOS_OFICIALES: Readonly<Record<string, readonly string[]>> = {
   'Vector Optics': ['vectoroptics.com'],
   'Vortex Optics': ['vortexoptics.com'],
   Streamlight: ['streamlight.com'],
+  LCT: ['lctairsoft.com'],
 };
 
 /** ¿La URL pertenece al dominio oficial de la marca (o a un subdominio suyo)? */
@@ -345,7 +346,7 @@ const ranuraCitada = {
   ...reglaCitada,
 };
 /**
- * `catalogo/banco-m4-sopmod.json`: lo que hace montable a UNA réplica en el Banco. Las ranuras cuelgan de la réplica (tabla
+ * `catalogo/banco-*.json`: cada archivo hace montable a UNA réplica en el Banco. Las ranuras cuelgan de la réplica (tabla
  * `replica_slots`), nunca de su plataforma, que agrupa otras a las que estas fichas no se refieren.
  */
 export const SemillaBancoSchema = z.strictObject({
@@ -401,6 +402,6 @@ export interface RawCatalog {
   semillaTanda3?: unknown;
   /** `catalogo/semilla-pistolas-tanda4.json`: pistolas de gas Hi-Capa, Glock y P226 (B5, tanda 4). Opcional. */
   semillaPistolasTanda4?: unknown;
-  /** `catalogo/banco-m4-sopmod.json`: ranuras y monturas de la primera réplica montable. Cita piezas de la tanda 2. */
-  semillaBanco?: unknown;
+  /** `catalogo/banco-*.json`: ranuras y monturas de cada réplica montable. Citan piezas de las demás tandas. */
+  semillasBanco?: unknown[];
 }

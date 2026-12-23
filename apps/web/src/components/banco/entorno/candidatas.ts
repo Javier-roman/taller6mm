@@ -30,7 +30,8 @@ export function ocupante(build: BuildState, ranura: string) {
   let visible = primero;
   const adaptadores: string[] = [];
   for (;;) {
-    const hijo = build.nodes.find((n) => n.parentId === visible.id && n.slotKey === visible.slotKey);
+    // El adaptador puede ofrecer su ranura con el nombre de la clase: `rail.side` dentro de `rail.side.l`.
+    const hijo = build.nodes.find((n) => n.parentId === visible.id && claseEncaja(n.slotKey, ranura));
     if (!hijo) return { primero, visible, adaptadores };
     adaptadores.push(visible.partSlug);
     visible = hijo;

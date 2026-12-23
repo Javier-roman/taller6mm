@@ -1,7 +1,7 @@
-// Integridad de `catalogo/banco-m4-sopmod.json`: referencias que existen, fuentes solo de fabricante y nada inventado.
+// Integridad de `catalogo/banco-*.json` (una réplica montable por archivo): referencias que existen, fuentes solo de fabricante y nada inventado.
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { loadCatalog } from '../src/seed/load.ts';
+import { BANCO_FILES, loadCatalog } from '../src/seed/load.ts';
 import {
   esDominioOficial,
   SemillaAkTanda1Schema,
@@ -13,27 +13,48 @@ import { SemillaTanda3Schema } from '../src/seed/tanda3.ts';
 import { SemillaPistolasTanda4Schema } from '../src/seed/tanda4.ts';
 
 const catalog = loadCatalog(path.join(import.meta.dirname, '..', '..', '..', 'catalogo'));
-const b = SemillaBancoSchema.parse(catalog.semillaBanco);
+const bancos = (catalog.semillasBanco ?? []).map((x) => SemillaBancoSchema.parse(x));
 const t1 = SemillaM4Tanda1Schema.parse(catalog.semillaM4Tanda1);
 const t2 = SemillaM4Tanda2Schema.parse(catalog.semillaM4Tanda2);
 const ak = SemillaAkTanda1Schema.parse(catalog.semillaAkTanda1);
 const t3 = SemillaTanda3Schema.parse(catalog.semillaTanda3);
 const t4 = SemillaPistolasTanda4Schema.parse(catalog.semillaPistolasTanda4);
 /** Todas las tandas se siembran juntas en la misma tabla: un id repetido entre dos archivos tumba la semilla entera. */
-const accesorios = [t1, ak, t2, t3, t4, b].flatMap((s) => s.accesorios.map((a) => ({ id: a.id, marca: a.marca })));
+const accesorios = [t1, ak, t2, t3, t4, ...bancos].flatMap((s) =>
+  s.accesorios.map((a) => ({ id: a.id, marca: a.marca })),
+);
+const replicas = new Set([t1, ak, t3, t4].flatMap((s) => s.replicas.map((r) => r.id)));
 const piezas = new Map(accesorios.map((a) => [a.id, a]));
 const interfaces = new Set([
   ...(catalog.interfaces as { interfaces: { id: string }[] }).interfaces.map((i) => i.id),
   ...t2.interfaces_propuestas.map((i) => i.id),
-  ...b.interfaces_propuestas.map((i) => i.id),
+  ...ak.interfaces_nuevas.map((i) => i.id),
+  ...t4.interfaces_nuevas.map((i) => i.id),
+  ...bancos.flatMap((b) => b.interfaces_propuestas.map((i) => i.id)),
 ]);
 const hoy = new Date().toISOString().slice(0, 10);
 
-describe('semilla del Banco', () => {
-  test('la réplica, las piezas y las interfaces citadas existen y ningún id se repite', () => {
-    expect(t1.replicas.some((r) => r.id === b.replica)).toBe(true);
-    const ids = accesorios.map((a) => a.id);
-    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+describe('las semillas del Banco juntas', () => {
+  // Todas van a las mismas tablas: una regla repetida en dos archivos tumba la semilla entera.
+  test('ningún accesorio, interfaz, montura ni regla se repite entre archivos', () => {
+    const claves = [
+      ...accesorios.map((a) => `pieza ${a.id}`),
+      ...bancos.flatMap((b) => [
+        `réplica ${b.replica}`,
+        ...b.interfaces_propuestas.map((i) => `interfaz ${i.id}`),
+        ...b.ranuras_pieza.map((r) => `ranura ${r.pieza} ${r.clave}`),
+        ...b.monturas.map((m) => `montura ${m.pieza} ${m.clase} ${m.interfaz}`),
+        ...b.adaptadores.map((a) => `adaptador ${a.pieza} ${a.desde} ${a.hacia}`),
+        ...b.exclusiones.map((e) => `exclusión ${e.ranura} ${e.pieza}`),
+      ]),
+    ];
+    expect(claves.filter((c, i) => claves.indexOf(c) !== i)).toEqual([]);
+  });
+});
+
+describe.each(bancos.map((b, i) => [BANCO_FILES[i], b] as const))('%s', (_archivo, b) => {
+  test('la réplica, las piezas y las interfaces citadas existen', () => {
+    expect(replicas.has(b.replica)).toBe(true);
     for (const x of [...b.monturas, ...b.adaptadores, ...b.ranuras_pieza])
       expect(piezas.has(x.pieza), x.pieza).toBe(true);
     const citadas = [
@@ -66,5 +87,10 @@ describe('semilla del Banco', () => {
 
   test('no se guardan precios ni existencias', () => {
     expect(JSON.stringify(b)).not.toMatch(/¥|￥|€|\bJPY\b|precio|stock disponible/i);
+  });
+
+  // Las tablas de compatibilidad de Tokyo Marui (HTML y PDF) prohíben reutilizar su contenido: nada puede salir de ellas.
+  test('ninguna regla cita las tablas de compatibilidad de Tokyo Marui', () => {
+    expect(JSON.stringify(b)).not.toMatch(/option_supply|\/pdf\//);
   });
 });

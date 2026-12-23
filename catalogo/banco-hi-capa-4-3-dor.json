@@ -1,0 +1,345 @@
+{
+  "esquema": "semilla-banco/v1",
+  "titulo": "Pistola montable del Banco: Tokyo Marui Hi-Capa 4.3 D.O.R (gas)",
+  "nota": "Ranuras, monturas y exclusiones con fuente oficial. Todo se siembra como is_demo. Las tablas de compatibilidad de Tokyo Marui no se usan: prohíben reutilizar su contenido.",
+  "generado": "2026-12-23",
+  "replica": "tokyo-marui-hi-capa-4-3-dor",
+  "interfaces_propuestas": [
+    {
+      "id": "huella-micro-pro-sight-tm",
+      "nombre": "Asiento del Micro Pro Sight (Tokyo Marui)",
+      "tipo": "óptica",
+      "descripcion": "Asiento sobre el que se atornilla directamente el Micro Pro Sight de Tokyo Marui, como el de la corredera D.O.R.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. Ninguna ficha publica sus medidas ni la equipara a otra huella (RMR, K…)."
+    },
+    {
+      "id": "corredera-glock-gas-tm",
+      "nombre": "Corredera de Glock de gas (Tokyo Marui)",
+      "tipo": "pistola",
+      "descripcion": "Fijación a la corredera de las Glock de gas de Tokyo Marui, salvo la 18C.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/397",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha de la montura no describe la fijación."
+    },
+    {
+      "id": "toma-interruptor-led-pro-light",
+      "nombre": "Toma del interruptor de la LED Pro Light (Tokyo Marui)",
+      "tipo": "accesorio",
+      "descripcion": "Conexión de la LED Pro Light para su interruptor con cable.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/5/363",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta y exclusiva de esa linterna."
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "tokyo-marui-hi-capa-4-3-dor-high-mount",
+      "nombre": "Montura alta con mira de respaldo (incluida con la Hi-Capa 4.3 D.O.R)",
+      "familia": "adaptador-red-dot-pistola",
+      "marca": "Tokyo Marui",
+      "modelo": "Hi-Capa 4.3 D.O.R High Mount Base",
+      "tipo": "part",
+      "requiere": ["huella-micro-pro-sight-tm"],
+      "ofrece": ["huella-micro-pro-sight-tm"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Viene en la caja de la réplica. Sube el Micro Pro Sight y añade una mira de respaldo, que no se puede usar con el visor puesto.",
+      "cotas": []
+    }
+  ],
+  "ranuras": [
+    {
+      "clave": "optic",
+      "interfaz": "huella-micro-pro-sight-tm",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/gas/blowback/528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Al quitar el alza, la corredera admite el Micro Pro Sight directamente."
+    },
+    {
+      "clave": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "La ficha recomienda una linterna para raíl de 20 mm y el listado de opciones de esta réplica incluye varias. La ficha no describe el raíl ni su norma. Solo se ofrecen linternas: es lo único que el fabricante lista para él."
+    },
+    {
+      "clave": "magazine",
+      "interfaz": "pozo-hi-capa",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica incluye los cargadores de la serie Hi-Capa de gas."
+    }
+  ],
+  "ranuras_pieza": [
+    {
+      "pieza": "tokyo-marui-hi-capa-4-3-dor-high-mount",
+      "clave": "optic",
+      "interfaz": "huella-micro-pro-sight-tm",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/gas/blowback/528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La montura alta incluida recibe el Micro Pro Sight."
+    },
+    {
+      "pieza": "tokyo-marui-led-pro-light",
+      "clave": "switch",
+      "interfaz": "toma-interruptor-led-pro-light",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/5/363"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "El interruptor con cable se conecta a esta linterna."
+    }
+  ],
+  "monturas": [
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-black",
+      "clase": "optic",
+      "interfaz": "huella-micro-pro-sight-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la réplica dice que se monta directamente en la corredera. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-fde",
+      "clase": "optic",
+      "interfaz": "huella-micro-pro-sight-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la réplica dice que se monta directamente en la corredera. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-white",
+      "clase": "optic",
+      "interfaz": "huella-micro-pro-sight-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la réplica dice que se monta directamente en la corredera. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-hi-capa-4-3-dor-high-mount",
+      "clase": "optic",
+      "interfaz": "huella-micro-pro-sight-tm",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/gas/blowback/528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Montura incluida con la réplica, para poner el Micro Pro Sight más alto."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-glock-mount",
+      "clase": "optic",
+      "interfaz": "corredera-glock-gas-tm",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/4/397"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha la da en exclusiva para la serie Glock de gas."
+    },
+    {
+      "pieza": "holosun-hs507c-x2",
+      "clase": "optic",
+      "interfaz": "huella-rmr",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.holosun.com/products/hs507c-x2"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "evidencia": "La ficha indica montaje directo en huella RMR."
+    },
+    {
+      "pieza": "holosun-hs507k-x2",
+      "clase": "optic",
+      "interfaz": "huella-holosun-k",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.holosun.com/products/hs507k-x2"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "evidencia": "La ficha indica huella K de Holosun."
+    },
+    {
+      "pieza": "tokyo-marui-cq-flash-black",
+      "clase": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-cq-flash-fde",
+      "clase": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/225",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-light-cqx-black",
+      "clase": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/434",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-light-cqx-fde",
+      "clase": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/434",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-led-pro-light",
+      "clase": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/361",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-led-pro-light-remote-switch",
+      "clase": "switch",
+      "interfaz": "toma-interruptor-led-pro-light",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/363",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Exclusivo de la LED Pro Light. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-hi-capa-5-1-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-hi-capa",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Hi-Capa de gas."
+    },
+    {
+      "pieza": "tokyo-marui-hi-capa-4-3-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-hi-capa",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Hi-Capa de gas."
+    },
+    {
+      "pieza": "tokyo-marui-hi-capa-dual-stainless-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-hi-capa",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Hi-Capa de gas."
+    },
+    {
+      "pieza": "tokyo-marui-hi-capa-50-round-long-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-hi-capa",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Hi-Capa de gas."
+    },
+    {
+      "pieza": "tokyo-marui-hi-capa-5-1-stainless-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-hi-capa",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=528"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Hi-Capa de gas."
+    }
+  ],
+  "adaptadores": [],
+  "exclusiones": [
+    {
+      "ranura": "huella-micro-pro-sight-tm",
+      "pieza": "corredera-glock-gas-tm",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/4/397"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "La ficha de la montura dice que es exclusiva de la serie Glock de gas."
+    }
+  ]
+}
