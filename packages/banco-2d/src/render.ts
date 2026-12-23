@@ -19,7 +19,7 @@ import {
   REGIONES_SUSTITUIDAS,
   tamanoPorRanura,
 } from './perfiles.ts';
-import { sanitizeSvgFragment } from './sanitize.ts';
+import { esCaracterPeligroso, sanitizeSvgFragment } from './sanitize.ts';
 import { TEMAS, type Tema } from './temas.ts';
 
 export type Nivel = 'T0' | 'T1' | 'T2' | 'T3';
@@ -46,6 +46,7 @@ export interface Aviso {
     | 'plataforma-distinta'
     | 'catalogo-distinto'
     | 'pieza-desconocida'
+    | 'sin-ilustracion'
     | 'padre-desconocido'
     | 'ranura-sin-ancla'
     | 'indice-fuera-de-rail'
@@ -90,6 +91,7 @@ const ALTO_ESCENA = 470;
 const ALTO_FILA = 24;
 const MAX_NODOS = 128;
 const MAX_TEXTO = 64;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Sombras por elevación: [desplazamiento x, y, desfoque, opacidad]. La luz viene de arriba a la izquierda. */
 const SOMBRAS: readonly (readonly [number, number, number, number])[] = [
   [2, 3, 2, 0.5],
@@ -124,13 +126,14 @@ const redondea = (n: number): number => {
 const f = (n: number): string => String(redondea(n));
 const acota = (n: number, lo: number, hi: number): number => Math.min(Math.max(n, lo), Math.max(lo, hi));
 
-const escapa = (s: string): string =>
-  s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+const ESCAPES: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const escapa = (s: string): string => s.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? '');
 
 /** Texto del snapshot → texto seguro y corto: sin controles, sin espacios raros, recortado por puntos de código. */
 function limpia(s: string, max = MAX_TEXTO): string {
@@ -138,13 +141,7 @@ function limpia(s: string, max = MAX_TEXTO): string {
   let n = 0;
   for (const ch of s) {
     const c = ch.codePointAt(0) ?? 0;
-    const raro =
-      c < 0x20 ||
-      c === 0x7f ||
-      (c >= 0x80 && c < 0xa0) ||
-      (c >= 0x2028 && c <= 0x202e) ||
-      (c >= 0x200b && c <= 0x200f) ||
-      c === 0xfeff;
+    const raro = esCaracterPeligroso(c) || c < 0x20;
     out += raro ? ' ' : ch;
     n++;
     if (n >= max) {
@@ -185,12 +182,18 @@ function nivelDeVista(vista: { kind: string; level?: string } | undefined): Nive
     : 'T0';
 }
 
-function ancla(perfil: Perfil, clave: string): Caja | null {
-  const directa = perfil.anclas[clave];
-  if (directa) return directa;
-  const base = clave.split('.')[0] ?? clave;
-  return perfil.anclas[base] ?? null;
+/** Lectura por clave propia: `__proto__`, `constructor` y compañía no son ranuras aunque el objeto las «tenga». */
+function propia<T>(tabla: Readonly<Record<string, T>>, clave: string): T | undefined {
+  return Object.hasOwn(tabla, clave) ? tabla[clave] : undefined;
 }
+
+function ancla(perfil: Perfil, clave: string): Caja | null {
+  const base = clave.split('.')[0] ?? clave;
+  return propia(perfil.anclas, clave) ?? propia(perfil.anclas, base) ?? null;
+}
+
+/** Slug tal cual solo si tiene forma de slug (contrato `SlugSchema`); si no, `pieza-no-valida`. */
+const dataPieza = (slug: string): string => (SLUG.test(slug) && slug.length <= 80 ? slug : 'pieza-no-valida');
 
 interface Colocacion {
   readonly caja: Caja;
@@ -304,13 +307,38 @@ function texto(x: number, y: number, size: number, fill: string, contenido: stri
   return `<text x="${f(x)}" y="${f(y)}" font-family="${fam}" font-size="${size}" fill="${fill}"${extra}>${escapa(contenido)}</text>`;
 }
 
+/** Ningún texto de la lámina baja de aquí (px del viewBox, que se enseña a su tamaño o mayor). */
+const TEXTO_MIN = 14;
+const ANCHO_ROTULO = 152;
+const RADIO_GLOBO = 11;
+
+/** Coloca los globos numerados sin que se tapen: cada uno busca sitio hacia la derecha desde la esquina de su pieza. */
+function sitiosDeGlobos(cajas: readonly { i: number; caja: Caja }[]): Map<number, readonly [number, number]> {
+  const puestos: (readonly [number, number])[] = [];
+  const sitios = new Map<number, readonly [number, number]>();
+  const paso = RADIO_GLOBO * 2 + 3;
+  for (const { i, caja } of cajas) {
+    let x = caja.x + 2;
+    const y = caja.y + 2;
+    // Como mucho una vuelta por globo ya puesto: siempre termina.
+    for (let k = 0; k <= puestos.length; k++) {
+      const choca = puestos.find(([a, b]) => Math.hypot(a - x, b - y) < paso);
+      if (!choca) break;
+      x = choca[0] + paso;
+    }
+    puestos.push([x, y]);
+    sitios.set(i, [x, y]);
+  }
+  return sitios;
+}
+
 /** Dónde cabe el rótulo dentro del marcador sin taparse con otras piezas: izquierda, centro o derecha; si no, ninguno. */
 function posicionRotulo(caja: Caja, otros: readonly Caja[]): number | null {
-  const ancho = 118;
+  const ancho = ANCHO_ROTULO;
   if (caja.w < ancho + 12 || caja.h < 30) return null;
   const candidatas = [caja.x + 6, caja.x + (caja.w - ancho) / 2, caja.x + caja.w - 6 - ancho];
   for (const x of candidatas) {
-    const franja: Caja = { x, y: caja.y + caja.h / 2 - 9, w: ancho, h: 18 };
+    const franja: Caja = { x, y: caja.y + caja.h / 2 - 11, w: ancho, h: 22 };
     if (!otros.some((o) => solapan(franja, o))) return x;
   }
   return null;
@@ -322,8 +350,15 @@ function marcador(p: string, pz: Pieza, otros: readonly Caja[], T: Tema): string
   const tira =
     xr === null
       ? ''
-      : `<rect x="${f(xr)}" y="${f(y + h / 2 - 9)}" width="118" height="18" fill="${T.rotuloFondo}" fill-opacity="0.94"/>` +
-        texto(xr + 59, y + h / 2 + 4, 10.5, T.rotuloTexto, 'sin ilustración todavía', ' text-anchor="middle"');
+      : `<rect x="${f(xr)}" y="${f(y + h / 2 - 11)}" width="${ANCHO_ROTULO}" height="22" fill="${T.rotuloFondo}" fill-opacity="0.94"/>` +
+        texto(
+          xr + ANCHO_ROTULO / 2,
+          y + h / 2 + 5,
+          TEXTO_MIN,
+          T.rotuloTexto,
+          'sin ilustración todavía',
+          ' text-anchor="middle"',
+        );
   return (
     `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${T.marcaRelleno}" fill-opacity="${T.marcaRellenoOp}"/>` +
     `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="url(#${p}rayado)"/>` +
@@ -381,7 +416,10 @@ export function renderVista2D(
     slug: string,
     nodoId: string,
     clave: string,
+    vista: { kind: string } | undefined,
   ): { markup: string; viewBox: readonly [number, number, number, number] } | null => {
+    // El catálogo manda: sin una vista `render` declarada no se pregunta siquiera al resolutor (ADR-0011/0016).
+    if (vista?.kind !== 'render') return null;
     let crudo: string | null;
     try {
       crudo = resolverActivo(slug);
@@ -400,7 +438,7 @@ export function renderVista2D(
 
   const piezas: Pieza[] = [];
   // Capa base: la réplica.
-  const baseIlus = resuelve(build.root.replicaSlug, 'root', '0');
+  const baseIlus = resuelve(build.root.replicaSlug, 'root', '0', replica?.view2d);
   const nivelBase = baseIlus && replica ? nivelDeVista(replica.view2d) : 'T0';
   piezas.push({
     i: 0,
@@ -453,9 +491,15 @@ export function renderVista2D(
             : 'El índice de raíl cae fuera del raíl: se acota.',
         nodoId: n.id,
       });
-    const base = PLANO_RANURA[n.slotKey] ?? PLANO_POR_DEFECTO;
+    const base = propia(PLANO_RANURA, n.slotKey) ?? PLANO_POR_DEFECTO;
     const capa = Math.min(PLANO_MAX, Math.max(base, padre ? padre.capa + 1 : 0));
-    const ilus = part ? resuelve(n.partSlug, n.id, String(piezas.length)) : null;
+    const ilus = part ? resuelve(n.partSlug, n.id, String(piezas.length), part.view2d) : null;
+    if (part && !ilus)
+      avisos.push({
+        codigo: 'sin-ilustracion',
+        mensaje: 'La pieza no tiene ilustración publicada: se dibuja un marcador.',
+        nodoId: n.id,
+      });
     // Nivel: el de la vista del snapshot, y solo si de verdad se dibuja una ilustración aceptada.
     const nivel: Nivel = ilus && part ? nivelDeVista(part.view2d) : 'T0';
     const pz: Pieza = {
@@ -519,6 +563,7 @@ export function renderVista2D(
 
   // Orden de pintado: plano y, a igualdad, orden del build.
   const orden = [...piezas].filter((pz) => pz.i > 0).sort((a, b) => a.capa - b.capa || a.i - b.i);
+  const globos = sitiosDeGlobos(orden);
   const paraPintar = (pz: Pieza): string => {
     const elev = Math.min(3, Math.max(1, pz.capa - 1));
     const etiquetaNivel = ETIQUETAS[pz.nivel];
@@ -528,12 +573,13 @@ export function renderVista2D(
       pz.capa >= 3
         ? `<ellipse cx="${f(bb.x + bb.w / 2)}" cy="${f(bb.y + bb.h - 1)}" rx="${f(bb.w * 0.46)}" ry="3.2" fill="${T.sombra}" fill-opacity="${f(Math.min(0.9, 0.55 * T.sombraK))}" filter="url(#${idp}contacto)"/>`
         : '';
+    const [gx, gy] = globos.get(pz.i) ?? [bb.x + 2, bb.y + 2];
     const insignia =
-      `<circle cx="${f(bb.x + 2)}" cy="${f(bb.y + 2)}" r="10" fill="${T.insigniaFondo}" stroke="${T.insigniaBorde}" stroke-width="1.6"/>` +
-      texto(bb.x + 2, bb.y + 6.2, 12, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"');
+      `<circle cx="${f(gx)}" cy="${f(gy)}" r="${RADIO_GLOBO}" fill="${T.insigniaFondo}" stroke="${T.insigniaBorde}" stroke-width="1.6"/>` +
+      texto(gx, gy + 4.9, TEXTO_MIN, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"');
     const desc = `${etiquetaNivel}${pz.markup === null ? ', sin ilustración todavía' : ''}${pz.slotKey ? `, ranura ${limpia(pz.slotKey, 40)}` : ''}`;
     return (
-      `<g id="${idp}pz${pz.i}" data-pieza="${escapa(pz.slug)}" data-nivel="${pz.nivel}" data-capa="${pz.capa}"${grupo ? ' role="img"' : ''}${lejano ? ' opacity="0.6"' : ''}>` +
+      `<g id="${idp}pz${pz.i}" data-pieza="${dataPieza(pz.slug)}" data-nivel="${pz.nivel}" data-capa="${pz.capa}"${grupo ? ' role="img"' : ''}${lejano ? ' opacity="0.6"' : ''}>` +
       `<title>${pz.i}. ${escapa(pz.titulo)}</title><desc>${escapa(desc)}</desc>` +
       contacto +
       `<use href="#${idp}g${pz.i}" filter="url(#${idp}sombra-${elev})"/>` +
@@ -569,7 +615,7 @@ export function renderVista2D(
     ? `<g id="${idp}suelo">${ilustracion(piezas[0] as Pieza)}</g>`
     : `<g id="${idp}suelo">${perfil.regiones.map((r) => `<path d="${r.d}" fill="${C['negro-pavonado']}"/>`).join('')}</g>`;
   const baseGrupo =
-    `<g id="${idp}pz0" data-pieza="${escapa(build.root.replicaSlug)}" data-nivel="${piezas[0]?.nivel ?? 'T0'}" data-capa="1"${grupo ? ' role="img"' : ''}>` +
+    `<g id="${idp}pz0" data-pieza="${dataPieza(build.root.replicaSlug)}" data-nivel="${piezas[0]?.nivel ?? 'T0'}" data-capa="1"${grupo ? ' role="img"' : ''}>` +
     `<title>${escapa(piezas[0]?.titulo ?? '')}</title><desc>${escapa(`${ETIQUETAS[piezas[0]?.nivel ?? 'T0']}${ilusBase ? '' : ', silueta esquemática propia, sin ilustración de la réplica todavía'}`)}</desc>` +
     `<use href="#${idp}suelo" filter="url(#${idp}sombra-suelo)"/>` +
     (ilusBase ? `<use href="#${idp}suelo"/>` : silueta) +
@@ -601,12 +647,12 @@ export function renderVista2D(
     texto(
       ANCHO - 34 - 109,
       44,
-      13,
+      TEXTO_MIN,
       T.chipTexto,
       `Réplica: ${piezas[0]?.nivel ?? 'T0'} · ${ETIQUETAS[piezas[0]?.nivel ?? 'T0']}`,
       ' text-anchor="middle" font-weight="600"',
     );
-  const pie = texto(34, ALTO_ESCENA - 22, 11.5, T.textoSec, 'Esquema sin cotas: las posiciones no son medidas.');
+  const pie = texto(34, ALTO_ESCENA - 22, TEXTO_MIN, T.textoSec, 'Esquema sin cotas: las posiciones no son medidas.');
 
   let leyendaSvg = '';
   if (leyenda) {
@@ -621,13 +667,13 @@ export function renderVista2D(
         const nota =
           pz.markup === null ? (pz.i === 0 ? 'silueta propia' : 'sin ilustración todavía') : 'con ilustración';
         return (
-          `<circle cx="${f(x + 10)}" cy="${f(y - 4)}" r="10" fill="${T.insigniaFondo}"/>` +
-          texto(x + 10, y, 12, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"') +
-          texto(x + 28, y, 13.5, T.texto, limpia(pz.titulo, 38), ' font-weight="600"') +
+          `<circle cx="${f(x + 10)}" cy="${f(y - 4.9)}" r="${RADIO_GLOBO}" fill="${T.insigniaFondo}"/>` +
+          texto(x + 10, y, TEXTO_MIN, T.insigniaTexto, String(pz.i), ' text-anchor="middle" font-weight="600"') +
+          texto(x + 28, y, TEXTO_MIN, T.texto, limpia(pz.titulo, 38), ' font-weight="600"') +
           texto(
-            x + 28 + Math.min([...limpia(pz.titulo, 38)].length, 39) * 6.4 + 10,
+            x + 28 + Math.min([...limpia(pz.titulo, 38)].length, 39) * 6.9 + 10,
             y,
-            12,
+            TEXTO_MIN,
             T.textoSec,
             `${pz.nivel} ${ETIQUETAS[pz.nivel]} · ${nota}`,
           )

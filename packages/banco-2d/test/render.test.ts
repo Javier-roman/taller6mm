@@ -91,6 +91,32 @@ describe('renderVista2D · estructura y honestidad', () => {
     expect(nivelCon(T2, sinResolutor)).toBe('T0');
   });
 
+  it('solo pregunta al resolutor por lo que el catálogo declara como `render`', () => {
+    const pedidos: string[] = [];
+    const r = renderVista2D(snapshotM4, buildM4Optica, (slug) => {
+      pedidos.push(slug);
+      return resolverEjemplo(slug);
+    });
+    const conRender = snapshotM4.parts.filter((p) => p.view2d.kind === 'render').map((p) => p.slug);
+    expect(pedidos.length).toBeGreaterThan(0);
+    expect(pedidos.every((s) => conRender.includes(s))).toBe(true);
+    // Las demás son marcador con aviso, aunque el resolutor tuviera un dibujo para ellas.
+    const sinDibujo = r.pieces.filter((p) => p.nodoId !== 'root' && !p.ilustrada).map((p) => p.nodoId);
+    expect(sinDibujo).toHaveLength(2);
+    expect(r.avisos.filter((a) => a.codigo === 'sin-ilustracion').map((a) => a.nodoId)).toEqual(sinDibujo);
+  });
+
+  it('claves heredadas (`__proto__`, `constructor`) y slugs sin forma de slug no se cuelan', () => {
+    for (const slotKey of ['__proto__', 'constructor', 'toString.x']) {
+      const r = renderVista2D(snapshotM4, conNodos([{ ...nodoBase, slotKey }]), resolverEjemplo);
+      expect(r.avisos.map((a) => a.codigo)).toContain('ranura-sin-ancla');
+      expect(r.svg).not.toContain('NaN');
+      expect(r.svg).not.toContain('undefined');
+    }
+    const raro = renderVista2D(snapshotM4, conNodos([{ ...nodoBase, partSlug: '__proto__' }]), resolverEjemplo);
+    expect(raro.svg).toContain('data-pieza="pieza-no-valida"');
+  });
+
   it('pieza fuera del catálogo: marcador, aviso y la capa sigue existiendo', () => {
     const r = renderVista2D(snapshotM4, conNodos([{ ...nodoBase, partSlug: 'pieza-retirada' }]), resolverEjemplo);
     expect(r.pieces).toHaveLength(2);
@@ -291,7 +317,9 @@ describe('renderVista2D · casos límite', () => {
 
   it('réplica con ilustración: ids únicos, aviso propio y capas coherentes', () => {
     const resolutor = (slug: string) => (slug === 'marca-m4-ejemplo' ? REPLICA : resolverEjemplo(slug));
-    const r = renderVista2D(snapshotM4, buildM4Optica, resolutor);
+    const RENDER = { kind: 'render', level: 'T0', license: 'own', attribution: null, derivation: null } as const;
+    const snap = { ...snapshotM4, replicas: snapshotM4.replicas.map((x) => ({ ...x, view2d: RENDER })) };
+    const r = renderVista2D(snap, buildM4Optica, resolutor);
     expect(new Set(ids(r.svg)).size).toBe(ids(r.svg).length);
     expect(r.avisos.map((a) => a.codigo)).toContain('ilustracion-replica');
     expect(r.avisos.map((a) => a.codigo)).not.toContain('ranura-sin-ancla');
@@ -400,6 +428,39 @@ describe('renderVista2D · rendimiento', () => {
     const r = renderVista2D(snapshotM4, muchos, resolverEjemplo);
     expect(r.pieces).toHaveLength(129);
     expect(estructura(r.svg).length).toBeLessThan(2_000_000);
+  });
+});
+
+describe('renderVista2D · legibilidad', () => {
+  const nodo = (n: number, slotKey: string) => ({
+    id: `01JEXTRA00000000000000${String(n).padStart(4, '0')}`,
+    parentId: 'root' as const,
+    slotKey,
+    partSlug: 'optica-ejemplo',
+  });
+  // Seis piezas en la misma ranura: el peor caso para los globos numerados.
+  const apretada: BuildTree = {
+    ...buildM4Optica,
+    nodes: [...buildM4Optica.nodes, ...[1, 2, 3, 4, 5, 6].map((n) => nodo(n, 'muzzle'))],
+  };
+
+  it.each([buildM4Basica, buildM4Optica, apretada])('ningún texto baja de 14', (build) => {
+    const { svg } = renderVista2D(snapshotM4, build, resolverEjemplo);
+    const tallas = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(tallas.length).toBeGreaterThan(0);
+    expect(Math.min(...tallas)).toBeGreaterThanOrEqual(14);
+  });
+
+  it('los globos numerados no se tapan entre ellos ni con varias piezas en la misma ranura', () => {
+    const { svg } = renderVista2D(snapshotM4, apretada, resolverEjemplo, { leyenda: false });
+    const c = [...svg.matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="11"/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
+    expect(c).toHaveLength(apretada.nodes.length);
+    for (const [i, a] of c.entries())
+      for (const b of c.slice(i + 1))
+        expect(Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0))).toBeGreaterThanOrEqual(22);
   });
 });
 

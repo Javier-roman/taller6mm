@@ -21,7 +21,6 @@ import {
 } from '@taller6mm/compat';
 import { DimensionSchema, fidelityLabel, MARCA_DESCONOCIDA, nombrePieza } from '@taller6mm/domain';
 import type { LectorDatos } from '@taller6mm/platform';
-import type { z } from 'zod';
 import { type Entorno, soloPublico } from './consultas.ts';
 
 type Db = LectorDatos;
@@ -47,6 +46,11 @@ const activosVisibles = (entorno: Entorno | undefined) => `
   })`;
 
 /** Réplica con modelo publicado: en producción solo estas se listan (misma regla que las fichas, `consultas.ts`). */
+/**
+ * Réplica retirada de las fichas: tiene modelo, pero ninguno se puede enseñar ni en preview (`interno`, p. ej. tras un «no» de
+ * revisor-fidelidad). Tampoco se ofrece en el Banco. Una réplica SIN modelo sí se ofrece fuera de producción (ADR-0016 §1).
+ */
+const REPLICA_NO_RETIRADA = `(NOT EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id) OR EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.license_status <> 'third-party-reference' AND (a.publication_state = 'preview' OR (a.publication_state = 'publico' AND a.publishable = 1))))`;
 const REPLICA_PUBLICA = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.publication_state = 'publico' AND a.publishable = 1 AND a.license_status <> 'third-party-reference')`;
 
 interface FilaActivo {
@@ -108,7 +112,9 @@ const urlSana = (u: string | null): string | null => (u && HttpsUrlSchema.safePa
  * Las reglas se validan una a una: la que no cumple el contrato se OMITE (el motor tratará esa relación como desconocida)
  * y se avisa sin datos. Así una fila sucia, editada desde la Trastienda, no deja sin Banco a toda la plataforma.
  */
-function sanas<T>(schema: z.ZodType<T>, items: unknown[], tabla: string): T[] {
+/** Lo mínimo de un esquema: el contrato usa `zod/mini`, que no comparte tipo con `zod`. */
+type Esquema<T> = { safeParse(x: unknown): { success: true; data: T } | { success: false } };
+function sanas<T>(schema: Esquema<T>, items: unknown[], tabla: string): T[] {
   const ok = items.flatMap((x) => {
     const r = schema.safeParse(x);
     return r.success ? [r.data] : [];
@@ -198,10 +204,10 @@ export async function construirSnapshot(
       brand: string;
     }>(
       core,
-      // Producción: solo réplicas publicadas (como el resto de la web). Fuera de producción, todas: el Banco monta sobre la
+      // Producción: solo réplicas publicadas (como el resto de la web). Fuera de producción, todas menos las retiradas: el Banco monta sobre la
       // silueta 2D esquemática aunque la réplica aún no tenga modelo (ADR-0016 §1).
       `SELECT r.id, r.model, r.mechanism, r.level, r.source_url, r.source_checked_on, r.is_demo, b.id AS brand_id, b.name AS brand
-         FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ?${soloPublico(entorno) ? ` AND ${REPLICA_PUBLICA}` : ''} ORDER BY r.id`,
+         FROM replicas r JOIN brands b ON b.id = r.brand_id WHERE r.platform_id = ? AND ${soloPublico(entorno) ? REPLICA_PUBLICA : REPLICA_NO_RETIRADA} ORDER BY r.id`,
       plataforma,
     ),
     rows<{

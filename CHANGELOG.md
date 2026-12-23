@@ -5,6 +5,24 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### MVP del Banco de punta a punta (2026-12-23)
+- `/embed/banco` y `/demo/socio` usan el motor real con la semilla real: en la SOPMOD M4 salen compatible, con adaptador, incompatible y «no sé», con motivo, fuente, confianza y fecha. Un montaje vacío (`sin_piezas`) no tiene veredicto.
+- Réplica real sin lámina: esquema genérico de la familia AR impreso en el tapete, avisado como tal, que se entinta al montar. Las láminas de la carabina de ejemplo no se usan con productos reales.
+- «Cambiar de réplica», con las que se pueden montar primero. Las que no tienen datos de ranuras lo dicen.
+- El aviso de datos ficticios ya no sale con el catálogo real, y cada veredicto real enseña su fuente.
+- Las marcas de ranura tienen nombre accesible (fallo de axe de #121).
+
+### B8 · El entorno del Banco (2026-12-22)
+- `/demo/banco` (solo local y preview) y `/embed/banco`: un banco de taller en penumbra donde la réplica, las piezas y los textos son un mismo sitio, sin paneles. Escena propia modelada y horneada con Cycles en dos luces; el haz del flexo sigue a lo que se mira. Las piezas candidatas son objetos a la misma escala: la que encaja vuela a su ranura y la que no se queda apartada con su motivo al lado.
+- Motor de compatibilidad conectado al configurador, con adaptadores y un solo paso de deshacer (`store.transact`). Con 0 piezas no hay veredicto.
+- Vista 3D perezosa del mismo banco, con ratón y teclado; «Ver como lista» completa; tema de la tienda ajustado para que siempre se lea.
+- El catálogo del Banco ya no ofrece réplicas retiradas de las fichas.
+- Vista 2D (`banco-2d`): materiales oscuros, textos de 14 px como mínimo, globos sin solape, resolutor solo para vistas `render` y saneado SVG más estricto.
+- Contratos en `zod/mini`: el Banco sin 3D baja de 55 a 38 KB gz y su tope vuelve a 45.
+- Con una sola réplica, el Banco arranca con ella sobre el tapete; las ranuras vacías se señalan en el raíl, la rosca o el brocal.
+- Tras las revisiones de diseño, fidelidad y seguridad: cada veredicto nombra su fuente, los adaptadores montados se nombran, una réplica sin ilustrar no hereda la imagen de otra, y la ranura se cierra con un botón o pulsando el tapete. Procedencia de las láminas en `assets-src/banco-entorno/manifiesto.json`.
+- Guía en `docs/banco/entorno.md`.
+
 ### B7 · Vista 2D con profundidad del Banco (2026-12-22)
 - Paquete `@taller6mm/banco-2d`: `renderVista2D(snapshot, build, resolverActivo)` → SVG + piezas con nivel + avisos. Capas por plano, sombras de contacto y proyectadas (luz arriba-izquierda), luz de borde y neblina atmosférica con tokens de `packages/ui`; marcador honesto «sin ilustración todavía» (T0) cuando no hay ilustración; sin cotas; saneado de fragmentos SVG con lista blanca y re-serializado; accesible (`role="img"`, título y descripción por pieza). Diseño y límites en `docs/banco/vista-2d.md`; demo en `scripts/vista2d-demo.mjs`.
 

@@ -13,7 +13,7 @@ import {
   MAX_BUILD_NODES,
   parseBuildTree,
 } from '@taller6mm/compat';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { positionalId } from './ulid.ts';
 
 export const URL_PARAM = 'b';
@@ -63,20 +63,20 @@ function fromBase64Url(text: string): Uint8Array | null {
 const MAX_STRINGS = 2 + 2 * MAX_BUILD_NODES;
 const PayloadV1 = z.tuple([
   CatalogEpochSchema,
-  z.array(z.string().max(80)).max(MAX_STRINGS),
-  z.int().min(0).max(MAX_STRINGS),
-  z.int().min(0).max(MAX_STRINGS),
+  z.array(z.string().check(z.maxLength(80))).check(z.maxLength(MAX_STRINGS)),
+  z.int().check(z.minimum(0), z.maximum(MAX_STRINGS)),
+  z.int().check(z.minimum(0), z.maximum(MAX_STRINGS)),
   z
     .array(
       z.tuple([
-        z.int().min(-1).max(MAX_BUILD_NODES), // padre: -1 = raíz, si no, índice de un nodo anterior
-        z.int().min(0).max(MAX_STRINGS), // ranura (índice en la tabla)
-        z.int().min(0).max(MAX_STRINGS), // pieza (índice en la tabla)
-        z.int().min(-1).max(999), // railSlotIndex, -1 = sin posición
-        z.int().min(0).max(3), // bit 0: owned, bit 1: flipped
+        z.int().check(z.minimum(-1), z.maximum(MAX_BUILD_NODES)), // padre: -1 = raíz, si no, índice de un nodo anterior
+        z.int().check(z.minimum(0), z.maximum(MAX_STRINGS)), // ranura (índice en la tabla)
+        z.int().check(z.minimum(0), z.maximum(MAX_STRINGS)), // pieza (índice en la tabla)
+        z.int().check(z.minimum(-1), z.maximum(999)), // railSlotIndex, -1 = sin posición
+        z.int().check(z.minimum(0), z.maximum(3)), // bit 0: owned, bit 1: flipped
       ]),
     )
-    .max(MAX_BUILD_NODES),
+    .check(z.maxLength(MAX_BUILD_NODES)),
 ]);
 type PayloadV1T = z.infer<typeof PayloadV1>;
 

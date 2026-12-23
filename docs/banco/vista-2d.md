@@ -7,7 +7,7 @@ renderVista2D(snapshot, build, resolverActivo, opciones?) → { svg, pieces, avi
 ```
 
 - `snapshot` y `build` son los tipos del contrato (`CatalogSnapshot`, `BuildTree`), ya validados por quien llama.
-- `resolverActivo(slug) → string | null` devuelve la ilustración SVG de una pieza (o de la réplica) si la hay. Lo pone la web con lo que haya publicado; el paquete no hace E/S.
+- `resolverActivo(slug) → string | null` devuelve la ilustración SVG de una pieza (o de la réplica) si la hay. Solo se le pregunta cuando el catálogo declara `view2d.kind === 'render'`. Lo pone la web con lo que haya publicado; el paquete no hace E/S.
 - `pieces[]` va en **orden de lectura** (réplica y luego los nodos del build): `slug`, `nodoId`, `slotKey`, `titulo`, `nivel` (T0–T3), `etiqueta` («ilustrativa», …), `ilustrada`, `bbox` y `capa`. La UI usa `nivel`/`etiqueta` para su insignia y `bbox` para resaltar o enfocar.
 - `avisos[]` son datos, no excepciones: plataforma o catálogo distintos, pieza fuera del catálogo, padre inexistente, ranura sin posición en el esquema, índice de raíl fuera del raíl (se acota), solape en la misma ranura, ilustración rechazada, resolutor que falla, perfil genérico.
 - Opciones: `tema` (`oscuro` por defecto, penumbra de la Armería según docs/02; `claro` para tiendas; ambos con contraste AA), `idPrefix` (por defecto `b2d-`; evita colisiones entre dos SVG en la misma página), `perfil` (`ar`, `ak`, `generico`; por defecto sale del slug de la plataforma), `leyenda`, `fondo` (`papel` o `transparente`), `accesibilidad` (`imagen` o `grupo`) y `lang`.
@@ -20,7 +20,7 @@ renderVista2D(snapshot, build, resolverActivo, opciones?) → { svg, pieces, avi
 - Si la build no encaja con el catálogo (otra plataforma, otro `catalogEpoch`, pieza retirada), se dibuja igualmente y se avisa; nunca se inventa.
 
 ## Capas y profundidad
-Orden de pintado por plano (0 lado lejano, 1 carcasa, 2 guardamanos y piezas del cuerpo, 3 accesorios, 4 ópticas; los hijos van al menos un plano por encima de su padre, tope 6) y, a igualdad, por orden del build. Efectos, con la luz arriba-izquierda:
+Orden de pintado por plano (0 lado lejano, 1 carcasa, 2 guardamanos y piezas del cuerpo, 3 accesorios, 4 ópticas; los hijos van al menos un plano por encima de su padre, tope 6) y, a igualdad, por orden del build. Los cuerpos del tema oscuro son casi negros y los dibuja el filo de luz, no un relleno gris claro. Efectos, con la luz arriba-izquierda:
 - **Sombra proyectada** sobre la lámina de la silueta entera (desplazada abajo-derecha) y por pieza en tres elevaciones.
 - **Sombra de contacto** bajo las piezas de plano ≥ 3 (el visor «se apoya» en el raíl).
 - **Luz de borde** por material (filtro SVG): filo claro en los cantos que miran a la luz y oscuro en los opuestos; degradado propio por material (polímero, aluminio, acero, madera) hecho con tokens.
@@ -50,7 +50,7 @@ Un fragmento es un `<svg viewBox="…">` (recomendado: dice el marco en que est�
 ## Accesibilidad
 - Raíz `role="img"` con `<title>`/`<desc>` enlazados por `aria-labelledby`; la descripción enumera réplica y piezas **en orden de lectura** con su nivel. Con `accesibilidad: 'grupo'` la raíz es un `group` y cada pieza una `img`.
 - Cada pieza lleva `<title>` y `<desc>` (tooltip y lectura por pieza) y atributos `data-pieza`, `data-nivel`, `data-capa` para que la web las enlace con su lista (que sigue siendo la fuente de verdad, ADR-0016 §1).
-- Contraste AA en los pares de texto (test con `contrastRatio`). No emite ninguna animación: `prefers-reduced-motion` no tiene nada que desactivar; si la web anima (resaltar una pieza), que lo haga con CSS bajo `@media (prefers-reduced-motion: no-preference)`.
+- Contraste AA en los pares de texto (test con `contrastRatio`). Ningún texto baja de 14 px y los globos numerados se apartan para no taparse entre ellos (tests). No emite ninguna animación: `prefers-reduced-motion` no tiene nada que desactivar; si la web anima (resaltar una pieza), que lo haga con CSS bajo `@media (prefers-reduced-motion: no-preference)`.
 
 ## Rendimiento (medido)
 Build de 12 piezas: mediana de 1-4 ms en este equipo (presupuesto 8 ms) y SVG de 20-30 KB con ilustraciones de ejemplo (presupuesto 150 KB sin ellas). Un build de 128 nodos no se descontrola (test).

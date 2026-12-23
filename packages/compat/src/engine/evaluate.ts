@@ -212,7 +212,7 @@ function interfaceCheck(
           check: {
             rule: 'interfaz',
             verdict: 'incompatible',
-            reason: `${q(part.name)} no encaja en ${where} de ${q(host)}: necesita ${q(pi.name)} y la ranura es ${q(si.name)}, y hay una fuente que lo descarta.`,
+            reason: `${q(part.name)} no encaja en ${where} de ${q(host)}: necesita ${q(pi.name)} y la ranura es ${q(si.name)}.`,
             evidence: [slotEv, mountEv, ruleEvidence('exclusion', `${si.slug}>${pi.slug}`, ex), sEv, pEv],
           },
         });

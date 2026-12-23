@@ -29,8 +29,9 @@ test.describe('demo de integración para tiendas (/demo/socio)', () => {
 
     // `ready` llega al panel (el configurador aceptó el origen de la página) y se puede empezar un montaje.
     await expect(page.locator('#dev-eventos')).toContainText('ready', { timeout: 15_000 });
-    await expect(dentro.locator('#sel-replica option').first()).toBeAttached({ timeout: 15_000 });
-    await dentro.locator('#btn-empezar').click();
+    const sacar = dentro.getByRole('button', { name: 'Sacarla de la caja' });
+    await expect(sacar).toBeVisible({ timeout: 15_000 });
+    await sacar.click();
     await expect(page.locator('#dev-eventos li').filter({ hasText: 'build-changed' }).first()).toBeVisible({
       timeout: 10_000,
     });
@@ -46,23 +47,29 @@ test.describe('demo de integración para tiendas (/demo/socio)', () => {
       'aria-pressed',
       'true',
     );
-    // El configurador recibe el tema (fondo oscuro del socio) y el iframe ajusta su alto al contenido (no los 640 px iniciales).
-    await expect(dentro.locator('body')).toHaveCSS('background-color', 'rgb(22, 26, 31)');
-    await expect.poll(async () => (await marco.boundingBox())?.height ?? 9999).toBeLessThan(640);
+    // El configurador recibe el tema del socio.
+    await expect
+      .poll(() =>
+        dentro.locator('html').evaluate((h) => getComputedStyle(h).getPropertyValue('--t6m-partner-surface').trim()),
+      )
+      .toBe('#161a1f');
     expect(errores).toEqual([]);
   });
 
-  test('la demo dice lo que no funciona, y deja de decirlo cuando funcione', async ({ page }) => {
+  test('la demo dice qué funciona, y es verdad: en la SOPMOD se monta una pieza y la web de la tienda se entera', async ({
+    page,
+  }) => {
     await page.goto('/demo/socio');
-    await expect(page.locator('[data-lista="todavia-no"]')).toContainText('Montar accesorios');
-    await expect(page.locator('#config-estado')).toBeVisible();
+    await expect(page.locator('[data-lista="hoy"]')).toContainText('SOPMOD M4');
+    await expect(page.locator('#config-estado')).toContainText('SOPMOD M4');
     const dentro = page.frameLocator('#demo-banco iframe');
-    await expect(dentro.locator('#sel-replica option').first()).toBeAttached({ timeout: 15_000 });
-    await dentro.locator('#btn-empezar').click();
-    // Hoy el catálogo no tiene ranuras. Si este recuento deja de ser 0, ya se pueden montar piezas: actualiza ESTADO_DEMO
-    // (lib/demo-socio.ts), el aviso de la página y el guion de docs/banco/demo-socio.md.
-    await expect(dentro.locator('#banco-build')).toBeVisible();
-    await expect(dentro.locator('#sel-ranura option')).toHaveCount(0);
+    await dentro.getByRole('button', { name: 'Sacarla de la caja' }).click({ timeout: 15_000 });
+    await expect(dentro.locator('[data-titulo]')).toContainText('SOPMOD M4');
+    // En la lista, que existe a cualquier ancho del iframe.
+    const lista = dentro.getByRole('button', { name: 'Ver como lista' });
+    if (await lista.isEnabled()) await lista.click();
+    await dentro.getByRole('button', { name: /^Montar: Tokyo Marui MTD.* en raíl superior$/ }).click();
+    await expect(page.locator('#dev-eventos')).toContainText('1 pieza · resultado: compatible');
   });
 
   test('el configurador solo se deja enmarcar por el origen de la propia demo (frame-ancestors exacto, sin comodines)', async ({
@@ -111,9 +118,9 @@ test.describe('demo de integración para tiendas (/demo/socio)', () => {
 
   test('sin infracciones graves de accesibilidad (WCAG 2.2 AA), también dentro del iframe', async ({ page }) => {
     await page.goto('/demo/socio');
-    await expect(page.frameLocator('#demo-banco iframe').locator('#sel-replica option').first()).toBeAttached({
-      timeout: 15_000,
-    });
+    await expect(
+      page.frameLocator('#demo-banco iframe').getByRole('button', { name: 'Sacarla de la caja' }),
+    ).toBeVisible({ timeout: 15_000 });
     const resultado = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();

@@ -1,0 +1,98 @@
+// El Banco con datos REALES: la semilla de la Tokyo Marui SOPMOD M4 (docs/catalogo/banco-m4-sopmod.md) → API → motor → interfaz.
+// Los cuatro veredictos salen con su motivo y su fuente, y nada de esto se presenta como dato ficticio.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+const pieza = (page: Page, slug: string) => page.locator(`[data-foco="pieza:${slug}"]`);
+const ranura = (page: Page, clave: string) => page.locator(`[data-foco="ranura:${clave}"]`);
+
+async function sacarSopmod(page: Page) {
+  await page.goto('/embed/banco?socio=tienda-demo&plataforma=m4a1');
+  // Las montables van primero: la SOPMOD ya sale elegida.
+  await expect(page.getByLabel('Réplica', { exact: true })).toHaveValue('tokyo-marui-sopmod-m4-next-gen');
+  await page.getByRole('button', { name: 'Sacarla de la caja' }).click();
+  await expect(page.locator('[data-titulo]')).toContainText('SOPMOD M4');
+}
+
+test.beforeEach(({ viewport }) => {
+  test.skip((viewport?.width ?? 0) < 896, 'en estrecho el Banco es la lista; el móvil está aparcado');
+});
+
+test('sin piezas no hay veredicto, y se dice que el esquema no es el dibujo de la réplica', async ({ page }) => {
+  await sacarSopmod(page);
+  const nivel = page.locator('[data-nivel]').first();
+  await expect(nivel).toContainText('no de esta réplica');
+  await expect(nivel).toContainText('sin piezas');
+  await expect(page.getByText('todo encaja')).toHaveCount(0);
+  await expect(page.locator('[data-ranuras] > li')).toHaveCount(7);
+  // Ni la lámina de la carabina de ejemplo ni el aviso de datos ficticios.
+  await expect(page.locator('.bt-fija')).toHaveCount(0);
+  await expect(page.getByText('réplica y piezas ficticias')).toHaveCount(0);
+  await expect(page.locator('[data-ejemplo]')).toContainText('fichas oficiales');
+});
+
+test('compatible, con adaptador, incompatible y no lo sé, cada uno con su motivo', async ({ page }) => {
+  await sacarSopmod(page);
+  const detalle = page.locator('.bt-detalle');
+
+  await ranura(page, 'rail.top').click();
+  await pieza(page, 'tokyo-marui-mtd-dot-sight').click();
+  await expect(detalle).toContainText('Encaja');
+  await expect(detalle).toContainText('tokyo-marui.co.jp');
+  await expect(detalle).toContainText('confianza media');
+  await pieza(page, 'holosun-hs515cm').click();
+  await expect(detalle).toContainText('No sé si encaja');
+  await expect(detalle.locator('.bt-motivo')).not.toBeEmpty();
+  await expect(detalle.getByRole('button', { name: 'Montar sin confirmar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+
+  await ranura(page, 'muzzle').click();
+  await pieza(page, 'tokyo-marui-tactical-silencer-black').click();
+  await expect(detalle).toContainText('No encaja');
+  await expect(detalle).toContainText('16 mm');
+  await expect(detalle.getByRole('button', { name: /Montar/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+
+  await ranura(page, 'magazine').click();
+  await pieza(page, 'tokyo-marui-twin-drum-magazine').click();
+  await expect(detalle).toContainText('Encaja con adaptador');
+  await detalle.getByRole('button', { name: 'Montar con el adaptador' }).click();
+  await expect(ranura(page, 'magazine')).toContainText('con Adaptador del tambor doble');
+  await expect(page.locator('[data-nivel]').first()).toContainText('todo encaja');
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(page.locator('[data-nivel]').first()).toContainText('1 pieza');
+});
+
+test('sin infracciones de axe ni errores, en reposo y con una ranura abierta', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+  page.on('pageerror', (e) => errores.push(e.message));
+  const mirar = async () => {
+    await page.waitForTimeout(900);
+    const r = await new AxeBuilder({ page })
+      .include('[data-banco]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(r.violations.map((v) => [v.id, v.nodes.map((n) => n.html.slice(0, 120))])).toEqual([]);
+  };
+  await sacarSopmod(page);
+  await mirar();
+  await ranura(page, 'magazine').click();
+  await mirar();
+  expect(errores).toEqual([]);
+});
+
+test('una réplica sin datos de ranuras lo dice, y se puede volver a elegir sin perder el montaje', async ({ page }) => {
+  await sacarSopmod(page);
+  await ranura(page, 'rail.top').click();
+  await pieza(page, 'tokyo-marui-mtd-dot-sight').click();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await page.getByRole('button', { name: 'Cambiar de réplica' }).click();
+  await page.getByRole('button', { name: 'Volver al montaje' }).click();
+  await expect(ranura(page, 'rail.top')).toContainText('MTD');
+  await page.getByRole('button', { name: 'Cambiar de réplica' }).click();
+  await page.getByLabel('Réplica', { exact: true }).selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Sacarla de la caja' }).click();
+  await expect(page.getByText('Aún no sabemos qué se le puede montar')).toBeVisible();
+  await expect(page.locator('[data-ranuras] > li')).toHaveCount(0);
+});

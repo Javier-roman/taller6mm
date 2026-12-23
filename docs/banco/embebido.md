@@ -1,6 +1,6 @@
 # Integrar el Banco en la web de un socio
 
-[ADR-0015](../adr/0015-configurador-embebible-iframe-con-cargador.md). El configurador se incrusta con un iframe que crea un cargador de ~1,9 KB gz (tope: 2 KB). Estado: **andamio** (panel textual); la interfaz visual llega en otra rebanada. Los datos y el protocolo ya son los definitivos (v1).
+[ADR-0015](../adr/0015-configurador-embebible-iframe-con-cargador.md). El configurador se incrusta con un iframe que crea un cargador de ~1,9 KB gz (tope: 2 KB). La interfaz es el [entorno del Banco](entorno.md); los datos y el protocolo son los definitivos (v1).
 
 ## 1. Uso
 ```html
@@ -38,7 +38,9 @@ Un archivo `apps/web/src/socios/<id>.json` (contrato `PartnerConfigSchema`, ver 
 
 ## 6. Límites conocidos
 - Almacenamiento: el Banco no guarda nada en el navegador; el build vive en la URL del iframe (`#b=…`, ver [estado-y-url.md](estado-y-url.md)) y en memoria. Si el socio quiere persistir, usa `onBuildChanged` y `setBuild`.
+- El tema de la tienda cambia el acento, el botón principal y su texto; el banco sigue siendo el banco. Un acento que no se lea sobre el tapete se aclara hasta 4,5:1.
+- El iframe pide un alto que depende solo de su ancho (16:10, entre 640 y 960 px). Por debajo de 896 px de ancho se ve la réplica arriba y la lista debajo.
+- Con 0 piezas el estado global es `sin_piezas`, no un veredicto: enséñalo como «sin piezas» o no enseñes nada.
+- La isla solo se descarga en `/embed/banco` y la vista 3D solo al pedirla. Presupuestos propios en `apps/web/.size-limit.json`.
 - Una tienda con `Cross-Origin-Embedder-Policy: require-corp` no puede cargar hoy el iframe.
-- El motor de compatibilidad aún no está conectado en esta rama (todo sale «No lo sé» con ese motivo); se enchufa por `Evaluator`.
-- La isla pesa ~37 KB gz (Zod del contrato); solo se descarga en `/embed/banco`. Presupuesto propio en `apps/web/.size-limit.json`.
 - La traducción a inglés no existe todavía: `lang` solo marca el idioma del documento.

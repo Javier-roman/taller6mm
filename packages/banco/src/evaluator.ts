@@ -18,6 +18,8 @@ export interface NodeEvaluation {
   reason: string;
   confidence: FactConfidence | null;
   source: EvaluationSource | null;
+  /** Algún hecho de la cadena es de ejemplo, aunque el más débil (`source`) no lo sea. */
+  demo?: boolean;
   /** Adaptadores propuestos (piezas en orden). */
   adapters?: readonly { parts: readonly { partSlug: string; name: string }[] }[];
 }

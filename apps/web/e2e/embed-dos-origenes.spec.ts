@@ -58,8 +58,8 @@ test('desde un origen permitido carga, se saluda y avisa de los cambios, tambié
   await page.goto(`http://127.0.0.1:${PERMITIDO}/`);
   await expect.poll(() => eventos(page)).toContain('ready');
   const banco = page.frameLocator('iframe');
-  await expect(banco.locator('#btn-empezar')).toBeVisible();
-  await banco.locator('#btn-empezar').click();
+  await expect(banco.getByRole('button', { name: 'Sacarla de la caja' })).toBeVisible();
+  await banco.getByRole('button', { name: 'Sacarla de la caja' }).click();
   await expect.poll(() => eventos(page)).toContain('build-changed');
   expect(errores).toEqual([]);
 });
@@ -68,8 +68,8 @@ test('un montaje restaurado antes de `ready` llega al Banco', async ({ page }) =
   await page.goto(`http://127.0.0.1:${PERMITIDO}/`);
   await expect.poll(() => eventos(page)).toContain('ready');
   const banco = page.frameLocator('iframe');
-  await expect(banco.locator('#btn-empezar')).toBeVisible();
-  await banco.locator('#btn-empezar').click();
+  await expect(banco.getByRole('button', { name: 'Sacarla de la caja' })).toBeVisible();
+  await banco.getByRole('button', { name: 'Sacarla de la caja' }).click();
   await expect.poll(() => eventos(page)).toContain('build-changed');
   await page.evaluate(() => {
     const w = window as unknown as {
@@ -83,7 +83,32 @@ test('un montaje restaurado antes de `ready` llega al Banco', async ({ page }) =
     // Lo que hace una tienda que guarda el montaje: montar y restaurar en la misma línea.
     w.Taller6mmBanco.mount(otro, { socio: 'tienda-demo', plataforma: 'm4a1' }).setBuild(build);
   });
-  await expect(page.frameLocator('#segundo iframe').locator('#banco-build')).toBeVisible();
+  await expect(page.frameLocator('#segundo iframe').locator('[data-lista]')).toBeVisible();
+});
+
+test('una sola réplica arranca puesta y la tienda no recibe ningún montaje hasta que se cambia algo', async ({
+  page,
+}) => {
+  await page.goto(`http://127.0.0.1:${PERMITIDO}/`);
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      eventos: [string, unknown][];
+      Taller6mmBanco: { mount(el: Element, o: object): unknown };
+    };
+    const otro = document.createElement('div');
+    otro.id = 'unica';
+    for (const t of ['ready', 'build-changed'])
+      otro.addEventListener(`taller6mm:${t}`, () => w.eventos.push([`unica:${t}`, null]));
+    document.body.insertBefore(otro, document.body.firstChild);
+    w.Taller6mmBanco.mount(otro, { socio: 'tienda-demo', plataforma: 'm4-ejemplo' });
+  });
+  const banco = page.frameLocator('#unica iframe');
+  await expect(banco.locator('[data-nivel]').first()).toContainText('sin piezas');
+  await expect.poll(() => eventos(page)).toContain('unica:ready');
+  expect(await eventos(page)).not.toContain('unica:build-changed');
+  await banco.locator('[data-foco="ranura:optic"]').click();
+  await banco.locator('[data-foco="pieza:reflex-abierto"]').click();
+  await expect.poll(() => eventos(page)).toContain('unica:build-changed');
 });
 
 test('desde un origen que no está en la lista, el navegador bloquea el marco y la tienda recibe `error`', async ({

@@ -1,0 +1,21 @@
+---
+// /demo/banco: el entorno del Banco con un catálogo de EJEMPLO, para juzgar la interfaz sin depender de datos reales (hoy ningún
+// catálogo real tiene ranuras ni montajes). Cerrada fuera de local y preview: en producción no existe (404).
+import { entorno } from '#entorno';
+import Entorno from '../../components/banco/entorno/Entorno.astro';
+import Base from '../../layouts/Base.astro';
+
+export const prerender = false;
+
+const { ENVIRONMENT } = entorno();
+if (ENVIRONMENT !== 'local' && ENVIRONMENT !== 'preview') return Astro.rewrite('/404');
+---
+
+<Base title="El Banco (demostración)" description="Demostración del Banco con datos de ejemplo." noindex>
+  <main id="contenido">
+    <Entorno titulo="El Banco" demo />
+  </main>
+  <script>
+    import '../../components/banco/entorno/demo-cliente.ts';
+  </script>
+</Base>

@@ -252,6 +252,27 @@ describe('construirSnapshot', () => {
     expect(CatalogSnapshotSchema.safeParse(local).success).toBe(true);
   });
 
+  test('una réplica retirada de las fichas (modelo «interno») tampoco se ofrece en el Banco; una sin modelo, sí', async () => {
+    const plataformaDe = async (id: string) =>
+      (await env.CORE.prepare('SELECT platform_id AS p FROM replicas WHERE id = ?').bind(id).first<{ p: string }>())
+        ?.p ?? '';
+    for (const retirada of ['ak105-lamoot', 'glock-locarem']) {
+      const plataforma = await plataformaDe(retirada);
+      expect(plataforma, retirada).not.toBe('');
+      const snap = await construirSnapshot(env.CORE, plataforma, 'local');
+      expect(snap?.replicas.map((r) => r.slug)).not.toContain(retirada);
+    }
+    const akm = await construirSnapshot(env.CORE, await plataformaDe('akm-lamoot'), 'local');
+    expect(akm?.replicas.map((r) => r.slug)).toContain('akm-lamoot');
+    const sinModelo = await env.CORE.prepare(
+      'SELECT id, platform_id AS p FROM replicas r WHERE NOT EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id) LIMIT 1',
+    ).first<{ id: string; p: string }>();
+    if (sinModelo) {
+      const snap = await construirSnapshot(env.CORE, sinModelo.p, 'local');
+      expect(snap?.replicas.map((r) => r.slug)).toContain(sinModelo.id);
+    }
+  });
+
   test('en producción no salen reglas de ejemplo ni réplicas sin modelo publicado', async () => {
     const local = await construirSnapshot(db, 'm4a1', 'local');
     const prod = await construirSnapshot(db, 'm4a1', 'production');
