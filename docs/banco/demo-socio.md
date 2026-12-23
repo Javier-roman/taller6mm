@@ -40,7 +40,7 @@ En un checkout limpio **no hay imágenes**: La Armería sale vacía y las répli
 | Elegir réplica base (M4) | Sí | Sí |
 | Aviso `build-changed` a la web de la tienda | Sí | Sí |
 | Tema de la tienda | Sí | Sí |
-| Montar piezas | **Solo en la SOPMOD M4**, una por ranura | Sí |
+| Montar piezas | En la demo, **solo en la SOPMOD M4**, una por ranura. Con sus plataformas, también en la AK Storm, la Hi-Capa 4.3 D.O.R y la Glock 17 Gen4 | Sí |
 | Veredicto con motivo, fuente y confianza | Sí, en la SOPMOD M4. Sin piezas no hay veredicto | Sí |
 | Vista dentro del configurador | Esquema de la familia (T0); **sin 3D** para réplicas reales | 2D y 3D, con su nivel visible |
 | AK en la demo | **No**: solo M4 | Por decidir |

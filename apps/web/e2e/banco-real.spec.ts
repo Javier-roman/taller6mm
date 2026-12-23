@@ -103,7 +103,7 @@ test('una réplica sin datos de ranuras lo dice, y se puede volver a elegir sin 
   await expect(page.locator('[data-ranuras] > li')).toHaveCount(0);
 });
 
-// Sin esquema de su familia, la AK y la Hi-Capa se montan desde la lista, con los mismos veredictos y nombres de ranura en español.
+// Sin esquema de su familia, la AK, la Hi-Capa y la Glock se montan desde la lista, con los mismos veredictos y nombres de ranura en español.
 for (const { plataforma, replica, ranuras, monta, resultado, noEncaja } of [
   {
     plataforma: 'ak-tacticos',
@@ -121,6 +121,15 @@ for (const { plataforma, replica, ranuras, monta, resultado, noEncaja } of [
     resultado: ['Micro Pro Sight'],
     noEncaja: 'tokyo-marui-micro-pro-sight-glock-mount',
   },
+  {
+    plataforma: 'glock-17',
+    replica: 'Glock 17',
+    ranuras: ['Óptica', 'Linterna', 'Cargador'],
+    monta: 'lista:optic:tokyo-marui-micro-pro-sight-black',
+    resultado: ['con '],
+    // Su única incompatibilidad con fuente está sobre la montura, que la lista no enseña suelta (docs/catalogo/banco-glock.md).
+    noEncaja: null,
+  },
 ])
   test(`${replica}: se monta desde la lista`, async ({ page }) => {
     await page.goto(`/embed/banco?socio=tienda-demo&plataforma=${plataforma}`);
@@ -129,8 +138,10 @@ for (const { plataforma, replica, ranuras, monta, resultado, noEncaja } of [
     const lista = page.locator('[data-lista]');
     await expect(lista.locator('.bt-lista-ranuras > li > h3')).toHaveText(ranuras);
     // Lo que no encaja dice por qué y no se puede montar.
-    await expect(lista.getByText('No encaja').first()).toBeVisible();
-    await expect(page.locator(`[data-foco$=":${noEncaja}"]`)).toHaveCount(0);
+    if (noEncaja) {
+      await expect(lista.getByText('No encaja').first()).toBeVisible();
+      await expect(page.locator(`[data-foco$=":${noEncaja}"]`)).toHaveCount(0);
+    }
     await page.locator(`[data-foco="${monta}"]`).click();
     for (const texto of resultado) await expect(lista.locator('.bt-lista-puesta', { hasText: texto })).toHaveCount(1);
     await expect(page.locator('[data-nivel]').first()).toContainText('todo encaja');

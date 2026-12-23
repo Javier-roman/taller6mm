@@ -90,7 +90,7 @@ export const ROTULOS: Readonly<Record<string, Rotulo>> = {
   // Claves del catálogo real (docs/03 §3.1): un raíl no dice qué se le pone, así que se nombran por su sitio.
   'rail.top': {
     en: [0.335, 0.135],
-    abierto: { en: [0.5, 0.09], ancho: 0.38 },
+    abierto: { en: [0.5, 0.128], ancho: 0.38 },
     libre: [0.4146, 0.314],
     zona: 'optic',
     trazo: [0.3, 0.29, 0.702, 0.322],

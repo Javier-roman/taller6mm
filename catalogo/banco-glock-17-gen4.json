@@ -1,0 +1,282 @@
+{
+  "esquema": "semilla-banco/v1",
+  "titulo": "Pistola montable del Banco: Tokyo Marui Glock 17 Gen4 (gas)",
+  "nota": "Ranuras, monturas y exclusiones con fuente oficial. Todo se siembra como is_demo. Las tablas de compatibilidad de Tokyo Marui no se usan: prohíben reutilizar su contenido.",
+  "generado": "2026-12-23",
+  "replica": "tokyo-marui-g17-gen4",
+  "interfaces_propuestas": [
+    {
+      "id": "asiento-montura-glock-mps-tm",
+      "nombre": "Asiento de la montura para Glock del Micro Pro Sight (Tokyo Marui)",
+      "tipo": "óptica",
+      "descripcion": "Asiento de la montura para la serie Glock de gas, en el que se atornilla el Micro Pro Sight.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/4/397",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha dice que la montura es exclusiva del Micro Pro Sight y no publica medidas. Va aparte del asiento de la corredera D.O.R porque ninguna ficha dice que sean iguales."
+    },
+    {
+      "id": "pozo-tm-glock-17-gbb",
+      "nombre": "Pozo de cargador de la Glock 17 de gas (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Pozo de la Glock 17 Gen4 de gas de Tokyo Marui.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=477",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. Reúne los cargadores del listado de opciones de esta réplica; no se extiende a otras marcas."
+    },
+    {
+      "id": "pozo-tm-glock-19-gbb",
+      "nombre": "Cargador de la Glock 19 de gas (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Cargadores que el fabricante describe para la Glock 19 de gas.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=488",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. Ninguna ficha leída dice si entran o no en la Glock 17."
+    },
+    {
+      "id": "pozo-tm-glock-26-gbb",
+      "nombre": "Cargador de la Glock 26 de gas (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Cargador que el fabricante describe para la Glock 26 de gas.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=49",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. Ninguna ficha leída dice si entra o no en la Glock 17."
+    }
+  ],
+  "accesorios": [],
+  "ranuras": [
+    {
+      "clave": "optic",
+      "interfaz": "corredera-glock-gas-tm",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+        "https://www.tokyo-marui.co.jp/products/option/4/397"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la réplica recomienda la montura del Micro Pro Sight para Glock, y la de la montura cubre toda la serie Glock de gas salvo la 18C."
+    },
+    {
+      "clave": "light",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha describe un raíl inferior de 20 mm integrado en el armazón para montar una linterna. No nombra la norma Picatinny. Solo se ofrecen linternas: es lo único que el fabricante lista para él."
+    },
+    {
+      "clave": "magazine",
+      "interfaz": "pozo-tm-glock-17-gbb",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/gas/blowback/477",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha y el listado de opciones de esta réplica incluyen cargadores de la serie Glock de gas."
+    }
+  ],
+  "ranuras_pieza": [
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-glock-mount",
+      "clave": "optic",
+      "interfaz": "asiento-montura-glock-mps-tm",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/4/397"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La montura recibe el Micro Pro Sight, que se vende aparte."
+    }
+  ],
+  "monturas": [
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-black",
+      "clase": "optic",
+      "interfaz": "asiento-montura-glock-mps-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/4/397",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la montura es para este visor. Los dos figuran en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-fde",
+      "clase": "optic",
+      "interfaz": "asiento-montura-glock-mps-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/4/397",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la montura es para este visor. Los dos figuran en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-white",
+      "clase": "optic",
+      "interfaz": "asiento-montura-glock-mps-tm",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/4/397",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha de la montura es para este visor. Los dos figuran en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "streamlight-tlr-1-hl",
+      "clase": "light",
+      "interfaz": "rail-pistola-glock-universal",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.streamlight.com/products/detail/tlr-1-hl"],
+      "fecha_consulta": "2026-12-15",
+      "confianza": "alta",
+      "evidencia": "La ficha incluye una llave para raíles de tipo Glock."
+    },
+    {
+      "pieza": "streamlight-tlr-1-hl",
+      "clase": "light",
+      "interfaz": "picatinny-mil-std-1913",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.streamlight.com/products/detail/tlr-1-hl"],
+      "fecha_consulta": "2026-12-15",
+      "confianza": "alta",
+      "evidencia": "La ficha incluye una llave para raíles MIL-STD-1913."
+    },
+    {
+      "pieza": "tokyo-marui-g17-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-17-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Glock de gas."
+    },
+    {
+      "pieza": "tokyo-marui-g17-custom-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-17-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Glock de gas."
+    },
+    {
+      "pieza": "tokyo-marui-glock-50-round-long-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-17-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Glock de gas."
+    },
+    {
+      "pieza": "tokyo-marui-g22-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-17-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como cargador de la serie Glock de gas."
+    },
+    {
+      "pieza": "tokyo-marui-g17-gen5-type-magazine-v2",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-17-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=477"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica, aunque se describe como cargador de tipo G17 Gen5."
+    },
+    {
+      "pieza": "tokyo-marui-g19-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-19-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=488"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Se describe como cargador para la Glock 19 y no figura en el listado de la Glock 17 Gen4."
+    },
+    {
+      "pieza": "tokyo-marui-g19-magazine-v2",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-19-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=488"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "Se vende como cargador para la G19 y no figura en el listado de la Glock 17 Gen4."
+    },
+    {
+      "pieza": "tokyo-marui-g26-spare-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-glock-26-gbb",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=49"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Se describe como cargador para la G26 y no figura en el listado de la Glock 17 Gen4."
+    }
+  ],
+  "adaptadores": [
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-glock-mount",
+      "desde": "corredera-glock-gas-tm",
+      "hacia": "asiento-montura-glock-mps-tm",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/4/397"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Montura para poner el Micro Pro Sight en la serie Glock de gas, salvo la 18C. Trae dos tipos: sin mira de respaldo (A) y con ella (B)."
+    }
+  ],
+  "exclusiones": [
+    {
+      "ranura": "asiento-montura-glock-mps-tm",
+      "pieza": "huella-rmr",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/4/397"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "La ficha dice que la montura es exclusiva del Micro Pro Sight."
+    },
+    {
+      "ranura": "asiento-montura-glock-mps-tm",
+      "pieza": "huella-holosun-k",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/4/397"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "La ficha dice que la montura es exclusiva del Micro Pro Sight."
+    }
+  ]
+}

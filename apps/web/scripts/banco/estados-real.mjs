@@ -59,7 +59,7 @@ const PASOS = {
   },
 };
 // Las otras réplicas con ranuras no tienen esquema: se ven como lista.
-const PLATAFORMAS = { 'real-ak': 'ak-tacticos', 'real-hicapa': 'hi-capa' };
+const PLATAFORMAS = { 'real-ak': 'ak-tacticos', 'real-hicapa': 'hi-capa', 'real-glock': 'glock-17' };
 export const ESTADOS_REAL = [...Object.keys(PASOS), ...Object.keys(PLATAFORMAS)];
 
 export async function abrirReal(pagina, base, estado) {

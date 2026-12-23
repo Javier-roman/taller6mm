@@ -14,7 +14,12 @@ export const PIECE_FILES = [
 ] as const;
 
 /** Réplicas montables en el Banco: un archivo por réplica, con la misma forma (`SemillaBancoSchema`). */
-export const BANCO_FILES = ['banco-m4-sopmod', 'banco-ak-storm', 'banco-hi-capa-4-3-dor'] as const;
+export const BANCO_FILES = [
+  'banco-m4-sopmod',
+  'banco-ak-storm',
+  'banco-hi-capa-4-3-dor',
+  'banco-glock-17-gen4',
+] as const;
 
 export function loadCatalog(catalogDir: string): RawCatalog {
   const read = (name: string): unknown => JSON.parse(readFileSync(path.join(catalogDir, `${name}.json`), 'utf8'));

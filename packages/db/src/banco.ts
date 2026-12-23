@@ -432,6 +432,15 @@ export async function construirSnapshot(
     ...hecho(s),
   });
   // Una exclusión entre interfaces que nadie usa en esta plataforma no sale: el motor no la podría aplicar.
+  // Un adaptador que no parte de ninguna ranura de esta plataforma, y que una fuente dice que no encaja en ella, aquí no adapta
+  // nada: va como una pieza más. El Banco no ofrece los adaptadores sueltos, así que si no se perdería el motivo de por qué
+  // no vale (la montura para Glock, en la Hi-Capa).
+  const aceptadas = new Set([...filasSlots, ...filasRanurasReplica].map((s) => s.accepts_interface_id));
+  const alcanzables = new Set([...aceptadas, ...filasAdaptadores.map((a) => a.to_interface_id)]);
+  const adaptaAqui = (desde: string) =>
+    alcanzables.has(desde) ||
+    !filasExclusiones.some((x) => x.part_interface_id === desde && aceptadas.has(x.slot_interface_id));
+
   const exclusiones = sanas(
     SnapshotExclusionSchema,
     filasExclusiones
@@ -530,6 +539,7 @@ export async function construirSnapshot(
       SnapshotAdapterSchema,
       filasAdaptadores
         .filter((a) => interfaces.has(a.from_interface_id) && interfaces.has(a.to_interface_id))
+        .filter((a) => adaptaAqui(a.from_interface_id))
         .map((a) => ({
           fromInterface: a.from_interface_id,
           toInterface: a.to_interface_id,

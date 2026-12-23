@@ -26,7 +26,7 @@ export const ESTADO_DEMO = {
     'Tu web recibe un aviso cada vez que cambia el montaje.',
   ],
   todaviaNo: [
-    'Montar piezas en las demás réplicas: se pueden elegir, pero aún no tenemos los datos de sus ranuras.',
+    'Montar piezas en las demás M4: se pueden elegir, pero aún no tenemos los datos de sus ranuras.',
     'El botón que lleva cada pieza a su ficha en tu tienda.',
     'Precios y stock: no los mostramos ni los pedimos en esta versión.',
   ],
