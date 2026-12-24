@@ -69,6 +69,8 @@ catalog:
   drizzle-orm: 0.45.4
   drizzle-kit: 0.31.11
   zod: 4.6.7
+  # Estado reactivo de las islas del Banco (@taller6mm/banco/store): ~1 KB gz, sin dependencias. 1.5.5 es de 06-10-2026.
+  nanostores: 1.5.5
   # Calidad
   typescript: 6.0.3
   "@types/node": 26.6.5
@@ -78,6 +80,8 @@ catalog:
   # procedencia SLSA): `trustPolicy: no-downgrade` la bloquea. Nos quedamos en 2.2.1.
   lefthook: 2.2.1
   vitest: 4.1.12
+  # Cobertura (docs/08 §2: ≥ 90 % en compat). Misma versión que vitest.
+  "@vitest/coverage-v8": 4.1.12
   # 0.23.0 se publicó sin procedencia firmada (0.22.0 sí la tiene): trustPolicy la bloquea.
   "@cloudflare/vitest-pool-workers": 0.22.0
   fast-check: 4.10.2

@@ -73,8 +73,9 @@ test.describe('ficha de accesorio', () => {
     await page.goto('/accesorios/acc-bipode-desplegado');
     // La tabla de la pieza no lleva las cotas de Picatinny: son de la norma.
     const tablaPieza = page.getByRole('table', { name: 'Cotas' });
-    await expect(tablaPieza).not.toContainText(/Picatinny/);
-    await expect(tablaPieza).toContainText('Desconocida');
+    await expect(tablaPieza).toHaveCount(0);
+    // Sin ninguna medida, lo que falta se nombra en una línea (no en una tabla de filas vacías).
+    await expect(page.locator('[data-cotas-sin-dato]')).toContainText('longitud, altura, peso');
     // La interfaz lleva su norma con cotas, la cifra original y la fuente.
     const interfaz = page.locator('[data-grupo-interfaz]').first();
     await expect(interfaz.getByText('Relación sin fuente').first()).toBeVisible();
@@ -172,7 +173,7 @@ test.describe('búsqueda', () => {
 
   test('filtros por tipo y marca, paginación y noindex', async ({ page }) => {
     await page.goto('/buscar?tipo=part');
-    await expect(page.getByRole('status')).toContainText('198 resultados');
+    await expect(page.getByRole('status')).toContainText('325 resultados');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
     await page.getByRole('link', { name: 'Siguiente' }).click();
     await expect(page).toHaveURL(/pagina=2/);
@@ -182,11 +183,35 @@ test.describe('búsqueda', () => {
     expect(n).toBeLessThan(101);
   });
 
+  test('réplica de fabricante sin modelo: ficha con datos citados y sin imagen inventada', async ({ page }) => {
+    const errores = vigilar(page);
+    await page.goto('/buscar?tipo=replica&q=tokyo');
+    await expect(page.locator('[data-medidas]').first()).toContainText('con su fuente');
+    await page.goto('/replicas/tokyo-marui-m4a1-carbine-standard');
+    await expect(page.locator('[data-visor="proximamente"]')).toContainText('Todavía no hay imagen ni modelo');
+    const filas = page.locator('tr', { has: page.locator('[data-cota="conocida"]') });
+    expect(await filas.count()).toBeGreaterThan(0);
+    for (const fila of await filas.all()) await expect(fila.locator('a[href^="https://"]')).toHaveCount(1);
+    await sinInfracciones(page);
+    expect(errores).toEqual([]);
+  });
+
+  test('el filtro de marca sirve para accesorios y una búsqueda sin coincidencia total no acaba en cero', async ({
+    page,
+  }) => {
+    await page.goto('/buscar?tipo=part');
+    await expect(page.getByLabel('Marca')).toBeEnabled();
+    await page.goto('/buscar?tipo=part&marca=holosun');
+    await expect(page.getByRole('link', { name: 'Holosun HS510C' })).toBeVisible();
+    await page.goto('/buscar?q=mira+holografica');
+    await expect(page.getByRole('status')).toContainText('estas tienen alguna');
+  });
+
   test('estado vacío honesto y parámetros inválidos con aviso', async ({ page }) => {
     await page.goto('/buscar?q=zzzzzqx');
     await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('No hay resultados');
     await page.goto('/buscar?tipo=replica&q=zzzzzqx');
-    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('Hoy solo hay unos pocos modelos');
+    await expect(page.locator('[data-estado-busqueda="vacio"]')).toContainText('El catálogo está empezando');
     await page.goto('/buscar?pagina=999');
     await expect(page.getByText('Algún filtro no era válido')).toBeVisible();
   });

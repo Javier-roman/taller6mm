@@ -1,0 +1,283 @@
+{
+  "esquema": "compat-tanda3-candidatos/v1",
+  "generado": "2026-12-21",
+  "nota": "Candidatos para el esquema de ranuras, monturas y adaptadores (B1). No se siembra. Solo fichas oficiales de Tokyo Marui y LCT. `opciones_listadas` es lo que el selector de opciones de Tokyo Marui muestra para cada modelo (su declaración de compatibilidad); que una opción no aparezca no demuestra incompatibilidad. Las opciones se citan por el trozo de ruta bajo `https://www.tokyo-marui.co.jp/products/option/`.",
+  "opciones_listadas": [
+    {
+      "replica": "tokyo-marui-mp5-a4-next-gen",
+      "productid": 504,
+      "opciones": ["2/086", "3/122", "3/144", "3/396", "3/456", "4/405", "4/453", "4/454", "5/126", "5/391", "5/455"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=504",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-mp5-sd6-next-gen",
+      "productid": 497,
+      "opciones": ["2/086", "3/122", "3/144", "3/396", "3/456", "4/405", "4/453", "4/454", "5/126", "5/391", "5/455"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=497",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-mp5-a5-next-gen",
+      "productid": 487,
+      "opciones": ["2/086", "3/122", "3/144", "3/396", "3/456", "4/405", "4/453", "4/454", "5/126", "5/391", "5/455"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=487",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-mp5a4-hg-standard",
+      "productid": 10,
+      "opciones": ["1/370", "1/380 (adaptador serie MP5)", "2/086", "3/122", "3/144", "3/396", "4/379"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=10",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-mp5k-a4-standard",
+      "productid": 7,
+      "opciones": ["1/370", "1/380 (adaptador serie MP5)", "3/122", "3/144", "3/396", "4/379", "5/126", "5/391"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=7",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-mp5-sd5-standard",
+      "productid": 12,
+      "opciones": ["1/370", "1/380 (adaptador serie MP5)", "3/122", "3/144", "3/396", "4/379", "5/126", "5/391"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=12",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-mp5-sd6-standard",
+      "productid": 13,
+      "opciones": ["1/370", "1/380 (adaptador serie MP5)", "3/122", "3/144", "3/396", "4/379", "5/126", "5/391"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=13",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-g36c-standard",
+      "productid": 22,
+      "opciones": [
+        "1/370",
+        "1/380 (adaptador serie G36)",
+        "2/086",
+        "3/122",
+        "3/144",
+        "3/283",
+        "3/396",
+        "3/456",
+        "4/405"
+      ],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=22",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-g36c-custom-next-gen",
+      "productid": 263,
+      "opciones": ["1/370", "1/380 (adaptador serie G36)", "2/086", "3/122", "3/144", "3/283", "3/396", "3/456"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=263",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-g36k-next-gen",
+      "productid": 231,
+      "opciones": [
+        "1/370",
+        "1/380 (adaptador serie G36)",
+        "2/086",
+        "3/144",
+        "3/396",
+        "3/456",
+        "4/405",
+        "5/081",
+        "5/126",
+        "5/197",
+        "5/199",
+        "5/201"
+      ],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=231",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-scar-h-next-gen",
+      "productid": 270,
+      "opciones": ["2/086", "3/122", "3/144", "3/283", "3/396", "3/456"],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=270",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-scar-l-next-gen",
+      "productid": 256,
+      "opciones": [
+        "1/370",
+        "1/380 (adaptador serie M4 Next Generation)",
+        "2/086",
+        "3/122",
+        "3/144",
+        "3/283",
+        "3/396",
+        "3/456"
+      ],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=256",
+      "fecha_consulta": "2026-12-21"
+    },
+    {
+      "replica": "tokyo-marui-scar-l-cqc-next-gen",
+      "productid": 264,
+      "opciones": [
+        "1/370",
+        "1/380 (adaptador serie M4 Next Generation)",
+        "2/086",
+        "3/122",
+        "3/144",
+        "3/283",
+        "3/396",
+        "3/456"
+      ],
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=264",
+      "fecha_consulta": "2026-12-21"
+    }
+  ],
+  "adaptadores_y_monturas": [
+    {
+      "id": "tm-mp5-ng-mount-base",
+      "tipo": "montura-base",
+      "pieza": "tokyo-marui-mp5-next-gen-mount-base",
+      "entrada": {
+        "interfaz": "montaje-superior-mp5-next-gen"
+      },
+      "salida": {
+        "ancho_rail_mm": 20,
+        "norma": null
+      },
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/4/453",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Base de 20 mm de ancho para la serie MP5 Next Generation; sirve para montar ópticas de 20 mm.",
+      "limitaciones": "No afirma Picatinny. Sin forma de fijación publicada.",
+      "confianza": "media"
+    },
+    {
+      "id": "tm-mp5-ng-micro-prosight-mount",
+      "tipo": "montura-optica",
+      "pieza": "tokyo-marui-mp5-next-gen-micro-prosight-mount",
+      "entrada": {
+        "interfaz": "montaje-superior-mp5-next-gen"
+      },
+      "salida": {
+        "optica": "Micro ProSight",
+        "mira_de_respaldo": true
+      },
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/4/454",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Montura dedicada a la serie MP5 Next Generation para el Micro ProSight, con mira de respaldo.",
+      "limitaciones": "No publica cómo se fija.",
+      "confianza": "media"
+    },
+    {
+      "id": "tm-micro-prosight-mid-high-mount",
+      "tipo": "montura-optica",
+      "pieza": "tokyo-marui-micro-prosight-mid-high-mount",
+      "entrada": {
+        "ancho_rail_mm": 20
+      },
+      "salida": {
+        "optica": "Micro ProSight",
+        "altura_asiento_mm": [20, 28]
+      },
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Dos monturas (media y alta) para el Micro ProSight sobre bases de 20 mm; «専用» (dedicada).",
+      "limitaciones": "Solo vale para el Micro ProSight.",
+      "confianza": "alta"
+    },
+    {
+      "id": "tm-mount-ring-high",
+      "tipo": "anillas",
+      "pieza": "tokyo-marui-mount-ring-high-25-4",
+      "entrada": {
+        "ancho_rail_mm": 20
+      },
+      "salida": {
+        "diametro_tubo_mm": 25.4,
+        "centro_mm": 30.7,
+        "asiento_mm": 18
+      },
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/4/379",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Dos anillas altas para tubos de 25,4 mm sobre bases de 20 mm; la ficha pide mirar la tabla de compatibilidad.",
+      "limitaciones": "No se sabe en qué réplicas hay base de 20 mm.",
+      "confianza": "alta"
+    },
+    {
+      "id": "tm-twin-drum-adapters",
+      "tipo": "adaptador-de-cargador",
+      "pieza": "tokyo-marui-twin-drum-adapter",
+      "entrada": {
+        "pieza": "tambor doble de Marui (ficha aparte)"
+      },
+      "salida": {
+        "series": ["M4 Next Generation", "AK Next Generation", "G36", "MP5", "AK47", "G3"]
+      },
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/1/380",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "Cada adaptador solo sirve para su serie; hay que comprobar el modelo en la tabla de Marui.",
+      "limitaciones": "Cada serie es una variante distinta de la misma ficha.",
+      "confianza": "alta"
+    },
+    {
+      "id": "tm-bipod-adapters",
+      "tipo": "adaptador-de-raiel",
+      "pieza": "tokyo-marui-tactical-bipod",
+      "entrada": {
+        "ancho_rail_mm": 20
+      },
+      "salida": {
+        "adaptadores_incluidos": ["tornillo para AEG", "montura de raíl para AEG"]
+      },
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/5/197",
+      "fecha_consulta": "2026-12-21",
+      "declarado_por_fabricante": "El bípode incluye un adaptador de tornillo y uno de raíl para réplicas AEG.",
+      "limitaciones": "Sin medidas de los adaptadores.",
+      "confianza": "media"
+    }
+  ],
+  "hechos_replica": [
+    {
+      "id": "H1",
+      "hecho": "Los cargadores de las MP5 Next Generation (72 bolas) no son compatibles con los de otras series de MP5 de Marui (Standard).",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/504",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H2",
+      "hecho": "Los cargadores de SCAR-L y SCAR-H Next Generation (82 y 90 bolas) no son compatibles con los de la serie Standard.",
+      "fuente": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/270",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "tambien_en": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/256",
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/264"
+      ]
+    },
+    {
+      "id": "H3",
+      "hecho": "LCT TP5 A2 y TP5 A2 PRO: rosca de boca de 14 mm a izquierdas (CCW) y cargador de 90 bolas.",
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2237&cid=69&cid2=81&cid3=156",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H4",
+      "hecho": "LCT TP001: «For LCT TP5 series»; LCT no puede asegurar la compatibilidad con productos que no sean de LCT.",
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2226&cid=70&cid2=90&cid3=28",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    },
+    {
+      "id": "H5",
+      "hecho": "La ficha de la TP5 A2 publica un peso de «29.4kgs», imposible; la de la TP5 A2 PRO publica «2.94kgs». No se usa el peso de la A2.",
+      "fuente": "https://www.lctairsoft.com/en/html/product/show.php?pid=2208&cid=69&cid2=81&cid3=156",
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta"
+    }
+  ]
+}

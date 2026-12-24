@@ -16,15 +16,17 @@ interface Props {
 
 const props = Astro.props;
 const actual = Astro.url.pathname;
+const tipo = actual === '/buscar' ? Astro.url.searchParams.get('tipo') : null;
 const enlaces = [
   { href: '/', texto: 'La Armería', activo: actual === '/' },
-  // Un solo destino para plataformas y réplicas mientras no haya modelos de fabricante (B5 de la revisión de diseño).
+  // Réplicas tiene destino propio desde que hay modelos de fabricante con su ficha citada (antes, B5: iba con plataformas).
+  { href: '/buscar?tipo=replica', texto: 'Réplicas', activo: tipo === 'replica' || actual.startsWith('/replicas') },
   {
     href: '/buscar?tipo=platform',
-    texto: 'Plataformas y réplicas',
-    activo: actual.startsWith('/plataformas') || actual.startsWith('/replicas'),
+    texto: 'Plataformas',
+    activo: tipo === 'platform' || actual.startsWith('/plataformas'),
   },
-  { href: '/buscar?tipo=part', texto: 'Accesorios', activo: actual.startsWith('/accesorios') },
+  { href: '/buscar?tipo=part', texto: 'Accesorios', activo: tipo === 'part' || actual.startsWith('/accesorios') },
 ];
 ---
 
@@ -68,7 +70,8 @@ const enlaces = [
   <footer class="mt-16 border-t border-acero bg-carbon">
     <p class="mx-auto max-w-pagina px-4 py-6 text-s text-niebla tablet:px-8">
       {BRAND.name} es un proyecto sobre airsoft. El catálogo actual es de demostración: cada medida lleva su fuente y
-      lo que no sabemos se marca como desconocido.
+      lo que no sabemos se marca como desconocido. No vendemos nada y las marcas se citan solo para identificar cada
+      producto.
     </p>
   </footer>
   </div>

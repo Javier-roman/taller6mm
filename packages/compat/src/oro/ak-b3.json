@@ -1,0 +1,87 @@
+{
+  "id": "ak-b3",
+  "casos": "AK-B3",
+  "titulo": "ZDTK PUTNIK (24 mm CW) sobre LCT LCKM con el adaptador PK311",
+  "spec": {
+    "parts": [
+      {
+        "slug": "lct-zdtk-putnik-silencer",
+        "name": "LCT ZDTK PUTNIK silenciador"
+      },
+      {
+        "slug": "lct-pk311-14ccw-to-24cw-adapter",
+        "name": "LCT PK311 adaptador de rosca M14 a M24"
+      }
+    ],
+    "interfaces": [
+      {
+        "slug": "rosca-m14x1-ccw",
+        "name": "Rosca de boca 14 mm inversa (CCW)",
+        "kind": "rosca"
+      },
+      {
+        "slug": "rosca-24x1-5-cw",
+        "name": "Rosca de boca 24 mm a derechas (CW)",
+        "kind": "rosca"
+      }
+    ],
+    "slots": [
+      {
+        "owner": "ak",
+        "key": "muzzle",
+        "accepts": "rosca-m14x1-ccw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=200&cid=69&cid2=81&cid3=13",
+        "conf": "high",
+        "card": "many",
+        "replica": "lct-lckm-aeg"
+      }
+    ],
+    "mounts": [
+      {
+        "part": "lct-zdtk-putnik-silencer",
+        "cls": "muzzle",
+        "requires": "rosca-24x1-5-cw",
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=377&cid=70&cid2=96",
+        "conf": "high"
+      }
+    ],
+    "adapters": [
+      {
+        "part": "lct-pk311-14ccw-to-24cw-adapter",
+        "from": "rosca-m14x1-ccw",
+        "to": "rosca-24x1-5-cw",
+        "url": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462",
+        "conf": "high"
+      }
+    ],
+    "platform": "ak",
+    "replicas": [
+      {
+        "slug": "lct-lckm-aeg",
+        "name": "LCT LCKM"
+      }
+    ]
+  },
+  "root": {
+    "platform": "ak",
+    "replica": "lct-lckm-aeg"
+  },
+  "nodes": [
+    {
+      "n": 1,
+      "parent": "root",
+      "slot": "muzzle",
+      "part": "lct-zdtk-putnik-silencer"
+    }
+  ],
+  "expected": [
+    {
+      "n": 1,
+      "verdict": "compatible_con_adaptador",
+      "confidence": "medium",
+      "sourceIncludes": "https://lctairsoft.com/ja/html/product/show.php?cid=&pid=462"
+    }
+  ],
+  "evidencia": "PK311 (M14x1.0 LH a M24x1.5 RH) lista el PUTNIK; la ficha de PUTNIK dice «Can be used with PK311» (pid 377, 462). LCKM: 14 mm CCW (pid 200).",
+  "nota": "Confianza media por la misma razón que ak-b2."
+}

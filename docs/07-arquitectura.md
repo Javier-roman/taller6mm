@@ -39,6 +39,7 @@ La decisión base está en `docs/adr/0001-stack.md` (Astro 7 + islas React en Cl
 | `apps/crawler` | Descubrir, descargar, extraer, normalizar, clasificar, emparejar y enviar lotes | Node 26, Crawlee, transformers.js |
 | `apps/pipeline` | Assets T0–T3 y validación de fidelidad | Python 3.12 (uv), Blender, gltf-transform |
 | `packages/compat` | Motor de compatibilidad | TS puro |
+| `packages/banco` | Estado del Banco (reductor, deshacer, URL compartible, puente del iframe); ver [banco/estado-y-url.md](banco/estado-y-url.md) y [banco/embebido.md](banco/embebido.md) | TS puro + nanostores |
 | `packages/market` | Normalización, emparejado, precio puesto en casa, optimizador | TS puro + HiGHS (WASM) |
 | `packages/db` | Esquemas, migraciones, seeds y repositorios | Drizzle + D1 |
 | `packages/domain` | Tipos y contratos compartidos | Zod 4 |
@@ -60,6 +61,17 @@ Detalle de las tablas del catálogo:
 | `adapters` | Interfaz A → interfaz B |
 | `dimensions` | Cotas con fuente, confianza y evidencia |
 | `assets` | Nivel, vista, ficheros en R2 por LOD, anclajes, licencia, procedencia, validación, estado |
+
+#### 3.1.1 Compatibilidad del Banco (migración `core` 0008, B1)
+Cuatro tablas aditivas, todas con `source_kind` (`estandar`|`fabricante`|`manual`), `source_urls` (JSON de URLs https), `source_checked_on`, `confidence`, `is_demo`, `version`, `updated_at` y `deleted_at`. Una regla sin fuente, sin fecha o sin confianza la rechaza la propia base (CHECK `*_sourced_ck`); lo desconocido es NULL + bandera.
+| Tabla | Qué guarda | Reglas de la base |
+|---|---|---|
+| `slots` | Ranura de una plataforma **o** de una pieza (`platform_id`/`part_id`), `slot_key`, interfaz aceptada, cardinalidad `one`/`many`, `required`, posición esquemática normalizada 0-1 (ambas o ninguna) y `position_status` `ilustrativa`/`citada` | un solo dueño; clave `[a-z0-9._]`; única por dueño entre las vigentes |
+| `mounts` | Cómo se monta una pieza: `slot_class`, interfaz requerida y `rail_footprint_slots` | huella desconocida = NULL + `footprint_status = 'pending'`; conocida = ≥ 1 |
+| `adapters` | Interfaz A → B con la pieza que adapta | A ≠ B |
+| `compat_overrides` | Excepción verificada: pieza, un sujeto (plataforma, réplica o pieza), ranura opcional, veredicto del motor y motivo | exactamente un sujeto; motivo de 1 a 500 caracteres |
+
+Las URLs se validan además con Zod al escribir (el CHECK solo comprueba la primera). Los índices cubren las consultas de `construirSnapshot` (por pieza, por interfaz y por sujeto). Las tablas nacen vacías: la semilla actual no trae ranuras ni monturas con fuente y no se inventan.
 
 Implementación del catálogo (rebanada C2): `packages/db/src/core.ts`, migración `0001_catalogo`, ADR-0012 y `docs/catalogo/plan-esquema-core.md`. Diferencias con la tabla de arriba: `categories` es un árbol de un nivel de momento; `slots`, `mounts`, `adapters`, `compat_overrides` y `variants` esperan al motor de compatibilidad; `products` se divide en `replicas` y `parts`, y las ranuras/anclajes de una pieza se expresan por ahora con `part_interfaces`.
 

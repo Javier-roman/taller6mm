@@ -5,6 +5,58 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ## [Sin publicar]
 
+### Banco sobre las réplicas 3D originales, prototipo local (2026-12-23)
+- `apps/web/prototipos/banco-3d`: la réplica 3D propia es la base y sobre ella se cambian o añaden piezas en sus anclajes, con el almacén y el motor del Banco. Genera un HTML suelto fuera del repo; los modelos no se versionan ni se publican, y no forma parte de la web.
+- Arreglos (2026-12-24): tapas del punto rojo con bisagra, bocas de pistola pegadas a la corredera, sin anillo de adaptador a la vista, y cañón de la M4 horneado al aire para los guardamanos cortos.
+- Ampliación: guardamanos, pistoletes, palancas, cuerpos, cargadores, bípodes, láseres, magnificadores y todo lo de la boca; la AK pasa a ser la modular. Un archivo por modelo, leído bajo demanda. Rótulos con el nombre completo, linterna y empuñadura separadas, solo linternas de pistola en las pistolas y sin las tapas sueltas del punto rojo.
+- Los nombres de las partes se reparten por zonas en los rifles, en vez de quince a la vez.
+
+### MVP del Banco de punta a punta (2026-12-23)
+- `/embed/banco` y `/demo/socio` usan el motor real con la semilla real: en la SOPMOD M4 salen compatible, con adaptador, incompatible y «no sé», con motivo, fuente, confianza y fecha. Un montaje vacío (`sin_piezas`) no tiene veredicto.
+- Réplica real sin lámina: esquema genérico de la familia AR impreso en el tapete, avisado como tal, que se entinta al montar. Las láminas de la carabina de ejemplo no se usan con productos reales.
+- «Cambiar de réplica», con las que se pueden montar primero. Las que no tienen datos de ranuras lo dicen.
+- El aviso de datos ficticios ya no sale con el catálogo real, y cada veredicto real enseña su fuente.
+- Las marcas de ranura tienen nombre accesible (fallo de axe de #121).
+
+### B8 · El entorno del Banco (2026-12-22)
+- `/demo/banco` (solo local y preview) y `/embed/banco`: un banco de taller en penumbra donde la réplica, las piezas y los textos son un mismo sitio, sin paneles. Escena propia modelada y horneada con Cycles en dos luces; el haz del flexo sigue a lo que se mira. Las piezas candidatas son objetos a la misma escala: la que encaja vuela a su ranura y la que no se queda apartada con su motivo al lado.
+- Motor de compatibilidad conectado al configurador, con adaptadores y un solo paso de deshacer (`store.transact`). Con 0 piezas no hay veredicto.
+- Vista 3D perezosa del mismo banco, con ratón y teclado; «Ver como lista» completa; tema de la tienda ajustado para que siempre se lea.
+- El catálogo del Banco ya no ofrece réplicas retiradas de las fichas.
+- Vista 2D (`banco-2d`): materiales oscuros, textos de 14 px como mínimo, globos sin solape, resolutor solo para vistas `render` y saneado SVG más estricto.
+- Contratos en `zod/mini`: el Banco sin 3D baja de 55 a 38 KB gz y su tope vuelve a 45.
+- Con una sola réplica, el Banco arranca con ella sobre el tapete; las ranuras vacías se señalan en el raíl, la rosca o el brocal.
+- Tras las revisiones de diseño, fidelidad y seguridad: cada veredicto nombra su fuente, los adaptadores montados se nombran, una réplica sin ilustrar no hereda la imagen de otra, y la ranura se cierra con un botón o pulsando el tapete. Procedencia de las láminas en `assets-src/banco-entorno/manifiesto.json`.
+- Guía en `docs/banco/entorno.md`.
+
+### B7 · Vista 2D con profundidad del Banco (2026-12-22)
+- Paquete `@taller6mm/banco-2d`: `renderVista2D(snapshot, build, resolverActivo)` → SVG + piezas con nivel + avisos. Capas por plano, sombras de contacto y proyectadas (luz arriba-izquierda), luz de borde y neblina atmosférica con tokens de `packages/ui`; marcador honesto «sin ilustración todavía» (T0) cuando no hay ilustración; sin cotas; saneado de fragmentos SVG con lista blanca y re-serializado; accesible (`role="img"`, título y descripción por pieza). Diseño y límites en `docs/banco/vista-2d.md`; demo en `scripts/vista2d-demo.mjs`.
+
+### Recorrido como tienda: demo, guion y catálogo (2026-12-22)
+- `/demo/socio` empieza por lo que recibe la tienda, separa «qué funciona hoy», «qué no, todavía» y «qué te pediríamos», y pliega el código. El guion solo enseña lo que funciona e incluye una lista previa.
+- Las 8 réplicas con ficha de fabricante y sin modelo se ven fuera de producción (antes, 404). Producción no cambia.
+- Los filtros de marca y plataforma sirven para accesorios; si ninguna ficha tiene todas las palabras, salen las que tienen alguna, con aviso.
+- Fichas más cortas: cotas sin dato en una línea, «Relación sin fuente» por grupo y títulos sin texto japonés (el nombre completo sigue en los datos).
+- Informe con fricciones, argumento comercial y preguntas abiertas en `docs/informes/recorrido-tienda.md`.
+
+### Fase 2 · Glock 17 Gen4 montable en el Banco (2026-12-23)
+- Tokyo Marui Glock 17 Gen4 de gas (óptica, linterna y cargador), con fuente oficial, fecha y confianza en cada regla. El Micro Pro Sight sale «con adaptador», con su montura para Glock. Sin migración ni piezas nuevas. Detalle y límites en `docs/catalogo/banco-glock.md`.
+
+### Fase 2 · AK y Hi-Capa montables en el Banco (2026-12-23)
+- Tokyo Marui AK Storm (seis ranuras) e Hi-Capa 4.3 D.O.R de gas (tres), con fuente oficial, fecha y confianza en cada regla. Sin migración nueva: la semilla admite ahora un archivo `catalogo/banco-*.json` por réplica.
+- Las tablas de compatibilidad de Tokyo Marui no se usan: prohíben reutilizar su contenido. Detalle y límites en `docs/catalogo/banco-ak-hicapa.md`.
+
+### Fase 2 · Primera réplica montable del Banco (2026-12-22)
+- Tokyo Marui SOPMOD M4 (Next Generation): siete ranuras, 17 piezas probadas y un adaptador, con fuente oficial, fecha y confianza en cada regla (`catalogo/banco-m4-sopmod.json`). El motor real da compatible, con adaptador, incompatible y «no sé»; hay un test por cada caso.
+- Migración `core` 0010 (aditiva): `replica_slots` (ranuras de una sola réplica) e `interface_exclusions`. `construirSnapshot` emite las dos.
+- Detalle y límites en `docs/catalogo/banco-m4-sopmod.md`.
+
+### Fase 2 · Segunda revisión del embebido y del motor (2026-12-22)
+- Motor 1.1.0: fuentes contradictorias, adaptadores descartados, ranuras de cardinalidad desconocida, cotas rotas y réplicas inexistentes ya no dan un veredicto positivo.
+- Enlaces: todo build válido se puede volver a abrir (tope de 32 768 caracteres) y las piezas se comprueban siempre contra el catálogo.
+- Embebido: `setBuild` antes de `ready`, aviso `taller6mm:error`, eco del socio sin bucle, contraste del tema resultante, `build-changed` con motivo y fuentes, y CORS para `integrity`. E2E con dos orígenes.
+- Informe: `docs/informes/revision-adr-0015-0016.md`. Fechas de ADR-0015, ADR-0016 y del plan del MVP corregidas (21-12-2026).
+
 ### Fase 2 · T3a de la Trastienda: edición de interfaces y cotas (2026-12-16)
 - Alta, edición, baja lógica y restauración de interfaces; alta, edición y «marcar sin dato» de cotas (de interfaces y plataformas). Una cota se guarda con fuente `https`, confianza y fecha de comprobación no futura, o queda sin dato con su motivo. Formularios que funcionan sin JavaScript (POST + redirección con aviso), errores atados a su campo con resumen enlazado, pantalla propia de confirmación para la baja, 0 KB de JS de cliente.
 - Escritura segura reutilizable: `exigirEscritura`, CSRF y origen, freno de 30 escrituras por minuto y cuenta (falla cerrado), Zod estricto (NFC, límites, campos desconocidos rechazados), concurrencia optimista por `version` y errores sin detalles internos. `CUERPO_MAX` de la Trastienda sube de 8 a 32 KB.

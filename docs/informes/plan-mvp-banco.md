@@ -1,8 +1,8 @@
 # Plan del MVP: La Armería + catálogo + El Banco v1 (sin precios), embebible
 
-Fecha: 23-12-2026. Estado: propuesta aprobada en lo esencial por Javi; falta su OK a los ADR-0015 y ADR-0016 y al ritmo de las rebanadas.
+Fecha: 21-12-2026. Estado: propuesta aprobada en lo esencial por Javi; falta su OK a los ADR-0015 y ADR-0016 y al ritmo de las rebanadas.
 
-## 1. Decisiones de Javi (23-12-2026)
+## 1. Decisiones de Javi (21-12-2026)
 - **MVP** = La Armería + catálogo con fichas y búsqueda + El Banco v1, **sin precios ni stock**. Cada pieza enlaza a tiendas sin precio.
 - **Prioridad para las tiendas**: que el configurador se pueda traspasar a su marketplace, y que sea «perfecto» (medible, §5).
 - **Embebido**: iframe con cargador de ~2 KB ([ADR-0015](../adr/0015-configurador-embebible-iframe-con-cargador.md)).
@@ -11,7 +11,7 @@ Fecha: 23-12-2026. Estado: propuesta aprobada en lo esencial por Javi; falta su 
 - **Enseñarlo**: demo guiada más Cloudflare Access (código por correo) para quien quiera probarlo solo. Sin dominio ni Tunnel todavía.
 - Ritmo: sin prisa pero sin pausa. Solo escritorio a 1440 px.
 
-## 2. Estado de partida (verificado el 23-12-2026 sobre `origin/main`)
+## 2. Estado de partida (verificado el 21-12-2026 sobre `origin/main`)
 | Pieza | Estado |
 |---|---|
 | La Armería, catálogo, fichas y búsqueda | Hechos (datos de ejemplo `is_demo`) |

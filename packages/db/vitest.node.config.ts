@@ -9,6 +9,10 @@ export default defineConfig({
   test: {
     include: [
       'test/consultas.test.ts',
+      'test/banco.test.ts',
+      'test/banco-montable.test.ts',
+      'test/banco-ak-hicapa.test.ts',
+      'test/banco-glock.test.ts',
       'test/trastienda.test.ts',
       'test/trastienda-lectura.test.ts',
       'test/trastienda-edicion.test.ts',

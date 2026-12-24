@@ -1,0 +1,142 @@
+---
+// /demo/socio (B6): tienda de airsoft FICTICIA que incrusta el configurador con el cargador del socio, para enseñarla a tiendas
+// reales. Solo existe fuera de producción (404 en producción) y siempre `noindex`. La tienda NO es real: nombre y marca
+// inventados, sin logos ni material de terceros. A la derecha, el panel para el dueño de la tienda: qué recibe su web, qué
+// funciona hoy y qué no, y al final (plegado) el código para quien lleve la web.
+// El cargador es el mismo script que usaría un socio (`/embed/loader.js`); el panel solo escucha sus eventos.
+import { entorno } from '#entorno';
+import Base from '../../layouts/Base.astro';
+import { demoDisponible, ESTADO_DEMO, PLATAFORMA_DEMO, SOCIO_DEMO } from '../../lib/demo-socio';
+import '../../styles/demo-socio.css';
+
+export const prerender = false;
+
+if (!demoDisponible(entorno().ENVIRONMENT)) return Astro.rewrite('/404');
+Astro.response.headers.set('cache-control', 'no-store');
+
+const FRAGMENTO = `<div data-taller6mm-banco
+     data-socio="mi-tienda"
+     data-plataforma="${PLATAFORMA_DEMO}"></div>
+<script async
+  src="https://<dominio-del-banco>/embed/loader.js"></script>
+<script>
+  document.querySelector('[data-taller6mm-banco]')
+    .addEventListener('taller6mm:build-changed',
+      (e) => console.log(e.detail));
+</script>`;
+---
+
+<Base title="Tienda de demostración" description="Demostración de integración del configurador de réplicas en la web de una tienda (tienda ficticia)." noindex>
+  <div class="demo-pagina" id="demo-pagina" data-tema="claro">
+    <p class="demo-aviso">
+      <strong>Demostración.</strong> Esta tienda es ficticia: no vende nada ni existe. El configurador de dentro es el de
+      verdad, todavía en construcción.
+    </p>
+
+    <div class="demo-cuerpo">
+      <div class="tienda">
+        <header class="tienda-cab">
+          <a class="tienda-marca" href="/demo/socio">
+            <span class="tienda-marca-sello" aria-hidden="true">TE</span>
+            <span>Tienda Ejemplo</span>
+          </a>
+          <nav aria-label="Secciones de la tienda de demostración">
+            <ul>
+              <li><a href="/demo/socio" aria-current="page">Réplicas</a></li>
+              <li><a href="/demo/socio">Accesorios</a></li>
+              <li><a href="/demo/socio">Munición BB</a></li>
+              <li><a href="/demo/socio">Equipo</a></li>
+            </ul>
+          </nav>
+          <p class="tienda-cesta">Cesta · 0</p>
+        </header>
+
+        <main id="contenido" class="tienda-main">
+          <nav class="tienda-migas" aria-label="Ruta">
+            <a href="/demo/socio">Inicio</a> / <a href="/demo/socio">Réplicas</a> / Fusiles AEG
+          </nav>
+
+          <section class="ficha" aria-labelledby="t-ficha">
+            <div class="ficha-foto">
+              <span class="ficha-foto-pie">Aquí va la foto de tu producto</span>
+            </div>
+            <div class="ficha-datos">
+              <p class="ficha-etiqueta">Producto inventado</p>
+              <h1 id="t-ficha">Réplica AEG de carabina, modelo de ejemplo</h1>
+              <p class="ficha-precio">Aquí va tu precio</p>
+              <p class="ficha-acciones">
+                <a class="tienda-boton" href="#t-config">Configurar esta réplica</a>
+                <button type="button" class="tienda-boton tienda-boton--segundo" id="tienda-cesta">Añadir a la cesta</button>
+              </p>
+              <p id="tienda-cesta-aviso" class="ficha-aviso" role="status"></p>
+            </div>
+          </section>
+
+          <section class="config" aria-labelledby="t-config">
+            <h2 id="t-config" tabindex="-1">Configura tu réplica</h2>
+            <p>Tu cliente elige su réplica y prepara el montaje sin salir de tu tienda.</p>
+            <p class="config-estado" id="config-estado">
+              <strong>En construcción:</strong> hoy se montan piezas en la SOPMOD M4 de Tokyo Marui. En las demás M4 aún no
+              tenemos los datos de sus ranuras.
+            </p>
+            <div id="demo-banco" data-taller6mm-banco data-socio={SOCIO_DEMO} data-plataforma={PLATAFORMA_DEMO} data-lang="es" data-title="Configurador de réplicas de airsoft, de Taller6mm"></div>
+            <p class="config-pie">Configurador de Taller6mm, incrustado en esta página.</p>
+          </section>
+        </main>
+
+        <footer class="tienda-pie">Tienda Ejemplo · sitio ficticio de demostración · sin pedidos ni datos personales</footer>
+      </div>
+
+      <aside class="dev" aria-labelledby="t-dev">
+      <div class="dev-interior">
+        <div>
+          <h2 id="t-dev">Para la tienda: qué recibes</h2>
+          <p class="dev-nota">Este panel es de Taller6mm: tus clientes no lo verían.</p>
+        </div>
+
+        <section aria-labelledby="t-eventos">
+          <h3 id="t-eventos">Lo que llega a tu web, en directo</h3>
+          <p id="dev-estado" class="dev-estado" role="status">Esperando al configurador…</p>
+          <ol id="dev-eventos" class="dev-eventos" aria-live="polite" aria-label="Avisos del configurador, el más reciente primero"></ol>
+          <p class="dev-nota">Solo llega el montaje. No usamos cookies ni leemos tu cesta o tus cuentas de cliente; al servir el configurador, nuestro servidor ve la IP del visitante, como cualquier web.</p>
+        </section>
+
+        <section aria-labelledby="t-estado">
+          <h3 id="t-estado">Qué funciona hoy</h3>
+          <ul class="dev-lista" data-lista="hoy">{ESTADO_DEMO.hoy.map((t) => <li>{t}</li>)}</ul>
+          <h3 class="dev-subtitulo">Qué no, todavía</h3>
+          <ul class="dev-lista" data-lista="todavia-no">{ESTADO_DEMO.todaviaNo.map((t) => <li>{t}</li>)}</ul>
+        </section>
+
+        <section aria-labelledby="t-pedimos">
+          <h3 id="t-pedimos">Qué te pediríamos</h3>
+          <ul class="dev-lista" data-lista="pedimos">{ESTADO_DEMO.pedimos.map((t) => <li>{t}</li>)}</ul>
+        </section>
+
+        <section aria-labelledby="t-controles">
+          <h3 id="t-controles">Pruébalo con tus colores</h3>
+          <div class="dev-controles">
+            <button type="button" id="dev-tema" aria-pressed="false">Tema oscuro de la tienda</button>
+          </div>
+        </section>
+
+        <details class="dev-tecnico">
+          <summary>Para quien lleve tu web: el código</summary>
+          <pre class="dev-codigo"><code id="dev-fragmento">{FRAGMENTO}</code></pre>
+          <div class="dev-controles">
+            <button type="button" id="dev-copiar">Copiar el fragmento</button>
+          </div>
+          <p class="dev-nota">El <code>div</code> y el primer <code>script</code> bastan. El segundo es opcional: escucha los avisos. <code>mi-tienda</code> es el identificador que te damos al darte de alta; esta demo usa <code>tienda-demo</code>.</p>
+          <p class="dev-nota">Último aviso recibido, resumido:</p>
+          <pre id="dev-json" class="dev-codigo">Aún no ha llegado ninguno.</pre>
+        </details>
+      </div>
+      </aside>
+    </div>
+  </div>
+
+  <script is:inline src="/embed/loader.js" async></script>
+  <script>
+    import '../../components/demo/panel-socio.ts';
+  </script>
+</Base>

@@ -113,6 +113,7 @@ export type NombreLimite =
   | 'busqueda'
   | 'fichas'
   | 'sitemap'
+  | 'banco-catalogo'
   | 'trastienda-login'
   | 'trastienda-cuenta'
   | 'trastienda-denegaciones'
@@ -123,6 +124,8 @@ export const VENTANAS: Readonly<Record<NombreLimite, Ventana>> = {
   busqueda: { limite: 60, duracionMs: 60_000 },
   fichas: { limite: 120, duracionMs: 60_000 },
   sitemap: { limite: 10, duracionMs: 60_000 },
+  // Instantánea del catálogo del Banco (B1): ~12 lecturas de D1 por plataforma y 60 s de caché en memoria; 30 por minuto sobra para un cliente.
+  'banco-catalogo': { limite: 30, duracionMs: 60_000 },
   // Trastienda: 10 intentos de inicio de sesión por IP (y por correo) cada 15 minutos; las denegaciones solo se auditan hasta 30 por IP
   // y 15 minutos, para que nadie llene `audit_log` desde fuera.
   'trastienda-login': { limite: 10, duracionMs: 15 * 60_000 },
@@ -142,6 +145,7 @@ const EN_MEMORIA: Readonly<Record<NombreLimite, LimiteDeRitmo>> = {
   busqueda: limiteBusqueda,
   fichas: limiteFichas,
   sitemap: limiteSitemap,
+  'banco-catalogo': new LimiteDeRitmo(VENTANAS['banco-catalogo']),
   'trastienda-login': new LimiteDeRitmo(VENTANAS['trastienda-login']),
   'trastienda-cuenta': new LimiteDeRitmo(VENTANAS['trastienda-cuenta']),
   'trastienda-denegaciones': new LimiteDeRitmo(VENTANAS['trastienda-denegaciones']),
@@ -158,6 +162,7 @@ export function limiteEnMemoria(nombre: NombreLimite): LimiteDeRitmo {
 export function nombreLimiteDeRuta(pathname: string): NombreLimite | null {
   if (pathname === '/buscar' || pathname === '/api/buscar') return 'busqueda';
   if (pathname === '/sitemap.xml') return 'sitemap';
+  if (pathname === '/api/v1/banco/catalogo') return 'banco-catalogo';
   if (/^\/(?:plataformas|replicas|accesorios)\/[^/]+$/.test(pathname)) return 'fichas';
   return null;
 }

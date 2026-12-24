@@ -27,6 +27,8 @@
     "@astrojs/react": "catalog:",
     "@react-three/fiber": "catalog:",
     "@taller6mm/auth": "workspace:*",
+    "@taller6mm/banco": "workspace:*",
+    "@taller6mm/compat": "workspace:*",
     "@taller6mm/db": "workspace:*",
     "@taller6mm/domain": "workspace:*",
     "@taller6mm/platform": "workspace:*",

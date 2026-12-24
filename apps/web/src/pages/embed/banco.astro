@@ -1,0 +1,39 @@
+---
+// /embed/banco: el configurador para incrustar en la página de un socio (ADR-0015): el mismo entorno que `/demo/banco`, con el
+// acento de la tienda, su catálogo y el puente con su página.
+// Seguridad (revisor-seguridad):
+//   - el socio sale de un archivo (lista cerrada); uno desconocido da 404 y la respuesta sigue sin poder enmarcarse;
+//   - `frame-ancestors` = orígenes de ESE socio (sin comodines), por la cabecera interna que valida lib/security-headers.ts;
+//   - sin cookies, sin scripts ni recursos de terceros, `noindex` y sin caché;
+//   - la configuración viaja en un bloque JSON inerte (con `<` escapado); la isla pinta con `textContent`, nunca con HTML.
+import { entorno } from '#entorno';
+import Entorno from '../../components/banco/entorno/Entorno.astro';
+import Base from '../../layouts/Base.astro';
+import { configEmbebido, conOrigenPropio, idiomaPedido, jsonSeguro, plataformaPedida, resolverSocio, sociosDe } from '../../lib/embed-banco';
+import { EMBED_ANCESTORS_HEADER } from '../../lib/security-headers';
+
+export const prerender = false;
+
+const encontrado = resolverSocio(Astro.url.searchParams.get('socio'), sociosDe(entorno().ENVIRONMENT));
+if (!encontrado) return Astro.rewrite('/404');
+// Socio de demostración (solo fuera de producción): se enmarca desde su propio origen (la tienda ficticia es esta misma web).
+const socio = conOrigenPropio(encontrado, Astro.url.origin);
+
+const idioma = idiomaPedido(Astro.url.searchParams.get('lang'));
+const config = configEmbebido(socio, plataformaPedida(Astro.url.searchParams.get('plataforma'), socio) ?? socio.config.platforms?.[0] ?? null, idioma);
+const titulo = socio.config.texts.title ?? 'Configurador de réplicas';
+
+Astro.response.headers.set(EMBED_ANCESTORS_HEADER, socio.origenes.join(' '));
+---
+
+<Base title={titulo} description="Configurador de réplicas de airsoft para incrustar en la página de una tienda." noindex>
+  <!-- La interfaz solo está en español: marcar otro idioma engañaría al lector de pantalla. -->
+  <main id="contenido" lang="es">
+    <Entorno titulo={titulo} demo={config.ejemplo && config.plataforma === 'm4-ejemplo'} />
+  </main>
+
+  <script is:inline type="application/json" id="banco-config" set:html={jsonSeguro(config)} />
+  <script>
+    import '../../components/banco/embed-cliente.ts';
+  </script>
+</Base>

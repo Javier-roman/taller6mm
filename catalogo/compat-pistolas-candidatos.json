@@ -1,0 +1,61 @@
+{
+  "generado": "2026-12-21",
+  "adaptadores_y_monturas": [
+    {
+      "id": "glock-mps-mount",
+      "nombre": "Montura Micro Pro Sight para Glock (A y B)",
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/4/397",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Para la Glock de gas, salvo la 18C; la tabla de opciones tampoco la marca en las Gen5 MOS. La ficha no publica cómo se fija."
+    },
+    {
+      "id": "mps-mid-high-mount",
+      "nombre": "Montura media y alta para Micro Pro Sight (silla de 20 y 28 mm)",
+      "fuente": "https://www.tokyo-marui.co.jp/products/option/4/405",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Para bases de 20 mm; solo para el Micro Pro Sight."
+    },
+    {
+      "id": "hi-capa-dor-low-mount",
+      "nombre": "Montaje bajo del Hi-Capa 4.3 D.O.R (tapa de pila con garras y tornillos)",
+      "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Incluido con la réplica."
+    },
+    {
+      "id": "hi-capa-dor-high-mount",
+      "nombre": "Base de montaje alto del Hi-Capa 4.3 D.O.R",
+      "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/528",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Incluida con la réplica."
+    },
+    {
+      "id": "hi-capa-dor-mount-rail",
+      "nombre": "Raíl de montaje con plantilla de taladrado del Hi-Capa D.O.R",
+      "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/464",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Incluido con la réplica; exige taladrar."
+    },
+    {
+      "id": "hi-capa-51-underrail",
+      "nombre": "Subraíl con plantilla de taladrado del Hi-Capa 5.1 Government y Stainless",
+      "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/55",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Incluido con la réplica; exige taladrar."
+    },
+    {
+      "id": "p226-rail-integrated",
+      "nombre": "Subraíl integrado de la P226 Rail (Picatinny, 20 mm según el fabricante)",
+      "fuente": "https://www.tokyo-marui.co.jp/products/gas/blowback/56",
+      "fecha_consulta": "2026-12-21",
+      "nota": "De serie en el armazón."
+    },
+    {
+      "id": "umarex-mos-plates",
+      "nombre": "Cuatro placas MOS de las Umarex G17 y G19 Gen5 MOS",
+      "fuente": "https://www.umarexusa.com/glock-17-gen5-mos-2276361",
+      "fecha_consulta": "2026-12-21",
+      "nota": "Página de producto citada: no publica las huellas."
+    }
+  ]
+}

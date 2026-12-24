@@ -1,0 +1,461 @@
+/*
+ * /demo/socio: la «tienda ficticia» y el panel del desarrollador.
+ * La TIENDA es un sitio de terceros imaginario: lleva su propia paleta neutra (`--tienda-*`), a propósito distinta de la de
+ * Taller6mm, para que se vea el configurador como algo incrustado. El PANEL del desarrollador sí usa los tokens de Taller6mm.
+ * Sin capas: gana a la hoja global (que es de capas) sin pelear con ella.
+ */
+.demo-pagina {
+  --tienda-fondo: #f4f5f6;
+  --tienda-superficie: #ffffff;
+  --tienda-texto: #1a1f24;
+  --tienda-suave: #4a535b;
+  --tienda-borde: #c9ced3;
+  --tienda-acento: #0b5cad;
+  --tienda-sobre-acento: #ffffff;
+  min-block-size: 100dvh;
+  background: var(--tienda-fondo);
+  color: var(--tienda-texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.demo-pagina[data-tema="oscuro"] {
+  --tienda-fondo: #0f1317;
+  --tienda-superficie: #161a1f;
+  --tienda-texto: #f1f3f5;
+  --tienda-suave: #b4bcc4;
+  --tienda-borde: #39424b;
+  --tienda-acento: #8ec1ff;
+  --tienda-sobre-acento: #0a1a2e;
+}
+
+.demo-aviso {
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--carbon);
+  color: var(--hueso);
+  font-family: var(--fuente-interfaz);
+  font-size: var(--texto-s);
+  text-align: center;
+}
+
+.demo-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+@media (min-width: 70rem) {
+  .demo-cuerpo {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+  }
+}
+
+/* ---- Tienda ---- */
+.tienda {
+  min-inline-size: 0;
+}
+
+.tienda a {
+  color: inherit;
+}
+
+.tienda-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 0.875rem 1.5rem;
+  background: var(--tienda-superficie);
+  border-block-end: 1px solid var(--tienda-borde);
+}
+
+.tienda-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tienda-marca-sello {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 6px;
+  background: var(--tienda-acento);
+  color: var(--tienda-sobre-acento);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.tienda-cab nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tienda-cab nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  color: var(--tienda-suave);
+  text-decoration: none;
+}
+
+.tienda-cab nav a:hover,
+.tienda-cab nav a[aria-current="page"] {
+  color: var(--tienda-texto);
+  box-shadow: inset 0 -2px 0 var(--tienda-acento);
+}
+
+.tienda-cesta {
+  margin: 0 0 0 auto;
+  color: var(--tienda-suave);
+  font-size: 0.9375rem;
+}
+
+.tienda-main {
+  max-inline-size: 62rem;
+  margin-inline: auto;
+  padding: 1rem 1.5rem 3rem;
+}
+
+.tienda-migas {
+  margin-block-end: 1rem;
+  color: var(--tienda-suave);
+  font-size: 0.875rem;
+}
+
+.ficha {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1rem;
+  background: var(--tienda-superficie);
+  border: 1px solid var(--tienda-borde);
+  border-radius: 8px;
+}
+
+@media (min-width: 52rem) {
+  .ficha {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.ficha-foto {
+  display: grid;
+  gap: 0.5rem;
+  place-content: center;
+  min-block-size: 11rem;
+  padding: 1rem;
+  background: var(--tienda-fondo);
+  border: 1px dashed var(--tienda-borde);
+  border-radius: 6px;
+}
+
+.ficha-foto-pie {
+  color: var(--tienda-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.ficha-datos {
+  align-self: center;
+}
+
+.ficha-etiqueta {
+  margin: 0 0 0.25rem;
+  color: var(--tienda-acento);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ficha h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.ficha p {
+  color: var(--tienda-suave);
+  line-height: 1.55;
+}
+
+.ficha-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.tienda .tienda-boton {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--tienda-acento);
+  color: var(--tienda-sobre-acento);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tienda .tienda-boton--segundo {
+  border: 1px solid var(--tienda-borde);
+  background: transparent;
+  color: var(--tienda-texto);
+}
+
+.ficha .ficha-precio {
+  margin: 0;
+  color: var(--tienda-texto);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ficha-aviso {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.config {
+  margin-block-start: 1.5rem;
+}
+
+.config > .config-estado {
+  padding: 0.625rem 0.875rem;
+  background: var(--tienda-superficie);
+  border: 1px solid var(--tienda-borde);
+  border-inline-start: 4px solid var(--tienda-acento);
+  color: var(--tienda-texto);
+  font-size: 0.9375rem;
+}
+
+.config h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.375rem;
+}
+
+.config > p {
+  margin: 0 0 1rem;
+  color: var(--tienda-suave);
+}
+
+#demo-banco {
+  min-block-size: 12rem;
+  overflow: hidden;
+  background: var(--tienda-superficie);
+  border: 1px solid var(--tienda-borde);
+  border-radius: 8px;
+}
+
+.config-pie {
+  margin: 0.5rem 0 0;
+  color: var(--tienda-suave);
+  font-size: 0.8125rem;
+}
+
+.tienda-pie {
+  padding: 1.5rem;
+  border-block-start: 1px solid var(--tienda-borde);
+  color: var(--tienda-suave);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.tienda :focus-visible {
+  outline: 2px solid var(--tienda-acento);
+  outline-offset: 2px;
+}
+
+.dev :focus-visible {
+  outline: var(--trazo-foco) solid var(--naranja-senal);
+  outline-offset: 2px;
+}
+
+/* ---- Panel del desarrollador (identidad Taller6mm) ---- */
+.dev {
+  min-inline-size: 0;
+  background-color: var(--negro-pavonado);
+  background-image: var(--reticula);
+  color: var(--hueso);
+  font-family: var(--fuente-interfaz);
+  border-inline-start: var(--trazo-foco) solid var(--trazo-fuerte);
+}
+
+.dev-interior {
+  display: grid;
+  gap: var(--espacio-6);
+  padding: var(--espacio-6) var(--espacio-4);
+}
+
+@media (min-width: 70rem) {
+  .dev-interior {
+    position: sticky;
+    inset-block-start: 0;
+    max-block-size: 100dvh;
+    overflow-y: auto;
+  }
+}
+
+.dev h2 {
+  margin: 0;
+  font-size: var(--texto-l);
+  font-weight: var(--peso-semi);
+  color: var(--hueso);
+}
+
+.dev h3 {
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-m);
+  font-weight: var(--peso-semi);
+}
+
+.dev-nota {
+  margin: var(--espacio-2) 0 0;
+  color: var(--niebla);
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-cuerpo);
+}
+
+.dev code,
+.dev-codigo {
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+}
+
+.dev-codigo {
+  margin: 0;
+  padding: var(--espacio-3);
+  overflow-x: auto;
+  background: var(--carbon);
+  border: var(--trazo-fino) solid var(--acero);
+  border-radius: var(--radio-m);
+  color: var(--hueso);
+  white-space: pre-wrap;
+}
+
+.dev-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.dev-controles button {
+  min-block-size: var(--objetivo-tactil);
+  padding-inline: var(--espacio-3);
+  border: var(--trazo-fino) solid var(--trazo-fuerte);
+  border-radius: var(--radio-m);
+  background: var(--grafito);
+  color: var(--hueso);
+  font: inherit;
+  font-size: var(--texto-s);
+  cursor: pointer;
+}
+
+.dev-controles button:hover {
+  border-color: var(--laton);
+}
+
+.dev-controles button[aria-pressed="true"] {
+  background: var(--laton);
+  border-color: var(--laton);
+  color: var(--sobre-laton);
+}
+
+.dev-estado {
+  margin: 0 0 var(--espacio-2);
+  color: var(--niebla);
+  font-size: var(--texto-s);
+}
+
+.dev-eventos {
+  display: grid;
+  gap: var(--espacio-1);
+  max-block-size: 16rem;
+  margin: 0 0 var(--espacio-3);
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dev-eventos li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-2);
+  padding: var(--espacio-2);
+  background: var(--carbon);
+  border-inline-start: var(--trazo-foco) solid var(--cota);
+  font-size: var(--texto-s);
+  overflow-wrap: anywhere;
+}
+
+.dev-eventos time {
+  color: var(--niebla);
+  font-family: var(--fuente-datos);
+  font-size: var(--texto-xs);
+}
+
+.dev summary {
+  cursor: pointer;
+  margin-block-end: var(--espacio-2);
+  font-size: var(--texto-s);
+}
+
+.dev-lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--texto-s);
+  line-height: var(--interlineado-cuerpo);
+  list-style: none;
+}
+
+/* El signo acompaña al título de cada lista (el texto ya dice «funciona» o «todavía no»): no es el único portador. */
+.dev-lista li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+}
+
+.dev-lista li::before {
+  content: "·" / "";
+  color: var(--cota);
+  font-weight: var(--peso-semi);
+}
+
+.dev-lista[data-lista="hoy"] li::before {
+  content: "✓" / "";
+}
+
+.dev-lista[data-lista="todavia-no"] li::before {
+  content: "–" / "";
+}
+
+.dev h3.dev-subtitulo {
+  margin-block-start: var(--espacio-4);
+}
+
+.dev-tecnico .dev-controles {
+  margin-block: var(--espacio-3) 0;
+}
+
+.dev summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--objetivo-tactil);
+}
+
+.tienda-marca {
+  min-block-size: 2.75rem;
+}

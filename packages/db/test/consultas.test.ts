@@ -111,11 +111,11 @@ describe('buscar', () => {
 
   test('filtra por tipo, pagina y acota', async () => {
     const todo = await buscar(bases(), params('tipo=part'), 'local');
-    expect(todo.total).toBe(198); // 203 piezas menos 5 poses (una sola ficha por pieza)
+    expect(todo.total).toBe(325); // 330 piezas menos 5 poses (una sola ficha por pieza)
     expect(todo.resultados).toHaveLength(20);
-    expect(todo.paginas).toBe(10);
-    const p7 = await buscar(bases(), params('tipo=part&pagina=10'), 'local');
-    expect(p7.resultados).toHaveLength(18);
+    expect(todo.paginas).toBe(17);
+    const p7 = await buscar(bases(), params('tipo=part&pagina=17'), 'local');
+    expect(p7.resultados).toHaveLength(5);
     const fuera = await buscar(bases(), params('tipo=part&pagina=25'), 'local');
     expect(fuera.resultados).toEqual([]);
   });
@@ -127,9 +127,9 @@ describe('buscar', () => {
     const fam = await buscar(bases(), params('tipo=platform&plataforma=ak'), 'local');
     expect(fam.total).toBeGreaterThan(0);
     expect(fam.resultados.every((x) => x.tipo === 'platform')).toBe(true);
-    // Las piezas no declaran plataforma: solo salen las de familias que sirven a cualquier plataforma (ópticas y linternas
-    // de la semilla de fichas citadas: 8 miras, 1 magnificador y 5 linternas), no las específicas de AR.
-    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(58);
+    // Las piezas no declaran plataforma: salen las de familias que sirven a cualquiera (ópticas, linternas, monturas…) y
+    // las propias de AK de todas las semillas de fichas citadas, no las específicas de AR.
+    expect((await buscar(bases(), params('tipo=part&plataforma=ak'), 'local')).total).toBe(138);
     expect((await buscar(bases(), params('marca=no-existe'), 'local')).total).toBe(0);
   });
 
@@ -177,6 +177,33 @@ describe('buscar', () => {
     expect(lecturas).toBe(tras2);
   });
 
+  test('accesorios: los de marca primero, con sus medidas con fuente contadas, y filtrables por marca', async () => {
+    const holosun = await buscar(bases(), params('tipo=part&marca=holosun'), 'local');
+    expect(holosun.total).toBeGreaterThan(0);
+    expect(holosun.resultados.find((r) => r.id === 'holosun-hs507c-x2')?.medidas).toBe(5);
+    expect((await opcionesFiltros(env.CORE, 9_999_999_999_999)).marcas.map((m) => m.valor)).toContain('holosun');
+    const generico = await buscar(bases(), params('q=bipode&tipo=part'), 'local');
+    expect(generico.resultados[0]?.medidas).toBe(0);
+    // Los genéricos (sin marca) van detrás de todos los de marca.
+    const { results } = await env.CORE.prepare('SELECT id FROM parts WHERE brand_id IS NULL').all<{ id: string }>();
+    const genericos = new Set(results.map((r) => r.id));
+    const orden: boolean[] = [];
+    for (let pagina = 1; pagina <= 17; pagina++) {
+      const r = await buscar(bases(), params(`tipo=part&pagina=${pagina}`), 'local');
+      orden.push(...r.resultados.map((x) => genericos.has(x.id)));
+    }
+    expect(orden).toContain(true);
+    expect(orden.lastIndexOf(false)).toBeLessThan(orden.indexOf(true));
+  });
+
+  test('si ninguna ficha tiene todas las palabras, salen las que tienen alguna y se avisa', async () => {
+    const r = await buscar(bases(), params('q=mira+holografica'), 'local');
+    expect(r.aproximada).toBe(true);
+    expect(r.resultados.map((x) => x.titulo).join(' ')).toMatch(/Hologr[aá]fica/);
+    expect((await buscar(bases(), params('q=m4a1'), 'local')).aproximada).toBeUndefined();
+    expect(expresionFts('de m4', 'alguna')).toBeNull();
+  });
+
   test('sin coincidencias: lista vacía', async () => {
     expect((await buscar(bases(), params('q=zzzzzqx'), 'local')).resultados).toEqual([]);
   });
@@ -209,12 +236,36 @@ describe('fichas', () => {
     expect(pendiente).toMatchObject({ conocida: false, texto: null });
   });
 
-  test('plataforma: familia, marcas y solo las réplicas con modelo (Carabina AR), sin marca inventada', async () => {
+  test('plataforma: familia, marcas y réplicas con modelo o con ficha del fabricante citada, sin marca inventada', async () => {
     const f = await cargarPlataforma(env.CORE, 'm4a1', 'local');
     expect(f?.familia).toBe('M4 / AR-15 y derivados');
     expect(f?.marcas.length).toBeGreaterThan(3);
-    expect(f?.replicas.map((r) => [r.id, r.nivel])).toEqual([['mk18-mrm0lten', 'T0']]);
-    expect(f?.replicas[0]?.titulo).not.toMatch(/desconocida/i);
+    const ids = f?.replicas.map((r) => r.id) ?? [];
+    expect(ids).toContain('mk18-mrm0lten');
+    expect(ids).toContain('tokyo-marui-m4a1-carbine-standard');
+    for (const r of f?.replicas ?? []) {
+      expect(r.nivel).toBe('T0');
+      expect(r.titulo).not.toMatch(/desconocida/i);
+    }
+  });
+
+  test('una réplica sin modelo se ve fuera de producción si cita la ficha del fabricante; sin fuente, nunca', async () => {
+    const id = 'tokyo-marui-m4a1-carbine-standard';
+    const f = await cargarReplica(env.CORE, id, 'preview');
+    expect(f).toMatchObject({ marca: 'Tokyo Marui', activo: null, nivel: 'T0' });
+    expect(f?.nombre).toBe('Tokyo Marui M4A1 Carbine (Standard Type)');
+    expect(f?.nombreOriginal).toContain('スタンダードタイプ');
+    expect(f?.fuente?.url).toMatch(/^https:\/\/www\.tokyo-marui\.co\.jp\//);
+    expect(f?.cotas.some((c) => c.conocida && c.fuentes.length > 0)).toBe(true);
+    for (const entorno of ['production', '']) expect(await cargarReplica(env.CORE, id, entorno)).toBeNull();
+    await env.CORE.prepare(
+      "INSERT INTO replicas (id, platform_id, brand_id, model, level, is_demo) VALUES ('t-sin-fuente', 'm4a1', 'cyma', 'SIN FUENTE', 'T0', 1)",
+    ).run();
+    try {
+      expect(await cargarReplica(env.CORE, 't-sin-fuente', 'local')).toBeNull();
+    } finally {
+      await env.CORE.prepare("DELETE FROM replicas WHERE id = 't-sin-fuente'").run();
+    }
   });
 
   test('slug inválido o inexistente: null', async () => {
@@ -259,7 +310,7 @@ describe('nombres editoriales y poses (B4)', () => {
       id: string;
       display_name: string | null;
     }>();
-    expect(results).toHaveLength(203);
+    expect(results).toHaveLength(330);
     for (const p of results) {
       expect(p.display_name, p.id).toBeTruthy();
       const nombre = p.display_name ?? '';
@@ -450,7 +501,7 @@ describe('filtros y sitemap', () => {
   test('rutas del sitemap cubren plataformas y piezas', async () => {
     const rutas = await rutasDeFichas(env.CORE, 'local');
     expect(rutas.filter((r) => r.startsWith('/plataformas/'))).toHaveLength(101);
-    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(198);
+    expect(rutas.filter((r) => r.startsWith('/accesorios/'))).toHaveLength(325);
   });
 });
 
@@ -499,7 +550,7 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
       expect(JSON.stringify(f), slug).not.toMatch(/sin-marca|Marca desconocida/);
     }
     const r = await buscar(bases(), params('tipo=replica'), 'preview');
-    expect(r.total).toBe(3);
+    expect(r.total).toBe(69); // 3 con modelo visible y 66 con ficha del fabricante citada (8 M4, 11 AK, 19 de la tanda 3 y 28 pistolas)
     expect(JSON.stringify(r.resultados)).not.toMatch(/sin-marca|Marca desconocida/);
   });
 
@@ -537,7 +588,8 @@ describe('réplicas ilustrativas con modelo 3D web (estado de publicación)', ()
       // Una sola consulta de rutas por clave de caché (la caché compartida haría ruido en los demás tests).
       expect((await rutasDeFichas(env.CORE, 'preview', Date.now() + 700_000)).join(' ')).not.toContain('glock-locarem');
       const r = await buscar(bases(), params('tipo=replica&q=glock'), 'preview');
-      expect(r.total).toBe(0);
+      expect(r.total).toBeGreaterThan(0); // las Glock con ficha del fabricante sí salen
+      expect(r.resultados.map((x) => x.id)).not.toContain('glock-locarem');
     } finally {
       await env.CORE.prepare("UPDATE assets SET publication_state = 'preview' WHERE id = 'glock-locarem--3d'").run();
     }

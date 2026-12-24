@@ -114,14 +114,15 @@ test.describe('ficha de réplica (HTML del servidor)', () => {
         .locator('[data-nivel="T0"]'),
     ).toBeVisible();
     await page.goto('/buscar?tipo=replica');
-    await expect(page.getByRole('status')).toContainText('3 resultados');
+    await expect(page.getByRole('status')).toContainText('69 resultados');
     await page.goto('/buscar?q=carabina');
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Carabina AR corta con RIS', exact: true }),
     ).toBeVisible();
-    // La pistola tipo Glock está «interno»: ni aparece en la búsqueda ni tiene ficha.
+    // La pistola tipo Glock está «interno»: ni aparece en la búsqueda (las Glock del catálogo sí) ni tiene ficha.
     await page.goto('/buscar?tipo=replica&q=glock');
-    await expect(page.locator('[data-estado-busqueda="vacio"]')).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('resultado');
+    for (const slug of RETIRADAS) await expect(page.locator(`main a[href="/replicas/${slug}"]`)).toHaveCount(0);
     const xml = await (await request.get('/sitemap.xml')).text();
     for (const slug of VISIBLES) expect(xml).toContain(`/replicas/${slug}`);
     for (const slug of RETIRADAS) expect(xml).not.toContain(`/replicas/${slug}`);

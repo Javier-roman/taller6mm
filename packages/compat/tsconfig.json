@@ -1,4 +1,8 @@
 {
   "extends": "@taller6mm/config/tsconfig.base.json",
+  "compilerOptions": {
+    // DOM solo por los estándares web que usa el contrato (URL, TextEncoder, crypto.subtle); sigue sin E/S propia.
+    "lib": ["ES2024", "DOM"]
+  },
   "include": ["src"]
 }

@@ -54,19 +54,25 @@ El límite de ritmo sigue siendo de mejor esfuerzo por isolate; el binding Rate 
 ### Diseño
 | Id | Arreglo | Estado |
 |---|---|---|
-| B1 | Cada interfaz lleva el chip «Relación sin fuente» (la relación no guarda fuente) y un aviso lo explica; el estado de la norma va en el `title` y en el enlace a su fuente. Las dudas de dominio (AK-74 con Picatinny, Gearbox Ver. 7 en la M4A1) quedan marcadas por eso, no corregidas: eso es de `revisor-fidelidad` | Hecho |
+| B1 | Cada grupo de interfaces lleva el chip «Relación sin fuente» (hasta el 22-12-2026, cada fila; la relación no guarda fuente) y un aviso lo explica; el estado de la norma va en el `title` y en el enlace a su fuente. Las dudas de dominio (AK-74 con Picatinny, Gearbox Ver. 7 en la M4A1) quedan marcadas por eso, no corregidas: eso es de `revisor-fidelidad` | Hecho |
 | B2 | Las cotas de la norma (Picatinny, M-LOK, rosca de boca) salen de la tabla de la pieza y van dentro de su interfaz («Cotas de la norma»), con la cifra original en pulgadas, la fuente y la fecha | Hecho, con tests |
 | B3 | bm25 con pesos (nombre 10, alias 20, resto 1), palabra exacta y prefijo en la última palabra, sinónimos curados de 5 plataformas, «hicapa»↔«Hi-Capa». Test: M4→Colt M4A1, AK-74, Glock 17 y Hi-Capa, cada una la primera | Hecho |
 | B4 | Migración aditiva `0002_partes_nombre_y_poses` (`display_name`, `pose_of`, `pose_label`, con test); `catalogo/nombres-piezas.json` con los 140 nombres es-ES; una ficha por pieza (5 poses se redirigen a su pieza y no salen en búsqueda ni sitemap) | Hecho. Los nombres son una primera pasada editorial mía: revisar |
-| B5 | Menú: «Plataformas y réplicas» → `/buscar?tipo=platform` (el mismo destino que `/replicas`); ya no hay «Réplicas» que lleve a 0 resultados | Hecho |
+| B5 | Menú: La Armería · Réplicas · Plataformas · Accesorios (22-12-2026: «Réplicas» vuelve porque fuera de producción ya da resultados). `/replicas` sigue llevando a plataformas, como lo rotula La Armería | Hecho |
 | I2 | Un solo vocabulario T0: «T0 · Ilustrativa» (insignia de `packages/ui` y `fidelityLabel`) | Hecho |
-| I3 | Cotas esperadas por tipo y familia como filas «Desconocida»; el título pasa a «Cotas» | Hecho |
+| I3 | Cotas esperadas por tipo y familia; las que no tienen dato se resumen en una línea que las nombra (hasta el 22-12-2026, una fila «Desconocida» por cota); el título pasa a «Cotas» | Hecho |
 | I4 | Interfaces agrupadas por tipo (Montaje, Boca, Culata, Internos, Cargador, Consumible…) | Hecho (una columna) |
 | I8 | Filas de búsqueda: toda la fila es clicable y la insignia de nivel lleva su nombre | Hecho en parte (sin miniatura ni resaltado del término) |
-| I9 | Con Tipo = accesorios, marca y plataforma se desactivan con su motivo; marcas duplicadas unificadas (KJW/KJ Works, Wolverine, JG) | Hecho |
+| I9 | Marca y plataforma filtran también accesorios (hasta el 22-12-2026 se desactivaban con un motivo que ya no era cierto); marcas duplicadas unificadas (KJW/KJ Works, Wolverine, JG) | Hecho |
 | I10, I11 | Alto completo del layout (`min-h-dvh`), marca como en La Armería, menú sin subrayado fijo y sección activa con trazo | Hecho |
 | I12 | Hojas de Armero y Accesorios con enlaces de 44 px y acción real al listado | Hecho en parte (los textos de la hoja son de S3) |
 | I1 (visor), I5, I6, I7, P1–P11 | Plano de interfaces en el visor, acción principal de latón, ficha 8/4 con lateral fijo, DEMO como banda fina y de otro color que «Pendiente», radios, medidor de confianza único, textos internos, fabricantes como chips, migas de 44 px… | **Pendiente** |
+
+### Recorrido como tienda (22-12-2026)
+Detalle en `docs/informes/recorrido-tienda.md`. Cambios de comportamiento:
+- **Visibilidad de réplicas (regla nueva, solo fuera de producción)**: se ven también las que no tienen ningún modelo pero sí `source_url` https (8: seis Tokyo Marui y dos APS). Antes daban 404 aunque el configurador las ofrecía. Las que solo tienen modelos `interno` siguen ocultas y producción no cambia.
+- **Búsqueda**: si ninguna ficha tiene todas las palabras, salen las que tienen alguna, y se avisa.
+- **Títulos**: se omiten las partes en japonés; la ficha conserva el «Nombre del fabricante» completo.
 
 ### Recuadros pequeños de los accesorios (petición de Javi, 03-12-2026)
 **Hecho** (en `packages/ui`, compartido; 134 tests de ui en verde): la etiqueta de precio pasaba de 4 px de alto de relleno y 8 px a la derecha a 8/12 px, con el ojal movido para que no toque el corte; los chips pasan a 12 px laterales; la insignia de nivel (T0) a 8/12 px y separada 12 px del borde de la imagen; el cuerpo de la `FichaPieza` a 24 px de relleno y 12 px entre elementos; las filas de `/buscar` a `px-6 py-4`. Comprobado con el nombre más largo del catálogo («Receptor superior flat-top con ventana de eyección ampliada (Gen 2 o forjado)»): sin recortes. Capturas antes/después en `docs/informes/capturas/fase-2-c3/recuadros-*.png`.

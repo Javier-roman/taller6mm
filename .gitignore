@@ -88,3 +88,7 @@ packages/db/seeds/
 vr-resultados/
 .datos/
 infra/servidor-web/*.env
+
+# Salida de tsc por accidente (el proyecto usa noEmit)
+packages/*/src/**/*.js
+capturas-banco/

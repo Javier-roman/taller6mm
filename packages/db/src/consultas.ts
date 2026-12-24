@@ -47,8 +47,12 @@ export const soloPublico = (entorno: Entorno | undefined): boolean => entorno !=
 
 /** Réplica con un modelo publicado (estado `publico`, `publishable`): lo único que se ve en producción. */
 const REPLICA_PUBLICA = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.publication_state = 'publico' AND a.publishable = 1)`;
-/** Fuera de producción: también las de modelo `preview`. Una réplica solo con asset `interno` (o sin asset) no se lista nunca. */
-const REPLICA_VISIBLE_PREVIEW = `EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.license_status <> 'third-party-reference' AND (a.publication_state = 'preview' OR (a.publication_state = 'publico' AND a.publishable = 1)))`;
+/**
+ * Fuera de producción: también las de modelo `preview` y las que no tienen ningún modelo pero sí ficha del fabricante citada
+ * (`source_url`): sus datos son los más fiables del catálogo y la ficha dice que aún no hay imagen. Una réplica con modelo
+ * solo `interno` no se lista nunca (se retiró a propósito), ni una sin modelo ni fuente.
+ */
+const REPLICA_VISIBLE_PREVIEW = `(EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id AND a.license_status <> 'third-party-reference' AND (a.publication_state = 'preview' OR (a.publication_state = 'publico' AND a.publishable = 1))) OR (r.source_url LIKE 'https://%' AND NOT EXISTS (SELECT 1 FROM assets a WHERE a.replica_id = r.id)))`;
 const replicaVisible = (entorno: Entorno | undefined) =>
   soloPublico(entorno) ? REPLICA_PUBLICA : REPLICA_VISIBLE_PREVIEW;
 const filtroReplicas = (entorno: Entorno | undefined) => ` AND ${replicaVisible(entorno)}`;
@@ -56,6 +60,23 @@ const filtroReplicas = (entorno: Entorno | undefined) => ` AND ${replicaVisible(
 /** Nombre visible: «Marca Modelo»; sin marca conocida, solo el modelo (nunca el texto de la marca centinela). */
 const nombreReplica = (marcaId: string, marca: string, modelo: string): string =>
   marcaId === MARCA_DESCONOCIDA.id ? modelo : `${marca} ${modelo}`;
+
+const JAPONES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+/**
+ * Título legible en español: de cada paréntesis quita las partes en japonés, «(Standard Type, スタンダードタイプ)» →
+ * «(Standard Type)». El nombre tal como lo publica el fabricante no se pierde: viaja en `nombreOriginal`.
+ */
+export const tituloLegible = (nombre: string): string =>
+  nombre
+    .replace(/\s*\(([^()]*)\)/g, (_todo, dentro: string) => {
+      const partes = dentro.split(', ').filter((p) => !JAPONES.test(p));
+      return partes.length ? ` (${partes.join(', ')})` : '';
+    })
+    .trim();
+const nombres = (nombre: string) => {
+  const legible = tituloLegible(nombre);
+  return { nombre: legible, nombreOriginal: legible === nombre ? null : nombre };
+};
 
 const marks = (n: number) => Array.from({ length: n }, () => '?').join(',');
 const parseList = (raw: string): string[] => {
@@ -81,8 +102,12 @@ export const MAX_PAGINAS = Math.ceil(MAX_CANDIDATOS / TAMANO_PAGINA);
  * la última como prefijo. Los operadores (`"`, `-`, `*`, `NEAR`, `OR`, columnas) nunca llegan a FTS5 como
  * sintaxis, así que ninguna entrada produce un error de sintaxis. `null` si no queda ninguna palabra.
  */
-export function expresionFts(text: string): string | null {
-  const words = (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).slice(0, 8).map((w) => w.slice(0, 40));
+export function expresionFts(text: string, modo: 'todas' | 'alguna' = 'todas'): string | null {
+  const words = (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
+    // «Alguna»: sin palabras de una o dos letras («de», «m4»), que casarían con medio catálogo.
+    .filter((w) => modo === 'todas' || w.length > 2)
+    .slice(0, 8)
+    .map((w) => w.slice(0, 40));
   if (words.length === 0) return null;
   return words
     .map((w, i) => {
@@ -98,7 +123,7 @@ export function expresionFts(text: string): string | null {
       }
       return alternativas.length > 1 ? `(${alternativas.join(' OR ')})` : (alternativas[0] ?? '');
     })
-    .join(' AND ');
+    .join(modo === 'todas' ? ' AND ' : ' OR ');
 }
 
 /** Frase exacta para filtrar por la columna `brand` («specna arms»). */
@@ -136,6 +161,8 @@ export interface Resultado {
   href: string;
   nivel: FidelityLevel | null;
   isDemo: boolean;
+  /** Medidas propias con valor y fuente (sin contar las de la norma de su interfaz). */
+  medidas: number;
 }
 
 export interface RespuestaBusqueda {
@@ -145,6 +172,8 @@ export interface RespuestaBusqueda {
   paginas: number;
   /** Había más candidatos que `MAX_CANDIDATOS`: afinar la consulta. */
   truncada: boolean;
+  /** Ningún resultado tenía todas las palabras: estos tienen alguna. La página lo dice. */
+  aproximada?: true;
 }
 
 interface FilaIndice {
@@ -156,16 +185,20 @@ interface FilaIndice {
 const rutaDe = (tipo: TipoBusqueda, id: string) =>
   `/${tipo === 'platform' ? 'plataformas' : tipo === 'replica' ? 'replicas' : 'accesorios'}/${id}`;
 
-/** Cuántos ids de una familia se pasan como parámetros enlazados (D1 admite 100 por consulta, con margen para el resto). */
-const MAX_IDS_FILTRO = 70;
+/** Tope de seguridad de ids por tipo al filtrar por plataforma. Viajan en un solo parámetro JSON: D1 admite 100 por consulta. */
+const MAX_IDS_FILTRO = 5000;
 
 /** Ids de cada tipo que pertenecen a una familia de plataformas (los que la base sabe asignar), acotados. */
 async function idsDeFamilia(core: Db, familia: string, entorno: Entorno): Promise<Record<TipoBusqueda, string[]>> {
   const [platforms, replicas, parts] = await Promise.all([
-    rows<{ id: string }>(core, 'SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT 70', familia),
     rows<{ id: string }>(
       core,
-      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?${filtroReplicas(entorno)} ORDER BY r.id LIMIT 70`,
+      `SELECT id FROM platforms WHERE family_id = ? ORDER BY id LIMIT ${MAX_IDS_FILTRO}`,
+      familia,
+    ),
+    rows<{ id: string }>(
+      core,
+      `SELECT r.id AS id FROM replicas r JOIN platforms p ON p.id = r.platform_id WHERE p.family_id = ?${filtroReplicas(entorno)} ORDER BY r.id LIMIT ${MAX_IDS_FILTRO}`,
       familia,
     ),
     rows<{ id: string }>(
@@ -173,22 +206,18 @@ async function idsDeFamilia(core: Db, familia: string, entorno: Entorno): Promis
       `SELECT p.id AS id FROM parts p JOIN part_families f ON f.id = p.part_family_id
        WHERE f.applies_to_all = 1
           OR f.id IN (SELECT part_family_id FROM part_family_platform_families WHERE platform_family_id = ?)
-       ORDER BY p.id LIMIT 70`,
+       ORDER BY p.id LIMIT ${MAX_IDS_FILTRO}`,
       familia,
     ),
   ]);
-  const out: Record<TipoBusqueda, string[]> = { platform: [], replica: [], part: [] };
-  let cupo = MAX_IDS_FILTRO;
-  for (const [tipo, lista] of [
-    ['platform', platforms],
-    ['replica', replicas],
-    ['part', parts],
-  ] as const) {
-    out[tipo] = lista.slice(0, cupo).map((r) => r.id);
-    cupo -= out[tipo].length;
-  }
-  return out;
+  const ids = (lista: { id: string }[]) => lista.map((r) => r.id);
+  return { platform: ids(platforms), replica: ids(replicas), part: ids(parts) };
 }
+
+/** Cuántas medidas propias, con valor y fuente, tiene cada fila (`alias.id`). Las claves de norma no son de la pieza. */
+const medidasDe = (tipo: TipoBusqueda, alias: string) =>
+  `(SELECT count(*) FROM dimensions d WHERE d.subject_type = '${tipo}' AND d.subject_id = ${alias}.id AND d.status <> 'pending'
+     AND d.sources <> '[]' AND d.key NOT LIKE 'picatinny.%' AND d.key NOT LIKE 'rosca\\_boca.%' ESCAPE '\\' AND d.key NOT LIKE 'mlok.%') AS medidas`;
 
 async function hidratar(
   core: Db,
@@ -201,9 +230,9 @@ async function hidratar(
   const en = marks(ids.length);
   const base = (id: string) => ({ tipo, id, href: rutaDe(tipo, id), isDemo: demo.get(`${tipo}:${id}`) ?? true });
   if (tipo === 'platform') {
-    const filas = await rows<{ id: string; name: string; familia: string; mechanisms: string }>(
+    const filas = await rows<{ id: string; name: string; familia: string; mechanisms: string; medidas: number }>(
       core,
-      `SELECT p.id, p.name, f.name AS familia, p.mechanisms FROM platforms p
+      `SELECT p.id, p.name, f.name AS familia, p.mechanisms, ${medidasDe('platform', 'p')} FROM platforms p
        JOIN platform_families f ON f.id = p.family_id WHERE p.id IN (${en})`,
       ...ids,
     );
@@ -212,6 +241,7 @@ async function hidratar(
       titulo: f.name,
       subtitulo: [f.familia, parseList(f.mechanisms).join(' · ')].filter(Boolean).join(' · '),
       nivel: null,
+      medidas: f.medidas,
     }));
   }
   if (tipo === 'replica') {
@@ -221,18 +251,21 @@ async function hidratar(
       marca_id: string;
       marca: string;
       plataforma: string;
+      mechanism: string | null;
       level: FidelityLevel;
+      medidas: number;
     }>(
       core,
-      `SELECT r.id, r.model, r.notes, b.id AS marca_id, b.name AS marca, p.name AS plataforma, r.level FROM replicas r
+      `SELECT r.id, r.model, r.mechanism, b.id AS marca_id, b.name AS marca, p.name AS plataforma, r.level, ${medidasDe('replica', 'r')} FROM replicas r
        JOIN brands b ON b.id = r.brand_id JOIN platforms p ON p.id = r.platform_id WHERE r.id IN (${en})${filtroReplicas(entorno)}`,
       ...ids,
     );
     return filas.map((f) => ({
       ...base(f.id),
-      titulo: nombreReplica(f.marca_id, f.marca, f.model),
-      subtitulo: f.plataforma,
+      titulo: tituloLegible(nombreReplica(f.marca_id, f.marca, f.model)),
+      subtitulo: [f.plataforma, f.mechanism].filter(Boolean).join(' · '),
       nivel: f.level,
+      medidas: f.medidas,
     }));
   }
   const filas = await rows<{
@@ -241,17 +274,19 @@ async function hidratar(
     display_name: string | null;
     level: FidelityLevel;
     familia: string | null;
+    medidas: number;
   }>(
     core,
-    `SELECT p.id, p.name, p.display_name, p.level, f.name AS familia FROM parts p
+    `SELECT p.id, p.name, p.display_name, p.level, f.name AS familia, ${medidasDe('part', 'p')} FROM parts p
      LEFT JOIN part_families f ON f.id = p.part_family_id WHERE p.id IN (${en})`,
     ...ids,
   );
   return filas.map((f) => ({
     ...base(f.id),
-    titulo: f.display_name ?? nombrePieza(f.name),
+    titulo: tituloLegible(f.display_name ?? nombrePieza(f.name)),
     subtitulo: f.familia,
     nivel: f.level,
+    medidas: f.medidas,
   }));
 }
 
@@ -314,16 +349,28 @@ export async function buscar(
     params.pagina,
     soloPublico(entorno),
   ]);
-  return cacheBusqueda.obtener(bases.busqueda, clave, ahora, () => buscarSinCache(bases, params, entorno));
+  return cacheBusqueda.obtener(bases.busqueda, clave, ahora, async () => {
+    const exacta = await buscarSinCache(bases, params, entorno, 'todas');
+    if (exacta.total > 0 || !/\s/.test(params.q)) return exacta;
+    // «mira holográfica»: ninguna ficha lleva las dos palabras. Antes de un callejón sin salida, las que llevan alguna.
+    const alguna = await buscarSinCache(bases, params, entorno, 'alguna');
+    return alguna.total > 0 ? { ...alguna, aproximada: true as const } : exacta;
+  });
 }
 
-async function buscarSinCache(bases: Bases, params: ParametrosBusqueda, entorno: Entorno): Promise<RespuestaBusqueda> {
+async function buscarSinCache(
+  bases: Bases,
+  params: ParametrosBusqueda,
+  entorno: Entorno,
+  modo: 'todas' | 'alguna',
+): Promise<RespuestaBusqueda> {
   const vacia: RespuestaBusqueda = { resultados: [], total: 0, pagina: params.pagina, paginas: 0, truncada: false };
   const tipos = params.tipo ? [params.tipo] : [...TIPOS_BUSQUEDA];
 
   const partes: string[] = [];
-  const texto = expresionFts(params.q);
-  if (texto) partes.push(texto);
+  const texto = expresionFts(params.q, modo);
+  if (modo === 'alguna' && !texto) return vacia;
+  if (texto) partes.push(`(${texto})`);
   if (params.marca) {
     const marca = await one<{ name: string }>(bases.core, 'SELECT name FROM brands WHERE id = ?', params.marca);
     const f = marca ? frase(marca.name) : null;
@@ -344,21 +391,20 @@ async function buscarSinCache(bases: Bases, params: ParametrosBusqueda, entorno:
     const grupos = tipos.filter((t) => permitidos[t].length > 0);
     if (grupos.length === 0) return vacia;
     condiciones.push(
-      `(${grupos.map((t) => `(kind = ? AND entity_id IN (${marks(permitidos[t].length)}))`).join(' OR ')})`,
+      `(${grupos.map(() => '(kind = ? AND entity_id IN (SELECT value FROM json_each(?)))').join(' OR ')})`,
     );
-    for (const t of grupos) valores.push(t, ...permitidos[t]);
+    for (const t of grupos) valores.push(t, JSON.stringify(permitidos[t]));
   }
   // Solo las réplicas visibles en este entorno (producción: `publico`; fuera: también `preview`, nunca `interno`): el
   // índice las conoce todas, así que el total no debe contar las demás.
   if (tipos.includes('replica')) {
     const publicas = await rows<{ id: string }>(
       bases.core,
-      `SELECT r.id AS id FROM replicas r WHERE ${replicaVisible(entorno)} ORDER BY r.id LIMIT ${MAX_IDS_FILTRO}`,
+      `SELECT r.id AS id FROM replicas r WHERE ${replicaVisible(entorno)} ORDER BY r.id LIMIT ${MAX_RUTAS_POR_TABLA}`,
     );
-    condiciones.push(
-      publicas.length ? `(kind <> 'replica' OR entity_id IN (${marks(publicas.length)}))` : "kind <> 'replica'",
-    );
-    valores.push(...publicas.map((r) => r.id));
+    // Un solo parámetro JSON: la lista crece con el catálogo y D1 admite 100 parámetros por consulta.
+    condiciones.push("(kind <> 'replica' OR entity_id IN (SELECT value FROM json_each(?)))");
+    valores.push(JSON.stringify(publicas.map((r) => r.id)));
   }
   const donde = condiciones.join(' AND ');
 
@@ -374,7 +420,10 @@ async function buscarSinCache(bases: Bases, params: ParametrosBusqueda, entorno:
   const paginas = Math.ceil(total / TAMANO_PAGINA);
   if (params.pagina > paginas) return { ...vacia, total, paginas, truncada };
 
-  const orden = match ? `bm25(search_catalog, ${PESOS_BM25}), name COLLATE NOCASE` : 'name COLLATE NOCASE, entity_id';
+  const orden = match
+    ? `bm25(search_catalog, ${PESOS_BM25}), name COLLATE NOCASE`
+    : // Sin texto: los accesorios de marca (con ficha del fabricante) antes que los genéricos; el resto, por nombre.
+      "(kind = 'part' AND brand = ''), name COLLATE NOCASE, entity_id";
   const pagina = await rows<FilaIndice>(
     bases.busqueda,
     `SELECT kind, entity_id, is_demo FROM search_catalog WHERE ${donde} ORDER BY ${orden} LIMIT ${TAMANO_PAGINA} OFFSET ?`,
@@ -405,7 +454,7 @@ export interface OpcionFiltro {
   texto: string;
 }
 
-/** Valores que ofrecen los filtros: solo marcas que fabrican algo catalogado y familias con plataformas. En caché 10 min. */
+/** Valores que ofrecen los filtros: solo marcas que fabrican algo catalogado (plataformas o accesorios) y familias con plataformas. En caché 10 min. */
 export function opcionesFiltros(
   core: Db,
   ahora = Date.now(),
@@ -414,7 +463,7 @@ export function opcionesFiltros(
     const [marcas, plataformas] = await Promise.all([
       rows<{ id: string; name: string }>(
         core,
-        'SELECT DISTINCT b.id, b.name FROM brands b JOIN platform_brands pb ON pb.brand_id = b.id ORDER BY b.name COLLATE NOCASE',
+        'SELECT b.id, b.name FROM brands b WHERE b.id IN (SELECT brand_id FROM platform_brands UNION SELECT brand_id FROM parts WHERE brand_id IS NOT NULL) ORDER BY b.name COLLATE NOCASE',
       ),
       rows<{ id: string; name: string }>(
         core,
@@ -511,6 +560,8 @@ async function interfacesVista(core: Db, filas: FilaInterfaz[]): Promise<Interfa
 interface FichaComun {
   id: string;
   nombre: string;
+  /** Nombre publicado por el fabricante, si el del título lo abrevia (partes en japonés). */
+  nombreOriginal: string | null;
   isDemo: boolean;
   notas: string | null;
   cotas: CotaVista[];
@@ -653,7 +704,7 @@ export async function cargarPieza(core: Db, slug: string, entorno: Entorno): Pro
   return {
     tipo: 'part',
     id: p.id,
-    nombre: p.display_name ?? nombrePieza(p.name),
+    ...nombres(p.display_name ?? nombrePieza(p.name)),
     nivel: p.level,
     marca: p.marca,
     familia: p.familia,
@@ -716,6 +767,7 @@ export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno)
     tipo: 'platform',
     id: p.id,
     nombre: p.name,
+    nombreOriginal: null,
     familia: p.familia,
     familiaId: p.family_id,
     mecanismos: parseList(p.mechanisms),
@@ -724,7 +776,7 @@ export async function cargarPlataforma(core: Db, slug: string, entorno: Entorno)
     interfaces: await interfacesVista(core, interfaces),
     replicas: replicas.map((r) => ({
       id: r.id,
-      titulo: nombreReplica(r.marca_id, r.marca, r.model),
+      titulo: tituloLegible(nombreReplica(r.marca_id, r.marca, r.model)),
       descripcion: r.notes,
       nivel: r.level,
     })),
@@ -767,7 +819,7 @@ export async function cargarReplica(core: Db, slug: string, entorno: Entorno): P
   return {
     tipo: 'replica',
     id: r.id,
-    nombre: nombreReplica(r.marca_id, r.marca, r.model),
+    ...nombres(nombreReplica(r.marca_id, r.marca, r.model)),
     modelo: r.model,
     marca: r.marca_id === MARCA_DESCONOCIDA.id ? null : r.marca,
     nivel: r.level,

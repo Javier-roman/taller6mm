@@ -1,0 +1,552 @@
+{
+  "esquema": "semilla-banco/v1",
+  "titulo": "AK montable del Banco: Tokyo Marui AK Storm (Next Generation)",
+  "nota": "Ranuras, monturas, adaptadores y exclusiones con fuente oficial. Todo se siembra como is_demo. Las tablas de compatibilidad de Tokyo Marui no se usan: prohíben reutilizar su contenido.",
+  "generado": "2026-12-23",
+  "replica": "tokyo-marui-ak-storm-next-gen",
+  "interfaces_propuestas": [
+    {
+      "id": "pozo-tm-next-gen-ak47",
+      "nombre": "Pozo de cargador AK47 Next Generation (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Alojamiento del cargador de las AEG AK47 Next Generation de Tokyo Marui, que comparte la AK Storm.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha descarta los cargadores del AK74 y pide un adaptador para los Standard. Sin cotas."
+    },
+    {
+      "id": "pozo-tm-next-gen-ak74",
+      "nombre": "Pozo de cargador AK74 Next Generation (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Alojamiento del cargador de las AEG AK74 Next Generation de Tokyo Marui.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. La ficha de la AK Storm dice que no comparte cargador con esta serie. Sin cotas."
+    },
+    {
+      "id": "pozo-tm-standard-ak",
+      "nombre": "Pozo de cargador AK Standard (Tokyo Marui)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Alojamiento del cargador de las AEG AK Standard de Tokyo Marui.",
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. Sin cotas."
+    },
+    {
+      "id": "pozo-lct-lck",
+      "nombre": "Pozo de cargador LCK (LCT)",
+      "tipo": "pozo-cargador",
+      "descripcion": "Alojamiento del cargador de las AEG de la serie LCK de LCT.",
+      "fuente": {
+        "url": "https://www.lctairsoft.com/en/html/product/show.php?pid=281&cid=70&cid2=90",
+        "fecha_consulta": "2026-12-23"
+      },
+      "confianza": "media",
+      "notas": "Propuesta. LCT solo responde de sus propias réplicas: no se equipara al pozo de otra marca."
+    }
+  ],
+  "accesorios": [
+    {
+      "id": "tokyo-marui-pro-silencer-knights",
+      "nombre": "Silenciador Pro tipo Knights (Tokyo Marui)",
+      "familia": "silenciador",
+      "marca": "Tokyo Marui",
+      "modelo": "Pro Silencer (Knights type)",
+      "tipo": "accessory",
+      "requiere": ["rosca-m14x1-ccw"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Silenciador para bocas de 14 mm inversa. El listado no enlaza una ficha con medidas.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-next-gen-ak47-magazine-90",
+      "nombre": "Cargador AK47 Next Generation de 90 bolas (Tokyo Marui)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "Next Generation AK47 90",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-next-gen-ak47"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Cargador común de la serie AK47 Next Generation. También se vende en blanco.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 90,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+          "fecha_consulta": "2026-12-23",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-standard-ak-magazine-70",
+      "nombre": "Cargador AK Standard de 70 bolas (Tokyo Marui)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "Standard AK 70",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-standard-ak"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Cargador de las AEG AK Standard. En la AK Storm necesita el adaptador que trae la réplica.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 70,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+          "fecha_consulta": "2026-12-23",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-standard-ak-magazine-250",
+      "nombre": "Cargador AK Standard de 250 bolas (Tokyo Marui)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "Standard AK 250",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-standard-ak"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Cargador de las AEG AK Standard. En la AK Storm necesita el adaptador que trae la réplica.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 250,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+          "fecha_consulta": "2026-12-23",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-standard-ak-magazine-600",
+      "nombre": "Cargador AK Standard de 600 bolas (Tokyo Marui)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "Standard AK 600",
+      "tipo": "accessory",
+      "requiere": ["pozo-tm-standard-ak"],
+      "ofrece": [],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Cargador de las AEG AK Standard. En la AK Storm necesita el adaptador que trae la réplica.",
+      "cotas": [
+        {
+          "clave": "capacidad del cargador (publicada)",
+          "valor": 600,
+          "unidad": "count",
+          "estado": "verified",
+          "fuente": "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+          "fecha_consulta": "2026-12-23",
+          "confianza": "alta",
+          "nota": "Bolas de 6 mm, según el listado oficial de opciones."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-marui-ak-storm-magazine-adapter",
+      "nombre": "Adaptador de cargador AK Standard (incluido con la AK Storm)",
+      "familia": "cargador-ak",
+      "marca": "Tokyo Marui",
+      "modelo": "AK Storm Magazine Adapter",
+      "tipo": "part",
+      "requiere": ["pozo-tm-next-gen-ak47"],
+      "ofrece": ["pozo-tm-standard-ak"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Viene en la caja de la réplica. Permite usar cargadores AK Standard. Mientras está puesto no funcionan ni la parada automática ni la retención del cerrojo, y no entran los cargadores AK47 Next Generation. No hay familia propia de adaptadores de cargador: se agrupa con los cargadores.",
+      "cotas": []
+    },
+    {
+      "id": "tokyo-marui-ak-storm-mlok-rail-set",
+      "nombre": "Raíl M-LOK de 20 mm (incluido con la AK Storm)",
+      "familia": "segmento-rail",
+      "marca": "Tokyo Marui",
+      "modelo": "AK Storm M-LOK Rail S/M/L",
+      "tipo": "part",
+      "requiere": ["mlok"],
+      "ofrece": ["rail-20mm-tokyo-marui"],
+      "fuente": {
+        "url": "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "fecha_consulta": "2026-12-23"
+      },
+      "notas": "Vienen tres en la caja de la réplica: de 3, 5 y 7 ranuras. La ficha los describe como raíl de 20 mm de norma Picatinny. Se atornillan a los lados del guardamanos.",
+      "cotas": []
+    }
+  ],
+  "ranuras": [
+    {
+      "clave": "muzzle",
+      "interfaz": "rosca-m14x1-ccw",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "Al quitar el apagallamas admite accesorios de boca de 14 mm inversa. La ficha no da el paso de la rosca."
+    },
+    {
+      "clave": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "La ficha describe una base de montaje con mira de respaldo, y el listado de opciones de esta réplica incluye ópticas para raíl de 20 mm. No dice la norma de esa base."
+    },
+    {
+      "clave": "rail.bottom",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "media",
+      "evidencia": "La ficha dice que el guardamanos lleva raíl inferior, y el listado de opciones de esta réplica incluye una empuñadura para raíl de 20 mm. No dice la norma de ese raíl."
+    },
+    {
+      "clave": "rail.side.l",
+      "interfaz": "mlok",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha dice que los dos lados del guardamanos llevan M-LOK y que se les pueden atornillar raíles."
+    },
+    {
+      "clave": "rail.side.r",
+      "interfaz": "mlok",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha dice que los dos lados del guardamanos llevan M-LOK y que se les pueden atornillar raíles."
+    },
+    {
+      "clave": "magazine",
+      "interfaz": "pozo-tm-next-gen-ak47",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de esta réplica incluye el cargador común de la serie AK47 Next Generation, y la ficha dice que el adaptador incluido impide usarlo."
+    }
+  ],
+  "ranuras_pieza": [
+    {
+      "pieza": "tokyo-marui-ak-storm-magazine-adapter",
+      "clave": "magazine",
+      "interfaz": "pozo-tm-standard-ak",
+      "cardinalidad": "one",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Con el adaptador puesto se usan cargadores AK Standard."
+    },
+    {
+      "pieza": "tokyo-marui-ak-storm-mlok-rail-set",
+      "clave": "rail.side",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "cardinalidad": "many",
+      "obligatoria": false,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha da 20 mm de ancho a los raíles M-LOK incluidos."
+    }
+  ],
+  "monturas": [
+    {
+      "pieza": "tokyo-marui-pro-silencer-knights",
+      "clase": "muzzle",
+      "interfaz": "rosca-m14x1-ccw",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica como accesorio para boca de 14 mm inversa."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-black",
+      "clase": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Trae una base para raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-fde",
+      "clase": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Trae una base para raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-micro-pro-sight-white",
+      "clase": "rail.top",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/3/396",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Trae una base para raíl de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-vertical-foregrip",
+      "clase": "rail.bottom",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/081",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm bajo el cañón. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-tactical-bipod",
+      "clase": "rail.bottom",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/197",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Trae adaptador para raíl inferior de 20 mm. Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-an-peq16-battery-case",
+      "clase": "rail",
+      "interfaz": "rail-20mm-tokyo-marui",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/5/199",
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha pide raíl de 20 mm. Figura en el listado de opciones de esta réplica. No se afirma que sirva de caja de batería en esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-ak-storm-mlok-rail-set",
+      "clase": "rail.side",
+      "interfaz": "mlok",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Raíles M-LOK incluidos con la réplica para los lados del guardamanos."
+    },
+    {
+      "pieza": "aps-dynamic-hand-stop-type-b-mlok",
+      "clase": "rail.side",
+      "interfaz": "mlok",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1214"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "evidencia": "La ficha lo da por compatible con M-LOK. No nombra réplicas de Tokyo Marui."
+    },
+    {
+      "pieza": "aps-mlok-plate-with-qd-sling-swivel",
+      "clase": "rail.side",
+      "interfaz": "mlok",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.aps-concept.com/index.php?route=product%2Fproduct&product_id=1236"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "media",
+      "evidencia": "La ficha la describe como placa para M-LOK. No nombra réplicas de Tokyo Marui."
+    },
+    {
+      "pieza": "streamlight-protac-rail-mount-hl-x",
+      "clase": "rail.side",
+      "interfaz": "mlok",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.streamlight.com/products/detail/protac-rail-mount-hl-x"],
+      "fecha_consulta": "2026-12-15",
+      "confianza": "alta",
+      "evidencia": "La ficha dice que incluye una montura M-LOK."
+    },
+    {
+      "pieza": "tokyo-marui-next-gen-ak47-magazine-90",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-next-gen-ak47",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Figura en el listado de opciones de esta réplica."
+    },
+    {
+      "pieza": "tokyo-marui-standard-ak-magazine-70",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-standard-ak",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "El listado lo describe como cargador de la serie AK Standard."
+    },
+    {
+      "pieza": "tokyo-marui-standard-ak-magazine-250",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-standard-ak",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "El listado lo describe como cargador de la serie AK Standard."
+    },
+    {
+      "pieza": "tokyo-marui-standard-ak-magazine-600",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-standard-ak",
+      "huella_ranuras": null,
+      "fuentes": [
+        "https://www.tokyo-marui.co.jp/products/option/index.html?productid=476",
+        "https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"
+      ],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "El listado lo describe como cargador de la serie AK Standard."
+    },
+    {
+      "pieza": "tokyo-marui-ak-storm-magazine-adapter",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-next-gen-ak47",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Se monta en la réplica para usar cargadores AK Standard."
+    },
+    {
+      "pieza": "tokyo-marui-ak74-480rds-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-tm-next-gen-ak74",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/option/index.html?productid=198"],
+      "fecha_consulta": "2026-12-21",
+      "confianza": "alta",
+      "evidencia": "El listado de opciones de la AK74MN Next Generation lo incluye como cargador de AK74."
+    },
+    {
+      "pieza": "lct-pk121-lck47-70rds-metal-magazine",
+      "clase": "magazine",
+      "interfaz": "pozo-lct-lck",
+      "huella_ranuras": null,
+      "fuentes": ["https://www.lctairsoft.com/en/html/product/show.php?pid=281&cid=70&cid2=90"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha lo da para la serie LCK de LCT y no responde de otras marcas."
+    }
+  ],
+  "adaptadores": [
+    {
+      "pieza": "tokyo-marui-ak-storm-magazine-adapter",
+      "desde": "pozo-tm-next-gen-ak47",
+      "hacia": "pozo-tm-standard-ak",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Adaptador incluido para usar cargadores AK Standard."
+    },
+    {
+      "pieza": "tokyo-marui-ak-storm-mlok-rail-set",
+      "desde": "mlok",
+      "hacia": "rail-20mm-tokyo-marui",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "Raíles de 20 mm incluidos que se atornillan a los lados M-LOK del guardamanos."
+    }
+  ],
+  "exclusiones": [
+    {
+      "ranura": "pozo-tm-next-gen-ak47",
+      "pieza": "pozo-tm-next-gen-ak74",
+      "fuentes": ["https://www.tokyo-marui.co.jp/products/electric/nextgeneration/476"],
+      "fecha_consulta": "2026-12-23",
+      "confianza": "alta",
+      "evidencia": "La ficha dice que los cargadores del AK74 no son intercambiables con los de esta réplica."
+    }
+  ]
+}

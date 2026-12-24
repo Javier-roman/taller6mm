@@ -98,6 +98,24 @@ jobs:
           name: regresion-visual
           path: apps/web/vr-resultados
           retention-days: 7
+      # Capturas del Banco con la semilla real, para revisarlas sin montar el entorno, y contraste del texto sobre la escena
+      # (axe no sabe medirlo sobre imágenes). La build ya la dejó hecha `pnpm e2e`.
+      - name: Capturas y contraste del Banco
+        env:
+          TALLER6MM_WEB: http://127.0.0.1:4410
+        run: |
+          node scripts/serve-web.mjs 4410 > "$RUNNER_TEMP/web.log" 2>&1 &
+          curl -sf --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null "$TALLER6MM_WEB/"
+          cd apps/web
+          node scripts/banco/capturas.mjs capturas-banco real
+          node scripts/banco/contraste.mjs real
+      - name: Subir las capturas del Banco
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-banco
+          path: apps/web/capturas-banco
+          retention-days: 7
 
   secretos:
     name: secretos (gitleaks)

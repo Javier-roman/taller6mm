@@ -36,30 +36,32 @@
 Las piezas añaden ranuras. El guardamanos aporta segmentos de raíl y posiciones M-LOK; una montura de óptica aporta la ranura `optic` a cierta altura; un adaptador cambia la interfaz. Por eso el build es un **árbol**: réplica → ranuras → piezas → ranuras → piezas…
 
 ### 3.3 Colocación sobre raíl
-- Se arrastra a lo largo del raíl ajustándose al paso real del estándar (las ranuras Picatinny van a unos 10 mm). El paso exacto de cada estándar vive en la tabla `interfaces`, no en el código.
+- Se arrastra a lo largo del raíl ajustándose al paso real del estándar (las ranuras Picatinny van a unos 10 mm). La posición se guarda como **índice de ranura** (`railSlotIndex`), nunca en mm. El paso exacto de cada estándar vive en la tabla `interfaces`, no en el código.
 - Cada pieza ocupa un intervalo (huella) del raíl. No se puede solapar, y al arrastrar se resaltan las posiciones válidas.
 - Alternativa sin arrastre: botones ◀ ▶ y campo numérico de posición (accesibilidad, criterio 2.5.7).
 - Regla en mm opcional, superpuesta.
 
 ## 4. Modelo de datos del build
+> **Enmienda B1 (ADR-0015/0016, 21-12-2026).** El contrato vigente vive en `packages/compat/src/contract/` y se describe en [docs/banco/contrato.md](banco/contrato.md). Cambios respecto al borrador anterior: las piezas se referencian por **slug** (`partSlug`, ADR-0012), no por ordinal; la posición en un raíl es un índice de ranura (`placement.railSlotIndex`), **no milímetros** (los mm solo se muestran si la interfaz tiene cota con fuente); el build lleva `catalogEpoch`; no hay `variantId` ni `purchase` hasta que existan variantes y precios (Fase 4).
 ```ts
 type BuildTree = {
   schemaVersion: 1;
-  root: { productId: string; variantId: string };
-  nodes: BuildNode[]; // orden estable
+  catalogEpoch: string;       // huella del catálogo con el que se hizo (16 hex)
+  root: { platformSlug: string; replicaSlug: string };
+  nodes: BuildNode[];         // orden estable: el padre antes que sus hijos
 };
 
 type BuildNode = {
-  id: string;              // ULID
-  parentId: string | 'root';
-  slotKey: string;         // ranura del padre donde se monta
-  productId: string;
-  variantId: string;       // color o versión exacta
-  placement?: { railOffsetMm?: number; flipped?: boolean };
-  purchase?: { shopId?: string; listingId?: string; owned?: boolean }; // "ya la tengo" la excluye de la compra
+  id: string;                 // ULID
+  parentId: 'root' | string;
+  slotKey: string;            // ranura del padre donde se monta
+  partSlug: string;
+  placement?: { railSlotIndex?: number; flipped?: boolean };
+  owned?: boolean;            // "ya la tengo"
 };
 ```
 - Validado con Zod; migraciones de esquema versionadas mediante `schemaVersion`.
+- **Estado, deshacer, URL y reconciliación con el catálogo (B3)**: [banco/estado-y-url.md](banco/estado-y-url.md). **Embebido (B4)**: [banco/embebido.md](banco/embebido.md).
 - Historial deshacer/rehacer (Ctrl+Z / Ctrl+Shift+Z).
 - Persistencia:
   - sin cuenta, en IndexedDB, y se sincroniza al iniciar sesión;
@@ -69,6 +71,7 @@ type BuildNode = {
 
 ## 5. Motor de compatibilidad (`packages/compat`)
 TypeScript puro, sin entrada/salida y determinista.
+> **Enmienda B2 (21-12-2026).** El motor v1 está implementado y documentado en [docs/banco/motor.md](banco/motor.md): evalúa solo las reglas con datos, aplica la política de «no sé» (`compatible` exige evidencia con fuente en cada eslabón; todo dato ausente da `desconocido`), la confianza es el mínimo de las de los hechos usados (`high|medium|low`) y la regla 6 (comunidad) **no existe todavía**. Los adaptadores se ordenan por confianza, saltos y id, sin precio (no hay precios en v1). La fuente `comunidad(n)` de §5.1 queda para cuando exista la regla 6.
 - **Entrada**: árbol del build + instantánea del catálogo (productos, ranuras, interfaces, adaptadores, excepciones e informes comunitarios agregados).
 - **Salida**: informe por nodo y global.
 
@@ -97,7 +100,7 @@ Cada veredicto lleva:
    - tubo buffer mil-spec frente a comercial.
 5. **Excepciones conocidas** (`compat_overrides`): casos concretos verificados que contradicen el estándar.
 6. **Comunidad**: informes de "lo he montado", agregados y ponderados por reputación. Nunca anulan una incompatibilidad física de estándar sin revisión.
-7. **Adaptadores**: si fallan la regla 1 o la 4, se busca en el grafo de adaptadores (máximo 2 saltos) y se proponen ordenados por precio y disponibilidad.
+7. **Adaptadores**: si fallan la regla 1 o la 4, se busca en el grafo de adaptadores (máximo 2 saltos) y se proponen ordenados por confianza, número de saltos e id (por precio y disponibilidad cuando existan, Fase 4).
 
 ### 5.3 Pruebas
 - Unitarias por regla.
