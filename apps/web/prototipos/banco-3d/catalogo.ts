@@ -46,6 +46,39 @@ export interface Ranura {
   base?: string;
   grupos: string[];
 }
+/** Un trozo de la réplica: con quince partes cambiables, los nombres solo caben por zonas. */
+export interface Zona {
+  clave: string;
+  nombre: string;
+  arriba: boolean;
+  mirada: Vector;
+  ranuras: readonly string[];
+}
+export const ZONAS: readonly Zona[] = [
+  { clave: 'culata', nombre: 'Culata', arriba: true, mirada: [-0.45, 0.22, 1], ranuras: ['stock'] },
+  {
+    clave: 'cuerpo',
+    nombre: 'Cuerpo',
+    arriba: false,
+    mirada: [0.12, 0.1, 1],
+    ranuras: ['inferior', 'magazine', 'grip', 'superior', 'charging_handle'],
+  },
+  {
+    clave: 'miras',
+    nombre: 'Miras',
+    arriba: true,
+    mirada: [0.3, 0.24, 1],
+    ranuras: ['rail.top', 'rail.magni', 'sight.rear', 'sight.front'],
+  },
+  {
+    clave: 'delante',
+    nombre: 'Guardamanos',
+    arriba: false,
+    mirada: [0.42, 0.14, 1],
+    ranuras: ['handguard', 'rail.bottom', 'rail.bipod', 'rail.side.r', 'rail.side.l'],
+  },
+  { clave: 'boca', nombre: 'Boca del cañón', arriba: true, mirada: [0.6, 0.18, 1], ranuras: ['muzzle'] },
+];
 export interface Replica {
   slug: string;
   nombre: string;

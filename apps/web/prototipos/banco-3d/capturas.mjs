@@ -116,6 +116,10 @@ const TOMAS = {
   ],
   '18-glock-linternas': ['Glock', [['rail.bottom', 'lin15']], 'rail.bottom'],
   '19-m4-laterales': ['M4', [['rail.side.r', 'lin01']], 'rail.side.r'],
+  '21-m4-zona-guardamanos': ['M4', M4, null, 'Zona Guardamanos'],
+  '22-m4-zona-miras': ['M4', M4, null, 'Zona Miras'],
+  '23-m4-zona-cuerpo': ['M4', M4, null, 'Zona Cuerpo'],
+  '24-ak-zona-guardamanos': ['AK', [['handguard', 'ak-gua-quad']], null, 'Zona Guardamanos'],
   '20-m4-mas-luz': ['M4', M4, null, null, true],
 };
 
@@ -138,7 +142,12 @@ for (const [nombre, [replica, piezas, abierta, vista, luz]] of Object.entries(TO
   if (await serie.isEnabled()) await serie.click();
   for (const [ranura, pieza] of piezas) {
     const marca = pagina.locator(`[data-ranura="${ranura}"]`);
-    await marca.dispatchEvent('click');
+    // Las partes de los rifles se reparten por zonas: se busca la suya.
+    for (const z of await pagina.locator('[data-zonas] button').all()) {
+      if (await marca.count()) break;
+      await z.click();
+    }
+    if ((await marca.getAttribute('aria-pressed')) !== 'true') await marca.dispatchEvent('click');
     const carta = pagina.locator(`[data-foco="pieza:${pieza}"]`);
     for (const g of await pagina.locator('[data-foco^="grupo:"]').all()) {
       if (await carta.count()) break;
@@ -148,11 +157,19 @@ for (const [nombre, [replica, piezas, abierta, vista, luz]] of Object.entries(TO
     await pagina.waitForTimeout(400);
     if (abierta !== ranura) await pagina.keyboard.press('Escape');
   }
-  if (!abierta) await pagina.getByRole('button', { name: vista ?? 'Tres cuartos' }).click();
+  const enZona = vista?.startsWith('Zona ');
+  if (!abierta) {
+    await pagina.keyboard.press('Escape');
+    const nombre = vista?.replace('Zona ', '') ?? 'Tres cuartos';
+    await pagina
+      .locator(enZona ? '[data-zonas]' : '[data-barra]')
+      .getByRole('button', { name: nombre, exact: true })
+      .click();
+  }
   if (luz) await pagina.locator('[data-foco="luz"]').click();
   await pagina.evaluate(() => document.activeElement?.blur());
   await pagina.mouse.move(2, 450);
-  await pagina.waitForTimeout(abierta ? 3500 : 900);
+  await pagina.waitForTimeout(abierta ? 3500 : 1100);
   await pagina.screenshot({ path: path.join(salida, `${nombre}.png`) });
   console.log(nombre);
   if (luz) await pagina.locator('[data-foco="luz"]').click();

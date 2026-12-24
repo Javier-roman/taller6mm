@@ -35,8 +35,8 @@ h2:focus {
 }
 
 .b3 {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  display: flex;
+  flex-direction: column;
   height: 100dvh;
   background: radial-gradient(70% 75% at 50% 42%, var(--grafito), var(--negro-pavonado) 78%);
 }
@@ -65,6 +65,12 @@ h2:focus {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-1);
+}
+
+.b3-zonas {
+  display: flex;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1) var(--espacio-3) 0;
 }
 
 .b3-boton {
@@ -104,6 +110,7 @@ h2:focus {
 
 .b3-escena {
   position: relative;
+  flex: 1 1 0;
   min-height: 0;
 }
 .b3-escena canvas,
@@ -167,8 +174,8 @@ h2:focus {
   cursor: pointer;
   pointer-events: auto;
 }
-/* Con la bandeja abierta, la réplica llega hasta los nombres. */
-[data-abierta] .b3-marca {
+/* De cerca, la réplica llega hasta los nombres. */
+:is([data-abierta], [data-cerca]) .b3-marca {
   background: var(--negro-pavonado);
 }
 .b3-marca-ranura {

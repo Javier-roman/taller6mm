@@ -19,6 +19,8 @@ import {
   ranurasCon,
   serie,
   sirve,
+  ZONAS,
+  type Zona,
 } from './catalogo';
 import { type Colocada, crearEscena, crearMiniaturas } from './escena';
 import './estilo.css';
@@ -61,9 +63,12 @@ const [marcas, guias, bandeja, barra, vivo, estado] = [
   q<HTMLElement>('[data-vivo]'),
   q<HTMLElement>('[data-estado]'),
 ];
+const zonasEl = q<HTMLElement>('[data-zonas]');
 
 let replica = replicas[0] as Replica;
 let abierta: Ranura | null = null;
+/** Zona que se está mirando; `null` es la réplica entera. */
+let zona: Zona | null = null;
 let grupo = '';
 let plena = false;
 const guardados = new Map<string, BuildState>();
@@ -102,6 +107,41 @@ const ranuras = (): Ranura[] => {
 };
 /** Una ranura sin alternativas no se señala: no habría nada que cambiar. */
 const vivas = () => ranuras().filter((s) => para(s).some((p) => !p.serieDe));
+/** Con pocas partes (pistolas) los nombres caben todos: no hace falta repartirlas. */
+const conZonas = () => vivas().length > 5;
+const deZona = (z: Zona) =>
+  z.ranuras.flatMap((k) => {
+    const s = vivas().find((x) => x.clave === k);
+    return s ? [s] : [];
+  });
+const zonas = () => (conZonas() ? ZONAS.filter((z) => deZona(z).length > 0) : []);
+/** Lo que lleva nombre ahora mismo: las zonas en la vista general; dentro de una, sus partes. */
+interface Marca {
+  clave: string;
+  nombre: string;
+  en: [number, number, number];
+  arriba: boolean;
+  suyas: Ranura[];
+  abre: () => void;
+}
+function visibles(): Marca[] {
+  if (!zona && conZonas())
+    return zonas().flatMap((z) => {
+      const suyas = deZona(z);
+      const [s] = suyas;
+      return s
+        ? [{ clave: `zona:${z.clave}`, nombre: z.nombre, en: s.marca, arriba: z.arriba, suyas, abre: () => verZona(z) }]
+        : [];
+    });
+  return (zona ? deZona(zona) : vivas()).map((s) => ({
+    clave: s.clave,
+    nombre: s.nombre,
+    en: s.marca,
+    arriba: s.arriba,
+    suyas: [s],
+    abre: () => (abierta?.clave === s.clave ? cerrar() : abrir(s)),
+  }));
+}
 
 // --- Del montaje a la escena ------------------------------------------------------------------------------------
 
@@ -132,6 +172,11 @@ function colocadas(build: BuildState): Colocada[] {
       mete(a);
       alza = fichas.find((f) => f.id === a)?.sockets['micro'] ?? alza;
     }
+    if (p.grupo === 'compensador') {
+      // Va pegado a la corredera, no enroscado delante: por dentro pasa la punta del cañón.
+      lista.push({ ...base, clave: `${id}:${p.archivo}`, archivo: p.archivo, sitio: { en: [0.0006, 0, 0], giro: 0 } });
+      continue;
+    }
     if (s.base) {
       mete(s.base);
       const k = fichas.find((f) => f.id === s.base)?.sockets;
@@ -159,6 +204,8 @@ const corridos = () =>
       return Math.abs(dx) > 0.002 ? (s.serie?.nodos ?? []).map((n) => [n, dx]) : [];
     }),
   );
+/** El cañón asoma con un guardamanos más corto que el de serie. */
+const lisos = (build: BuildState) => ((guardaDe(build)?.hasta ?? 1) < 0.26 ? ['canon'] : []);
 const ocultos = (build: BuildState) =>
   new Set(
     replica.ranuras.flatMap((s) =>
@@ -176,32 +223,41 @@ function pintarMarcas(build: BuildState) {
   guias.replaceChildren();
   enPantalla.clear();
   const informe = store.$report.get();
-  for (const s of vivas()) {
-    const o = ocupante(build, s.clave);
-    const puesta = o && pieza(o.visible.partSlug);
-    const ev = o && informe?.nodes.find((n) => n.nodeId === o.visible.id);
-    const b = el('button', 'b3-marca', el('span', 'b3-marca-ranura', s.nombre));
+  for (const v of visibles()) {
+    // Lo cambiado, y si el motor no sabe si encaja.
+    const nuevas = v.suyas.flatMap((s) => {
+      const o = ocupante(build, s.clave);
+      const p = o && pieza(o.visible.partSlug);
+      if (!o || !p || p.serieDe) return [];
+      const ev = informe?.nodes.find((n) => n.nodeId === o.visible.id);
+      return [{ titulo: p.titulo, dudosa: ev?.verdict === 'desconocido' }];
+    });
+    const [una] = nuevas;
+    const ocupada = v.suyas.some((s) => ocupante(build, s.clave));
+    const dice = nuevas.length > 1 ? `${nuevas.length} cambios` : (una?.titulo ?? (ocupada ? 'De serie' : 'Añadir'));
+    const b = el('button', 'b3-marca', el('span', 'b3-marca-ranura', v.nombre));
     b.type = 'button';
-    b.dataset['ranura'] = s.clave;
-    const dice = !puesta ? 'Añadir' : puesta.serieDe ? 'De serie' : puesta.titulo;
+    b.dataset['ranura'] = v.clave;
     const texto = el('span', 'b3-marca-pieza', el('span', '', dice));
-    if (puesta && !puesta.serieDe && ev?.verdict === 'desconocido') mete(texto, el('em', '', 'sin confirmar'));
+    const dudosas = nuevas.filter((n) => n.dudosa).length;
+    if (dudosas > 0) mete(texto, el('em', '', `${nuevas.length > 1 ? `${dudosas} ` : ''}sin confirmar`));
     // Con la bandeja abierta la escena es más baja: solo el nombre de la parte.
     if (!abierta) mete(b, texto);
-    b.setAttribute('aria-pressed', String(abierta?.clave === s.clave));
-    b.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
-    b.addEventListener('click', () => (abierta?.clave === s.clave ? cerrar() : abrir(s)));
+    const esta = abierta?.clave === v.clave;
+    if (!v.clave.startsWith('zona:')) b.setAttribute('aria-pressed', String(esta));
+    b.toggleAttribute('data-nueva', nuevas.length > 0);
+    b.addEventListener('click', v.abre);
     const li = el('li', '', b);
     mete(marcas, li);
     const linea = document.createElementNS(NS, 'path');
     const punto = document.createElementNS(NS, 'circle');
     punto.setAttribute('r', '4');
     for (const x of [linea, punto]) {
-      x.toggleAttribute('data-nueva', Boolean(puesta && !puesta.serieDe));
-      x.toggleAttribute('data-abierta', abierta?.clave === s.clave);
+      x.toggleAttribute('data-nueva', nuevas.length > 0);
+      x.toggleAttribute('data-abierta', esta);
     }
     mete(guias, linea, punto);
-    enPantalla.set(s.clave, { li, linea, punto });
+    enPantalla.set(v.clave, { li, linea, punto });
   }
   colocarMarcas();
 }
@@ -210,12 +266,13 @@ function pintarMarcas(build: BuildState) {
 function colocarMarcas() {
   const ancho = marcas.clientWidth;
   const alto = marcas.clientHeight;
+  const todas = visibles();
   for (const arriba of [true, false]) {
-    const fila = vivas()
+    const fila = todas
       .filter((s) => s.arriba === arriba)
       .flatMap((s) => {
         const m = enPantalla.get(s.clave);
-        const p = escena.proyecta(s.marca);
+        const p = escena.proyecta(s.en);
         const dentro = p.x > 12 && p.x < ancho - 12 && p.y > 0 && p.y < alto;
         if (m) for (const x of [m.li, m.linea, m.punto]) x.toggleAttribute('data-fuera', !dentro);
         return m && dentro ? [{ m, p, w: m.li.offsetWidth, h: m.li.offsetHeight, x: p.x - m.li.offsetWidth / 2 }] : [];
@@ -247,8 +304,50 @@ function colocarMarcas() {
 
 // --- Bandeja: las piezas de una ranura --------------------------------------------------------------------------
 
+/** Encuadra una zona y pone nombre a sus partes. Si solo tiene una, la abre: no hay nada que elegir. */
+function verZona(z: Zona | null) {
+  abierta = null;
+  zona = z;
+  const suyas = z ? deZona(z) : [];
+  const [sola] = suyas;
+  if (sola && suyas.length === 1) return abrir(sola);
+  encuadra();
+  pintar();
+  zonasEl.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+}
+function encuadra() {
+  if (!zona) return escena.general();
+  const puntos = deZona(zona).map((s) => s.marca);
+  const eje = (i: 0 | 1) => {
+    const v = puntos.map((p) => p[i]);
+    return [Math.min(...v), Math.max(...v)] as const;
+  };
+  const [x0, x1] = eje(0);
+  const [y0, y1] = eje(1);
+  escena.ir(
+    zona.mirada,
+    [(x0 + x1) / 2, (y0 + y1) / 2, 0],
+    Math.min(replica.ancho, Math.max(0.5, (x1 - x0) * 1.5, (y1 - y0) * 3.8)),
+  );
+}
+function pintarZonas() {
+  const foco = document.activeElement?.getAttribute('data-foco');
+  const lista = zonas();
+  zonasEl.hidden = lista.length === 0;
+  zonasEl.replaceChildren(
+    ...[null, ...lista].map((z) => {
+      const b = boton(z?.nombre ?? 'Toda', () => verZona(z));
+      b.dataset['foco'] = `ver:${z?.clave ?? 'toda'}`;
+      b.setAttribute('aria-pressed', String(z?.clave === zona?.clave));
+      return b;
+    }),
+  );
+  if (foco?.startsWith('ver:')) zonasEl.querySelector<HTMLElement>(`[data-foco="${foco}"]`)?.focus();
+}
+
 function abrir(s: Ranura) {
   abierta = s;
+  zona = conZonas() ? (ZONAS.find((z) => z.ranuras.includes(s.clave)) ?? null) : null;
   aviso = '';
   const build = store.$build.get();
   const o = build && ocupante(build, s.clave);
@@ -267,9 +366,12 @@ function abrir(s: Ranura) {
 function cerrar() {
   const era = abierta?.clave;
   abierta = null;
-  escena.general();
+  // Una zona de una sola parte no tiene vista propia: se vuelve a la réplica entera.
+  if (zona && deZona(zona).length < 2) zona = null;
+  encuadra();
   pintar();
-  if (era) marcas.querySelector<HTMLElement>(`[data-ranura="${era}"]`)?.focus();
+  const vuelve = marcas.querySelector<HTMLElement>(`[data-ranura="${era}"]`);
+  (vuelve ?? zonasEl.querySelector<HTMLElement>('[aria-pressed="true"]'))?.focus();
 }
 
 const HIPOTESIS = '01JFZZZZZZZZZZZZZZZZZZZZZZ';
@@ -348,7 +450,8 @@ function pintarBandeja(build: BuildState) {
       const linea = el('p', 'b3-veredicto', icono(v.icono), v.titular);
       linea.dataset['v'] = verdict;
       mete(ficha, linea, el('p', 'b3-nota', ev.reason));
-      if (s.base) mete(ficha, el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
+      if (s.base && puesta.grupo !== 'compensador')
+        mete(ficha, el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
       if (ev.verdict !== 'desconocido') mete(ficha, el('p', 'b3-nota', 'Dato de ejemplo, sin fuente publicada.'));
     }
   } else mete(ficha, el('p', 'b3-nota', 'Vacía. Elige una pieza para ponerla.'));
@@ -487,7 +590,14 @@ function pintarBarra() {
     'luz',
   );
   luz.setAttribute('aria-pressed', String(plena));
-  const mira = (dir: [number, number, number]) => () => escena.general(dir);
+  const mira = (dir: [number, number, number]) => () => {
+    // Girar la réplica entera saca de la zona: los nombres vuelven a ser los generales.
+    if (!abierta) {
+      zona = null;
+      pintar();
+    }
+    escena.general(dir);
+  };
   barra.replaceChildren(
     el(
       'div',
@@ -542,10 +652,12 @@ function pintar() {
   const build = store.$build.get();
   if (!build) return;
   document.body.toggleAttribute('data-abierta', abierta !== null);
+  document.body.toggleAttribute('data-cerca', zona !== null);
+  pintarZonas();
   pintarMarcas(build);
   pintarBandeja(build);
   pintarBarra();
-  void escena.viste(colocadas(build), ocultos(build), corridos()).then(() => {
+  void escena.viste(colocadas(build), ocultos(build), corridos(), lisos(build)).then(() => {
     // Con las piezas ya en su sitio (termina de entrar en 420 ms) se mira si alguna se cruza.
     setTimeout(pintarChoque, reducido ? 0 : 480);
     if (!abierta && document.body.dataset['listo'] !== replica.slug) escena.general(undefined, true);
@@ -559,6 +671,7 @@ async function elegir(r: Replica) {
   delete document.body.dataset['listo'];
   estado.hidden = false;
   abierta = null;
+  zona = null;
   await escena.pon(r);
   replica = r;
   q('[data-titulo]').textContent = r.nombre;
@@ -583,7 +696,9 @@ function pintarReplicas() {
 
 escena.alDibujar(colocarMarcas);
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && abierta) cerrar();
+  if (ev.key !== 'Escape') return;
+  if (abierta) cerrar();
+  else if (zona) verZona(null);
 });
 store.$build.listen((build) => {
   if (!document.body.dataset['listo'] || !build) return;

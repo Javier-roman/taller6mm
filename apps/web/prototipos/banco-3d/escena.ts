@@ -160,6 +160,7 @@ const luces = (r: WebGLRenderer): { penumbra: Texture; plena: Texture } => {
   return { penumbra: penumbra.texture, plena: plena.texture };
 };
 
+const ACERO = new MeshStandardMaterial({ color: 0x232427, metalness: 0.8, roughness: 0.42 });
 const ENTRA: Readonly<Record<string, Vector>> = {
   muzzle: [0.05, 0, 0],
   stock: [-0.06, 0, 0],
@@ -330,6 +331,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
       piezas: readonly Colocada[],
       ocultos: ReadonlySet<string>,
       corridos: Readonly<Record<string, number>> = {},
+      lisos: readonly string[] = [],
     ) {
       const turno = ++orden;
       enUso = new Set([...REPLICAS.map((r) => r.archivo), ...piezas.map((p) => p.archivo)]);
@@ -338,6 +340,9 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
       base?.traverse((o) => {
         if (!(o instanceof Mesh)) return;
         o.visible = !ocultos.has(o.name);
+        // Lo que tapaba la pieza de serie tiene su sombra pintada en la textura: al descubierto se dibuja con el acero liso.
+        o.userData['material'] ??= o.material;
+        o.material = lisos.includes(o.name) ? ACERO : o.userData['material'];
         // La mira de serie se corre con el guardamanos corto; el nodo cuelga de un grupo a otra escala.
         o.userData['x'] ??= o.position.x;
         const era = Number(o.userData['x']);

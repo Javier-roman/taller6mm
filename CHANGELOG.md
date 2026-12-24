@@ -8,6 +8,7 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 ### Banco sobre las réplicas 3D originales, prototipo local (2026-12-23)
 - `apps/web/prototipos/banco-3d`: la réplica 3D propia es la base y sobre ella se cambian o añaden piezas en sus anclajes, con el almacén y el motor del Banco. Genera un HTML suelto fuera del repo; los modelos no se versionan ni se publican, y no forma parte de la web.
 - Ampliación: guardamanos, pistoletes, palancas, cuerpos, cargadores, bípodes, láseres, magnificadores y todo lo de la boca; la AK pasa a ser la modular. Un archivo por modelo, leído bajo demanda. Rótulos con el nombre completo, linterna y empuñadura separadas, solo linternas de pistola en las pistolas y sin las tapas sueltas del punto rojo.
+- Los nombres de las partes se reparten por zonas en los rifles, en vez de quince a la vez.
 
 ### MVP del Banco de punta a punta (2026-12-23)
 - `/embed/banco` y `/demo/socio` usan el motor real con la semilla real: en la SOPMOD M4 salen compatible, con adaptador, incompatible y «no sé», con motivo, fuente, confianza y fecha. Un montaje vacío (`sin_piezas`) no tiene veredicto.

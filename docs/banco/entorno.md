@@ -76,6 +76,7 @@ Decisión de Javi (23-12-2026): el esquema genérico no vale como base. Se parte
 - Capturas: `node apps/web/prototipos/banco-3d/capturas.mjs <banco-3d.html> <carpeta ignorada> [01,02…]`. Tampoco se publican.
 - Las piezas nuevas entran solas si el `catalogo.json` de su fábrica declara un tipo que esté en `TIPOS` (`catalogo.ts`); el script enumera las que se quedan fuera. Las linternas y láseres de pistola van en una lista aparte (`DE_PISTOLA`).
 - La AK es la modular: cuerpo fijo y guardamanos, culata, pistolete, cargador y bocacha en sus anclajes.
+- En los rifles, los nombres van por zonas (culata, cuerpo, miras, guardamanos y boca): la vista general enseña las zonas y cuántos cambios llevan; al entrar en una, sus partes. Escape vuelve atrás.
 - El guardamanos manda en lo que se le cuelga: al cambiarlo se recolocan la mira delantera, la empuñadura, el bípode y los lados, con adaptador o sin él. Si el nuevo no tiene dónde sujetarlos, se quitan y se avisa; todo es un solo paso de deshacer.
 - Los veredictos salen del motor con datos de ejemplo. Donde la réplica no trae sujeción conocida (óptica de AK y pistolas, boca de pistola, y todo guardamanos, pistolete, palanca, cuerpo o módulo de AK que no sea el de serie) sale «No sé si encaja», y la base que se dibuja es solo visual.
 - El aviso de que dos piezas se cruzan compara las cajas de sus mallas en este modelo. No es un dato de compatibilidad.
