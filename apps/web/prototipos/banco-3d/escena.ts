@@ -166,7 +166,8 @@ const luces = (r: WebGLRenderer): { penumbra: Texture; plena: Texture } => {
   return { penumbra: penumbra.texture, plena: plena.texture };
 };
 
-const ACERO = new MeshStandardMaterial({ color: 0x232427, metalness: 0.8, roughness: 0.42 });
+/** El cañón de la M4 horneado al aire: el de la réplica lleva pintada la sombra del guardamanos de serie. */
+const AL_AIRE = 'm4-canon';
 const ENTRA: Readonly<Record<string, Vector>> = {
   muzzle: [0.05, 0, 0],
   stock: [-0.06, 0, 0],
@@ -337,18 +338,26 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
       piezas: readonly Colocada[],
       ocultos: ReadonlySet<string>,
       corridos: Readonly<Record<string, number>> = {},
-      lisos: readonly string[] = [],
+      alAire: readonly string[] = [],
     ) {
       const turno = ++orden;
-      enUso = new Set([...REPLICAS.map((r) => r.archivo), ...piezas.map((p) => p.archivo)]);
-      const listas = await Promise.all(piezas.map(async (p) => ({ p, m: await modelo(p.archivo) })));
+      enUso = new Set([...REPLICAS.map((r) => r.archivo), AL_AIRE, ...piezas.map((p) => p.archivo)]);
+      const [listas, desnudo] = await Promise.all([
+        Promise.all(piezas.map(async (p) => ({ p, m: await modelo(p.archivo) }))),
+        alAire.length > 0 ? modelo(AL_AIRE).catch(() => null) : null,
+      ]);
       if (turno !== orden) return;
       base?.traverse((o) => {
         if (!(o instanceof Mesh)) return;
         o.visible = !ocultos.has(o.name);
-        // Lo que tapaba la pieza de serie tiene su sombra pintada en la textura: al descubierto se dibuja con el acero liso.
-        o.userData['material'] ??= o.material;
-        o.material = lisos.includes(o.name) ? ACERO : o.userData['material'];
+        if (o.name === 'canon') {
+          o.userData['tapado'] ??= { geometry: o.geometry, material: o.material };
+          const otro = alAire.includes(o.name) ? desnudo?.getObjectByName(o.name) : null;
+          Object.assign(
+            o,
+            otro instanceof Mesh ? { geometry: otro.geometry, material: otro.material } : o.userData['tapado'],
+          );
+        }
         // La mira de serie se corre con el guardamanos corto; el nodo cuelga de un grupo a otra escala.
         o.userData['x'] ??= o.position.x;
         const era = Number(o.userData['x']);

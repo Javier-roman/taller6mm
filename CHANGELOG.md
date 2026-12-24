@@ -7,6 +7,7 @@ versiones publicadas: todo va en «Sin publicar», agrupado por fase.
 
 ### Banco sobre las réplicas 3D originales, prototipo local (2026-12-23)
 - `apps/web/prototipos/banco-3d`: la réplica 3D propia es la base y sobre ella se cambian o añaden piezas en sus anclajes, con el almacén y el motor del Banco. Genera un HTML suelto fuera del repo; los modelos no se versionan ni se publican, y no forma parte de la web.
+- Arreglos (2026-12-24): tapas del punto rojo con bisagra, bocas de pistola pegadas a la corredera, sin anillo de adaptador a la vista, y cañón de la M4 horneado al aire para los guardamanos cortos.
 - Ampliación: guardamanos, pistoletes, palancas, cuerpos, cargadores, bípodes, láseres, magnificadores y todo lo de la boca; la AK pasa a ser la modular. Un archivo por modelo, leído bajo demanda. Rótulos con el nombre completo, linterna y empuñadura separadas, solo linternas de pistola en las pistolas y sin las tapas sueltas del punto rojo.
 - Los nombres de las partes se reparten por zonas en los rifles, en vez de quince a la vez.
 

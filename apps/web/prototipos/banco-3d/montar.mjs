@@ -23,6 +23,7 @@ try {
 
 const REPLICAS = {
   m4: 'm4-3d/salida/m4.glb',
+  'm4-canon': 'm4-3d/canon-solo/salida/canon.glb',
   'akm-cuerpo': 'ak-modular/glb/cuerpo.glb',
   hicapa: 'hicapa-3d/salida/hicapa.glb',
   glock: 'glock-3d/salida/glock.glb',

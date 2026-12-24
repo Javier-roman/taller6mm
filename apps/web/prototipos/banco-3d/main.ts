@@ -206,7 +206,7 @@ const corridos = () =>
     }),
   );
 /** El cañón asoma con un guardamanos más corto que el de serie. */
-const lisos = (build: BuildState) => ((guardaDe(build)?.hasta ?? 1) < 0.26 ? ['canon'] : []);
+const alAire = (build: BuildState) => ((guardaDe(build)?.hasta ?? 1) < 0.26 ? ['canon'] : []);
 const ocultos = (build: BuildState) =>
   new Set(
     replica.ranuras.flatMap((s) =>
@@ -657,7 +657,7 @@ function pintar() {
   pintarMarcas(build);
   pintarBandeja(build);
   pintarBarra();
-  void escena.viste(colocadas(build), ocultos(build), corridos(), lisos(build)).then(() => {
+  void escena.viste(colocadas(build), ocultos(build), corridos(), alAire(build)).then(() => {
     // Con las piezas ya en su sitio (termina de entrar en 420 ms) se mira si alguna se cruza.
     setTimeout(pintarChoque, reducido ? 0 : 480);
     if (!abierta && document.body.dataset['listo'] !== replica.slug) escena.general(undefined, true);
