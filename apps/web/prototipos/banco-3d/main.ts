@@ -172,9 +172,10 @@ function colocadas(build: BuildState): Colocada[] {
       mete(a);
       alza = fichas.find((f) => f.id === a)?.sockets['micro'] ?? alza;
     }
-    if (p.grupo === 'compensador') {
-      // Va pegado a la corredera, no enroscado delante: por dentro pasa la punta del cañón.
-      lista.push({ ...base, clave: `${id}:${p.archivo}`, archivo: p.archivo, sitio: { en: [0.0006, 0, 0], giro: 0 } });
+    if (s.acepta === 'canon-pistola-liso') {
+      // Va pegado a la corredera: la punta del cañón y su adaptador de rosca quedan por dentro. La arandela sobresale 2,1 mm.
+      const x = s.sitio.en[0] + (ficha?.arandela ? 0.0021 : 0);
+      lista.push({ ...base, clave: `${id}:${p.archivo}`, archivo: p.archivo, sitio: { en: [x, 0, 0], giro: 0 } });
       continue;
     }
     if (s.base) {
@@ -450,8 +451,7 @@ function pintarBandeja(build: BuildState) {
       const linea = el('p', 'b3-veredicto', icono(v.icono), v.titular);
       linea.dataset['v'] = verdict;
       mete(ficha, linea, el('p', 'b3-nota', ev.reason));
-      if (s.base && puesta.grupo !== 'compensador')
-        mete(ficha, el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
+      if (s.base) mete(ficha, el('p', 'b3-nota', 'La base que la sujeta es solo para verla puesta.'));
       if (ev.verdict !== 'desconocido') mete(ficha, el('p', 'b3-nota', 'Dato de ejemplo, sin fuente publicada.'));
     }
   } else mete(ficha, el('p', 'b3-nota', 'Vacía. Elige una pieza para ponerla.'));

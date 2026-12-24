@@ -120,6 +120,8 @@ const TOMAS = {
   '22-m4-zona-miras': ['M4', M4, null, 'Zona Miras'],
   '23-m4-zona-cuerpo': ['M4', M4, null, 'Zona Cuerpo'],
   '24-ak-zona-guardamanos': ['AK', [['handguard', 'ak-gua-quad']], null, 'Zona Guardamanos'],
+  '25-glock-silenciador': ['Glock', [['muzzle', 'silp-redondo']], 'muzzle'],
+  '26-hi-capa-bocacha': ['Hi-Capa', [['muzzle', 'boc-pistola-freno']], 'muzzle'],
   '20-m4-mas-luz': ['M4', M4, null, null, true],
 };
 

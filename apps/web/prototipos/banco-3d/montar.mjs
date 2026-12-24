@@ -48,6 +48,7 @@ function ficha(archivo, dato = {}) {
     usos: dato.usos,
     enReplica: Array.isArray(dato.anclaje_mm),
     sujecion: dato.montaje_delantero,
+    arandela: nodes.some((n) => n.name === 'arandela') || undefined,
     hasta: dato.caja_mm && dato.montaje_delantero ? dato.caja_mm[1][0] / 1000 : undefined,
   };
 }

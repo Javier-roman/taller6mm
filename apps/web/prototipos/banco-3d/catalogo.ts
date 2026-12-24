@@ -19,6 +19,8 @@ export interface Ficha {
   /** Solo guardamanos: qué sujeta debajo y a los lados, y hasta dónde llega (metros). */
   sujecion?: string;
   hasta?: number;
+  /** Trae una arandela por detrás de su asiento. */
+  arandela?: boolean;
 }
 
 export type Vector = [number, number, number];
@@ -514,8 +516,7 @@ export const REPLICAS: readonly Replica[] = [
         mirada: [0.7, 0.2, 1],
         acepta: 'canon-pistola-liso',
         clase: 'muzzle',
-        sitio: { en: [0.0061, 0, 0], giro: 0 },
-        base: 'ada_rosca_pistola',
+        sitio: { en: [0.0006, 0, 0], giro: 0 },
         grupos: BOCA,
       },
       {
@@ -560,8 +561,7 @@ export const REPLICAS: readonly Replica[] = [
         mirada: [0.7, 0.2, 1],
         acepta: 'canon-pistola-liso',
         clase: 'muzzle',
-        sitio: { en: [0.0048, 0, 0], giro: 0 },
-        base: 'ada_rosca_pistola',
+        sitio: { en: [0.0006, 0, 0], giro: 0 },
         grupos: BOCA,
       },
       {
@@ -634,7 +634,6 @@ export const SOPORTES = [
   'carril-ak-lateral',
   'montura-corredera-glock',
   'montura-corredera-hicapa',
-  'ada_rosca_pistola',
 ];
 export const grupoDe = (f: Ficha): string | null => {
   // Los cuerpos largos no casan con el resto de esta M4: tapan sus vecinos.
@@ -664,7 +663,6 @@ const TITULOS: Readonly<Record<string, string>> = {
   lin10: 'Larga con bisel dentado',
   bip06: 'Corto con pinchos y muelles',
   // Sus tapas están modeladas sueltas, sin bisagra: no se dibujan (`escena.ts`) ni se anuncian.
-  'tubo-tapas': 'Punto rojo micro sin tapas',
 };
 
 const titulo = (f: Ficha): string => {

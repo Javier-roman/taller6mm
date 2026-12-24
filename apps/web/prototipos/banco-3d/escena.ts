@@ -24,6 +24,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { REPLICAS, type Replica, type Sitio, type Vector } from './catalogo';
+import { abreTapas } from './tapas';
 
 export interface Colocada {
   /** Identidad: la misma clave no se vuelve a animar. */
@@ -52,9 +53,8 @@ const TONOS: Readonly<Record<string, readonly [number, number, number]>> = {
 const cargados = new Map<string, Promise<Group>>();
 /** Cuántos modelos se guardan descodificados; los demás se vuelven a leer del disco si hacen falta. */
 const MEMORIA = 14;
-/** Mallas que no se dibujan: tapas sin bisagra, que parecían discos sueltos, y la palanca, que tiene su propia ranura. */
-const sobra = (id: string, malla: string) =>
-  id === 'tubo-tapas' ? /^tapa_/.test(malla) : id.startsWith('rs-') && malla === 'palanca_carga';
+/** Mallas que no se dibujan: la palanca tiene su propia ranura. */
+const sobra = (id: string, malla: string) => id.startsWith('rs-') && malla === 'palanca_carga';
 
 const almacen = self as unknown as { b3m?: Record<string, string> };
 /** Cada modelo es un archivo aparte que deja su texto en `b3m`: así funciona abriendo el HTML desde el disco. */
@@ -112,6 +112,7 @@ async function abre(id: string): Promise<Group> {
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
     });
     for (const o of fuera) o.removeFromParent();
+    if (id === 'tubo-tapas') abreTapas(g.scene);
     return g.scene;
   });
 }
