@@ -51,7 +51,7 @@ const TONOS: Readonly<Record<string, readonly [number, number, number]>> = {
 };
 const cargados = new Map<string, Promise<Group>>();
 /** Cuántos modelos se guardan descodificados; los demás se vuelven a leer del disco si hacen falta. */
-const MEMORIA = 40;
+const MEMORIA = 14;
 /** Mallas que no se dibujan: tapas sin bisagra, que parecían discos sueltos, y la palanca, que tiene su propia ranura. */
 const sobra = (id: string, malla: string) =>
   id === 'tubo-tapas' ? /^tapa_/.test(malla) : id.startsWith('rs-') && malla === 'palanca_carga';
@@ -80,40 +80,45 @@ function suelta(g: Object3D) {
     o.geometry.dispose();
     const m = o.material;
     if (!(m instanceof MeshStandardMaterial)) return;
-    for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap]) t?.dispose();
+    for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap]) {
+      if (!t) continue;
+      t.dispose();
+      // El navegador no libera la imagen descodificada hasta que se cierra: con cientos de piezas la pestaña se caía.
+      if (t.image instanceof ImageBitmap) t.image.close();
+    }
     m.dispose();
   });
 }
 
+async function abre(id: string): Promise<Group> {
+  return lee(id).then(async (texto) => {
+    const bytes = Uint8Array.from(atob(texto), (c) => c.charCodeAt(0));
+    const g = await cargador.parseAsync(bytes.buffer, '');
+    const fuera: Object3D[] = [];
+    g.scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      if (sobra(id, o.name)) fuera.push(o);
+      const m = o.material;
+      if (!(m instanceof MeshStandardMaterial)) return;
+      const cristal = m.transparent;
+      o.castShadow = !cristal;
+      o.receiveShadow = !cristal;
+      const tono = TONOS[m.name];
+      if (tono) {
+        m.color.setHex(tono[0]);
+        m.metalness = tono[1];
+        m.roughness = tono[2];
+      }
+      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
+    });
+    for (const o of fuera) o.removeFromParent();
+    return g.scene;
+  });
+}
 /** Lee un modelo; los últimos se quedan en memoria para no descodificarlos dos veces. */
 export function modelo(id: string): Promise<Group> {
-  let p = cargados.get(id);
-  if (!p) {
-    p = lee(id).then(async (texto) => {
-      const bytes = Uint8Array.from(atob(texto), (c) => c.charCodeAt(0));
-      const g = await cargador.parseAsync(bytes.buffer, '');
-      const fuera: Object3D[] = [];
-      g.scene.traverse((o) => {
-        if (!(o instanceof Mesh)) return;
-        if (sobra(id, o.name)) fuera.push(o);
-        const m = o.material;
-        if (!(m instanceof MeshStandardMaterial)) return;
-        const cristal = m.transparent;
-        o.castShadow = !cristal;
-        o.receiveShadow = !cristal;
-        const tono = TONOS[m.name];
-        if (tono) {
-          m.color.setHex(tono[0]);
-          m.metalness = tono[1];
-          m.roughness = tono[2];
-        }
-        for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = 8;
-      });
-      for (const o of fuera) o.removeFromParent();
-      return g.scene;
-    });
-    p.catch(() => cargados.delete(id));
-  }
+  const p = cargados.get(id) ?? abre(id);
+  p.catch(() => cargados.delete(id));
   // El más reciente, al final: se suelta siempre el más antiguo.
   cargados.delete(id);
   cargados.set(id, p);
@@ -354,6 +359,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
           escena.remove(g);
           puestas.delete(k);
         }
+      limpia(enUso);
       for (const { p, m } of listas) {
         const ya = puestas.get(p.clave);
         if (ya) {
@@ -431,7 +437,6 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
         detras: Math.abs(p[2]) > 0.01 && lado < 0,
       };
     },
-    limpia: () => limpia(enUso),
     alDibujar(f: () => void) {
       avisa = f;
     },
@@ -439,7 +444,7 @@ export function crearEscena(lienzo: HTMLCanvasElement, reducido: boolean) {
 }
 
 /** Miniaturas: la pieza real, con la misma luz, en una segunda superficie pequeña. */
-export function crearMiniaturas(hecha: () => void) {
+export function crearMiniaturas() {
   const lienzo = document.createElement('canvas');
   const r = new WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(336, 208, false);
@@ -454,7 +459,10 @@ export function crearMiniaturas(hecha: () => void) {
     const ya = hechas.get(clave);
     if (ya) return Promise.resolve(ya);
     const p = cola.then(async () => {
-      const m = (await modelo(archivo)).clone();
+      // Lo que solo se abre para su miniatura se suelta en cuanto está hecha.
+      const guardado = cargados.get(archivo);
+      const original = await (guardado ?? abre(archivo));
+      const m = original.clone();
       if (nodos)
         m.traverse((o) => {
           if (o instanceof Mesh) o.visible = nodos.includes(o.name);
@@ -481,8 +489,8 @@ export function crearMiniaturas(hecha: () => void) {
       r.render(escena, camara);
       escena.remove(g);
       const url = lienzo.toDataURL('image/webp', 0.9);
+      if (!guardado) suelta(original);
       hechas.set(clave, url);
-      hecha();
       // Un respiro entre miniaturas: la escena principal manda.
       await new Promise((s) => setTimeout(s, 0));
       return url;

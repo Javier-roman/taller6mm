@@ -54,7 +54,7 @@ const replicas = REPLICAS.filter((r) => modelos.has(r.archivo));
 const store = createBancoStore({ evaluator: evaluate });
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const escena = crearEscena(q<HTMLCanvasElement>('[data-lienzo]'), reducido);
-const miniatura = crearMiniaturas(escena.limpia);
+const miniatura = crearMiniaturas();
 const [marcas, guias, bandeja, barra, vivo, estado] = [
   q<HTMLElement>('[data-marcas]'),
   q<SVGSVGElement>('[data-guias]'),
